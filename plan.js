@@ -298,10 +298,10 @@
         ]
       },
       kostki: {
-        name: "Sięganie do kostek", unit: "p", side: "na stronę", group: "Brzuch", rest: 30, fig: "kostki", std: 0, videos: [["Film (25 s)", "RzaD0I3yeKY"]],
+        name: "Sięganie do kostek", unit: "p", side: "łącznie", group: "Brzuch", rest: 30, fig: "kostki", std: 0, videos: [["Film (25 s)", "RzaD0I3yeKY"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 15, hi: 20, note: "Kolana zgięte, łopatki nad podłogą. Sięgasz raz w lewo, raz w prawo, bez pośpiechu." },
-          { tag: "Trudniej", sets: 3, lo: 15, hi: 20, note: "Trzecia seria, to samo wolne tempo." }
+          { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Kolana zgięte, łopatki nad podłogą. Sięgasz raz w lewo, raz w prawo, bez pośpiechu. Liczysz każde sięgnięcie." },
+          { tag: "Trudniej", sets: 3, lo: 30, hi: 30, note: "Trzecia seria, to samo tempo." }
         ]
       }
     },
