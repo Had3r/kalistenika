@@ -8,7 +8,7 @@
   const ORDER = D.workouts.map(w => w.id);
 
   /* storage: everything stays in this browser */
-  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1';
+  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1', BKEY = 'kalistenika-kopia-v1';
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
@@ -149,6 +149,16 @@
     box.append(svg); return box;
   }
 
+  function spark(v) {
+    const lo = Math.min(...v), hi = Math.max(...v), n = v.length, W0 = 96, H0 = 30;
+    const svg = sv('svg', { class: 'spark', viewBox: '0 0 ' + W0 + ' ' + H0, role: 'img', 'aria-label': 'Wykres postępu' });
+    const pt = (y, i) => [4 + i * (W0 - 8) / (n - 1), hi === lo ? H0 / 2 : H0 - 4 - (y - lo) / (hi - lo) * (H0 - 8)];
+    const p = v.map(pt);
+    svg.append(sv('polyline', { points: p.map(q => q.join(',')).join(' '), fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    const last = p[p.length - 1]; svg.append(sv('circle', { cx: last[0], cy: last[1], r: 3, fill: 'currentColor' }));
+    return svg;
+  }
+
   /* home */
   function renderHome() {
     const n = nextT();
@@ -185,6 +195,8 @@
       hs.append(tiles(), calendar(2));
       const r = hist[0];
       hs.append(el('p', 'muted', 'Ostatnio: ' + W[r.t].name + ', ' + longDay(r.ts) + '.'));
+      const bk = lsGet(BKEY);
+      if (hist.length >= 4 && (!bk || (Date.now() - bk > 30 * DAY && r.ts > bk))) hs.append(el('p', 'note opt', bk ? 'Ostatnia kopia zapasowa ma ponad miesiąc. Zrób nową w historii.' : 'Nie masz jeszcze kopii zapasowej wyników. Zrobisz ją w historii.'));
     }
     hs.append(btn('ghost', 'Historia i kopia zapasowa', () => go('hist')));
     app.append(hs);
@@ -215,6 +227,19 @@
       sc.append(tiles(), calendar(5), el('p', 'muted', 'Litera w kalendarzu to zrobiony trening. Dzisiejszy dzień ma obwódkę.'));
       app.append(sc);
     }
+    const prog = el('section', 'card'); prog.append(el('h2', '', 'Postępy'));
+    let any = false;
+    Object.keys(EX).forEach(id => {
+      const lv = lvOf(id), pts = [];
+      for (const r of hist) { const v = nums(r.reps[id]); if (v.length && rowLv(r, id) === lv) pts.unshift(v.reduce((a, b) => a + b, 0)); }
+      if (pts.length < 2) return;
+      any = true;
+      const x = ex(id), row = el('div', 'prow'), d = pts[pts.length - 1] - pts[0];
+      const txt = el('div', 'ptxt'); txt.append(el('span', '', x.n), el('small', '', 'suma serii: ' + pts[0] + ' → ' + pts[pts.length - 1] + (x.u === 's' ? ' s' : '') + (d > 0 ? ' (+' + d + ')' : '')));
+      row.append(txt, spark(pts.slice(-12))); prog.append(row);
+    });
+    if (any) app.append(prog);
+    else if (hist.length) { prog.append(el('p', 'muted', 'Wykres pojawi się, gdy to samo ćwiczenie zrobisz co najmniej dwa razy na tym samym poziomie.')); app.append(prog); }
     hist.slice(0, 60).forEach((r, idx) => {
       const c = el('section', 'card'), h = el('div', 'wrow'), left = el('div', 'hhead');
       left.append(el('span', 'chip', letter(r.t)), el('h2', '', longDay(r.ts)));
@@ -254,7 +279,7 @@
       const a = el('a'); a.href = URL.createObjectURL(blob);
       const d = new Date(); a.download = 'kalistenika-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      flash = 'Kopia zapisana w pobranych plikach.'; render();
+      lsSet(BKEY, Date.now()); flash = 'Kopia zapisana w pobranych plikach.'; render();
     } catch (e) { flash = 'Nie udało się zapisać kopii.'; render(); }
   }
   function importData(inp) {
@@ -335,15 +360,19 @@
     const fg = x.fig ? figure(x.fig, x.n) : null; if (fg) app.append(fg);
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
+      const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
+      warn.hidden = true;
+      let armedLv = -1;
       EX[id].levels.forEach((l, k) => {
         const b = btn('', l.tag, () => {
           if (k === lv) return;
+          if (nums(session.reps[id]).length && armedLv !== k) { armedLv = k; warn.hidden = false; return; }
           levels[id] = k; lsSet(LKEY, levels);
           delete session.reps[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
-      app.append(seg);
+      app.append(seg, warn);
     }
     const sets = el('div', 'sets');
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));

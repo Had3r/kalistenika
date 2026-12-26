@@ -98,6 +98,11 @@ button,a.film{font:inherit;cursor:pointer;border-radius:10px;min-height:48px;tou
 .hhead h2{font-size:19px;text-transform:none}
 .chip{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px}
 .badge{font-style:normal;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--warn);color:var(--bg);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.ptxt{display:flex;flex-direction:column;min-width:0}
+.ptxt small{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.spark{flex:none;width:96px;height:30px;color:var(--accent)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;border:2px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{min-height:42px;border:0;border-radius:0;background:transparent;color:var(--muted);font-weight:600;font-size:15px;transition:background-color .18s ease,color .18s ease}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
