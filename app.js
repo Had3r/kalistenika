@@ -1,0 +1,415 @@
+/* App logic. The plan itself lives in plan.js. */
+(function () {
+  'use strict';
+  const D = window.KALISTENIKA;
+  const EX = D.exercises;
+  const W = {};
+  D.workouts.forEach(w => { W[w.id] = w; });
+  const ORDER = D.workouts.map(w => w.id);
+
+  /* storage: everything stays in this browser */
+  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1';
+  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
+  let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
+  let levels = lsGet(LKEY) || {};
+  let restLen = lsGet(RKEY) === 90 ? 90 : 60;
+  let session = null, openFilm = null, view = 'home', flash = '';
+
+  /* plan helpers */
+  function lvOf(id) {
+    const x = EX[id], v = levels[id];
+    return Number.isInteger(v) && v >= 0 && v < x.levels.length ? v : x.std;
+  }
+  function ex(id, lv) {
+    const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
+    return {
+      n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit,
+      side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
+      videos: l.videos || x.videos || [], fig: l.fig != null ? l.fig : x.fig
+    };
+  }
+  const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
+  const unit = x => (x.u === 's' ? 'sekund' : 'powtórzeń') + (x.side ? ' ' + x.side : '');
+  const nextT = () => hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
+  const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
+  const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
+  function pastFor(id, lv, max) {
+    const out = [];
+    for (const r of hist) {
+      const v = nums(r.reps[id]);
+      if (v.length && rowLv(r, id) === lv) { out.push({ ts: r.ts, v: v }); if (out.length >= max) break; }
+    }
+    return out;
+  }
+  const fmtDay = ts => { const d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); };
+
+  /* sound, vibration, screen */
+  let actx = null, lock = null;
+  function audioOn() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+  function beep(n) {
+    try {
+      if (actx) for (let i = 0; i < n; i++) {
+        const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.28;
+        o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        o.start(t); o.stop(t + 0.22);
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(n > 1 ? [200, 100, 200, 100, 200] : 150); } catch (e) {}
+  }
+  function tap() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+  async function awake(on) {
+    try {
+      if (on && navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      if (!on && lock) { await lock.release(); lock = null; }
+    } catch (e) { lock = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && session && view === 'work') awake(true); });
+
+  /* drawing */
+  const app = document.getElementById('app');
+  function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function btn(c, x, fn) { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  let tick = null, lastKey = '';
+  function clearTick() { if (tick) { clearInterval(tick); tick = null; } }
+  function save() { lsSet(SKEY, session); }
+  function screenKey() {
+    if (view === 'hist') return 'hist';
+    if (!(session && view === 'work')) return 'home';
+    return 'w' + session.i + (session.rest ? 'r' : 'e');
+  }
+  function render() {
+    clearTick(); app.textContent = '';
+    const k = screenKey();
+    app.className = k !== lastKey ? 'enter' : '';
+    lastKey = k;
+    if (view === 'hist') renderHist();
+    else if (session && view === 'work') renderWorkout();
+    else renderHome();
+  }
+  function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
+  function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
+  addEventListener('popstate', () => { view = 'home'; render(); scrollTo(0, 0); });
+  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? 'rozgrzewka' : session.i > n ? 'podsumowanie' : 'ćwiczenie ' + session.i + ' z ' + n; }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  function sv(t, a) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }
+  function figure(key, label) {
+    const P = D.figures[key]; if (!P) return null;
+    const w = P.length * 120 + (P.length - 1) * 20, box = el('div', 'fig');
+    const svg = sv('svg', { viewBox: '0 0 ' + w + ' 78', role: 'img', 'aria-label': 'Schemat ćwiczenia: ' + label });
+    P.forEach((p, i) => {
+      const g = sv('g', { transform: 'translate(' + i * 140 + ',0)', fill: 'none', stroke: 'currentColor', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      g.append(sv('line', { class: 'floor', x1: 4, y1: 65, x2: 116, y2: 65, 'stroke-width': 2 }));
+      p.l.forEach(pts => g.append(sv('polyline', { points: pts.join(' ') })));
+      g.append(sv('circle', { cx: p.h[0], cy: p.h[1], r: 6, fill: 'currentColor', stroke: 'none' }));
+      if (p.cap) { const t = sv('text', { class: 'cap', x: 60, y: 76, 'text-anchor': 'middle', stroke: 'none' }); t.textContent = p.cap; g.append(t); }
+      svg.append(g);
+      if (i > 0) svg.append(sv('path', { class: 'arrow', d: 'M' + (i * 140 - 16) + ' 36h12m-4-4l4 4l-4 4', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    });
+    box.append(svg); return box;
+  }
+
+  /* home */
+  function renderHome() {
+    const n = nextT();
+    const head = el('header'); head.append(el('h1', '', 'Kalistenika w domu'));
+    app.append(head, el('p', 'muted', 'Podłoga i guma, około 30 minut. Brzuch jest na końcu każdego treningu.'));
+    if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
+    if (session) {
+      const rc = el('section', 'card');
+      rc.append(el('span', 'eyebrow', 'Trening w toku'), el('div', 'big', W[session.t].name), el('p', 'muted', 'Zatrzymany na: ' + stepLabel() + '.'));
+      rc.append(btn('primary', 'Wróć do treningu', () => { audioOn(); awake(true); go('work'); }));
+      let armed = false;
+      const drop = btn('ghost', 'Porzuć ten trening', () => {
+        if (!armed) { armed = true; drop.textContent = 'Na pewno? Wyniki z niego przepadną. Stuknij ponownie'; return; }
+        session = null; lsSet(SKEY, null); awake(false); render();
+      });
+      rc.append(drop); app.append(rc);
+    } else {
+      const card = el('section', 'card');
+      card.append(el('span', 'eyebrow', 'Następny w kolejce'), el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
+      const ul = el('ul', 'plain');
+      W[n].ex.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
+      card.append(ul, btn('primary', 'Zacznij ' + W[n].name.toLowerCase(), () => startW(n)));
+      app.append(card);
+      const other = el('section', 'card');
+      other.append(el('h2', '', 'Inny trening'));
+      const row = el('div', 'row');
+      ORDER.filter(k => k !== n).forEach(k => row.append(btn('ghost', W[k].name + ': ' + W[k].sub, () => startW(k))));
+      other.append(row); app.append(other);
+    }
+    const hs = el('section', 'card');
+    hs.append(el('h2', '', 'Ostatnie treningi'));
+    if (!hist.length) hs.append(el('p', 'muted', 'Jeszcze nic nie zapisano. Po pierwszym treningu pojawi się tu wynik.'));
+    else {
+      const hl = el('ul', 'plain');
+      hist.slice(0, 3).forEach(r => {
+        const sets = Object.values(r.reps).reduce((s, v) => s + nums(v).length, 0);
+        const li = el('li'); li.append(el('span', '', W[r.t].name + ', ' + sets + ' serii'), el('span', '', fmtDay(r.ts))); hl.append(li);
+      });
+      hs.append(hl);
+    }
+    hs.append(btn('ghost', 'Historia i kopia zapasowa', () => go('hist')));
+    app.append(hs);
+    const rules = el('section', 'card rules'); rules.append(el('h2', '', 'Zasady'));
+    const rl = el('ul');
+    ['Treningi robisz po kolei: A, B, C i znów A.', 'Między treningami zrób co najmniej dzień przerwy.',
+      'Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.',
+      'Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.',
+      'Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.',
+      'Z treningu możesz wyjść przyciskiem „Ekran główny”. Trening poczeka, aż do niego wrócisz.',
+      'Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii.'].forEach(t => rl.append(el('li', '', t)));
+    rules.append(rl); app.append(rules);
+  }
+
+  /* history */
+  function topNav(label) {
+    const top = el('div', 'wtop'), r = el('div', 'wrow');
+    r.append(btn('homebtn', '‹ Ekran główny', goHome), el('span', '', label));
+    top.append(r); return top;
+  }
+  function renderHist() {
+    app.append(topNav('Historia'));
+    app.append(el('div', 'exname', 'Historia treningów'));
+    if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
+    if (!hist.length) app.append(el('p', 'muted', 'Jeszcze nic nie zapisano.'));
+    hist.slice(0, 60).forEach((r, idx) => {
+      const c = el('section', 'card'), h = el('div', 'wrow');
+      h.append(el('h2', '', W[r.t].name), el('span', 'muted', fmtDay(r.ts)));
+      c.append(h);
+      const ul = el('ul', 'plain');
+      Object.keys(r.reps).forEach(id => {
+        if (!EX[id]) return;
+        const v = nums(r.reps[id]); if (!v.length) return;
+        const x = ex(id, rowLv(r, id)), li = el('li');
+        li.append(el('span', '', x.n + (x.tag !== 'Standard' ? ' (' + x.tag.toLowerCase() + ')' : '')), el('span', '', v.join(', ') + (x.u === 's' ? ' s' : '')));
+        ul.append(li);
+      });
+      c.append(ul);
+      let armed = false;
+      const del = btn('ghost small', 'Usuń ten wpis', () => {
+        if (!armed) { armed = true; del.textContent = 'Na pewno? Stuknij ponownie'; return; }
+        hist.splice(idx, 1); lsSet(HKEY, hist); render();
+      });
+      c.append(del); app.append(c);
+    });
+    const bk = el('section', 'card');
+    bk.append(el('h2', '', 'Kopia zapasowa'), el('p', 'muted', 'Wyniki są zapisane tylko w tej przeglądarce. Plik z kopią pozwala je odtworzyć po zmianie telefonu albo wyczyszczeniu danych.'));
+    const row = el('div', 'row');
+    row.append(btn('ghost acc', 'Zapisz kopię do pliku', exportData));
+    const inp = el('input'); inp.type = 'file'; inp.accept = 'application/json,.json'; inp.hidden = true; inp.id = 'import-file';
+    inp.addEventListener('change', () => importData(inp));
+    row.append(btn('ghost', 'Wczytaj kopię z pliku', () => inp.click()));
+    bk.append(row, inp); app.append(bk);
+  }
+  function exportData() {
+    try {
+      const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, hist: hist, levels: levels }, null, 1)], { type: 'application/json' });
+      const a = el('a'); a.href = URL.createObjectURL(blob);
+      const d = new Date(); a.download = 'kalistenika-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      flash = 'Kopia zapisana w pobranych plikach.'; render();
+    } catch (e) { flash = 'Nie udało się zapisać kopii.'; render(); }
+  }
+  function importData(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(rd.result), rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
+        const m = new Map(); hist.concat(rows).forEach(r => m.set(r.ts, r));
+        const before = hist.length;
+        hist = [...m.values()].sort((x, y) => y.ts - x.ts).slice(0, 400); lsSet(HKEY, hist);
+        if (d && d.levels && typeof d.levels === 'object') { levels = Object.assign({}, d.levels, levels); lsSet(LKEY, levels); }
+        flash = 'Wczytano kopię. Nowych wpisów: ' + (hist.length - before) + '.';
+      } catch (e) { flash = 'Ten plik nie jest kopią z tej aplikacji.'; }
+      render();
+    };
+    rd.readAsText(f);
+  }
+
+  /* workout */
+  function startW(t) {
+    audioOn(); awake(true);
+    session = { t: t, i: 0, s: 0, reps: {}, lv: {}, ts: Date.now(), val: null, rest: 0, sw: 0 };
+    openFilm = null; save(); go('work');
+  }
+  const curId = () => W[session.t].ex[session.i - 1];
+  const curEx = () => ex(curId());
+  function defVal() {
+    const x = curEx(), p = pastFor(curId(), lvOf(curId()), 1)[0];
+    if (p && typeof p.v[session.s] === 'number') return p.v[session.s];
+    if (p) return p.v[p.v.length - 1];
+    return x.lo;
+  }
+  function topBar() {
+    const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel());
+    const tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = Math.min(100, session.i / (n + 1) * 100) + '%'; tr.append(f);
+    top.append(tr); return top;
+  }
+  function renderWorkout() {
+    const n = W[session.t].ex.length;
+    app.append(topBar());
+    if (session.i === 0) return renderWarm();
+    if (session.i > n) return renderEnd();
+    if (session.rest) return renderRest();
+    renderEx();
+  }
+  function renderWarm() {
+    app.append(el('div', 'exname', 'Rozgrzewka'), el('div', 'dose', '3 minuty'));
+    const c = el('section', 'card'), ul = el('ul', 'plain');
+    D.warmup.forEach(w => { const li = el('li'); li.append(el('span', '', w[0]), el('span', '', w[1])); ul.append(li); });
+    c.append(ul, el('p', 'muted', 'Zaczynasz na zimno, więc nie pomijaj rozgrzewki.'));
+    const dock = el('div', 'dock');
+    dock.append(btn('primary', 'Rozgrzewka zrobiona', () => { audioOn(); tap(); session.i = 1; session.s = 0; session.val = null; save(); render(); scrollTo(0, 0); }));
+    app.append(c, el('div', 'spacer'), dock);
+  }
+  function films(x) {
+    const wrap = el('div', 'films'), row = el('div', 'row');
+    x.videos.forEach(f => {
+      const on = openFilm === f[1];
+      row.append(btn('film', on ? 'Zamknij film' : f[0], () => { openFilm = on ? null : f[1]; render(); }));
+    });
+    wrap.append(row);
+    if (openFilm && x.videos.some(f => f[1] === openFilm)) {
+      const v = el('div', 'video'), fr = document.createElement('iframe');
+      fr.src = 'https://www.youtube-nocookie.com/embed/' + openFilm + '?playsinline=1&rel=0&autoplay=1&mute=1';
+      fr.title = 'Film instruktażowy'; fr.allow = 'autoplay; encrypted-media; picture-in-picture'; fr.allowFullscreen = true;
+      v.append(fr); wrap.append(v);
+      const a = el('a', 'muted', 'Film nie działa? Otwórz go w YouTube.'); a.href = 'https://www.youtube.com/watch?v=' + openFilm; a.target = '_blank'; a.rel = 'noopener';
+      wrap.append(a);
+    }
+    return wrap;
+  }
+  function renderEx() {
+    const id = curId(), x = curEx(), lv = lvOf(id);
+    if (session.val == null) session.val = defVal();
+    if (x.grp) app.append(el('span', 'eyebrow', x.grp));
+    app.append(el('div', 'exname', x.n), el('div', 'dose', dose(x)));
+    const fg = x.fig ? figure(x.fig, x.n) : null; if (fg) app.append(fg);
+    if (EX[id].levels.length > 1) {
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
+      EX[id].levels.forEach((l, k) => {
+        const b = btn('', l.tag, () => {
+          if (k === lv) return;
+          levels[id] = k; lsSet(LKEY, levels);
+          delete session.reps[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
+        });
+        b.setAttribute('aria-pressed', k === lv); seg.append(b);
+      });
+      app.append(seg);
+    }
+    const sets = el('div', 'sets');
+    for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
+    app.append(sets, el('p', 'muted', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
+    if (x.opt) app.append(el('p', 'note opt', x.opt));
+    app.append(el('p', 'muted', x.note));
+    const past = pastFor(id, lv, 3);
+    if (!past.length) app.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
+    else {
+      const pl = el('ul', 'plain past');
+      past.forEach(p => { const li = el('li'); li.append(el('span', '', fmtDay(p.ts)), el('span', '', p.v.join(', ') + (x.u === 's' ? ' s' : ''))); pl.append(li); });
+      app.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
+    }
+    app.append(films(x), el('div', 'spacer'));
+    const dock = el('div', 'dock');
+    const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
+    val.append(num, cap);
+    const step = x.u === 's' ? 5 : 1;
+    const setV = v => { session.val = Math.max(0, v); num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); };
+    const minus = btn('', '−', () => setV(session.val - step)), plus = btn('', '+', () => setV(session.val + step));
+    minus.setAttribute('aria-label', 'Mniej'); plus.setAttribute('aria-label', 'Więcej');
+    st.append(minus, val, plus); dock.append(st);
+    if (x.u === 's') {
+      const sw = btn('ghost acc', 'Włącz stoper', () => {
+        audioOn();
+        if (session.sw) { session.val = Math.round((Date.now() - session.sw) / 1000); session.sw = 0; }
+        else session.sw = Date.now();
+        save(); render();
+      });
+      dock.append(sw);
+      if (session.sw) {
+        let hit = Math.floor((Date.now() - session.sw) / 1000) >= x.hi;
+        const up = () => { const e = Math.floor((Date.now() - session.sw) / 1000); num.textContent = e; if (!hit && e >= x.hi) { hit = true; beep(2); } };
+        sw.textContent = 'Zatrzymaj stoper'; cap.textContent = 'sekund, stoper działa'; up(); tick = setInterval(up, 250);
+      }
+    }
+    dock.append(btn('primary', 'Seria zrobiona', doneSet));
+    const nav = el('div', 'row');
+    nav.append(btn('ghost', '‹ Poprzednia seria', back), btn('ghost', 'Pomiń ćwiczenie ›', skip));
+    dock.append(nav); app.append(dock);
+  }
+  function doneSet() {
+    audioOn(); tap();
+    const x = curEx(), id = curId();
+    if (session.sw) { session.val = Math.round((Date.now() - session.sw) / 1000); session.sw = 0; }
+    (session.reps[id] = session.reps[id] || [])[session.s] = session.val;
+    session.lv[id] = lvOf(id);
+    session.s++; session.val = null;
+    const n = W[session.t].ex.length;
+    if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
+    session.rest = session.i > n ? 0 : Date.now() + (x.rest || restLen) * 1000;
+    save(); render(); scrollTo(0, 0);
+  }
+  function skip() { session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
+  function back() {
+    session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
+    if (session.s > 0) session.s--;
+    else if (session.i > 0) {
+      session.i--; session.s = 0;
+      if (session.i > 0) { const r = session.reps[curId()]; session.s = r ? Math.min(r.length, curEx().sets - 1) : 0; }
+    }
+    save(); render(); scrollTo(0, 0);
+  }
+  function renderRest() {
+    const x = curEx();
+    const box = el('section', 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'muted', 'Przerwa');
+    const bar = el('div', 'track'), fill = el('div', 'fill'); bar.append(fill);
+    box.append(lbl, clock, bar, el('p', '', 'Następnie: ' + x.n + ', seria ' + (session.s + 1) + ' z ' + x.sets));
+    let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
+    const row = el('div', 'row');
+    row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
+    row.append(btn('ghost', 'Przerwa ' + (restLen === 60 ? 90 : 60) + ' s', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restLen * 1000; save(); render(); }));
+    box.append(row);
+    const shown = Date.now(), rd = el('div', 'dock');
+    rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
+    app.append(box, el('div', 'spacer'), rd);
+    if (rung) { box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
+    function up() {
+      const ms = Math.max(0, session.rest - Date.now()), left = Math.ceil(ms / 1000);
+      clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      fill.style.width = Math.min(100, 100 - ms / total * 100) + '%';
+      if (left === 0 && !rung) { rung = true; beep(3); box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
+    }
+    up(); tick = setInterval(up, 250);
+  }
+  function renderEnd() {
+    app.append(el('div', 'exname', W[session.t].name + ' zrobiony'));
+    const c = el('section', 'card'), ul = el('ul', 'plain');
+    W[session.t].ex.forEach(id => {
+      const v = nums(session.reps[id]), x = ex(id);
+      const li = el('li'); li.append(el('span', '', x.n), el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
+    });
+    c.append(ul);
+    const dock = el('div', 'dock');
+    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost', 'Wstecz do ostatniego ćwiczenia', back));
+    app.append(c, el('div', 'spacer'), dock);
+  }
+  function finish() {
+    const reps = {}, lv = {};
+    for (const id in session.reps) { const v = nums(session.reps[id]); if (v.length) { reps[id] = v; lv[id] = Number.isInteger(session.lv[id]) ? session.lv[id] : lvOf(id); } }
+    hist = [{ t: session.t, ts: Date.now(), reps: reps, lv: lv }, ...hist].slice(0, 400); lsSet(HKEY, hist);
+    flash = 'Zapisano ' + W[session.t].name.toLowerCase() + '. Dobra robota.';
+    session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
+  }
+
+  /* start */
+  const s0 = lsGet(SKEY);
+  if (s0 && W[s0.t] && typeof s0.i === 'number' && s0.reps && Date.now() - s0.ts < 6 * 3600 * 1000) { s0.lv = s0.lv || {}; session = s0; }
+  try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
