@@ -27,7 +27,7 @@
     return {
       n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit,
       side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], fig: l.fig != null ? l.fig : x.fig
+      videos: l.videos || x.videos || [], band: l.band || x.band || '', fig: l.fig != null ? l.fig : x.fig
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
@@ -379,6 +379,7 @@
     app.append(sets, el('p', 'muted', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     if (x.opt) app.append(el('p', 'note opt', x.opt));
     app.append(el('p', 'muted', x.note));
+    if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(bp); }
     const past = pastFor(id, lv, 3);
     if (!past.length) app.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
     else {

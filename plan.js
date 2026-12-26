@@ -11,6 +11,7 @@
       opt    - optional hint shown in orange
       fig    - key in `figures`
       videos - [[label, YouTube id], ...]
+      band   - optional suggestion which resistance band to use (a level can override it)
       std    - index of the default level
       levels - difficulty steps, easiest first:
                tag (Łatwiej / Standard / Trudniej), sets, lo, hi, note,
@@ -44,7 +45,8 @@
         levels: [
           { tag: "Łatwiej", what: "Pompki na kolanach", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
-          { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." }
+          { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
+          { tag: "Z gumą", what: "Pompki z gumą na plecach", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
       pike: {
@@ -56,15 +58,15 @@
         ]
       },
       wioslo: {
-        name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, videos: [["Film (11 s)", "Jy-WCFAofBY"]],
+        name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, band: "pomarańczowa pętla albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
-          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, note: "Miększa taśma albo chwyć ją bliżej końców." },
+          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki, plecy proste." },
           { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
       wioslo2: {
-        name: "Wiosłowanie taśmą w opadzie", unit: "p", fig: "wioslo2", std: 1, videos: [["Film (34 s)", "YJiwzLHHKp8"]],
+        name: "Wiosłowanie taśmą w opadzie", unit: "p", fig: "wioslo2", std: 1, band: "pomarańczowa pętla albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
         levels: [
           { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 3, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
@@ -72,15 +74,15 @@
         ]
       },
       sciaganie: {
-        name: "Ściąganie taśmy znad głowy", unit: "p", fig: "sciaganie", std: 1, videos: [["Film (84 s)", "cLK49tGKtfs"]],
+        name: "Ściąganie taśmy znad głowy", unit: "p", fig: "sciaganie", std: 1, band: "niebieska taśma, potem czarna", videos: [["Film (84 s)", "cLK49tGKtfs"]],
         levels: [
-          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, note: "Miększa taśma albo szerszy chwyt." },
+          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
           { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
         ]
       },
       biceps: {
-        name: "Uginanie rąk z taśmą", unit: "p", fig: "biceps", std: 0, opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
+        name: "Uginanie rąk z taśmą", unit: "p", fig: "biceps", std: 0, band: "niebieska albo czarna taśma", opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
           { tag: "Trudniej", sets: 2, lo: 10, hi: 12, note: "Sztywniejsza taśma albo szerzej rozstawione stopy." }
@@ -94,7 +96,7 @@
         ]
       },
       guma: {
-        name: "Rozciąganie taśmy przed klatką", unit: "p", fig: "guma", std: 0, videos: [["Film (12 s)", "MpyEGXCLS8M"]],
+        name: "Rozciąganie taśmy przed klatką", unit: "p", fig: "guma", std: 0, band: "zielona taśma, potem niebieska", videos: [["Film (12 s)", "MpyEGXCLS8M"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 15, hi: 15, note: "Chwyć taśmę na szerokość barków, ręce proste przed sobą. Rozchyl ją na boki, aż dotknie klatki, i ściągnij łopatki." },
           { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania." }
@@ -120,7 +122,8 @@
         levels: [
           { tag: "Łatwiej", what: "Półprzysiady", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 3, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
-          { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." }
+          { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
+          { tag: "Z gumą", what: "Przysiady z gumą", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
         ]
       },
       wykroki: {
