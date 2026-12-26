@@ -134,6 +134,32 @@
       side({ h: [20, 51], n: [28, 55], p: [56, 60], aN: [48, 59, 66, 61], lN: [74, 42, 86, 62, 93, 64] }),
       side({ h: [22, 49], n: [30, 54], p: [56, 60], aN: [58, 58, 80, 60], lN: [74, 42, 86, 62, 93, 64], cap: "dłoń do pięty" })
     ],
+    pompki_kolana: [
+      side({ h: [97, 32], n: [86, 36], p: [56, 52], aN: [88, 50, 90, 64], lN: [36, 63, 18, 56, 14, 52], cap: "kolana na podłodze" }),
+      side({ h: [97, 54], n: [86, 56], p: [56, 60], aN: [75, 47, 90, 64], lN: [36, 63, 18, 56, 14, 52], cap: "kolana na podłodze" })
+    ],
+    pompki_guma: [
+      side({ h: [97, 32], n: [86, 36], p: [52, 47], aN: [88, 50, 90, 64], lN: [33, 54, 14, 60, 11, 65], band: [90, 64, 82, 33, 74, 37], cap: "guma przez plecy" }),
+      side({ h: [97, 54], n: [86, 56], p: [52, 58], aN: [75, 47, 90, 64], lN: [33, 60, 14, 61, 11, 65], band: [90, 64, 82, 53, 74, 54], cap: "guma przez plecy" })
+    ],
+    triceps_kolana: [
+      side({ h: [95, 43], n: [84, 46], p: [56, 56], aN: [86, 63, 100, 64], lN: [36, 63, 18, 56, 14, 52], cap: "kolana na podłodze" }),
+      side({ h: [97, 32], n: [86, 36], p: [56, 52], aN: [93, 50, 100, 64], lN: [36, 63, 18, 56, 14, 52], cap: "kolana na podłodze" })
+    ],
+    plank_kolana: [side({ h: [95, 43], n: [84, 46], p: [56, 56], aN: [86, 63, 100, 64], lN: [36, 63, 18, 56, 14, 52], cap: "kolana na podłodze" })],
+    plank_noga: [
+      side({ h: [95, 43], n: [84, 46], p: [52, 54], aN: [86, 63, 100, 64], lN: [33, 58, 14, 61, 11, 65], lF: [33, 58, 14, 61, 11, 65] }),
+      side({ h: [95, 43], n: [84, 46], p: [52, 54], aN: [86, 63, 100, 64], lN: [33, 58, 14, 61, 11, 65], lF: [33, 53, 14, 50, 10, 53], cap: "jedna stopa w górę" })
+    ],
+    polprzysiad: [
+      side(STAND),
+      side({ h: [62, 10], n: [59, 17], p: [53, 38], aN: [68, 24, 78, 26], lN: [64, 48, 60, 63, 67, 65], cap: "do połowy" })
+    ],
+    przysiady_guma: [
+      side({ h: [61, 6], n: [60, 13], p: [60, 35], aN: [63, 23, 65, 14], lN: STANDLEG, band: [63, 65, 65, 14], cap: "guma pod stopami" }),
+      side({ h: [62, 15], n: [58, 22], p: [47, 44], aN: [63, 32, 64, 23], lN: [66, 47, 60, 63, 67, 65], band: [63, 65, 64, 23], cap: "guma pod stopami" })
+    ],
+    boczna_kolana: [side({ cap: "bokiem, kolana na podłodze", h: [96, 25], n: [86, 30], p: [52, 48], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [36, 63, 20, 58, 16, 55] })],
     boczna: [side({ cap: "bokiem, na przedramieniu", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65] })]
   };
 
@@ -156,10 +182,10 @@
       pompki: {
         name: "Pompki", unit: "p", fig: "pompki", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
         levels: [
-          { tag: "Łatwiej", what: "Pompki na kolanach", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
+          { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
           { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
-          { tag: "Z gumą", what: "Pompki z gumą na plecach", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
+          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
       pike: {
@@ -218,25 +244,25 @@
       triceps: {
         name: "Pompki tricepsowe", unit: "p", fig: "triceps", std: 1, opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (9 s)", "gbBSxDdf2Fc"]],
         levels: [
-          { tag: "Łatwiej", what: "Pompki tricepsowe na kolanach", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk, kolana na podłodze." },
+          { tag: "Łatwiej", what: "Pompki tricepsowe na kolanach", fig: "triceps_kolana", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk, kolana na podłodze." },
           { tag: "Standard", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk." }
         ]
       },
       plank: {
         name: "Plank", unit: "s", group: "Brzuch", fig: "plank", std: 1, videos: [["Film (54 s)", "6xWUlLvltvQ"]],
         levels: [
-          { tag: "Łatwiej", what: "Plank na kolanach", sets: 2, lo: 30, hi: 40, note: "Na przedramionach, kolana na podłodze." },
+          { tag: "Łatwiej", what: "Plank na kolanach", fig: "plank_kolana", sets: 2, lo: 30, hi: 40, note: "Na przedramionach, kolana na podłodze." },
           { tag: "Standard", sets: 2, lo: 40, hi: 60, note: "Na przedramionach, ciało w jednej linii." },
-          { tag: "Trudniej", what: "Plank z unoszeniem nogi", sets: 2, lo: 40, hi: 60, note: "Co kilka sekund unieś jedną stopę nad podłogę, biodra nieruchomo." }
+          { tag: "Trudniej", what: "Plank z unoszeniem nogi", fig: "plank_noga", sets: 2, lo: 40, hi: 60, note: "Co kilka sekund unieś jedną stopę nad podłogę, biodra nieruchomo." }
         ]
       },
       przysiady: {
         name: "Przysiady", unit: "p", fig: "przysiady", std: 1, videos: [["Film (13 s)", "ZLJBfYF_oO0"]],
         levels: [
-          { tag: "Łatwiej", what: "Półprzysiady", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
+          { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 3, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
+          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
         ]
       },
       wykroki: {
@@ -271,7 +297,7 @@
       boczna: {
         name: "Deska boczna", unit: "s", side: "na stronę", fig: "boczna", std: 1, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
         levels: [
-          { tag: "Łatwiej", what: "Deska boczna na kolanach", sets: 2, lo: 20, hi: 30, note: "Kolana zgięte na podłodze, biodra wysoko." },
+          { tag: "Łatwiej", what: "Deska boczna na kolanach", fig: "boczna_kolana", sets: 2, lo: 20, hi: 30, note: "Kolana zgięte na podłodze, biodra wysoko." },
           { tag: "Standard", sets: 2, lo: 20, hi: 30, note: "Łokieć pod barkiem, biodra wysoko." },
           { tag: "Trudniej", sets: 2, lo: 30, hi: 45, note: "Górna noga uniesiona albo dłuższy czas." }
         ]
