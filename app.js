@@ -8,12 +8,15 @@
   const ORDER = D.workouts.map(w => w.id);
 
   /* storage: everything stays in this browser */
-  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1', BKEY = 'kalistenika-kopia-v1';
+  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1', BKEY = 'kalistenika-kopia-v1', NKEY = 'kalistenika-uwagi-v1';
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
   let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
   let levels = lsGet(LKEY) || {};
+  const okNote = n => n && typeof n.ts === 'number' && typeof n.text === 'string' && EX[n.id];
+  let notes = (lsGet(NKEY) || []).filter(okNote).sort((x, y) => y.ts - x.ts);
+  let draft = { id: null, text: '', open: false };
   let restLen = lsGet(RKEY) === 90 ? 90 : 60;
   let session = null, openFilm = null, view = 'home', flash = '';
 
@@ -264,6 +267,22 @@
       });
       c.append(del); app.append(c);
     });
+    const nc = el('section', 'card'); nc.append(el('h2', '', 'Moje uwagi'));
+    if (!notes.length) nc.append(el('p', 'muted', 'Uwagę dodasz w trakcie treningu, pod filmem do ćwiczenia. Tutaj zbiorą się wszystkie.'));
+    else {
+      nc.append(btn('ghost acc', 'Skopiuj wszystkie uwagi', copyNotes));
+      notes.slice(0, 80).forEach(n => {
+        const x = ex(n.id, n.lv), d = el('div', 'nrow'), p = el('p', 'mynote');
+        p.append(el('small', '', fmtDay(n.ts) + ' · ' + x.n + (x.tag !== 'Standard' ? ' (' + x.tag.toLowerCase() + ')' : '')), el('br'), n.text);
+        let armed = false;
+        const del = btn('ghost small', 'Usuń', () => {
+          if (!armed) { armed = true; del.textContent = 'Na pewno?'; return; }
+          notes = notes.filter(m => m !== n); lsSet(NKEY, notes); render();
+        });
+        d.append(p, del); nc.append(d);
+      });
+    }
+    app.append(nc);
     const bk = el('section', 'card');
     bk.append(el('h2', '', 'Kopia zapasowa'), el('p', 'muted', 'Wyniki są zapisane tylko w tej przeglądarce. Plik z kopią pozwala je odtworzyć po zmianie telefonu albo wyczyszczeniu danych.'));
     const row = el('div', 'row');
@@ -275,7 +294,7 @@
   }
   function exportData() {
     try {
-      const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, hist: hist, levels: levels }, null, 1)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, hist: hist, levels: levels, notes: notes }, null, 1)], { type: 'application/json' });
       const a = el('a'); a.href = URL.createObjectURL(blob);
       const d = new Date(); a.download = 'kalistenika-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -292,11 +311,44 @@
         const before = hist.length;
         hist = [...m.values()].sort((x, y) => y.ts - x.ts).slice(0, 400); lsSet(HKEY, hist);
         if (d && d.levels && typeof d.levels === 'object') { levels = Object.assign({}, d.levels, levels); lsSet(LKEY, levels); }
+        if (d && Array.isArray(d.notes)) { const nm = new Map(); notes.concat(d.notes.filter(okNote)).forEach(n => nm.set(n.ts, n)); notes = [...nm.values()].sort((x, y) => y.ts - x.ts).slice(0, 500); lsSet(NKEY, notes); }
         flash = 'Wczytano kopię. Nowych wpisów: ' + (hist.length - before) + '.';
       } catch (e) { flash = 'Ten plik nie jest kopią z tej aplikacji.'; }
       render();
     };
     rd.readAsText(f);
+  }
+
+  /* own notes per exercise */
+  function noteBox(id, lv) {
+    const box = el('section', 'card notes');
+    box.append(el('h2', '', 'Moje uwagi'));
+    notes.filter(n => n.id === id).slice(0, 2).forEach(n => { const p = el('p', 'mynote'); p.append(el('small', '', fmtDay(n.ts) + ' · '), n.text); box.append(p); });
+    if (draft.id !== id) draft = { id: id, text: '', open: false };
+    if (!draft.open) { box.append(btn('ghost small', 'Dodaj uwagę', () => { draft.open = true; render(); })); return box; }
+    const ta = el('textarea'); ta.rows = 3; ta.maxLength = 500; ta.value = draft.text;
+    ta.placeholder = 'Np. za lekka guma, ciągnie w krzyżu, nie wiem, jak ustawić ręce';
+    ta.setAttribute('aria-label', 'Uwaga do ćwiczenia');
+    ta.addEventListener('input', () => { draft.text = ta.value; });
+    ta.addEventListener('focus', () => app.classList.add('typing'));
+    ta.addEventListener('blur', () => setTimeout(() => app.classList.remove('typing'), 150));
+    const row = el('div', 'row');
+    row.append(btn('ghost acc', 'Zapisz uwagę', () => {
+      const t = draft.text.trim(); if (!t) return;
+      notes = [{ ts: Date.now(), id: id, lv: lv, text: t }, ...notes].slice(0, 500); lsSet(NKEY, notes);
+      draft = { id: id, text: '', open: false }; tap(); render();
+    }), btn('ghost', 'Anuluj', () => { draft = { id: id, text: '', open: false }; render(); }));
+    box.append(ta, row);
+    setTimeout(() => { try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: 'center' }); } catch (e) {} }, 50);
+    return box;
+  }
+  function notesText() {
+    return notes.map(n => { const x = ex(n.id, n.lv); return fmtDay(n.ts) + ' | ' + x.n + ' (' + x.tag.toLowerCase() + ') | ' + n.text; }).join('\n');
+  }
+  function copyNotes() {
+    const t = 'Uwagi do ćwiczeń (kalistenika)\n' + notesText();
+    const done = ok => { flash = ok ? 'Uwagi skopiowane. Wklej je w rozmowie.' : 'Nie udało się skopiować. Zaznacz tekst ręcznie.'; render(); };
+    try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   }
 
   /* workout */
@@ -387,7 +439,7 @@
       past.forEach(p => { const li = el('li'); li.append(el('span', '', fmtDay(p.ts)), el('span', '', p.v.join(', ') + (x.u === 's' ? ' s' : ''))); pl.append(li); });
       app.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
     }
-    app.append(films(x), el('div', 'spacer'));
+    app.append(films(x), noteBox(id, lv), el('div', 'spacer'));
     const dock = el('div', 'dock');
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
     val.append(num, cap);
