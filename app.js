@@ -543,5 +543,15 @@
   if (s0 && W[s0.t] && typeof s0.i === 'number' && s0.reps && Date.now() - s0.ts < 6 * 3600 * 1000) { s0.lv = s0.lv || {}; session = s0; }
   try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* updates: check when the app comes back to the front, reload only on the home screen */
+  if ('serviceWorker' in navigator) {
+    const had = !!navigator.serviceWorker.controller;
+    let pendingReload = false;
+    const maybeReload = () => { if (pendingReload && view === 'home' && !(draft.open && draft.text)) { pendingReload = false; location.reload(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { pendingReload = true; maybeReload(); } });
+    addEventListener('popstate', () => setTimeout(maybeReload, 50));
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
 })();
