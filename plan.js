@@ -53,7 +53,7 @@
         name: "Pompki pike", unit: "p", fig: "pike", std: 1, videos: [["Film (17 s)", "XckEEwa1BPI"]],
         levels: [
           { tag: "Łatwiej", what: "Klepnięcia w ramię", sets: 3, lo: 10, hi: 20, side: "na stronę", fig: "klep", videos: [["Film (18 s)", "sNmFn1qmT28"]], note: "Podpór na prostych rękach, biodra nieruchomo." },
-          { tag: "Standard", sets: 3, lo: 6, hi: 10, note: "Biodra wysoko, głowa między rękami." },
+          { tag: "Standard", sets: 3, lo: 6, hi: 10, note: "Biodra wysoko nad barkami, głowa między rękami. Kolana możesz ugiąć i unieść pięty. Wysokie biodra są ważniejsze niż proste nogi." },
           { tag: "Trudniej", what: "Pompki pike wolne", sets: 3, lo: 6, hi: 10, note: "Stopy bliżej rąk, 3 sekundy w dół." }
         ]
       },
@@ -61,7 +61,7 @@
         name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, band: "pomarańczowa pętla albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
           { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
-          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki, plecy proste." },
+          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
           { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
