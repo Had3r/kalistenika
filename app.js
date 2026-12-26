@@ -8,7 +8,7 @@
   const ORDER = D.workouts.map(w => w.id);
 
   /* storage: everything stays in this browser */
-  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1', BKEY = 'kalistenika-kopia-v1', NKEY = 'kalistenika-uwagi-v1';
+  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1', BKEY = 'kalistenika-kopia-v1', NKEY = 'kalistenika-uwagi-v1', FKEY = 'kalistenika-ruch-v1';
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
@@ -113,7 +113,7 @@
   function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function btn(c, x, fn) { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', fn); return b; }
   let tick = null, lastKey = '';
-  function clearTick() { if (tick) { clearInterval(tick); tick = null; } }
+  function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function save() { lsSet(SKEY, session); }
   function screenKey() {
     if (view === 'hist') return 'hist';
@@ -136,20 +136,63 @@
 
   const NS = 'http://www.w3.org/2000/svg';
   function sv(t, a) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }
+  let raf = 0, figOn = lsGet(FKEY);
+  if (figOn == null) figOn = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* The figure: every limb is drawn twice (a darker copy below, a lighter one on top), the far
+     arm and leg are darker, and a mat and a shadow sit under it. That is the whole 3D effect. */
+  function buildFig(P, label) {
+    const A = P[0], B = P[1];
+    const moves = !!(B && A.l.length === B.l.length && A.l.every((l, i) => l.p.length === B.l[i].p.length));
+    const svg = sv('svg', { viewBox: '0 -8 120 81', role: 'img', 'aria-label': 'Ludzik pokazuje ćwiczenie: ' + label });
+    const defs = sv('defs', {}), rg = sv('radialGradient', { id: 'figHead', cx: '36%', cy: '30%', r: '78%' });
+    rg.append(sv('stop', { class: 'hs0', offset: '0' }), sv('stop', { class: 'hs1', offset: '1' })); defs.append(rg);
+    const shadow = sv('ellipse', { class: 'shadow', cx: 60, cy: 67.5, rx: 30, ry: 2.8 });
+    svg.append(defs, sv('polygon', { class: 'mat', points: '13,60 107,60 119,72 1,72' }), shadow);
+    const parts = A.l.map(l => {
+      const u = sv('polyline', { class: 'u k-' + l.k }), t = sv('polyline', { class: 't k-' + l.k });
+      svg.append(u, t); return [u, t];
+    });
+    const hu = sv('circle', { class: 'hu', r: 6.5 }), head = sv('circle', { class: 'head', r: 6.2, fill: 'url(#figHead)' });
+    svg.append(hu, head);
+    const mix = (x, y, k) => x + (y - x) * k;
+    const draw = k => {
+      let lo = 1e9, hi = -1e9;
+      A.l.forEach((l, i) => {
+        const q = moves ? B.l[i].p : l.p, pts = l.p.map((v, j) => mix(v, q[j], k));
+        if (l.k !== 'band') for (let j = 0; j < pts.length; j += 2) { lo = Math.min(lo, pts[j]); hi = Math.max(hi, pts[j]); }
+        const s = pts.map(v => v.toFixed(1)).join(' ');
+        parts[i][0].setAttribute('points', s); parts[i][1].setAttribute('points', s);
+      });
+      const hb = moves ? B.h : A.h, hx = mix(A.h[0], hb[0], k).toFixed(1), hy = mix(A.h[1], hb[1], k).toFixed(1);
+      hu.setAttribute('cx', hx); hu.setAttribute('cy', hy); head.setAttribute('cx', hx); head.setAttribute('cy', hy);
+      shadow.setAttribute('cx', ((lo + hi) / 2).toFixed(1)); shadow.setAttribute('rx', Math.max(8, (hi - lo) / 2 * 0.95).toFixed(1));
+    };
+    draw(0);
+    return { svg: svg, draw: draw, moves: moves };
+  }
+  D.buildFig = buildFig;
   function figure(key, label) {
     const P = D.figures[key]; if (!P) return null;
-    const w = P.length * 120 + (P.length - 1) * 20, box = el('div', 'fig');
-    const svg = sv('svg', { viewBox: '0 0 ' + w + ' 78', role: 'img', 'aria-label': 'Schemat ćwiczenia: ' + label });
-    P.forEach((p, i) => {
-      const g = sv('g', { transform: 'translate(' + i * 140 + ',0)', fill: 'none', stroke: 'currentColor', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-      g.append(sv('line', { class: 'floor', x1: 4, y1: 65, x2: 116, y2: 65, 'stroke-width': 2 }));
-      p.l.forEach(pts => g.append(sv('polyline', { points: pts.join(' ') })));
-      g.append(sv('circle', { cx: p.h[0], cy: p.h[1], r: 6, fill: 'currentColor', stroke: 'none' }));
-      if (p.cap) { const t = sv('text', { class: 'cap', x: 60, y: 76, 'text-anchor': 'middle', stroke: 'none' }); t.textContent = p.cap; g.append(t); }
-      svg.append(g);
-      if (i > 0) svg.append(sv('path', { class: 'arrow', d: 'M' + (i * 140 - 16) + ' 36h12m-4-4l4 4l-4 4', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-    });
-    box.append(svg); return box;
+    const A = P[0], B = P[1], box = el('div', 'fig'), f = buildFig(P, label);
+    const cap = el('div', 'figcap', A.cap || '');
+    box.append(f.svg, cap);
+    if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
+    const T = 3000; let t0 = 0;
+    const show = k => { f.draw(k); cap.textContent = (k < 0.5 ? A.cap : B.cap) || (k < 0.5 ? B.cap : A.cap) || ''; };
+    const frame = now => {
+      const u = ((now - t0) % T) / T;
+      const k = u < 0.38 ? u / 0.38 : u < 0.5 ? 1 : u < 0.88 ? 1 - (u - 0.5) / 0.38 : 0;
+      show((1 - Math.cos(Math.PI * k)) / 2); raf = requestAnimationFrame(frame);
+    };
+    const tg = btn('figbtn', '', () => { figOn = !figOn; lsSet(FKEY, figOn); set(); });
+    const set = () => {
+      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch';
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (figOn) { t0 = performance.now(); raf = requestAnimationFrame(frame); } else show(1);
+    };
+    f.svg.addEventListener('click', () => tg.click());
+    box.append(tg); set();
+    return box;
   }
 
   function spark(v) {
@@ -396,7 +439,7 @@
     wrap.append(row);
     if (openFilm && x.videos.some(f => f[1] === openFilm)) {
       const v = el('div', 'video'), fr = document.createElement('iframe');
-      fr.src = 'https://www.youtube-nocookie.com/embed/' + openFilm + '?playsinline=1&rel=0&autoplay=1&mute=1';
+      fr.src = 'https://www.youtube-nocookie.com/embed/' + openFilm + '?playsinline=1&rel=0&autoplay=1&mute=1&loop=1&playlist=' + openFilm;
       fr.title = 'Film instruktażowy'; fr.allow = 'autoplay; encrypted-media; picture-in-picture'; fr.allowFullscreen = true;
       v.append(fr); wrap.append(v);
       const a = el('a', 'muted', 'Film nie działa? Otwórz go w YouTube.'); a.href = 'https://www.youtube.com/watch?v=' + openFilm; a.target = '_blank'; a.rel = 'noopener';

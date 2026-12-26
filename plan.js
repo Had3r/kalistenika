@@ -16,13 +16,126 @@
       levels - difficulty steps, easiest first:
                tag (Łatwiej / Standard / Trudniej), sets, lo, hi, note,
                optional what (name of the variant), fig, videos
-  figures    - stick-figure poses in a 120 x 70 box, floor at y = 65:
-               h = head centre, l = polylines (limbs and torso), cap = caption
+  figures    - poses of the animated figure, described next to the FIG table below
 */
 (function () {
-  var UP = { h: [101, 31], l: [[15, 60, 55, 46, 92, 38], [92, 38, 95, 62]] };
-  var FORE = { h: [98, 40], l: [[15, 60, 55, 50, 88, 46], [88, 46, 88, 62, 102, 62]] };
-  var STAND = { h: [60, 10], l: [[60, 16, 60, 38, 60, 62], [60, 20, 60, 40]] };
+  /*
+    Figures: every exercise has one or two poses and the app moves the figure between them.
+    Both poses of one exercise must list the same lines in the same order.
+    side()  - view from the side. h head, n neck/shoulder, p pelvis,
+              aN / aF near and far arm [elbow x, y, hand x, y] (far defaults to near),
+              lN / lF near and far leg [knee x, y, ankle x, y, toe x, y], band optional [x, y, x, y, ...].
+    front() - view from the front or from above. sh shoulders [left x, y, right x, y],
+              aL / aR arms [elbow x, y, hand x, y], lg legs [left knee, left ankle, right knee, right ankle].
+    The box is 120 wide, the floor is at y = 66, y may go down to -6 at the top.
+  */
+  function side(o) {
+    var aF = o.aF || o.aN, lF = o.lF || o.lN;
+    // the far arm and leg sit a little up and to the right, which reads as depth
+    var back = function (pts) { return pts.map(function (v, i) { return i % 2 ? v - 2.6 : v + 3; }); };
+    var l = [
+      { k: "far", p: back(o.p.concat(lF)) }, { k: "far", p: back(o.n.concat(aF)) },
+      { k: "body", p: o.n.concat(o.p) },
+      { k: "near", p: o.p.concat(o.lN) }, { k: "near", p: o.n.concat(o.aN) }
+    ];
+    if (o.band) l.push({ k: "band", p: o.band });
+    return { h: o.h, cap: o.cap || "", l: l };
+  }
+  function front(o) {
+    var sh = o.sh, mid = [(sh[0] + sh[2]) / 2, (sh[1] + sh[3]) / 2], lg = o.lg;
+    var l = [
+      { k: "body", p: mid.concat(o.p) }, { k: "body", p: sh },
+      { k: "near", p: o.p.concat(lg.slice(0, 4)) }, { k: "near", p: o.p.concat(lg.slice(4)) },
+      { k: "near", p: sh.slice(0, 2).concat(o.aL) }, { k: "near", p: sh.slice(2).concat(o.aR) }
+    ];
+    if (o.band) l.push({ k: "band", p: o.band });
+    return { h: o.h, cap: o.cap || "", l: l };
+  }
+  var LEGS = [55, 51, 54, 63, 65, 51, 66, 63];
+  var STANDLEG = [60, 49, 60, 63, 67, 65];
+  var PU_TOP = { h: [97, 32], n: [86, 36], p: [52, 47], aN: [88, 50, 90, 64], lN: [33, 54, 14, 60, 11, 65] };
+  var PU_LOW = { h: [97, 54], n: [86, 56], p: [52, 58], aN: [75, 47, 90, 64], lN: [33, 60, 14, 61, 11, 65] };
+  var FOREARM = { h: [95, 43], n: [84, 46], p: [52, 54], aN: [86, 63, 100, 64], lN: [33, 58, 14, 61, 11, 65] };
+  var STAND = { h: [61, 6], n: [60, 13], p: [60, 35], aN: [60, 25, 61, 36], lN: STANDLEG };
+
+  var FIG = {
+    pompki: [side(PU_TOP), side(PU_LOW)],
+    pike: [
+      side({ h: [86, 53], n: [80, 44], p: [58, 18], aN: [84, 54, 88, 64], lN: [47, 40, 36, 61, 33, 65] }),
+      side({ h: [94, 61], n: [86, 54], p: [60, 22], aN: [77, 59, 88, 64], lN: [48, 42, 36, 61, 33, 65] })
+    ],
+    klep: [
+      side({ h: [97, 32], n: [86, 36], p: [52, 47], aN: [88, 50, 90, 64], aF: [90, 50, 92, 64], lN: [33, 54, 14, 60, 11, 65] }),
+      side({ h: [97, 32], n: [86, 36], p: [52, 47], aN: [77, 47, 85, 38], aF: [90, 50, 92, 64], lN: [33, 54, 14, 60, 11, 65], cap: "dłoń do barku" })
+    ],
+    wioslo: [
+      side({ cap: "ręce proste", h: [31, 24], n: [32, 32], p: [36, 58], aN: [48, 38, 64, 44], lN: [62, 50, 86, 58, 88, 48], band: [64, 44, 87, 53] }),
+      side({ cap: "łokcie do tyłu", h: [31, 24], n: [32, 32], p: [36, 58], aN: [24, 46, 40, 44], lN: [62, 50, 86, 58, 88, 48], band: [40, 44, 87, 53] })
+    ],
+    wioslo2: [
+      side({ cap: "ręce w dół", h: [84, 23], n: [76, 26], p: [50, 36], aN: [77, 38, 78, 49], lN: [62, 49, 60, 63, 67, 65], band: [78, 49, 63, 65] }),
+      side({ cap: "łokcie do bioder", h: [84, 23], n: [76, 26], p: [50, 36], aN: [64, 23, 71, 36], lN: [62, 49, 60, 63, 67, 65], band: [71, 36, 63, 65] })
+    ],
+    sciaganie: [
+      front({ cap: "taśma nad głową", h: [60, 6], sh: [51, 15, 69, 15], p: [60, 38], lg: LEGS, aL: [45, 5, 42, -4], aR: [75, 5, 78, -4], band: [42, -4, 78, -4] }),
+      front({ cap: "łokcie w dół", h: [60, 6], sh: [51, 15, 69, 15], p: [60, 38], lg: LEGS, aL: [41, 27, 44, 16], aR: [79, 27, 76, 16], band: [44, 16, 76, 16] })
+    ],
+    biceps: [
+      side({ cap: "ręce w dół", h: [61, 6], n: [60, 13], p: [60, 35], aN: [60, 26, 63, 38], lN: STANDLEG, band: [63, 38, 63, 65] }),
+      side({ cap: "dłonie do barków", h: [61, 6], n: [60, 13], p: [60, 35], aN: [60, 26, 68, 16], lN: STANDLEG, band: [68, 16, 63, 65] })
+    ],
+    yw: [
+      side({ cap: "ręce w przód, w „Y”", h: [93, 49], n: [84, 53], p: [50, 60], aN: [98, 51, 111, 48], lN: [30, 60, 12, 59, 6, 61] }),
+      side({ cap: "łokcie do żeber, w „W”", h: [93, 46], n: [84, 51], p: [50, 60], aN: [78, 43, 92, 46], lN: [30, 60, 12, 59, 6, 61] })
+    ],
+    guma: [
+      front({ cap: "z przodu, ręce wąsko", h: [60, 6], sh: [51, 15, 69, 15], p: [60, 38], lg: LEGS, aL: [49, 25, 54, 21], aR: [71, 25, 66, 21], band: [54, 21, 66, 21] }),
+      front({ cap: "ręce na boki", h: [60, 6], sh: [51, 15, 69, 15], p: [60, 38], lg: LEGS, aL: [40, 17, 28, 18], aR: [80, 17, 92, 18], band: [28, 18, 92, 18] })
+    ],
+    triceps: [side(FOREARM), side({ h: [97, 32], n: [86, 36], p: [52, 47], aN: [93, 50, 100, 64], lN: [33, 54, 14, 60, 11, 65] })],
+    plank: [side(FOREARM)],
+    przysiady: [
+      side(STAND),
+      side({ h: [62, 15], n: [58, 22], p: [47, 44], aN: [70, 25, 82, 25], lN: [66, 47, 60, 63, 67, 65] })
+    ],
+    wykroki: [
+      side({ h: [61, 6], n: [60, 13], p: [60, 35], aN: [60, 25, 61, 36], lN: STANDLEG, lF: STANDLEG }),
+      side({ h: [50, 14], n: [49, 21], p: [48, 43], aN: [48, 32, 50, 42], lN: [63, 47, 60, 63, 67, 65], lF: [38, 58, 22, 60, 20, 65], cap: "noga w tył, kolano nisko" })
+    ],
+    bridge: [
+      side({ h: [16, 58], n: [24, 59], p: [56, 59], aN: [38, 61, 52, 62], lN: [74, 42, 84, 62, 91, 64], lF: [74, 48, 92, 40, 96, 36] }),
+      side({ h: [16, 58], n: [24, 59], p: [56, 44], aN: [38, 61, 52, 62], lN: [76, 38, 84, 62, 91, 64], lF: [74, 32, 92, 20, 96, 16], cap: "biodra w górę" })
+    ],
+    bridge2: [
+      side({ h: [16, 58], n: [24, 59], p: [56, 59], aN: [38, 61, 52, 62], lN: [74, 42, 84, 62, 91, 64], lF: [76, 43, 87, 62, 94, 64] }),
+      side({ h: [16, 58], n: [24, 59], p: [56, 44], aN: [38, 61, 52, 62], lN: [76, 38, 84, 62, 91, 64], lF: [78, 39, 87, 62, 94, 64], cap: "biodra w górę" })
+    ],
+    superman: [
+      side({ cap: "leżąc przodem", h: [93, 49], n: [84, 53], p: [50, 60], aN: [97, 56, 91, 47], lN: [30, 60, 12, 59, 6, 61] }),
+      side({ cap: "klatka w górę i skręt", h: [93, 41], n: [84, 46], p: [50, 60], aN: [98, 42, 91, 35], aF: [94, 50, 90, 41], lN: [30, 60, 12, 59, 6, 61] })
+    ],
+    birddog: [
+      side({ h: [92, 36], n: [82, 40], p: [48, 42], aN: [83, 52, 84, 64], aF: [83, 52, 84, 64], lN: [48, 63, 28, 63, 22, 65], lF: [48, 63, 28, 63, 22, 65] }),
+      side({ h: [92, 36], n: [82, 40], p: [48, 42], aN: [83, 52, 84, 64], aF: [96, 38, 108, 36], lN: [32, 43, 16, 44, 12, 48], lF: [48, 63, 28, 63, 22, 65], cap: "ręka i przeciwna noga" })
+    ],
+    brzuszki: [
+      side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [20, 50, 14, 55], lN: [66, 38, 92, 38, 94, 32] }),
+      side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [30, 38, 22, 40], lN: [66, 38, 92, 38, 94, 32], cap: "łopatki nad podłogę" })
+    ],
+    rowerek: [
+      side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [40, 40, 26, 40], lN: [60, 38, 80, 40, 83, 34], lF: [80, 50, 104, 42, 107, 36] }),
+      side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [36, 37, 26, 40], lN: [80, 50, 104, 42, 107, 36], lF: [60, 38, 80, 40, 83, 34] })
+    ],
+    kolana: [
+      side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [50, 38, 72, 34, 75, 28] }),
+      side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [78, 46, 100, 32, 104, 27], cap: "nogi skosem w górę" })
+    ],
+    kostki: [
+      side({ h: [20, 51], n: [28, 55], p: [56, 60], aN: [48, 59, 66, 61], lN: [74, 42, 86, 62, 93, 64] }),
+      side({ h: [22, 49], n: [30, 54], p: [56, 60], aN: [58, 58, 80, 60], lN: [74, 42, 86, 62, 93, 64], cap: "dłoń do pięty" })
+    ],
+    boczna: [side({ cap: "bokiem, na przedramieniu", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65] })]
+  };
 
   window.KALISTENIKA = {
     warmup: [
@@ -151,7 +264,7 @@
       superman: {
         name: "Skręty supermana", unit: "p", side: "na stronę", fig: "superman", std: 1, videos: [["Film (46 s)", "GX6npqNRay0"]],
         levels: [
-          { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "", videos: [["Film (41 s)", "YzPBmDDMWvo"]], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Wybierz to, gdy krzyż protestuje." },
+          { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "birddog", videos: [["Film (41 s)", "YzPBmDDMWvo"]], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Wybierz to, gdy krzyż protestuje." },
           { tag: "Standard", sets: 3, lo: 8, hi: 12, note: "Mały zakres, bez szarpania." }
         ]
       },
@@ -193,40 +306,6 @@
       }
     },
 
-    figures: {
-      pompki: [UP, { h: [102, 50], l: [[15, 60, 55, 55, 92, 54], [92, 54, 82, 44, 95, 62]] }],
-      pike: [{ h: [90, 47], l: [[30, 62, 55, 14, 82, 40], [82, 40, 90, 62]] }, { h: [97, 57], l: [[30, 62, 56, 18, 88, 50], [88, 50, 78, 58, 92, 62]] }],
-      klep: [UP, { h: [101, 31], l: [[15, 60, 55, 46, 92, 38], [92, 38, 95, 62], [92, 38, 82, 50, 90, 41]] }],
-      wioslo: [
-        { cap: "ręce proste", h: [34, 20], l: [[36, 27, 40, 58, 96, 58, 96, 46], [36, 32, 94, 50]] },
-        { cap: "łokcie do tyłu", h: [34, 20], l: [[36, 27, 40, 58, 96, 58, 96, 46], [36, 32, 26, 46, 48, 44], [48, 44, 94, 50]] }
-      ],
-      wioslo2: [
-        { cap: "ręce w dół", h: [94, 24], l: [[58, 64, 60, 50, 46, 38, 86, 28], [86, 28, 82, 50]] },
-        { cap: "łokcie do bioder", h: [94, 24], l: [[58, 64, 60, 50, 46, 38, 86, 28], [86, 28, 64, 22, 68, 40]] }
-      ],
-      sciaganie: [
-        { cap: "taśma nad głową", h: [60, 18], l: [[60, 24, 60, 62], [50, 28, 70, 28], [50, 28, 40, 6], [70, 28, 80, 6], [40, 6, 80, 6]] },
-        { cap: "łokcie w dół", h: [60, 18], l: [[60, 24, 60, 62], [50, 28, 36, 42, 40, 28], [70, 28, 84, 42, 80, 28], [40, 28, 80, 28]] }
-      ],
-      biceps: [
-        { cap: "ręce w dół", h: [60, 10], l: [[60, 16, 60, 38, 60, 62], [60, 22, 68, 42]] },
-        { cap: "dłonie do barków", h: [60, 10], l: [[60, 16, 60, 38, 60, 62], [60, 22, 66, 38, 76, 24]] }
-      ],
-      yw: [{ cap: "Y, widok z góry", h: [60, 22], l: [[60, 28, 60, 62], [60, 32, 40, 8], [60, 32, 80, 8]] }, { cap: "W, widok z góry", h: [60, 22], l: [[60, 28, 60, 62], [60, 32, 42, 40, 44, 20], [60, 32, 78, 40, 76, 20]] }],
-      guma: [{ cap: "z przodu, wąsko", h: [60, 12], l: [[60, 18, 60, 62], [52, 26, 68, 26], [52, 26, 50, 38], [68, 26, 70, 38], [50, 38, 70, 38]] }, { cap: "ręce na boki", h: [60, 12], l: [[60, 18, 60, 62], [52, 26, 68, 26], [52, 26, 26, 30], [68, 26, 94, 30]] }],
-      triceps: [FORE, UP],
-      plank: [FORE],
-      przysiady: [STAND, { h: [63, 24], l: [[60, 30, 48, 46, 66, 46, 62, 62], [60, 30, 84, 32]] }],
-      wykroki: [STAND, { h: [60, 16], l: [[60, 22, 60, 42, 76, 46, 76, 62], [60, 42, 46, 58, 30, 60], [60, 26, 62, 44]] }],
-      bridge: [{ h: [18, 56], l: [[26, 58, 58, 58, 76, 42, 86, 62], [58, 58, 96, 40]] }, { h: [18, 56], l: [[26, 58, 58, 42, 78, 36, 84, 62], [58, 42, 94, 20], [26, 58, 52, 60]] }],
-      bridge2: [{ h: [18, 56], l: [[26, 58, 58, 58, 76, 42, 86, 62]] }, { h: [18, 56], l: [[26, 58, 58, 42, 78, 36, 84, 62], [26, 58, 52, 60]] }],
-      superman: [{ cap: "leżąc przodem", h: [94, 46], l: [[12, 54, 50, 58, 84, 52], [84, 52, 112, 42]] }, { cap: "skręt tułowia w bok", h: [94, 40], l: [[12, 54, 50, 58, 84, 46], [84, 46, 110, 30]] }],
-      brzuszki: [{ h: [18, 56], l: [[26, 58, 58, 58], [58, 58, 70, 36, 96, 36]] }, { h: [26, 42], l: [[34, 48, 58, 58], [58, 58, 70, 36, 96, 36], [34, 48, 52, 38]] }],
-      rowerek: [{ h: [26, 42], l: [[34, 48, 58, 58], [58, 58, 62, 36, 84, 42], [58, 58, 106, 38], [34, 48, 50, 36]] }],
-      kolana: [{ h: [18, 56], l: [[26, 58, 58, 58], [58, 58, 50, 36, 74, 32]] }, { h: [18, 56], l: [[26, 58, 58, 58], [58, 58, 104, 30]] }],
-      kostki: [{ cap: "sięgasz do pięty", h: [24, 46], l: [[32, 52, 58, 58], [58, 58, 76, 40, 88, 62], [32, 52, 82, 60]] }],
-      boczna: [{ cap: "bokiem, na przedramieniu", h: [97, 30], l: [[15, 60, 55, 46, 88, 36], [88, 36, 88, 62, 102, 62], [88, 36, 88, 12]] }]
-    }
+    figures: FIG
   };
 })();

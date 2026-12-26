@@ -27,11 +27,25 @@
     color-scheme:dark;
   }
 }
-.fig{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:var(--ink)}
-.fig svg{display:block;width:100%;height:auto;max-height:120px}
-.fig .floor{stroke:var(--line)}
-.fig .arrow{stroke:var(--accent);fill:none}
-.fig .cap{fill:var(--muted);font:600 9px var(--body)}
+.fig{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.fig svg{display:block;width:100%;height:auto;max-height:200px;fill:none;stroke-linecap:round;stroke-linejoin:round;--f-hi:var(--ink);--f-lo:color-mix(in srgb,var(--ink) 52%,var(--surface));--f-far:color-mix(in srgb,var(--ink) 50%,var(--surface));--f-farlo:color-mix(in srgb,var(--ink) 28%,var(--surface))}
+.fig .mat{fill:color-mix(in srgb,var(--ink) 9%,var(--surface));stroke:none}
+.fig .shadow{fill:#000;opacity:.3;stroke:none}
+.fig .u{transform:translate(.9px,1.1px)}
+.fig .t.k-near{stroke:var(--f-hi);stroke-width:4.4}
+.fig .u.k-near{stroke:var(--f-lo);stroke-width:5.2}
+.fig .t.k-body{stroke:var(--f-hi);stroke-width:7.2}
+.fig .u.k-body{stroke:var(--f-lo);stroke-width:8}
+.fig .t.k-far{stroke:var(--f-far);stroke-width:4.2}
+.fig .u.k-far{stroke:var(--f-farlo);stroke-width:5}
+.fig .t.k-band{stroke:var(--accent);stroke-width:2.2}
+.fig .u.k-band{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface));stroke-width:2.6}
+.fig .hu{fill:var(--f-lo);stroke:none;transform:translate(.9px,1.1px)}
+.fig .head{stroke:none}
+.fig .hs0{stop-color:#fff}
+.fig .hs1{stop-color:color-mix(in srgb,var(--ink) 62%,var(--surface))}
+.figcap{font-size:13.5px;color:var(--muted);min-height:1.3em;text-align:center}
+.figbtn{min-height:36px;padding:4px 14px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
