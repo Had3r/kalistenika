@@ -121,10 +121,10 @@ const E={
   boczna:{n:'Deska boczna',sets:2,lo:20,hi:30,u:'s',side:'na stronę',note:'Łokieć pod barkiem, biodra wysoko.'},
   bridge2:{n:'Glute bridge obunóż',sets:3,lo:20,hi:25,u:'p',note:'Na górze zatrzymaj 1 s i napnij pośladki.'},
   klep:{n:'Klepnięcia w ramię',sets:2,lo:10,hi:20,u:'p',side:'na stronę',note:'Podpór na prostych rękach, biodra nieruchomo.'},
-  brzuszki:{n:'Brzuszki, kolana w powietrzu',sets:2,lo:30,hi:30,u:'p',grp:'Brzuch',rest:30,note:'Łydki równolegle do podłogi. Unosisz tylko łopatki, nie ciągnij głowy rękami.'},
-  rowerek:{n:'Brzuszki rowerek',sets:2,lo:25,hi:25,u:'p',grp:'Brzuch',rest:30,note:'Łokieć do przeciwnego kolana, powoli. Nogę prostuj wysoko, nie nisko nad podłogą.'},
-  kolana:{n:'Przyciąganie kolan do klatki',sets:2,lo:25,hi:25,u:'p',grp:'Brzuch',rest:30,note:'Nogi prostuj skosem w górę, nie nisko nad podłogą. Gdy biodro przeskakuje, skróć ruch.'},
-  kostki:{n:'Sięganie do kostek',sets:2,lo:30,hi:30,u:'p',grp:'Brzuch',rest:30,note:'Kolana zgięte, łopatki nad podłogą. Sięgasz raz w lewo, raz w prawo.'}
+  brzuszki:{n:'Brzuszki, kolana w powietrzu',sets:2,lo:15,hi:20,u:'p',grp:'Brzuch',rest:30,note:'Wolno, 1 s zatrzymania na górze. Łydki równolegle do podłogi, unosisz tylko łopatki, nie ciągnij głowy rękami.'},
+  rowerek:{n:'Brzuszki rowerek',sets:2,lo:12,hi:16,u:'p',side:'na stronę',grp:'Brzuch',rest:30,note:'Łokieć do przeciwnego kolana, wolno. Nogę prostuj wysoko, nie nisko nad podłogą.'},
+  kolana:{n:'Przyciąganie kolan do klatki',sets:2,lo:12,hi:15,u:'p',grp:'Brzuch',rest:30,note:'Wolno. Nogi prostuj skosem w górę, nie nisko nad podłogą. Gdy biodro przeskakuje, skróć ruch.'},
+  kostki:{n:'Sięganie do kostek',sets:2,lo:15,hi:20,u:'p',side:'na stronę',grp:'Brzuch',rest:30,note:'Kolana zgięte, łopatki nad podłogą. Sięgasz raz w lewo, raz w prawo, bez pośpiechu.'}
 };
 const PLAN={
   a:{sub:'góra i brzuch',ex:['pompki','pike','yw','guma','triceps','brzuszki','kostki','plank']},
@@ -250,7 +250,7 @@ function renderHome(){
   app.append(hs);
   const rules=el('section','card rules');rules.append(el('h2','','Zasady'));
   const rl=el('ul');
-  ['Treningi robisz po kolei: A, B, C i znów A.','Między treningami zrób co najmniej dzień przerwy.','Gdy we wszystkich seriach robisz górną granicę, dodaj serię albo weź trudniejszą wersję.','Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.','Wyniki zapisują się tylko na tym telefonie.'].forEach(t=>rl.append(el('li','',t)));
+  ['Treningi robisz po kolei: A, B, C i znów A.','Między treningami zrób co najmniej dzień przerwy.','Gdy we wszystkich seriach robisz górną granicę, dodaj serię albo weź trudniejszą wersję.','Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.','Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.','Wyniki zapisują się tylko na tym telefonie.'].forEach(t=>rl.append(el('li','',t)));
   rules.append(rl);app.append(rules);
 }
 
