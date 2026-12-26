@@ -279,8 +279,8 @@
       brzuszki: {
         name: "Brzuszki, kolana w powietrzu", unit: "p", group: "Brzuch", rest: 30, fig: "brzuszki", std: 0, videos: [["Film (18 s)", "fNx2sexcgbI"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 15, hi: 20, note: "Wolno, 1 s zatrzymania na górze. Łydki równolegle do podłogi, unosisz tylko łopatki, nie ciągnij głowy rękami." },
-          { tag: "Trudniej", sets: 3, lo: 15, hi: 20, note: "Trzecia seria, to samo wolne tempo." }
+          { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Łydki równolegle do podłogi, unosisz tylko łopatki, nie ciągnij głowy rękami. Bez szarpania, z krótkim zatrzymaniem na górze." },
+          { tag: "Trudniej", sets: 3, lo: 30, hi: 30, note: "Trzecia seria, ta sama technika." }
         ]
       },
       rowerek: {
