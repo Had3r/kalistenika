@@ -43,6 +43,43 @@
     }
     return out;
   }
+  const DAY = 86400000;
+  const weekStart = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+  const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+  const longDay = ts => { try { return new Date(ts).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return fmtDay(ts); } };
+  const letter = t => W[t].name.slice(-1);
+  function stats() {
+    const now = Date.now(), w0 = weekStart(now);
+    const weeks = new Set(hist.map(r => weekStart(r.ts)));
+    let streak = 0, w = weeks.has(w0) ? w0 : weekStart(w0 - DAY);
+    while (weeks.has(w)) { streak++; w = weekStart(w - DAY); }
+    return { total: hist.length, week: hist.filter(r => r.ts >= w0).length, streak: streak };
+  }
+  function tiles() {
+    const st = stats(), box = el('div', 'tiles');
+    [[st.week, 'w tym tygodniu'], [st.streak, st.streak === 1 ? 'tydzień z rzędu' : 'tygodni z rzędu'], [st.total, 'treningów łącznie']].forEach(t => {
+      const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); box.append(d);
+    });
+    return box;
+  }
+  function calendar(weeksBack) {
+    const box = el('div', 'cal'), now = Date.now(), start = weekStart(now) - (weeksBack - 1) * 7 * DAY;
+    ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].forEach(d => box.append(el('span', 'dow', d)));
+    for (let k = 0; k < weeksBack * 7; k++) {
+      const d = new Date(start); d.setDate(d.getDate() + k);
+      const ts = d.getTime(), done = hist.filter(r => sameDay(r.ts, ts));
+      const c = el('i', done.length ? 'on' : ts > now ? 'future' : '', done.length ? done.map(r => letter(r.t)).reverse().join('') : d.getDate());
+      if (sameDay(ts, now)) c.classList.add('today');
+      c.title = fmtDay(ts);
+      box.append(c);
+    }
+    return box;
+  }
+  function bestSum(id, lv, rows) {
+    let m = 0;
+    for (const r of rows) { if (rowLv(r, id) !== lv) continue; const v = nums(r.reps[id]); const t = v.reduce((a, b) => a + b, 0); if (t > m) m = t; }
+    return m;
+  }
   const fmtDay = ts => { const d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); };
 
   /* sound, vibration, screen */
@@ -116,7 +153,7 @@
   function renderHome() {
     const n = nextT();
     const head = el('header'); head.append(el('h1', '', 'Kalistenika w domu'));
-    app.append(head, el('p', 'muted', 'Podłoga i guma, około 30 minut. Brzuch jest na końcu każdego treningu.'));
+    app.append(head, el('p', 'muted', 'Podłoga i taśma, około 30–35 minut. Brzuch jest na końcu każdego treningu.'));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     if (session) {
       const rc = el('section', 'card');
@@ -142,15 +179,12 @@
       other.append(row); app.append(other);
     }
     const hs = el('section', 'card');
-    hs.append(el('h2', '', 'Ostatnie treningi'));
-    if (!hist.length) hs.append(el('p', 'muted', 'Jeszcze nic nie zapisano. Po pierwszym treningu pojawi się tu wynik.'));
+    hs.append(el('h2', '', 'Twoja regularność'));
+    if (!hist.length) hs.append(el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.'));
     else {
-      const hl = el('ul', 'plain');
-      hist.slice(0, 3).forEach(r => {
-        const sets = Object.values(r.reps).reduce((s, v) => s + nums(v).length, 0);
-        const li = el('li'); li.append(el('span', '', W[r.t].name + ', ' + sets + ' serii'), el('span', '', fmtDay(r.ts))); hl.append(li);
-      });
-      hs.append(hl);
+      hs.append(tiles(), calendar(2));
+      const r = hist[0];
+      hs.append(el('p', 'muted', 'Ostatnio: ' + W[r.t].name + ', ' + longDay(r.ts) + '.'));
     }
     hs.append(btn('ghost', 'Historia i kopia zapasowa', () => go('hist')));
     app.append(hs);
@@ -175,17 +209,26 @@
     app.append(topNav('Historia'));
     app.append(el('div', 'exname', 'Historia treningów'));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
-    if (!hist.length) app.append(el('p', 'muted', 'Jeszcze nic nie zapisano.'));
+    if (!hist.length) app.append(el('p', 'muted', 'Jeszcze nic nie zapisano. Każdy zakończony trening trafia tu sam, z datą i wynikami.'));
+    else {
+      const sc = el('section', 'card');
+      sc.append(tiles(), calendar(5), el('p', 'muted', 'Litera w kalendarzu to zrobiony trening. Dzisiejszy dzień ma obwódkę.'));
+      app.append(sc);
+    }
     hist.slice(0, 60).forEach((r, idx) => {
-      const c = el('section', 'card'), h = el('div', 'wrow');
-      h.append(el('h2', '', W[r.t].name), el('span', 'muted', fmtDay(r.ts)));
+      const c = el('section', 'card'), h = el('div', 'wrow'), left = el('div', 'hhead');
+      left.append(el('span', 'chip', letter(r.t)), el('h2', '', longDay(r.ts)));
+      h.append(left);
+      const t = new Date(r.ts), meta = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + (r.dur ? ' · ' + r.dur + ' min' : '');
+      h.append(el('span', 'muted', meta));
       c.append(h);
       const ul = el('ul', 'plain');
       Object.keys(r.reps).forEach(id => {
         if (!EX[id]) return;
         const v = nums(r.reps[id]); if (!v.length) return;
-        const x = ex(id, rowLv(r, id)), li = el('li');
-        li.append(el('span', '', x.n + (x.tag !== 'Standard' ? ' (' + x.tag.toLowerCase() + ')' : '')), el('span', '', v.join(', ') + (x.u === 's' ? ' s' : '')));
+        const x = ex(id, rowLv(r, id)), li = el('li'), nm = el('span', '', x.n + (x.tag !== 'Standard' ? ' (' + x.tag.toLowerCase() + ')' : ''));
+        if (Array.isArray(r.pr) && r.pr.includes(id)) nm.append(el('em', 'badge', 'rekord'));
+        li.append(nm, el('span', '', v.join(', ') + (x.u === 's' ? ' s' : '')));
         ul.append(li);
       });
       c.append(ul);
@@ -391,9 +434,13 @@
     const c = el('section', 'card'), ul = el('ul', 'plain');
     W[session.t].ex.forEach(id => {
       const v = nums(session.reps[id]), x = ex(id);
-      const li = el('li'); li.append(el('span', '', x.n), el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
+      const li = el('li'), nm = el('span', '', x.n);
+      if (v.length && hist.length && v.reduce((a, b) => a + b, 0) > bestSum(id, lvOf(id), hist) && bestSum(id, lvOf(id), hist) > 0) nm.append(el('em', 'badge', 'rekord'));
+      li.append(nm, el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
     });
     c.append(ul);
+    const mins = Math.max(1, Math.round((Date.now() - session.ts) / 60000));
+    app.append(el('p', 'muted', 'Czas treningu: około ' + mins + ' min. Data zapisze się sama.'));
     const dock = el('div', 'dock');
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost', 'Wstecz do ostatniego ćwiczenia', back));
     app.append(c, el('div', 'spacer'), dock);
@@ -401,8 +448,11 @@
   function finish() {
     const reps = {}, lv = {};
     for (const id in session.reps) { const v = nums(session.reps[id]); if (v.length) { reps[id] = v; lv[id] = Number.isInteger(session.lv[id]) ? session.lv[id] : lvOf(id); } }
-    hist = [{ t: session.t, ts: Date.now(), reps: reps, lv: lv }, ...hist].slice(0, 400); lsSet(HKEY, hist);
-    flash = 'Zapisano ' + W[session.t].name.toLowerCase() + '. Dobra robota.';
+    const pr = Object.keys(reps).filter(id => { const b = bestSum(id, lv[id], hist); return b > 0 && reps[id].reduce((a, c) => a + c, 0) > b; });
+    const dur = Math.min(240, Math.max(1, Math.round((Date.now() - session.ts) / 60000)));
+    hist = [{ t: session.t, ts: Date.now(), dur: dur, reps: reps, lv: lv, pr: pr }, ...hist].slice(0, 400); lsSet(HKEY, hist);
+    const st = stats();
+    flash = 'Zapisano ' + W[session.t].name.toLowerCase() + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
     session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
   }
 

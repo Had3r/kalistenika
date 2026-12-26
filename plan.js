@@ -33,9 +33,9 @@
     ],
 
     workouts: [
-      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "yw", "triceps", "brzuszki", "kostki", "plank"] },
+      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "brzuszki", "kostki", "plank"] },
       { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["przysiady", "wykroki", "bridge", "superman", "boczna", "rowerek", "kolana"] },
-      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo", "bridge2", "guma", "brzuszki", "rowerek", "plank"] }
+      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "brzuszki", "rowerek", "plank"] }
     ],
 
     exercises: {
@@ -58,9 +58,32 @@
       wioslo: {
         name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
-          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, note: "Lżejsza guma albo chwyć ją dalej od stóp." },
-          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, guma zahaczona o stopy. Łokcie prowadź przy tułowiu, ściągnij łopatki, plecy proste." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Mocniejsza guma albo krótszy chwyt, 2 sekundy zatrzymania przy tułowiu." }
+          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, note: "Miększa taśma albo chwyć ją bliżej końców." },
+          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki, plecy proste." },
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
+        ]
+      },
+      wioslo2: {
+        name: "Wiosłowanie taśmą w opadzie", unit: "p", fig: "wioslo2", std: 1, videos: [["Film (34 s)", "YJiwzLHHKp8"]],
+        levels: [
+          { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 3, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
+          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo krótszy chwyt, 2 sekundy zatrzymania na górze." }
+        ]
+      },
+      sciaganie: {
+        name: "Ściąganie taśmy znad głowy", unit: "p", fig: "sciaganie", std: 1, videos: [["Film (84 s)", "cLK49tGKtfs"]],
+        levels: [
+          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, note: "Miększa taśma albo szerszy chwyt." },
+          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
+        ]
+      },
+      biceps: {
+        name: "Uginanie rąk z taśmą", unit: "p", fig: "biceps", std: 0, opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
+        levels: [
+          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
+          { tag: "Trudniej", sets: 2, lo: 10, hi: 12, note: "Sztywniejsza taśma albo szerzej rozstawione stopy." }
         ]
       },
       yw: {
@@ -71,10 +94,10 @@
         ]
       },
       guma: {
-        name: "Rozciąganie gumy przed klatką", unit: "p", fig: "guma", std: 0, videos: [["Film (12 s)", "MpyEGXCLS8M"]],
+        name: "Rozciąganie taśmy przed klatką", unit: "p", fig: "guma", std: 0, videos: [["Film (12 s)", "MpyEGXCLS8M"]],
         levels: [
-          { tag: "Standard", sets: 3, lo: 15, hi: 15, note: "Ręce proste na wysokości barków, rozchylasz gumę na boki i ściągasz łopatki." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Mocniejsza guma albo węższy chwyt, 2 sekundy zatrzymania." }
+          { tag: "Standard", sets: 3, lo: 15, hi: 15, note: "Chwyć taśmę na szerokość barków, ręce proste przed sobą. Rozchyl ją na boki, aż dotknie klatki, i ściągnij łopatki." },
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania." }
         ]
       },
       triceps: {
@@ -174,6 +197,18 @@
       wioslo: [
         { cap: "ręce proste", h: [34, 20], l: [[36, 27, 40, 58, 96, 58, 96, 46], [36, 32, 94, 50]] },
         { cap: "łokcie do tyłu", h: [34, 20], l: [[36, 27, 40, 58, 96, 58, 96, 46], [36, 32, 26, 46, 48, 44], [48, 44, 94, 50]] }
+      ],
+      wioslo2: [
+        { cap: "ręce w dół", h: [90, 24], l: [[56, 62, 60, 48, 48, 38, 82, 28], [82, 28, 80, 50]] },
+        { cap: "łokcie do bioder", h: [90, 24], l: [[56, 62, 60, 48, 48, 38, 82, 28], [82, 28, 62, 24, 66, 40]] }
+      ],
+      sciaganie: [
+        { cap: "taśma nad głową", h: [60, 18], l: [[60, 24, 60, 62], [50, 28, 70, 28], [50, 28, 40, 6], [70, 28, 80, 6], [40, 6, 80, 6]] },
+        { cap: "łokcie w dół", h: [60, 18], l: [[60, 24, 60, 62], [50, 28, 36, 42, 40, 28], [70, 28, 84, 42, 80, 28], [40, 28, 80, 28]] }
+      ],
+      biceps: [
+        { h: [60, 10], l: [[60, 16, 60, 38, 60, 62], [60, 20, 62, 42]] },
+        { h: [60, 10], l: [[60, 16, 60, 38, 60, 62], [60, 20, 62, 36, 72, 24]] }
       ],
       yw: [{ cap: "Y, widok z góry", h: [60, 22], l: [[60, 28, 60, 62], [60, 32, 40, 8], [60, 32, 80, 8]] }, { cap: "W, widok z góry", h: [60, 22], l: [[60, 28, 60, 62], [60, 32, 42, 40, 44, 20], [60, 32, 78, 40, 76, 20]] }],
       guma: [{ cap: "widok z przodu", h: [60, 12], l: [[60, 18, 60, 62], [60, 24, 54, 36], [60, 24, 66, 36]] }, { cap: "ręce na boki", h: [60, 12], l: [[60, 18, 60, 62], [60, 24, 30, 28], [60, 24, 90, 28]] }],
