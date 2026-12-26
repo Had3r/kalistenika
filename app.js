@@ -30,7 +30,7 @@
     return {
       n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit,
       side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], band: l.band || x.band || '', fig: l.fig != null ? l.fig : x.fig
+      videos: l.videos || x.videos || [], band: l.band || x.band || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
@@ -171,17 +171,18 @@
     return { svg: svg, draw: draw, moves: moves };
   }
   D.buildFig = buildFig;
-  function figure(key, label) {
+  function figure(key, label, tempo) {
     const P = D.figures[key]; if (!P) return null;
     const A = P[0], B = P[1], box = el('div', 'fig'), f = buildFig(P, label);
     const cap = el('div', 'figcap', A.cap || '');
     box.append(f.svg, cap);
     if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
-    const T = 3000; let t0 = 0;
+    const tp = (tempo && tempo.length === 4 ? tempo : [1.15, 0.35, 1.15, 0.35]).map(v => v * 1000);
+    const T = tp[0] + tp[1] + tp[2] + tp[3]; let t0 = 0;
     const show = k => { f.draw(k); cap.textContent = (k < 0.5 ? A.cap : B.cap) || (k < 0.5 ? B.cap : A.cap) || ''; };
     const frame = now => {
-      const u = ((now - t0) % T) / T;
-      const k = u < 0.38 ? u / 0.38 : u < 0.5 ? 1 : u < 0.88 ? 1 - (u - 0.5) / 0.38 : 0;
+      const u = (now - t0) % T;
+      const k = u < tp[0] ? u / tp[0] : u < tp[0] + tp[1] ? 1 : u < tp[0] + tp[1] + tp[2] ? 1 - (u - tp[0] - tp[1]) / tp[2] : 0;
       show((1 - Math.cos(Math.PI * k)) / 2); raf = requestAnimationFrame(frame);
     };
     const tg = btn('figbtn', '', () => { figOn = !figOn; lsSet(FKEY, figOn); set(); });
@@ -373,7 +374,8 @@
     ta.placeholder = 'Np. za lekka guma, ciągnie w krzyżu, nie wiem, jak ustawić ręce';
     ta.setAttribute('aria-label', 'Uwaga do ćwiczenia');
     ta.addEventListener('input', () => { draft.text = ta.value; });
-    ta.addEventListener('focus', () => app.classList.add('typing'));
+    const reveal = () => { try { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} };
+    ta.addEventListener('focus', () => { app.classList.add('typing'); setTimeout(reveal, 350); setTimeout(reveal, 800); });
     ta.addEventListener('blur', () => setTimeout(() => app.classList.remove('typing'), 150));
     const row = el('div', 'row');
     row.append(btn('ghost acc', 'Zapisz uwagę', () => {
@@ -382,7 +384,7 @@
       draft = { id: id, text: '', open: false }; tap(); render();
     }), btn('ghost', 'Anuluj', () => { draft = { id: id, text: '', open: false }; render(); }));
     box.append(ta, row);
-    setTimeout(() => { try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: 'center' }); } catch (e) {} }, 50);
+    setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 50);
     return box;
   }
   function notesText() {
@@ -452,7 +454,7 @@
     if (session.val == null) session.val = defVal();
     if (x.grp) app.append(el('span', 'eyebrow', x.grp));
     app.append(el('div', 'exname', x.n), el('div', 'dose', dose(x)));
-    const fg = x.fig ? figure(x.fig, x.n) : null; if (fg) app.append(fg);
+    const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) app.append(fg);
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');

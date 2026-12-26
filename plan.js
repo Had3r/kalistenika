@@ -15,7 +15,8 @@
       std    - index of the default level
       levels - difficulty steps, easiest first:
                tag (Łatwiej / Standard / Trudniej), sets, lo, hi, note,
-               optional what (name of the variant), fig, videos
+               optional what (name of the variant), fig, videos,
+               tempo [seconds to the second pose, hold there, seconds back, hold at the start]
   figures    - poses of the animated figure, described next to the FIG table below
 */
 (function () {
@@ -160,6 +161,7 @@
       side({ h: [62, 15], n: [58, 22], p: [47, 44], aN: [63, 32, 64, 23], lN: [66, 47, 60, 63, 67, 65], band: [63, 65, 64, 23], cap: "guma pod stopami" })
     ],
     boczna_kolana: [side({ cap: "bokiem, kolana na podłodze", h: [96, 25], n: [86, 30], p: [52, 48], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [36, 63, 20, 58, 16, 55] })],
+    boczna_noga: [side({ cap: "górna noga uniesiona", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65], lF: [32, 42, 12, 40, 8, 37] })],
     boczna: [side({ cap: "bokiem, na przedramieniu", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65] })]
   };
 
@@ -184,7 +186,7 @@
         levels: [
           { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
-          { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
+          { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, tempo: [3, 1, 0.8, 0.5], note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
           { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
@@ -193,7 +195,7 @@
         levels: [
           { tag: "Łatwiej", what: "Klepnięcia w ramię", sets: 3, lo: 10, hi: 20, side: "na stronę", fig: "klep", videos: [["Film (18 s)", "sNmFn1qmT28"]], note: "Podpór na prostych rękach, biodra nieruchomo." },
           { tag: "Standard", sets: 3, lo: 6, hi: 10, note: "Biodra wysoko nad barkami, głowa między rękami. Kolana możesz ugiąć i unieść pięty. Wysokie biodra są ważniejsze niż proste nogi." },
-          { tag: "Trudniej", what: "Pompki pike wolne", sets: 3, lo: 6, hi: 10, note: "Stopy bliżej rąk, 3 sekundy w dół." }
+          { tag: "Trudniej", what: "Pompki pike wolne", sets: 3, lo: 6, hi: 10, tempo: [3, 0.4, 1, 0.5], note: "Stopy bliżej rąk, 3 sekundy w dół." }
         ]
       },
       wioslo: {
@@ -201,7 +203,7 @@
         levels: [
           { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
       wioslo2: {
@@ -209,7 +211,7 @@
         levels: [
           { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 3, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo krótszy chwyt, 2 sekundy zatrzymania na górze." }
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo krótszy chwyt, 2 sekundy zatrzymania na górze." }
         ]
       },
       sciaganie: {
@@ -217,7 +219,7 @@
         levels: [
           { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
         ]
       },
       biceps: {
@@ -238,7 +240,7 @@
         name: "Rozciąganie taśmy przed klatką", unit: "p", fig: "guma", std: 0, band: "zielona taśma, potem niebieska", videos: [["Film (12 s)", "MpyEGXCLS8M"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 15, hi: 15, note: "Chwyć taśmę na szerokość barków, ręce proste przed sobą. Rozchyl ją na boki, aż dotknie klatki, i ściągnij łopatki." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania." }
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania." }
         ]
       },
       triceps: {
@@ -261,7 +263,7 @@
         levels: [
           { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 3, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
-          { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
+          { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
           { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
         ]
       },
@@ -269,7 +271,7 @@
         name: "Wykroki w tył", unit: "p", side: "na nogę", fig: "wykroki", std: 0, videos: [["Film (19 s)", "-HjB2x75haE"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "W tył są łagodniejsze dla kolan niż w przód." },
-          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, note: "2 sekundy zatrzymania na dole, kolano tuż nad podłogą." }
+          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.2, 2, 1.2, 0.4], note: "2 sekundy zatrzymania na dole, kolano tuż nad podłogą." }
         ]
       },
       bridge: {
@@ -277,7 +279,7 @@
         levels: [
           { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 3, lo: 20, hi: 25, side: "", fig: "bridge2", note: "Na górze zatrzymaj 1 s i napnij pośladki." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Druga noga w górze, biodra równo." },
-          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, note: "3 sekundy zatrzymania na górze." }
+          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.1, 3, 1.1, 0.4], note: "3 sekundy zatrzymania na górze." }
         ]
       },
       bridge2: {
@@ -299,7 +301,7 @@
         levels: [
           { tag: "Łatwiej", what: "Deska boczna na kolanach", fig: "boczna_kolana", sets: 2, lo: 20, hi: 30, note: "Kolana zgięte na podłodze, biodra wysoko." },
           { tag: "Standard", sets: 2, lo: 20, hi: 30, note: "Łokieć pod barkiem, biodra wysoko." },
-          { tag: "Trudniej", sets: 2, lo: 30, hi: 45, note: "Górna noga uniesiona albo dłuższy czas." }
+          { tag: "Trudniej", sets: 2, lo: 30, hi: 45, fig: "boczna_noga", note: "Górna noga uniesiona albo dłuższy czas." }
         ]
       },
       brzuszki: {
