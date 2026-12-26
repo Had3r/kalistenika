@@ -18,7 +18,7 @@
   let notes = (lsGet(NKEY) || []).filter(okNote).sort((x, y) => y.ts - x.ts);
   let draft = { id: null, text: '', open: false };
   let restLen = lsGet(RKEY) === 90 ? 90 : 60;
-  let session = null, openFilm = null, view = 'home', flash = '';
+  let session = null, openFilm = null, view = 'home', flash = '', reached = false;
 
   /* plan helpers */
   function lvOf(id) {
@@ -487,22 +487,32 @@
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
     val.append(num, cap);
     const step = x.u === 's' ? 5 : 1;
-    const setV = v => { session.val = Math.max(0, v); num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); };
+    const setV = v => { session.val = Math.max(0, v); num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); if (onVal) onVal(); };
+    let onVal = null;
     const minus = btn('', '−', () => setV(session.val - step)), plus = btn('', '+', () => setV(session.val + step));
     minus.setAttribute('aria-label', 'Mniej'); plus.setAttribute('aria-label', 'Więcej');
     st.append(minus, val, plus); dock.append(st);
     if (x.u === 's') {
-      const sw = btn('ghost acc', 'Włącz stoper', () => {
-        audioOn();
-        if (session.sw) { session.val = Math.round((Date.now() - session.sw) / 1000); session.sw = 0; }
-        else session.sw = Date.now();
+      // The timer counts down from the number on screen, signals at zero and stops by itself.
+      const goalNow = () => session.val > 0 ? session.val : x.lo;
+      const sw = btn('ghost acc', 'Start: odlicz ' + goalNow() + ' s', () => {
+        audioOn(); reached = false;
+        if (session.sw) { session.val = Math.max(1, Math.round((Date.now() - session.sw) / 1000)); session.sw = 0; }
+        else { session.goal = goalNow(); session.val = session.goal; session.sw = Date.now(); }
         save(); render();
       });
+      onVal = () => { if (!session.sw) sw.textContent = 'Start: odlicz ' + goalNow() + ' s'; };
       dock.append(sw);
+      if (reached) cap.textContent = 'sekund, czas osiągnięty';
       if (session.sw) {
-        let hit = Math.floor((Date.now() - session.sw) / 1000) >= x.hi;
-        const up = () => { const e = Math.floor((Date.now() - session.sw) / 1000); num.textContent = e; if (!hit && e >= x.hi) { hit = true; beep(2); } };
-        sw.textContent = 'Zatrzymaj stoper'; cap.textContent = 'sekund, stoper działa'; up(); tick = setInterval(up, 250);
+        const goal = session.goal || goalNow();
+        minus.disabled = plus.disabled = true;
+        const up = () => {
+          const e = (Date.now() - session.sw) / 1000;
+          if (e >= goal) { session.val = goal; session.sw = 0; reached = true; save(); beep(3); render(); return; }
+          num.textContent = Math.ceil(goal - e);
+        };
+        sw.textContent = 'Zatrzymaj wcześniej'; cap.textContent = 'sekund do końca'; tick = setInterval(up, 200); up();
       }
     }
     dock.append(btn('primary', 'Seria zrobiona', doneSet));
@@ -511,7 +521,7 @@
     dock.append(nav); app.append(dock);
   }
   function doneSet() {
-    audioOn(); tap();
+    audioOn(); tap(); reached = false;
     const x = curEx(), id = curId();
     if (session.sw) { session.val = Math.round((Date.now() - session.sw) / 1000); session.sw = 0; }
     (session.reps[id] = session.reps[id] || [])[session.s] = session.val;
@@ -522,9 +532,9 @@
     session.rest = session.i > n ? 0 : Date.now() + (x.rest || restLen) * 1000;
     save(); render(); scrollTo(0, 0);
   }
-  function skip() { session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
+  function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
   function back() {
-    session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
+    reached = false; session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
     if (session.s > 0) session.s--;
     else if (session.i > 0) {
       session.i--; session.s = 0;
