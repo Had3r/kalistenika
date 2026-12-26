@@ -46,7 +46,7 @@
           { tag: "Łatwiej", what: "Pompki na kolanach", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
           { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
-          { tag: "Z gumą", what: "Pompki z gumą na plecach", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
+          { tag: "Z gumą", what: "Pompki z gumą na plecach", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
       pike: {
@@ -58,7 +58,7 @@
         ]
       },
       wioslo: {
-        name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, band: "pomarańczowa pętla albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
+        name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
           { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
@@ -66,7 +66,7 @@
         ]
       },
       wioslo2: {
-        name: "Wiosłowanie taśmą w opadzie", unit: "p", fig: "wioslo2", std: 1, band: "pomarańczowa pętla albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
+        name: "Wiosłowanie taśmą w opadzie", unit: "p", fig: "wioslo2", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
         levels: [
           { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 3, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
@@ -123,7 +123,7 @@
           { tag: "Łatwiej", what: "Półprzysiady", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 3, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
+          { tag: "Z gumą", what: "Przysiady z gumą", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
         ]
       },
       wykroki: {
