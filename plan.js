@@ -1,5 +1,9 @@
 /*
-  Training data. Edit this file to change the plan; the app code in app.js does not need to change.
+  Training data of the first plan. Edit this file to change it; the app code in app.js does not need to change.
+  Other plans live in their own files (see plan-po-porodzie.js) and register themselves in KALISTENIKA_PLANS.
+
+  id, title, lead, pick, rules - name of the plan, the line under it, its description on the
+               "choose a plan" screen and the list of rules on the home screen
 
   workouts   - done in rotation, in this order. `ex` lists exercise ids.
   exercises  - one entry per exercise:
@@ -25,7 +29,8 @@
     Both poses of one exercise must list the same lines in the same order.
     side()  - view from the side. h head, n neck/shoulder, p pelvis,
               aN / aF near and far arm [elbow x, y, hand x, y] (far defaults to near),
-              lN / lF near and far leg [knee x, y, ankle x, y, toe x, y], band optional [x, y, x, y, ...].
+              lN / lF near and far leg [knee x, y, ankle x, y, toe x, y], band optional [x, y, x, y, ...],
+              prop optional furniture or wall [x, y, x, y, ...], more optional extra lines [{ k, p }].
     front() - view from the front or from above. sh shoulders [left x, y, right x, y],
               aL / aR arms [elbow x, y, hand x, y], lg legs [left knee, left ankle, right knee, right ankle].
     The box is 120 wide, the floor is at y = 66, y may go down to -6 at the top.
@@ -39,7 +44,9 @@
       { k: "body", p: o.n.concat(o.p) },
       { k: "near", p: o.p.concat(o.lN) }, { k: "near", p: o.n.concat(o.aN) }
     ];
+    if (o.more) l = l.concat(o.more);
     if (o.band) l.push({ k: "band", p: o.band });
+    if (o.prop) l.unshift({ k: "prop", p: o.prop });
     return { h: o.h, cap: o.cap || "", l: l };
   }
   function front(o) {
@@ -166,6 +173,20 @@
   };
 
   window.KALISTENIKA = {
+    id: "sila",
+    title: "Kalistenika w domu",
+    lead: "Podłoga i taśma, około 30–35 minut. Brzuch jest na końcu każdego treningu.",
+    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 30–35 minut.",
+    rules: [
+      "Treningi robisz po kolei: A, B, C i znów A.",
+      "Między treningami zrób co najmniej dzień przerwy.",
+      "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.",
+      "Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.",
+      "Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.",
+      "Z treningu możesz wyjść przyciskiem „Ekran główny”. Trening poczeka, aż do niego wrócisz.",
+      "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
+    ],
+
     warmup: [
       ["Marsz w miejscu", "1 minuta"],
       ["Krążenia ramion", "10 w przód, 10 w tył"],
@@ -334,6 +355,9 @@
       }
     },
 
-    figures: FIG
+    figures: FIG,
+    /* drawing helpers, shared with the other plan files */
+    draw: { side: side, front: front }
   };
+  window.KALISTENIKA_PLANS = [window.KALISTENIKA];
 })();

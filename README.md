@@ -1,11 +1,16 @@
 # Kalistenika w domu
 
-A small phone-first web app for a home training routine: three workouts done in rotation (A, B, C), one exercise per screen, difficulty levels, a rest timer with sound, stick-figure pictograms, short video demos and a log of results.
+A small phone-first web app for training at home. It holds more than one plan and asks which one you want on the first start:
+
+- **Kalistenika w domu**: three strength workouts done in rotation (A, B, C).
+- **Po porodzie**: a gentle return to exercise after childbirth, in three stages. It is general guidance, not medical advice; the app says so and defers to a doctor and a pelvic health physiotherapist.
+
+Each plan shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results.
 
 Live: https://had3r.github.io/kalistenika/
 
 - No build step: plain HTML, CSS and JavaScript.
-- Data stays in the browser (localStorage) on the device. The history screen can save a backup file and load it again.
+- Data stays in the browser (localStorage) on the device. Each plan keeps its own history, levels and notes. The history screen can save a backup file and load it again.
 - Installable as a PWA; `sw.js` keeps it working offline (videos need a connection).
 - The interface is in Polish.
 
@@ -13,16 +18,25 @@ Live: https://had3r.github.io/kalistenika/
 
 | File | What it holds |
 |---|---|
-| `plan.js` | The training plan: workouts, exercises, difficulty levels, videos, pictograms |
-| `app.js` | The app logic |
+| `plan.js` | The strength plan and the helpers that draw figures |
+| `plan-po-porodzie.js` | The plan after childbirth |
+| `app.js` | The app logic, shared by all plans |
 | `index.html` | Markup and styles |
 | `sw.js` | Offline cache. Bump `CACHE` when you want installed copies to drop old files |
 
-## Changing the plan
+## Changing a plan
 
-Everything is in `plan.js`; the comment at the top describes each field.
+Each plan is one file; the comment at its top describes every field.
 
 - **Add an exercise:** add an entry under `exercises` with at least one level, then put its id in a workout's `ex` list.
-- **Add a difficulty level:** add an object to the exercise's `levels`, easiest first, and set `std` to the index of the default one.
-- **Add a workout:** add an entry to `workouts`. The rotation follows the order of that list.
+- **Add a difficulty level:** add an object to the exercise's `levels`, easiest first, and set `std` to the index of the default one. A level may have its own name (`what`), figure (`fig`), videos and `tempo`.
+- **Add a figure:** add one or two poses to the figures table with `side()` or `front()`. Two poses make an animation; both must list the same lines.
+- **Add a workout or a stage:** add an entry to `workouts`. A rotation follows the order of that list; with `mode: "stages"` the user picks the stage on the home screen.
 - **Keep ids stable.** Saved results refer to exercise ids and level indexes, so renaming an id or reordering levels detaches old results from that exercise.
+
+## Adding a plan
+
+1. Copy `plan-po-porodzie.js` to a new file and give the plan its own `id`, `title`, `lead`, `pick`, `rules`, `workouts` and `exercises`.
+2. Load the file in `index.html` after `plan.js` and add it to `FILES` in `sw.js`.
+
+The plan then appears on the "choose a plan" screen. Its data is stored under keys that start with `kalistenika-<id>-`, so plans never mix. Do not change the `id` of a plan that already has saved results.

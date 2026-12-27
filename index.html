@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalistenika w domu</title>
-<meta name="description" content="Trzy treningi kalisteniczne robione po kolei. Jedno ćwiczenie na ekranie, poziomy trudności, stoper przerwy, krótkie filmy i historia wyników.">
+<meta name="description" content="Plany ćwiczeń w domu: kalistenika i powrót do ćwiczeń po porodzie. Jedno ćwiczenie na ekranie, poziomy trudności, stoper przerwy, krótkie filmy i historia wyników.">
 <meta name="theme-color" content="#10181d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -40,6 +40,8 @@
 .fig .u.k-far{stroke:var(--f-farlo);stroke-width:5}
 .fig .t.k-band{stroke:var(--accent);stroke-width:2.2}
 .fig .u.k-band{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface));stroke-width:2.6}
+.fig .t.k-prop{stroke:color-mix(in srgb,var(--ink) 30%,var(--surface));stroke-width:3}
+.fig .u.k-prop{stroke:color-mix(in srgb,var(--ink) 16%,var(--surface));stroke-width:3.8}
 .fig .hu{fill:var(--f-lo);stroke:none;transform:translate(.9px,1.1px)}
 .fig .head{stroke:none}
 .fig .hs0{stop-color:#fff}
@@ -72,6 +74,11 @@ button,a.film{font:inherit;cursor:pointer;border-radius:10px;min-height:48px;tou
 .video{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rules ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15.5px}
+.safety{border-color:var(--warn)}
+.safety h2{color:var(--warn)}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15.5px}
+.facts dt{color:var(--muted);white-space:nowrap}
+.facts dd{margin:0}
 .wtop{display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--muted)}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .homebtn{min-height:44px;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:0 14px;font-weight:600;font-size:15.5px}
@@ -163,6 +170,7 @@ button:active,.film:active{transform:scale(.97)}
 <body>
 <div id="app"></div>
 <script src="plan.js"></script>
+<script src="plan-po-porodzie.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

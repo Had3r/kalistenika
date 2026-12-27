@@ -1,16 +1,29 @@
-/* App logic. The plan itself lives in plan.js. */
+/* App logic. The plans themselves live in plan.js and plan-po-porodzie.js. */
 (function () {
   'use strict';
-  const D = window.KALISTENIKA;
+  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  /* plans: one is active at a time, each keeps its own history, levels and notes */
+  const PLANS = window.KALISTENIKA_PLANS || [window.KALISTENIKA];
+  const PKEY = 'kalistenika-plan-v1';
+  let chosen = lsGet(PKEY);
+  if (!PLANS.some(p => p.id === chosen)) {
+    chosen = null;
+    // a phone that already holds results of the first plan stays on it without asking
+    let old = false;
+    try { old = ['historia', 'trening', 'poziomy', 'uwagi'].some(n => localStorage.getItem('kalistenika-' + n + '-v1') != null); } catch (e) {}
+    if (old || PLANS.length < 2) { chosen = PLANS[0].id; lsSet(PKEY, chosen); }
+  }
+  const D = PLANS.find(p => p.id === chosen) || PLANS[0];
+  const STAGES = D.mode === 'stages';
+  const key = n => 'kalistenika-' + (D === PLANS[0] ? '' : D.id + '-') + n + '-v1';
   const EX = D.exercises;
   const W = {};
   D.workouts.forEach(w => { W[w.id] = w; });
   const ORDER = D.workouts.map(w => w.id);
 
   /* storage: everything stays in this browser */
-  const HKEY = 'kalistenika-historia-v1', SKEY = 'kalistenika-trening-v1', RKEY = 'kalistenika-przerwa-v1', LKEY = 'kalistenika-poziomy-v1', BKEY = 'kalistenika-kopia-v1', NKEY = 'kalistenika-uwagi-v1', FKEY = 'kalistenika-ruch-v1';
-  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1';
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
   let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
   let levels = lsGet(LKEY) || {};
@@ -28,14 +41,16 @@
   function ex(id, lv) {
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
     return {
-      n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit,
+      n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
       side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
       videos: l.videos || x.videos || [], band: l.band || x.band || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
-  const unit = x => (x.u === 's' ? 'sekund' : 'powtórzeń') + (x.side ? ' ' + x.side : '');
-  const nextT = () => hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
+  const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
+  /* a rotation moves on after every workout; with stages the user stays on the chosen one */
+  const stageNow = () => { const e = lsGet(EKEY); return W[e] ? e : hist.length ? hist[0].t : ORDER[0]; };
+  const nextT = () => STAGES ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
   function pastFor(id, lv, max) {
@@ -116,23 +131,25 @@
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function save() { lsSet(SKEY, session); }
   function screenKey() {
-    if (view === 'hist') return 'hist';
+    if (view === 'hist' || view === 'pick') return view;
     if (!(session && view === 'work')) return 'home';
     return 'w' + session.i + (session.rest ? 'r' : 'e');
   }
   function render() {
     clearTick(); app.textContent = '';
+    if (!chosen) view = 'pick';
     const k = screenKey();
     app.className = k !== lastKey ? 'enter' : '';
     lastKey = k;
     if (view === 'hist') renderHist();
+    else if (view === 'pick') renderPick();
     else if (session && view === 'work') renderWorkout();
     else renderHome();
   }
   function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
   function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
   addEventListener('popstate', () => { view = 'home'; render(); scrollTo(0, 0); });
-  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? 'rozgrzewka' : session.i > n ? 'podsumowanie' : 'ćwiczenie ' + session.i + ' z ' + n; }
+  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? 'podsumowanie' : 'ćwiczenie ' + session.i + ' z ' + n; }
 
   const NS = 'http://www.w3.org/2000/svg';
   function sv(t, a) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }
@@ -159,7 +176,7 @@
       let lo = 1e9, hi = -1e9;
       A.l.forEach((l, i) => {
         const q = moves ? B.l[i].p : l.p, pts = l.p.map((v, j) => mix(v, q[j], k));
-        if (l.k !== 'band') for (let j = 0; j < pts.length; j += 2) { lo = Math.min(lo, pts[j]); hi = Math.max(hi, pts[j]); }
+        if (l.k !== 'band' && l.k !== 'prop') for (let j = 0; j < pts.length; j += 2) { lo = Math.min(lo, pts[j]); hi = Math.max(hi, pts[j]); }
         const s = pts.map(v => v.toFixed(1)).join(' ');
         parts[i][0].setAttribute('points', s); parts[i][1].setAttribute('points', s);
       });
@@ -170,7 +187,7 @@
     draw(0);
     return { svg: svg, draw: draw, moves: moves };
   }
-  D.buildFig = buildFig;
+  PLANS.forEach(p => { p.buildFig = buildFig; });
   function figure(key, label, tempo) {
     const P = D.figures[key]; if (!P) return null;
     const A = P[0], B = P[1], box = el('div', 'fig'), f = buildFig(P, label);
@@ -209,8 +226,8 @@
   /* home */
   function renderHome() {
     const n = nextT();
-    const head = el('header'); head.append(el('h1', '', 'Kalistenika w domu'));
-    app.append(head, el('p', 'muted', 'Podłoga i taśma, około 30–35 minut. Brzuch jest na końcu każdego treningu.'));
+    const head = el('header'); head.append(el('h1', '', D.title));
+    app.append(head, el('p', 'muted', D.lead));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     if (session) {
       const rc = el('section', 'card');
@@ -222,6 +239,20 @@
         session = null; lsSet(SKEY, null); awake(false); render();
       });
       rc.append(drop); app.append(rc);
+    } else if (STAGES) {
+      const card = el('section', 'card'), w = W[n];
+      card.append(el('span', 'eyebrow', 'Twój etap'));
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Etap');
+      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
+      card.append(seg, el('div', 'big', w.sub));
+      const facts = el('dl', 'facts');
+      [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
+      card.append(facts);
+      const ul = el('ul', 'plain');
+      w.ex.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
+      card.append(ul, btn('primary', 'Zacznij ' + w.name.toLowerCase(), () => startW(n)));
+      if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
+      app.append(card);
     } else {
       const card = el('section', 'card');
       card.append(el('span', 'eyebrow', 'Następny w kolejce'), el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
@@ -234,6 +265,11 @@
       const row = el('div', 'row');
       ORDER.filter(k => k !== n).forEach(k => row.append(btn('ghost', W[k].name + ': ' + W[k].sub, () => startW(k))));
       other.append(row); app.append(other);
+    }
+    if (D.safety) {
+      const sf = el('section', 'card rules safety'); sf.append(el('h2', '', D.safety.title));
+      const sl = el('ul'); D.safety.items.forEach(t => sl.append(el('li', '', t)));
+      sf.append(sl); app.append(sf);
     }
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
@@ -249,13 +285,33 @@
     app.append(hs);
     const rules = el('section', 'card rules'); rules.append(el('h2', '', 'Zasady'));
     const rl = el('ul');
-    ['Treningi robisz po kolei: A, B, C i znów A.', 'Między treningami zrób co najmniej dzień przerwy.',
-      'Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.',
-      'Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.',
-      'Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.',
-      'Z treningu możesz wyjść przyciskiem „Ekran główny”. Trening poczeka, aż do niego wrócisz.',
-      'Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii.'].forEach(t => rl.append(el('li', '', t)));
+    (D.rules || []).forEach(t => rl.append(el('li', '', t)));
     rules.append(rl); app.append(rules);
+    if (PLANS.length > 1) {
+      const pc = el('section', 'card');
+      pc.append(el('h2', '', 'Plan ćwiczeń'), el('p', 'muted', 'Teraz: ' + D.title + '. Każdy plan ma osobną historię, poziomy i uwagi.'), btn('ghost', 'Zmień plan', () => go('pick')));
+      app.append(pc);
+    }
+  }
+
+  /* choosing a plan: shown on the first start and from the bottom of the home screen */
+  function renderPick() {
+    if (chosen) app.append(topNav('Plan ćwiczeń'));
+    app.append(el('div', 'exname', chosen ? 'Zmień plan' : 'Co chcesz ćwiczyć?'));
+    app.append(el('p', 'muted', chosen ? 'Wyniki z obecnego planu zostają zapisane i wrócą, gdy znów go wybierzesz.' : 'Wybierz plan. Zmienisz go w każdej chwili na dole ekranu głównego.'));
+    PLANS.forEach(p => {
+      const c = el('section', 'card'), cur = chosen === p.id;
+      if (cur) c.append(el('span', 'eyebrow', 'Wybrany teraz'));
+      c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
+      if (p.safety) c.append(el('p', 'note opt', p.safety.items[0]));
+      c.append(btn(cur ? 'ghost' : 'primary', cur ? 'Zostań przy tym planie' : 'Wybieram', () => {
+        if (p === D) { chosen = p.id; lsSet(PKEY, chosen); goHome(); return; }
+        lsSet(PKEY, p.id); awake(false);
+        try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
+        location.reload();
+      }));
+      app.append(c);
+    });
   }
 
   /* history */
@@ -271,7 +327,7 @@
     if (!hist.length) app.append(el('p', 'muted', 'Jeszcze nic nie zapisano. Każdy zakończony trening trafia tu sam, z datą i wynikami.'));
     else {
       const sc = el('section', 'card');
-      sc.append(tiles(), calendar(5), el('p', 'muted', 'Litera w kalendarzu to zrobiony trening. Dzisiejszy dzień ma obwódkę.'));
+      sc.append(tiles(), calendar(5), el('p', 'muted', (STAGES ? 'Cyfra w kalendarzu to zrobiony etap.' : 'Litera w kalendarzu to zrobiony trening.') + ' Dzisiejszy dzień ma obwódkę.'));
       app.append(sc);
     }
     const prog = el('section', 'card'); prog.append(el('h2', '', 'Postępy'));
@@ -338,9 +394,9 @@
   }
   function exportData() {
     try {
-      const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, hist: hist, levels: levels, notes: notes }, null, 1)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, plan: D.id, hist: hist, levels: levels, notes: notes }, null, 1)], { type: 'application/json' });
       const a = el('a'); a.href = URL.createObjectURL(blob);
-      const d = new Date(); a.download = 'kalistenika-' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
+      const d = new Date(); a.download = (D === PLANS[0] ? 'kalistenika-' : 'kalistenika-' + D.id + '-') + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       lsSet(BKEY, Date.now()); flash = 'Kopia zapisana w pobranych plikach.'; render();
     } catch (e) { flash = 'Nie udało się zapisać kopii.'; render(); }
@@ -350,7 +406,9 @@
     const rd = new FileReader();
     rd.onload = () => {
       try {
-        const d = JSON.parse(rd.result), rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
+        const d = JSON.parse(rd.result), from = PLANS.find(p => p.id === ((d && d.plan) || PLANS[0].id));
+        if (d && d.app === 'kalistenika' && from && from !== D) { flash = 'Ta kopia jest z planu „' + from.title + '”. Przełącz plan na ekranie głównym i wczytaj ją tam.'; render(); return; }
+        const rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
         const m = new Map(); hist.concat(rows).forEach(r => m.set(r.ts, r));
         const before = hist.length;
         hist = [...m.values()].sort((x, y) => y.ts - x.ts).slice(0, 400); lsSet(HKEY, hist);
@@ -371,7 +429,7 @@
     if (draft.id !== id) draft = { id: id, text: '', open: false };
     if (!draft.open) { box.append(btn('ghost small', 'Dodaj uwagę', () => { draft.open = true; render(); })); return box; }
     const ta = el('textarea'); ta.rows = 3; ta.maxLength = 500; ta.value = draft.text;
-    ta.placeholder = 'Np. za lekka guma, ciągnie w krzyżu, nie wiem, jak ustawić ręce';
+    ta.placeholder = D.notePh || 'Np. za lekka guma, ciągnie w krzyżu, nie wiem, jak ustawić ręce';
     ta.setAttribute('aria-label', 'Uwaga do ćwiczenia');
     ta.addEventListener('input', () => { draft.text = ta.value; });
     const reveal = () => { try { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} };
@@ -391,7 +449,7 @@
     return notes.map(n => { const x = ex(n.id, n.lv); return fmtDay(n.ts) + ' | ' + x.n + ' (' + x.tag.toLowerCase() + ') | ' + n.text; }).join('\n');
   }
   function copyNotes() {
-    const t = 'Uwagi do ćwiczeń (kalistenika)\n' + notesText();
+    const t = 'Uwagi do ćwiczeń (' + (D === PLANS[0] ? 'kalistenika' : D.title.toLowerCase()) + ')\n' + notesText();
     const done = ok => { flash = ok ? 'Uwagi skopiowane. Wklej je w rozmowie.' : 'Nie udało się skopiować. Zaznacz tekst ręcznie.'; render(); };
     try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   }
@@ -424,12 +482,13 @@
     renderEx();
   }
   function renderWarm() {
-    app.append(el('div', 'exname', 'Rozgrzewka'), el('div', 'dose', '3 minuty'));
+    const cw = W[session.t], title = cw.warmTitle || 'Rozgrzewka';
+    app.append(el('div', 'exname', title), el('div', 'dose', cw.warmTime || '3 minuty'));
     const c = el('section', 'card'), ul = el('ul', 'plain');
-    D.warmup.forEach(w => { const li = el('li'); li.append(el('span', '', w[0]), el('span', '', w[1])); ul.append(li); });
-    c.append(ul, el('p', 'muted', 'Zaczynasz na zimno, więc nie pomijaj rozgrzewki.'));
+    (cw.warmup || D.warmup).forEach(w => { const li = el('li'); li.append(el('span', '', w[0]), el('span', '', w[1])); ul.append(li); });
+    c.append(ul, el('p', D.warn ? 'note opt' : 'muted', D.warn || 'Zaczynasz na zimno, więc nie pomijaj rozgrzewki.'));
     const dock = el('div', 'dock');
-    dock.append(btn('primary', 'Rozgrzewka zrobiona', () => { audioOn(); tap(); session.i = 1; session.s = 0; session.val = null; save(); render(); scrollTo(0, 0); }));
+    dock.append(btn('primary', title === 'Rozgrzewka' ? 'Rozgrzewka zrobiona' : 'Zaczynam', () => { audioOn(); tap(); session.i = 1; session.s = 0; session.val = null; save(); render(); scrollTo(0, 0); }));
     app.append(c, el('div', 'spacer'), dock);
   }
   function films(x) {
