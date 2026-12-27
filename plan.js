@@ -2,8 +2,9 @@
   Training data of the first plan. Edit this file to change it; the app code in app.js does not need to change.
   Other plans live in their own files (see plan-po-porodzie.js) and register themselves in KALISTENIKA_PLANS.
 
-  id, title, lead, pick, rules - name of the plan, the line under it, its description on the
-               "choose a plan" screen and the list of rules on the home screen
+  id, title, short, lead, pick, rules, cover - name of the plan (short: on its tab), the line under it, its description on the
+               "choose a plan" screen and the list of rules on the home screen,
+               key of the figure shown on the "choose a plan" screen
 
   workouts   - done in rotation, in this order. `ex` lists exercise ids.
   exercises  - one entry per exercise:
@@ -174,6 +175,8 @@
 
   window.KALISTENIKA = {
     id: "sila",
+    cover: "pompki",
+    short: "Kalistenika",
     title: "Kalistenika w domu",
     lead: "Podłoga i taśma, około 30–35 minut. Brzuch jest na końcu każdego treningu.",
     pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 30–35 minut.",

@@ -16,6 +16,7 @@
   }
   const D = PLANS.find(p => p.id === chosen) || PLANS[0];
   const STAGES = D.mode === 'stages';
+  try { document.title = D.title; } catch (e) {}
   const key = n => 'kalistenika-' + (D === PLANS[0] ? '' : D.id + '-') + n + '-v1';
   const EX = D.exercises;
   const W = {};
@@ -80,13 +81,18 @@
     });
     return box;
   }
+  /* what a calendar day shows: the workouts of that day, each once, two at most */
+  function dayMark(done) {
+    const u = [...new Set(done.map(r => letter(r.t)).reverse())];
+    return u.length > 2 ? u[0] + '+' : u.join('');
+  }
   function calendar(weeksBack) {
     const box = el('div', 'cal'), now = Date.now(), start = weekStart(now) - (weeksBack - 1) * 7 * DAY;
     ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].forEach(d => box.append(el('span', 'dow', d)));
     for (let k = 0; k < weeksBack * 7; k++) {
       const d = new Date(start); d.setDate(d.getDate() + k);
       const ts = d.getTime(), done = hist.filter(r => sameDay(r.ts, ts));
-      const c = el('i', done.length ? 'on' : ts > now ? 'future' : '', done.length ? done.map(r => letter(r.t)).reverse().join('') : d.getDate());
+      const c = el('i', done.length ? 'on' : ts > now ? 'future' : '', done.length ? dayMark(done) : d.getDate());
       if (sameDay(ts, now)) c.classList.add('today');
       c.title = fmtDay(ts);
       box.append(c);
@@ -226,6 +232,12 @@
   /* home */
   function renderHome() {
     const n = nextT();
+    if (PLANS.length > 1) {
+      // the plans are tabs at the very top: the current one is marked, a tap opens the other
+      const tabs = el('nav', 'seg plans'); tabs.setAttribute('aria-label', 'Program ćwiczeń');
+      PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); tabs.append(b); });
+      app.append(tabs);
+    }
     const head = el('header'); head.append(el('h1', '', D.title));
     app.append(head, el('p', 'muted', D.lead));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
@@ -244,7 +256,7 @@
       card.append(el('span', 'eyebrow', 'Twój etap'));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
-      card.append(seg, el('div', 'big', w.sub));
+      card.append(seg, el('p', 'hint', 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'), el('div', 'big', w.sub));
       const facts = el('dl', 'facts');
       [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
       card.append(facts);
@@ -266,11 +278,6 @@
       ORDER.filter(k => k !== n).forEach(k => row.append(btn('ghost', W[k].name + ': ' + W[k].sub, () => startW(k))));
       other.append(row); app.append(other);
     }
-    if (D.safety) {
-      const sf = el('section', 'card rules safety'); sf.append(el('h2', '', D.safety.title));
-      const sl = el('ul'); D.safety.items.forEach(t => sl.append(el('li', '', t)));
-      sf.append(sl); app.append(sf);
-    }
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) hs.append(el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.'));
@@ -283,35 +290,45 @@
     }
     hs.append(btn('ghost', 'Historia i kopia zapasowa', () => go('hist')));
     app.append(hs);
-    const rules = el('section', 'card rules'); rules.append(el('h2', '', 'Zasady'));
-    const rl = el('ul');
-    (D.rules || []).forEach(t => rl.append(el('li', '', t)));
-    rules.append(rl); app.append(rules);
-    if (PLANS.length > 1) {
-      const pc = el('section', 'card');
-      pc.append(el('h2', '', 'Plan ćwiczeń'), el('p', 'muted', 'Teraz: ' + D.title + '. Każdy plan ma osobną historię, poziomy i uwagi.'), btn('ghost', 'Zmień plan', () => go('pick')));
-      app.append(pc);
-    }
+    if (D.safety) app.append(fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
+    app.append(fold('Zasady', D.rules || [], false, ''));
+  }
+  /* a card that opens and closes on a tap */
+  function fold(title, items, open, cls) {
+    const d = el('details', 'card rules fold ' + cls), sm = el('summary'); d.open = open;
+    sm.append(el('h2', '', title)); d.append(sm);
+    const ul = el('ul'); items.forEach(t => ul.append(el('li', '', t))); d.append(ul);
+    return d;
+  }
+  function usePlan(p) {
+    lsSet(PKEY, p.id); awake(false);
+    try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
+    location.reload();
   }
 
-  /* choosing a plan: shown on the first start and from the bottom of the home screen */
+  /* choosing a plan: the first screen of a new user. Later the tabs on the home screen do it. */
   function renderPick() {
-    if (chosen) app.append(topNav('Plan ćwiczeń'));
-    app.append(el('div', 'exname', chosen ? 'Zmień plan' : 'Co chcesz ćwiczyć?'));
-    app.append(el('p', 'muted', chosen ? 'Wyniki z obecnego planu zostają zapisane i wrócą, gdy znów go wybierzesz.' : 'Wybierz plan. Zmienisz go w każdej chwili na dole ekranu głównego.'));
+    app.append(el('div', 'exname', 'Co chcesz ćwiczyć?'));
+    app.append(el('p', 'muted', 'Wybierz program. Zmienisz go w każdej chwili u góry ekranu głównego, a wyniki każdego programu zapisują się osobno.'));
+    const covers = [];
     PLANS.forEach(p => {
-      const c = el('section', 'card'), cur = chosen === p.id;
-      if (cur) c.append(el('span', 'eyebrow', 'Wybrany teraz'));
+      const c = el('section', 'card');
+      const P = p.figures[p.cover];
+      if (P) { const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.append(box); if (f.moves) covers.push(f); }
       c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
       if (p.safety) c.append(el('p', 'note opt', p.safety.items[0]));
-      c.append(btn(cur ? 'ghost' : 'primary', cur ? 'Zostań przy tym planie' : 'Wybieram', () => {
-        if (p === D) { chosen = p.id; lsSet(PKEY, chosen); goHome(); return; }
-        lsSet(PKEY, p.id); awake(false);
-        try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
-        location.reload();
+      c.append(btn('primary', 'Wybieram: ' + (p.short || p.title).toLowerCase(), () => {
+        if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); return; }
+        usePlan(p);
       }));
       app.append(c);
     });
+    // one loop moves the figures of all cards
+    if (covers.length && figOn) {
+      const t0 = performance.now(), T = 3200;
+      const frame = now => { const u = ((now - t0) % T) / T, k = u < 0.4 ? u / 0.4 : u < 0.5 ? 1 : u < 0.9 ? 1 - (u - 0.5) / 0.4 : 0; covers.forEach(f => f.draw((1 - Math.cos(Math.PI * k)) / 2)); raf = requestAnimationFrame(frame); };
+      raf = requestAnimationFrame(frame);
+    } else covers.forEach(f => f.draw(1));
   }
 
   /* history */
@@ -407,7 +424,7 @@
     rd.onload = () => {
       try {
         const d = JSON.parse(rd.result), from = PLANS.find(p => p.id === ((d && d.plan) || PLANS[0].id));
-        if (d && d.app === 'kalistenika' && from && from !== D) { flash = 'Ta kopia jest z planu „' + from.title + '”. Przełącz plan na ekranie głównym i wczytaj ją tam.'; render(); return; }
+        if (d && d.app === 'kalistenika' && from && from !== D) { flash = 'Ta kopia jest z planu „' + from.title + '”. Przełącz program u góry ekranu głównego i wczytaj ją tam.'; render(); return; }
         const rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
         const m = new Map(); hist.concat(rows).forEach(r => m.set(r.ts, r));
         const before = hist.length;

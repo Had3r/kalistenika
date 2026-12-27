@@ -6,6 +6,7 @@
   The format is the same as in plan.js, with a few additions:
     mode: "stages"  - the workouts are not a rotation. The user picks the current stage on the
                       home screen and repeats it until moving on.
+    cover           - key of the figure shown on the "choose a plan" screen (plan.js has it too)
     safety          - a card with warnings on the home screen: { title, items }
     warn            - one line repeated before every session
     notePh          - placeholder of the note field
@@ -22,13 +23,13 @@
       cap: cap, h: [16, 58], n: [24, 59], p: [56, 60],
       aN: [37, 62, 45, hand], aF: [30, 55, 33, 54.5],
       lN: [74, 42, 86, 62, 93, 64], lF: [76, 43, 87, 62, 94, 64],
-      more: [{ k: "near", p: [38, 56.5, 45, 56.5 - belly, 52, 57] }]
+      more: [{ k: "near", p: [36, 56.6, 41, 56.5 - belly * 0.75, 46, 56.5 - belly, 51, 56.6 - belly * 0.6, 55, 57.2] }]
     });
   }
   var REST_LEGS = { h: [16, 58], n: [24, 59], p: [56, 60], aN: [38, 62, 52, 63] };
   function onBack(o) { return side(Object.assign({}, REST_LEGS, o)); }
   var HOOK = [74, 42, 86, 62, 93, 64], HOOK_FAR = [76, 43, 87, 62, 94, 64];
-  var WALL = [101, -6, 101, 66], CHAIR = [29, 24, 32, 47, 32, 66, 32, 47, 48, 47, 48, 66];
+  var WALL = [101, -6, 101, 66], CHAIR = [33, 23, 36, 47, 36, 66, 36, 47, 54, 47, 54, 66];
   var ALL4 = { h: [92, 36], n: [82, 40], p: [48, 42], aN: [83, 52, 84, 64], aF: [83, 52, 84, 64] };
 
   var FIG = Object.assign({}, F, {
@@ -73,6 +74,8 @@
 
   window.KALISTENIKA_PLANS.push({
     id: "porod",
+    cover: "p_marsz",
+    short: "Po porodzie",
     mode: "stages",
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
