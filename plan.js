@@ -136,9 +136,17 @@
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [40, 40, 26, 40], lN: [60, 38, 80, 40, 83, 34], lF: [80, 50, 104, 42, 107, 36] }),
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [36, 37, 26, 40], lN: [80, 50, 104, 42, 107, 36], lF: [60, 38, 80, 40, 83, 34] })
     ],
+    rowerek_lekki: [
+      side({ cap: "kolana cały czas zgięte", h: [24, 44], n: [30, 50], p: [56, 60], aN: [40, 40, 26, 40], lN: [60, 38, 80, 40, 83, 34], lF: [74, 44, 88, 59, 93, 60] }),
+      side({ cap: "pięta tylko dotyka podłogi", h: [24, 44], n: [30, 50], p: [56, 60], aN: [36, 37, 26, 40], lN: [74, 44, 88, 59, 93, 60], lF: [60, 38, 80, 40, 83, 34] })
+    ],
     kolana: [
       side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [50, 38, 72, 34, 75, 28] }),
       side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [78, 46, 100, 32, 104, 27], cap: "nogi skosem w górę" })
+    ],
+    kolana_zgiete: [
+      side({ cap: "kolana do klatki", h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [50, 38, 72, 34, 75, 28] }),
+      side({ cap: "stopy od siebie, kolana dalej zgięte", h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [74, 42, 94, 48, 98, 43] })
     ],
     kostki: [
       side({ h: [20, 51], n: [28, 55], p: [56, 60], aN: [48, 59, 66, 61], lN: [74, 42, 86, 62, 93, 64] }),
@@ -353,14 +361,16 @@
         name: "Brzuszki rowerek", unit: "p", side: "na stronę", group: "Brzuch", rest: 30, fig: "rowerek", std: 0, videos: [["Film (28 s)", "VaL7XWK3MVE"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 12, hi: 16, note: "Łokieć do przeciwnego kolana, wolno. Nogę prostuj wysoko, nie nisko nad podłogą." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 16, note: "Trzecia seria, to samo wolne tempo." }
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 16, note: "Trzecia seria, to samo wolne tempo." },
+          { tag: "Dla pleców", what: "Rowerek na zgiętych kolanach", fig: "rowerek_lekki", sets: 2, lo: 12, hi: 16, tempo: [1.4, 0.4, 1.4, 0.4], note: "Wersja na czas, gdy przy prostowaniu nóg coś strzyka w plecach albo w biodrze. Dociśnij lędźwie do podłogi i trzymaj je tam przez całą serię. Nogi nie prostuj. Kolano zostaje zgięte, a pięta tylko dotyka podłogi i wraca. Łokieć kieruj do przeciwnego kolana, wolno, bez ciągnięcia głowy rękami. Jeśli lędźwie odrywają się od podłogi, skróć ruch nogi." }
         ]
       },
       kolana: {
         name: "Przyciąganie kolan do klatki", unit: "p", group: "Brzuch", rest: 30, fig: "kolana", std: 0, videos: [["Film (23 s)", "YvGTSF_jdus"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Wolno. Nogi prostuj skosem w górę, nie nisko nad podłogą. Gdy biodro przeskakuje, skróć ruch." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Trzecia seria, to samo wolne tempo." }
+          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Wolno. Nogi prostuj skosem w górę, nie nisko nad podłogą. Gdy biodro przeskakuje, skróć ruch. Film pokazuje łagodniejszą wersję, w której kolana zostają zgięte. Tutaj nogi prostujesz do końca, tak jak na rysunku." },
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Ruch jest ten sam co w wersji Standard, dochodzi tylko trzecia seria. Tempo zostaje wolne." },
+          { tag: "Jak na filmie", what: "Przyciąganie kolan na zgiętych nogach", fig: "kolana_zgiete", sets: 2, lo: 12, hi: 15, note: "Łagodniejsza wersja, taka jak na filmie. Kolana zostają zgięte przez cały ruch, odsuwasz tylko stopy od siebie i przyciągasz je z powrotem. Lędźwie trzymaj dociśnięte do podłogi. Wybierz ją, gdy przy prostowaniu nóg coś strzyka w plecach albo w biodrze." }
         ]
       },
       kostki: {
