@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalistenika w domu</title>
 <meta name="description" content="Plany ćwiczeń w domu: kalistenika i powrót do ćwiczeń po porodzie. Jedno ćwiczenie na ekranie, poziomy trudności, stoper przerwy, krótkie filmy i historia wyników.">
-<meta name="theme-color" content="#f1f4f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1519" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f1f4f3">
+<script>
+/* light or dark before the first paint: the saved choice, or the device's setting when the choice is "auto" */
+(function(){var K='kalistenika-wyglad-v1',mq=matchMedia('(prefers-color-scheme: dark)');
+function apply(){var v='auto';try{v=JSON.parse(localStorage.getItem(K))||'auto'}catch(e){}var d=v==='dark'||(v!=='light'&&mq.matches);
+document.documentElement.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#0d1519':'#f1f4f3';}
+apply();if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);window.kalApplyTheme=apply;})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -23,14 +29,13 @@
   --body:"Barlow","Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
+/* the dark look: the class is set by the small script in the head, from the device's setting or from the choice made on the home screen */
+  :root.dark{
     --bg:#0d1519; --surface:#162128; --well:#1e2b33; --ink:#e9eff1; --muted:#9db0b8; --line:#283740;
     --accent:#3cc4b3; --accent-ink:#06211d; --accent-soft:#17343a; --warn:#f0a35e; --warn-soft:#33271d;
     --shadow:none;
     color-scheme:dark;
   }
-}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
@@ -78,7 +83,7 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .ghost{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;font-weight:600;font-size:15.5px}
 .ghost.quiet{background:transparent;color:var(--muted)}
 .ghost.acc,.film{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600}
-@media (prefers-color-scheme:dark){.ghost.acc,.film{color:var(--ink)}}
+.dark .ghost.acc,.dark .film{color:var(--ink)}
 .ghost.small{min-height:44px;padding:4px 12px;font-size:14.5px;color:var(--muted);align-self:flex-start;background:transparent}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row>*{flex:1 1 0;min-width:0}
@@ -176,7 +181,7 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .note.opt{color:var(--warn)}
 .band{border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:15px}
 .band b{color:var(--accent);font-weight:600}
-@media (prefers-color-scheme:dark){.band b{color:var(--ink)}}
+.dark .band b{color:var(--ink)}
 .stepper{display:grid;grid-template-columns:68px 1fr 68px;gap:10px;align-items:center}
 .stepper button{min-height:60px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font-family:var(--display);font-weight:700;font-size:38px;line-height:1;box-shadow:var(--shadow)}
 .stepper button:disabled{opacity:.35}

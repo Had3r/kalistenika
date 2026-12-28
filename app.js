@@ -367,6 +367,11 @@
     if (D.cat) { const spots = [hs, more, app.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
     if (D.safety) app.append(fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
     app.append(fold('Zasady', D.rules || [], false, ''));
+    // the look: follows the device unless one is picked here
+    const TK = 'kalistenika-wyglad-v1', look = el('section', 'card'), ls = el('div', 'seg'), cur = lsGet(TK) || 'auto';
+    ls.setAttribute('role', 'group'); ls.setAttribute('aria-label', 'Wygląd aplikacji');
+    [['auto', 'Jak w telefonie'], ['light', 'Jasny'], ['dark', 'Ciemny']].forEach(o => { const b = btn('', o[1], () => { lsSet(TK, o[0]); if (window.kalApplyTheme) window.kalApplyTheme(); render(); }); b.setAttribute('aria-pressed', o[0] === cur); ls.append(b); });
+    look.append(el('h2', '', 'Wygląd'), ls); app.append(look);
   }
   /* a card that opens and closes on a tap */
   function fold(title, items, open, cls) {
