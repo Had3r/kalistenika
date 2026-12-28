@@ -136,9 +136,17 @@
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [40, 40, 26, 40], lN: [60, 38, 80, 40, 83, 34], lF: [80, 50, 104, 42, 107, 36] }),
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [36, 37, 26, 40], lN: [80, 50, 104, 42, 107, 36], lF: [60, 38, 80, 40, 83, 34] })
     ],
+    rowerek_lekki: [
+      side({ cap: "kolana cały czas zgięte", h: [24, 44], n: [30, 50], p: [56, 60], aN: [40, 40, 26, 40], lN: [60, 38, 80, 40, 83, 34], lF: [74, 44, 88, 59, 93, 60] }),
+      side({ cap: "pięta tylko dotyka podłogi", h: [24, 44], n: [30, 50], p: [56, 60], aN: [36, 37, 26, 40], lN: [74, 44, 88, 59, 93, 60], lF: [60, 38, 80, 40, 83, 34] })
+    ],
     kolana: [
       side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [50, 38, 72, 34, 75, 28] }),
       side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [78, 46, 100, 32, 104, 27], cap: "nogi skosem w górę" })
+    ],
+    kolana_zgiete: [
+      side({ cap: "kolana do klatki", h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [50, 38, 72, 34, 75, 28] }),
+      side({ cap: "stopy od siebie, kolana dalej zgięte", h: [16, 59], n: [24, 60], p: [56, 60], aN: [38, 62, 50, 63], lN: [74, 42, 94, 48, 98, 43] })
     ],
     kostki: [
       side({ h: [20, 51], n: [28, 55], p: [56, 60], aN: [48, 59, 66, 61], lN: [74, 42, 86, 62, 93, 64] }),
@@ -173,9 +181,9 @@
       side({ h: [61, 6], n: [60, 13], p: [60, 35], aN: [63, 23, 65, 14], lN: STANDLEG, band: [63, 65, 65, 14], cap: "guma pod stopami" }),
       side({ h: [62, 15], n: [58, 22], p: [47, 44], aN: [63, 32, 64, 23], lN: [66, 47, 60, 63, 67, 65], band: [63, 65, 64, 23], cap: "guma pod stopami" })
     ],
-    boczna_kolana: [side({ cap: "bokiem, kolana na podłodze", h: [96, 25], n: [86, 30], p: [52, 48], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [36, 63, 20, 58, 16, 55] })],
-    boczna_noga: [side({ cap: "górna noga uniesiona", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65], lF: [32, 42, 12, 40, 8, 37] })],
-    boczna: [side({ cap: "bokiem, na przedramieniu", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65] })]
+    boczna_kolana: [side({ cap: "bokiem, kolana na podłodze", h: [96, 25], n: [86, 30], p: [52, 48], aN: [88, 63, 102, 63], aF: [81, 17, 78, 4], lN: [36, 63, 20, 58, 16, 55] })],
+    boczna_noga: [side({ cap: "górna noga uniesiona", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [81, 17, 78, 4], lN: [34, 55, 16, 62, 12, 65], lF: [32, 42, 12, 40, 8, 37] })],
+    boczna: [side({ cap: "bokiem, na przedramieniu, wolna ręka w górze", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [81, 17, 78, 4], lN: [34, 55, 16, 62, 12, 65] })]
   };
 
   window.KALISTENIKA = {
@@ -308,16 +316,16 @@
       bridge: {
         name: "Glute bridge na jednej nodze", unit: "p", rest: 90, side: "na nogę", fig: "bridge", std: 1, videos: [["Film (38 s)", "3NXv0Nany-Q"]],
         levels: [
-          { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 3, lo: 20, hi: 25, side: "", fig: "bridge2", note: "Na górze zatrzymaj 1 s i napnij pośladki." },
-          { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Druga noga w górze, biodra równo." },
-          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.1, 3, 1.1, 0.4], note: "3 sekundy zatrzymania na górze." }
+          { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 3, lo: 20, hi: 25, side: "", fig: "bridge2", note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
+          { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
+          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.1, 3, 1.1, 0.4], note: "3 sekundy zatrzymania na górze. Noga w górze zostaje wyprostowana w kolanie, a na dole pośladki tylko muskają podłogę." }
         ]
       },
       bridge2: {
         name: "Glute bridge obunóż", unit: "p", rest: 60, fig: "bridge2", std: 0, videos: [["Wersja na jednej nodze (38 s)", "3NXv0Nany-Q"]],
         levels: [
-          { tag: "Standard", sets: 3, lo: 20, hi: 25, note: "Na górze zatrzymaj 1 s i napnij pośladki." },
-          { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", note: "Druga noga w górze, biodra równo." }
+          { tag: "Standard", sets: 3, lo: 20, hi: 25, note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
+          { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." }
         ]
       },
       lydki: {
@@ -330,15 +338,15 @@
       superman: {
         name: "Skręty supermana", unit: "p", rest: 45, side: "na stronę", fig: "superman", std: 1, videos: [["Film (46 s)", "GX6npqNRay0"]],
         levels: [
-          { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "birddog", videos: [["Film (41 s)", "YzPBmDDMWvo"]], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Wybierz to, gdy krzyż protestuje." },
-          { tag: "Standard", sets: 3, lo: 8, hi: 12, note: "Mały zakres, bez szarpania." }
+          { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "birddog", videos: [["Film (41 s)", "YzPBmDDMWvo"]], tempo: [1.1, 2, 1.1, 0.4], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Na górze zatrzymaj 2 sekundy. Wybierz to, gdy krzyż protestuje." },
+          { tag: "Standard", sets: 3, lo: 8, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Leżąc przodem, unieś klatkę i skręć tułów w bok. Na górze zatrzymaj 2 sekundy, potem wróć do środka i opuść klatkę. Skręcaj na zmianę, raz w lewo, raz w prawo. Podana liczba dotyczy każdej strony, więc 8 powtórzeń to 16 skrętów w serii. Mały zakres, bez szarpania." }
         ]
       },
       boczna: {
         name: "Deska boczna", unit: "s", rest: 45, side: "na stronę", fig: "boczna", std: 1, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
         levels: [
           { tag: "Łatwiej", what: "Deska boczna na kolanach", fig: "boczna_kolana", sets: 2, lo: 20, hi: 30, note: "Kolana zgięte na podłodze, biodra wysoko." },
-          { tag: "Standard", sets: 2, lo: 20, hi: 30, note: "Łokieć pod barkiem, biodra wysoko." },
+          { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Leżysz bokiem, oparty na przedramieniu, stopy jedna na drugiej. Łokieć pod barkiem, biodra wysoko, ciało w jednej linii. Wolną rękę unieś w górę albo oprzyj na biodrze." },
           { tag: "Trudniej", sets: 2, lo: 30, hi: 45, fig: "boczna_noga", note: "Górna noga uniesiona albo dłuższy czas." }
         ]
       },
@@ -353,14 +361,16 @@
         name: "Brzuszki rowerek", unit: "p", side: "na stronę", group: "Brzuch", rest: 30, fig: "rowerek", std: 0, videos: [["Film (28 s)", "VaL7XWK3MVE"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 12, hi: 16, note: "Łokieć do przeciwnego kolana, wolno. Nogę prostuj wysoko, nie nisko nad podłogą." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 16, note: "Trzecia seria, to samo wolne tempo." }
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 16, note: "Trzecia seria, to samo wolne tempo." },
+          { tag: "Dla pleców", what: "Rowerek na zgiętych kolanach", fig: "rowerek_lekki", sets: 2, lo: 12, hi: 16, tempo: [1.4, 0.4, 1.4, 0.4], note: "Wersja na czas, gdy przy prostowaniu nóg coś strzyka w plecach albo w biodrze. Dociśnij lędźwie do podłogi i trzymaj je tam przez całą serię. Nogi nie prostuj. Kolano zostaje zgięte, a pięta tylko dotyka podłogi i wraca. Łokieć kieruj do przeciwnego kolana, wolno, bez ciągnięcia głowy rękami. Jeśli lędźwie odrywają się od podłogi, skróć ruch nogi." }
         ]
       },
       kolana: {
         name: "Przyciąganie kolan do klatki", unit: "p", group: "Brzuch", rest: 30, fig: "kolana", std: 0, videos: [["Film (23 s)", "YvGTSF_jdus"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Wolno. Nogi prostuj skosem w górę, nie nisko nad podłogą. Gdy biodro przeskakuje, skróć ruch." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Trzecia seria, to samo wolne tempo." }
+          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Wolno. Nogi prostuj skosem w górę, nie nisko nad podłogą. Gdy biodro przeskakuje, skróć ruch. Film pokazuje łagodniejszą wersję, w której kolana zostają zgięte. Tutaj nogi prostujesz do końca, tak jak na rysunku." },
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, note: "Ruch jest ten sam co w wersji Standard, dochodzi tylko trzecia seria. Tempo zostaje wolne." },
+          { tag: "Jak na filmie", what: "Przyciąganie kolan na zgiętych nogach", fig: "kolana_zgiete", sets: 2, lo: 12, hi: 15, note: "Łagodniejsza wersja, taka jak na filmie. Kolana zostają zgięte przez cały ruch, odsuwasz tylko stopy od siebie i przyciągasz je z powrotem. Lędźwie trzymaj dociśnięte do podłogi. Wybierz ją, gdy przy prostowaniu nóg coś strzyka w plecach albo w biodrze." }
         ]
       },
       kostki: {

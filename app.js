@@ -24,7 +24,7 @@
   const ORDER = D.workouts.map(w => w.id);
 
   /* storage: everything stays in this browser */
-  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1';
+  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
   let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
   let levels = lsGet(LKEY) || {};
@@ -110,10 +110,23 @@
 
   /* sound, vibration, screen */
   let actx = null, lock = null;
-  function audioOn() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+  function audioOn() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} loadSound(); }
+  /* a plan may bring its own signal: it is fetched and decoded once, after the first tap that unlocks sound; until then, and if anything fails, the beeps stay */
+  let sig = null, sigAsked = false;
+  function loadSound() {
+    if (!D.sound || sigAsked || !actx) return; sigAsked = true;
+    fetch(D.sound).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).then(buf => { sig = buf; }).catch(() => {});
+  }
+  function playSig(n) {
+    for (let i = 0; i < n; i++) {
+      const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = sig; g.gain.value = i ? 0.5 : 0.8;
+      src.connect(g); g.connect(actx.destination); src.start(actx.currentTime + i * (sig.duration + 0.25));
+    }
+  }
   function beep(n) {
     try {
-      if (actx) for (let i = 0; i < n; i++) {
+      if (actx && sig) playSig(n > 1 ? 2 : 1);
+      else if (actx) for (let i = 0; i < n; i++) {
         const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.28;
         o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
@@ -219,6 +232,10 @@
     if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
     const tp = (tempo && tempo.length === 4 ? tempo : [1.15, 0.35, 1.15, 0.35]).map(v => v * 1000);
     const T = tp[0] + tp[1] + tp[2] + tp[3]; let t0 = 0;
+    // The drawing moves at the pace the exercise is meant to be done, so the pace is also written out: nobody has to guess whether it is a hint.
+    const sec = v => String(Math.max(1, Math.round(v / 500) / 2)).replace('.', ',') + '\u00a0s';
+    const parts = ['ruch ' + sec(tp[0])]; if (tp[1] >= 800) parts.push('zatrzymanie ' + sec(tp[1])); parts.push('powr\u00f3t ' + sec(tp[2])); if (tp[3] >= 800) parts.push('zatrzymanie ' + sec(tp[3]));
+    const pace = el('p', 'figtempo', 'Jedno powt\u00f3rzenie trwa oko\u0142o ' + Math.max(1, Math.round(T / 1000)) + '\u00a0s. ' + (tempo && tempo.length === 4 ? parts.join(', ').replace(/^./, c => c.toUpperCase()) + '. ' : '') + 'Rysunek pokazuje to tempo.');
     const show = k => { f.draw(k); cap.textContent = (k < 0.5 ? A.cap : B.cap) || (k < 0.5 ? B.cap : A.cap) || ''; };
     const frame = now => {
       const u = (now - t0) % T;
@@ -232,7 +249,7 @@
       if (figOn) { t0 = performance.now(); raf = requestAnimationFrame(frame); } else show(1);
     };
     f.svg.addEventListener('click', () => tg.click());
-    box.append(tg); set();
+    box.append(tg, pace); set();
     return box;
   }
 
@@ -242,6 +259,14 @@
     parts.forEach(q => svg.append(sv(q[0], q[1]))); return svg;
   }
   const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
+  /* a plan may bring photographs: one a day behind the title of its home screen, the next one over the summary */
+  function photo(shift) {
+    const L = D.photos; if (!L || !L.length) return null;
+    const f = L[(dayNo() + shift) % L.length], im = el('img', 'photo');
+    im.src = f.src; im.alt = ''; im.decoding = 'async'; if (f.at) im.style.objectPosition = f.at;
+    im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead'); });
+    return im;
+  }
   /* only the part above the edge is drawn, and the paws hang over it, so the cat reads as sitting behind the card */
   function peek(card, side) {
     card.classList.add('haspeek');
@@ -302,6 +327,7 @@
       app.append(tabs);
     }
     const head = el('header'); head.append(el('h1', '', D.title));
+    const ph = photo(0); if (ph) { head.className = 'photohead'; head.prepend(ph); }
     app.append(head, el('p', 'muted', D.lead));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     if (session) {
@@ -354,6 +380,11 @@
     if (D.cat) { const spots = [hs, more, app.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
     if (D.safety) app.append(fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
     app.append(fold('Zasady', D.rules || [], false, ''));
+    // the look: follows the device unless one is picked here
+    const TK = 'kalistenika-wyglad-v1', look = el('section', 'card'), ls = el('div', 'seg'), cur = lsGet(TK) || 'auto';
+    ls.setAttribute('role', 'group'); ls.setAttribute('aria-label', 'Wygląd aplikacji');
+    [['auto', 'Jak w telefonie'], ['light', 'Jasny'], ['dark', 'Ciemny']].forEach(o => { const b = btn('', o[1], () => { lsSet(TK, o[0]); if (window.kalApplyTheme) window.kalApplyTheme(); render(); }); b.setAttribute('aria-pressed', o[0] === cur); ls.append(b); });
+    look.append(el('h2', '', 'Wygląd'), ls); app.append(look);
   }
   /* a card that opens and closes on a tap */
   function fold(title, items, open, cls) {
@@ -586,6 +617,9 @@
   const curEx = () => ex(curId());
   function defVal() {
     const x = curEx(), p = pastFor(curId(), lvOf(curId()), 1)[0];
+    // a number the user set by hand in this workout stays for the remaining sets of that exercise
+    const kept = session.keep && session.keep[curId()];
+    if (typeof kept === 'number' && kept > 0) return kept;
     if (p && typeof p.v[session.s] === 'number') return p.v[session.s];
     if (p) return p.v[p.v.length - 1];
     return x.lo;
@@ -647,7 +681,7 @@
           if (k === lv) return;
           if (nums(session.reps[id]).length && armedLv !== k) { armedLv = k; warn.hidden = false; return; }
           levels[id] = k; lsSet(LKEY, levels);
-          delete session.reps[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
+          delete session.reps[id]; if (session.keep) delete session.keep[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
@@ -672,7 +706,7 @@
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
     val.append(num, cap);
     const step = x.u === 's' ? 5 : 1;
-    const setV = v => { session.val = Math.max(0, v); num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); if (onVal) onVal(); };
+    const setV = v => { session.val = Math.max(0, v); (session.keep = session.keep || {})[curId()] = session.val; num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); if (onVal) onVal(); };
     let onVal = null;
     const minus = btn('', '−', () => setV(session.val - step)), plus = btn('', '+', () => setV(session.val + step));
     minus.setAttribute('aria-label', 'Mniej'); plus.setAttribute('aria-label', 'Więcej');
@@ -738,6 +772,17 @@
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
     const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
+    // What comes next can be opened: its drawing and, before the first set of an exercise, the band to get ready. It stays folded
+    // by default so the clock and the buttons fit a phone screen, and the choice is remembered.
+    const NP = x.fig && D.figures[x.fig], needBand = x.band && session.s === 0;
+    if (NP || needBand) {
+      const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
+      more.open = lsGet(VKEY) === true; more.append(sm);
+      if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
+      if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), x.band + '.'); more.append(pb); }
+      more.addEventListener('toggle', () => lsSet(VKEY, more.open));
+      box.append(more);
+    }
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
@@ -745,6 +790,8 @@
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
+    // a set marked by mistake can be taken back from here: it returns to that set with nothing lost
+    const rn = el('div', 'row'); rn.append(btn('ghost quiet', '‹ Cofnij, seria nie była zrobiona', back)); rd.append(rn);
     app.append(el('div', 'spacer'), box, el('div', 'spacer'), rd);
     if (rung) { box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
     function up() {
@@ -757,6 +804,7 @@
   }
   function renderEnd() {
     const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', W[session.t].name + ' zrobiony'));
+    const ph = photo(1); if (ph) { const pb = el('div', 'photohead end'); pb.append(ph); app.append(pb); }
     app.append(done0);
     const c = el('section', 'card'), ul = el('ul', 'plain');
     let nSets = 0, nPr = 0;
