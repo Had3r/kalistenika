@@ -735,7 +735,7 @@
     const dur = Math.min(240, Math.max(1, Math.round((Date.now() - session.ts) / 60000)));
     hist = [{ t: session.t, ts: Date.now(), dur: dur, reps: reps, lv: lv, pr: pr }, ...hist].slice(0, 400); lsSet(HKEY, hist);
     const st = stats();
-    flash = 'Zapisano ' + W[session.t].name.toLowerCase() + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
+    flash = 'Zapisano ' + W[session.t].name.charAt(0).toLowerCase() + W[session.t].name.slice(1) + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
     session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
   }
 
