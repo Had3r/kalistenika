@@ -193,17 +193,19 @@
     return ul;
   }
   let tick = null, lastKey = '';
+  /* the screens that make an own programme */
+  const OWN = ['new', 'make', 'paste', 'preview'], CUSTOM = window.KALISTENIKA_CUSTOM || null;
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function save() { lsSet(SKEY, session); }
   function screenKey() {
-    if (view === 'hist' || view === 'pick') return view;
+    if (view === 'hist' || view === 'pick' || OWN.includes(view)) return view;
     if (view === 'all') return 'all' + allTab;
     if (!(session && view === 'work')) return 'home';
     return 'w' + session.i + (session.rest ? 'r' : 'e');
   }
   function render() {
     clearTick(); app.textContent = '';
-    if (!chosen) view = 'pick';
+    if (!chosen && !OWN.includes(view)) view = 'pick';
     const k = screenKey();
     const scr = screenName();
     app.className = (k !== lastKey ? 'enter ' : '') + 'v-' + scr;
@@ -211,6 +213,10 @@
     lastKey = k;
     renderNav();
     if (view === 'hist') renderHist();
+    else if (view === 'new') renderNew();
+    else if (view === 'make') renderMake();
+    else if (view === 'paste') renderPaste();
+    else if (view === 'preview') renderPreview();
     else if (view === 'pick') renderPick();
     else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
@@ -218,7 +224,7 @@
   }
   /* which screen is on: the layout and the navigation depend on it */
   function screenName() {
-    if (view === 'hist' || view === 'pick' || view === 'all') return view;
+    if (view === 'hist' || view === 'pick' || view === 'all' || OWN.includes(view)) return view;
     if (!(session && view === 'work')) return 'home';
     const n = W[session.t].ex.length;
     return session.i === 0 ? 'warm' : session.i > n ? (stretchDue() ? 'stretch' : 'end') : session.rest ? 'rest' : 'ex';
@@ -254,6 +260,7 @@
       const t = el('span', 'ptxt2'); t.append(el('b', '', p.short || p.title)); if (p.tagline) t.append(el('small', '', p.tagline));
       b.append(th, t); if (p === D) b.setAttribute('aria-current', 'true'); b.dataset.plan = p.id; pl.append(b);
     });
+    if (CUSTOM) { const nb = btn('prog add', '', () => { if (view === 'new') return; if (view !== 'home') goHome(); go('new'); }), pi = el('span', 'pthumb plus', '+'), nt = el('span', 'ptxt2'); nt.append(el('b', '', 'Nowy program'), el('small', '', 'Kreator albo plan z czatu')); nb.append(pi, nt); pl.append(nb); }
     navEl.append(pl);
     const cur = view === 'hist' ? 'hist' : view === 'all' ? 'all' : 'home';
     const places = el('div', 'navgroup places');
@@ -449,8 +456,12 @@
     if (PLANS.length > 1) {
       // the plans are tabs at the very top: the current one is marked, a tap opens the other
       const tabs = el('nav', 'seg plans'); tabs.setAttribute('aria-label', 'Program ćwiczeń');
-      PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); tabs.append(b); });
+      let cur = null;
+      PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); if (p === D) cur = b; tabs.append(b); });
+      if (CUSTOM) tabs.append(btn('addtab', '+ Nowy', () => go('new')));
       app.append(tabs);
+      // with many programmes the row scrolls sideways: the current one is brought into view
+      if (cur) requestAnimationFrame(() => { tabs.scrollLeft = Math.max(0, cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2); });
     }
     const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
     head.append(hx);
@@ -519,6 +530,19 @@
     if (D.cat) { const spots = [hs, more, L.main.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
     if (D.safety) L.put(L.side, 4, fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
     L.put(L.main, 5, fold('Zasady', D.rules || [], false, ''));
+    if (D.custom && CUSTOM) {
+      const mc = el('section', 'card own'), inp = el('input', 'field'); inp.type = 'text'; inp.maxLength = 40; inp.value = D.title; inp.setAttribute('aria-label', 'Nazwa programu');
+      const row = el('div', 'row');
+      row.append(btn('ghost', 'Zmień nazwę', () => { if (inp.value.trim() && CUSTOM.rename(D.id, inp.value)) location.reload(); }));
+      let armed = false;
+      const del = btn('ghost quiet', 'Usuń program', () => {
+        if (!armed) { armed = true; del.textContent = 'Na pewno? Znikną też jego wyniki. Stuknij ponownie'; return; }
+        CUSTOM.remove(D.id); lsSet(PKEY, (PLANS.find(isRoot) || PLANS[0]).id); location.reload();
+      });
+      row.append(del);
+      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row);
+      L.put(L.side, 5, mc);
+    }
     // the look: follows the device unless one is picked here; on a wide window the same switch sits in the sidebar
     const look = el('section', 'card lookcard');
     look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(L.side, 6, look);
@@ -554,6 +578,11 @@
       }));
       grid.append(c);
     });
+    if (CUSTOM) {
+      const c = el('section', 'card owncard');
+      c.append(el('div', 'big', 'Własny program'), el('p', 'muted', 'Ułóż plan z gotowych ćwiczeń. Kreator zada kilka pytań, a plan z rozmowy z ChatGPT wkleisz jednym ruchem.'), btn('ghost acc', 'Ułóż własny program', () => go('new')));
+      grid.append(c);
+    }
     app.append(grid);
     // one loop moves the figures of all cards
     if (covers.length && figOn) {
@@ -690,7 +719,7 @@
   }
   function exportData() {
     try {
-      const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, plan: D.id, hist: hist, levels: levels, notes: notes }, null, 1)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(Object.assign({ app: 'kalistenika', v: 1, plan: D.id, hist: hist, levels: levels, notes: notes }, D.custom ? { program: { src: D.from, spec: D.spec } } : {}), null, 1)], { type: 'application/json' });
       const a = el('a'); a.href = URL.createObjectURL(blob);
       const d = new Date(); a.download = (isRoot(D) ? 'kalistenika-' : 'kalistenika-' + D.id + '-') + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -703,6 +732,17 @@
     rd.onload = () => {
       try {
         const d = JSON.parse(rd.result), from = PLANS.find(p => p.id === ((d && d.plan) || PLANS[0].id));
+        // a copy of an own programme that this device does not have yet brings the programme with it
+        if (d && d.app === 'kalistenika' && !from && d.program && CUSTOM && typeof d.plan === 'string') {
+          const nid = CUSTOM.add(d.program.spec, d.program.src, d.plan);
+          if (!nid) { flash = 'Tej kopii nie udało się wczytać. Program w niej jest uszkodzony albo masz już komplet własnych programów.'; render(); return; }
+          const pre = 'kalistenika-' + nid + '-';
+          const rows = (Array.isArray(d.hist) ? d.hist : []).filter(r => r && typeof r.t === 'string' && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object').slice(0, 400);
+          const ns = (Array.isArray(d.notes) ? d.notes : []).filter(n => n && typeof n.ts === 'number' && typeof n.text === 'string' && typeof n.id === 'string').slice(0, 500).map(n => ({ ts: n.ts, id: n.id, lv: n.lv, text: n.text.slice(0, 500) }));
+          const lvs = {}; if (d.levels && typeof d.levels === 'object') Object.keys(d.levels).slice(0, 200).forEach(k => { if (Number.isInteger(d.levels[k])) lvs[k] = d.levels[k]; });
+          try { localStorage.setItem(pre + 'historia-v1', JSON.stringify(rows)); localStorage.setItem(pre + 'uwagi-v1', JSON.stringify(ns)); localStorage.setItem(pre + 'poziomy-v1', JSON.stringify(lvs)); } catch (e) {}
+          lsSet(PKEY, nid); location.reload(); return;
+        }
         if (d && d.app === 'kalistenika' && from && from !== D) { flash = 'Ta kopia jest z planu „' + from.title + '”. Przełącz program u góry ekranu głównego i wczytaj ją tam.'; render(); return; }
         const rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
         const m = new Map(); hist.concat(rows).forEach(r => m.set(r.ts, r));
@@ -748,6 +788,109 @@
     const t = 'Uwagi do ćwiczeń (' + (isRoot(D) ? 'kalistenika' : D.title.toLowerCase()) + ')\n' + notesText();
     const done = ok => { flash = ok ? 'Uwagi skopiowane. Wklej je w rozmowie.' : 'Nie udało się skopiować. Zaznacz tekst ręcznie.'; render(); };
     try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  }
+
+  /* ---- own programmes: the chooser, the wizard, the import and the shared preview ---- */
+  let wiz = { goal: 'sila', band: false, dumbbells: false, days: 3, time: 30, level: 1, back: false, knees: false, postpartum: false };
+  let pending = null, pasteText = '', pasteRes = null, wizRoute = false;
+  function sub(v) { view = v; try { history.replaceState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
+  const full = () => CUSTOM.read().length >= CUSTOM.MAX_PLANS;
+  function renderNew() {
+    app.append(topNav('Nowy program'));
+    app.append(el('div', 'exname', 'Własny program'));
+    app.append(el('p', 'lead', 'Własny program składasz z ćwiczeń, które aplikacja już zna, razem z rysunkami, filmami i poziomami trudności. Zapisany program pojawia się obok pozostałych i ma własną historię.'));
+    if (full()) { app.append(el('p', 'note opt', 'Masz już ' + CUSTOM.MAX_PLANS + ' własnych programów i to jest komplet. Usuń jeden z nich, żeby dodać nowy.')); return; }
+    const g = el('div', 'pickgrid two');
+    const a = el('section', 'card choice'); a.append(el('span', 'eyebrow', 'Kilka pytań'), el('div', 'big', 'Kreator planu'), el('p', 'muted', 'Odpowiadasz na sześć pytań o cel, sprzęt, czas i ograniczenia. Aplikacja układa plan według stałych reguł, bez internetu i bez sztucznej inteligencji.'), btn('primary', 'Otwórz kreator', () => { wizRoute = false; sub('make'); }));
+    const b = el('section', 'card choice'); b.append(el('span', 'eyebrow', 'Rozmowa z czatem'), el('div', 'big', 'Plan z ChatGPT'), el('p', 'muted', 'Kopiujesz gotowe polecenie do ChatGPT albo innego czatu. Czat przeprowadza z Tobą wywiad i oddaje plan, który tutaj wklejasz.'), btn('primary', 'Wczytaj plan z czatu', () => { pasteRes = null; sub('paste'); }));
+    g.append(a, b); app.append(g);
+  }
+  /* one question: a heading and a row of answers; several answers may be allowed */
+  function ask(title, hint, opts, isOn, pick) {
+    const c = el('section', 'card ask'), sg = el('div', 'seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', title);
+    if (opts.length > 3) sg.classList.add('wrap');
+    opts.forEach(o => { const b = btn('', o[1], () => { pick(o[0]); tap(); wizRoute = false; render(); }); b.setAttribute('aria-pressed', !!isOn(o[0])); sg.append(b); });
+    c.append(el('h2', '', title)); if (hint) c.append(el('p', 'muted', hint)); c.append(sg);
+    return c;
+  }
+  function renderMake() {
+    app.append(topNav('Kreator planu'));
+    app.append(el('div', 'exname', 'Kreator planu'), el('p', 'lead', 'Sześć pytań. Plan zobaczysz przed zapisaniem i nic nie zapisuje się samo.'));
+    const g = el('div', 'askgrid');
+    g.append(ask('Jaki masz cel?', '', [['sila', 'Sylwetka i siła'], ['sprawnosc', 'Ogólna sprawność'], ['plecy', 'Zdrowe plecy'], ['porod', 'Powrót po porodzie']], v => wiz.goal === v, v => { wiz.goal = v; }));
+    g.append(ask('Jaki masz sprzęt?', 'Zaznacz wszystko, co masz. Bez sprzętu plan też powstanie.', [['band', 'Taśma oporowa'], ['dumbbells', 'Hantle']], v => wiz[v], v => { wiz[v] = !wiz[v]; }));
+    g.append(ask('Ile dni w tygodniu?', '', [[2, '2 dni'], [3, '3 dni'], [4, '4 dni']], v => wiz.days === v, v => { wiz.days = v; }));
+    g.append(ask('Ile czasu na trening?', '', [[20, '20 minut'], [30, '30 minut'], [45, '45 minut'], [60, '60 minut']], v => wiz.time === v, v => { wiz.time = v; }));
+    g.append(ask('Jak oceniasz swoją formę?', '', [[0, 'Zaczynam'], [1, 'Ćwiczę regularnie'], [2, 'Chcę trudniej']], v => wiz.level === v, v => { wiz.level = v; }));
+    g.append(ask('Czy coś Cię ogranicza?', 'Zaznacz to, co Cię dotyczy. Możesz nie zaznaczać niczego.', [['back', 'Ból pleców'], ['knees', 'Kolana'], ['postpartum', 'Jestem po porodzie']], v => wiz[v], v => { wiz[v] = !wiz[v]; }));
+    app.append(g);
+    const end = el('section', 'card askend');
+    if (wizRoute) {
+      const pp = PLANS.find(p => p.id === 'porod');
+      end.append(el('h2', '', 'Po porodzie zacznij od gotowego programu'), el('p', 'note opt', 'Kreator nie układa treningu siłowego na okres po porodzie. O tym, kiedy wolno ćwiczyć, decyduje lekarz, a ćwiczenia dobiera fizjoterapeuta uroginekologiczny.'));
+      if (pp) end.append(btn('primary', 'Otwórz program „Po porodzie”', () => usePlan(pp)));
+    } else {
+      if (wiz.back || wiz.knees || wiz.goal === 'plecy') end.append(el('p', 'note opt', 'Przy bólu pleców albo kolan najpierw skonsultuj plan z lekarzem albo fizjoterapeutą. Kreator dobiera łagodniejsze warianty, ale nie zastępuje ich zaleceń.'));
+      end.append(btn('primary', 'Pokaż plan', () => {
+        const r = CUSTOM.wizard(wiz);
+        if (r.route === 'porod') { wizRoute = true; render(); return; }
+        const c = r.spec && CUSTOM.clean(r.spec);
+        if (!c || !c.ok) { flash = 'Nie udało się ułożyć planu.'; render(); return; }
+        pending = { spec: c.spec, src: 'kreator', notes: [], consult: !!r.consult, back: 'make' }; sub('preview');
+      }));
+    }
+    app.append(end);
+  }
+  function renderPaste() {
+    app.append(topNav('Plan z ChatGPT'));
+    app.append(el('div', 'exname', 'Plan z ChatGPT'), el('p', 'lead', 'Czat przeprowadzi z Tobą wywiad i ułoży plan z ćwiczeń, które zna ta aplikacja. Działa to w ChatGPT i w każdym podobnym czacie.'));
+    const L = cols('paste'); app.append(L.box);
+    const one = el('section', 'card'), text = CUSTOM.prompt();
+    const cp = btn('primary', 'Skopiuj polecenie', () => {
+      const done = ok => { cp.textContent = ok ? 'Skopiowane' : 'Nie udało się skopiować'; if (!ok) fold0.open = true; };
+      try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+    });
+    const fold0 = el('details', 'promptfold'), pre = el('pre', 'prompt', text); fold0.append(el('summary', '', 'Pokaż polecenie'), pre);
+    one.append(el('span', 'eyebrow', 'Krok 1'), el('h2', '', 'Skopiuj polecenie i wklej je w czacie'), el('p', 'muted', 'Polecenie zawiera listę ćwiczeń i format odpowiedzi. Odpowiedz czatowi na pytania, a na końcu dostaniesz plan w jednym bloku.'), cp, fold0);
+    const two = el('section', 'card'), ta = el('textarea', 'paste'); ta.rows = 8; ta.maxLength = 60000; ta.value = pasteText; ta.placeholder = 'Tutaj wklej odpowiedź czatu z planem'; ta.setAttribute('aria-label', 'Odpowiedź czatu z planem');
+    ta.addEventListener('input', () => { pasteText = ta.value; });
+    two.append(el('span', 'eyebrow', 'Krok 2'), el('h2', '', 'Wklej odpowiedź z planem'), el('p', 'muted', 'Możesz wkleić całą odpowiedź, razem z tekstem dookoła. Aplikacja sama znajdzie plan i sprawdzi go przed pokazaniem.'), ta);
+    if (pasteRes && !pasteRes.ok) { const er = el('ul', 'errs'); pasteRes.errors.forEach(t => er.append(el('li', '', t))); two.append(el('p', 'errhead', 'Tego planu nie da się wczytać.'), er); }
+    two.append(btn('primary', 'Sprawdź plan', () => {
+      pasteRes = CUSTOM.parse(ta.value);
+      if (!pasteRes.ok) { render(); return; }
+      pending = { spec: pasteRes.spec, src: 'import', notes: pasteRes.notes, consult: false, back: 'paste' }; sub('preview');
+    }));
+    L.put(L.main, 1, one); L.put(L.side, 2, two);
+  }
+  function renderPreview() {
+    if (!pending) { view = 'new'; renderNew(); return; }
+    const P = CUSTOM.build({ id: 'wpreview0', src: pending.src, made: 0, spec: pending.spec });
+    app.append(topNav('Podgląd planu'));
+    app.append(el('div', 'exname', 'Twój plan'), el('p', 'lead', 'Tak będzie wyglądał program. Jeszcze nic nie jest zapisane.'));
+    if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
+    const L = cols('preview'); app.append(L.box);
+    const head = el('section', 'card'), inp = el('input', 'field'); inp.type = 'text'; inp.maxLength = 40; inp.value = pending.spec.name; inp.setAttribute('aria-label', 'Nazwa programu');
+    inp.addEventListener('input', () => { pending.spec.name = inp.value; });
+    head.append(el('h2', '', 'Nazwa programu'), inp);
+    if (pending.spec.note) head.append(el('p', 'muted', pending.spec.note));
+    if (pending.consult) head.append(el('p', 'note opt', 'Zaznaczono dolegliwości. Zanim zaczniesz, skonsultuj plan z lekarzem albo fizjoterapeutą. Aplikacja nie zastępuje ich zaleceń.'));
+    if (pending.src === 'import') head.append(el('p', 'muted', 'Plan pochodzi z czatu. Aplikacja nie ocenia, czy jest dla Ciebie odpowiedni. Przy dolegliwościach skonsultuj go z lekarzem albo fizjoterapeutą.'));
+    pending.notes.forEach(t => head.append(el('p', 'note opt', t)));
+    head.append(btn('primary', 'Zapisz program', () => {
+      const id = CUSTOM.add(pending.spec, pending.src);
+      if (!id) { flash = 'Nie udało się zapisać programu. Własnych programów może być najwyżej ' + CUSTOM.MAX_PLANS + '.'; render(); return; }
+      pending = null; pasteText = ''; pasteRes = null; lsSet(PKEY, id);
+      try { history.replaceState(null, ''); } catch (e) {}
+      location.reload();
+    }), btn('ghost quiet', pending.back === 'paste' ? '‹ Wróć do wklejania' : '‹ Wróć do pytań', () => sub(pending.back)));
+    L.put(L.side, 1, head);
+    P.workouts.forEach((w, i) => {
+      const c = el('section', 'card'), ul = el('ol', 'plain steps');
+      w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], li = el('li'); li.append(el('span', '', l.what || x.name), el('span', '', l.sets + ' × ' + (l.lo === l.hi ? l.lo : l.lo + '–' + l.hi) + (x.unit === 's' ? ' s' : '') + ((l.side != null ? l.side : x.side) ? ' ' + (l.side != null ? l.side : x.side) : ''))); ul.append(li); });
+      c.append(el('h2', '', w.name)); if (w.sub) c.append(el('p', 'muted', w.sub.charAt(0).toUpperCase() + w.sub.slice(1) + ', ' + exCount(w.ex.length) + (w.stretch ? ', na końcu rozciąganie' : '') + '.')); else c.append(el('p', 'muted', exCount(w.ex.length).replace(/^./, ch => ch.toUpperCase()) + (w.stretch ? ', na końcu rozciąganie.' : '.')));
+      c.append(ul); L.put(L.main, 2 + i, c);
+    });
   }
 
   /* workout */

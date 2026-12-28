@@ -23,6 +23,7 @@ Live: https://had3r.github.io/kalistenika/
 | `plan.js` | The strength programme and the helpers that draw figures |
 | `plan-po-porodzie.js` | The programme after childbirth |
 | `plan-rozciaganie.js` | The stretching programme |
+| `custom.js` | Own programmes: the spec format, its validation, the wizard rules and the prompt for a chat assistant |
 | `app.js` | The app logic, shared by all programmes |
 | `index.html` | Markup and styles |
 | `sw.js` | Offline cache. Bump `CACHE` when you want installed copies to drop old files |
@@ -103,6 +104,40 @@ A level has `sets`, `lo`, `hi` and `note`, and optionally `tag` (its name on the
 - Exercise ids, workout ids and the programme id never change.
 - Levels are stored by index: add new levels at the end only.
 - New lines in `plans.js` go at the end.
+
+## Own programmes made in the app
+
+Besides programme files, a user can make programmes in the app itself ("Nowy program"). Both ways below end in the same preview, and nothing is saved before the user presses the button there. A saved programme appears in the switcher like the built-in ones, can be renamed and deleted on its home screen, and keeps its results under `kalistenika-<id>-…` with an id of the form `w…`. The list of own programmes lives in `kalistenika-wlasne-v1`. A backup made in such a programme carries the programme itself, so loading it on another device brings both the programme and its results. At most 12 own programmes are kept.
+
+An own programme is a small description that only points at exercises of the library (every exercise of `plan.js` and `plan-po-porodzie.js`, addressed as `sila.<id>` and `porod.<id>`). Drawings, films, descriptions and level names always come from the library; the description may only choose the level and change the numbers:
+
+```json
+{ "name": "Plan na wiosnę", "note": "Trzy razy w tygodniu.",
+  "workouts": [
+    { "name": "Trening A", "note": "góra i brzuch",
+      "exercises": [ { "id": "sila.pompki", "level": 1, "sets": 3, "from": 8, "to": 12, "rest": 90 },
+                     { "id": "sila.plank" } ] } ] }
+```
+
+Only `id` is required in an exercise.
+
+### The wizard ("Kreator planu")
+
+Six questions: goal, equipment, days a week, minutes a session, form, limitations. Fixed rules in `wizard()` in `custom.js` then compose the workouts; there is no network call and no AI. The rules only pick levels that match the equipment, leave out lunges for sore knees and crunch-type exercises for a sore back, and show a neutral note to see a doctor or a physiotherapist when a limitation is ticked. A postpartum answer makes no plan at all: it points to the built-in postpartum programme.
+
+### The import from a chat ("Plan z ChatGPT")
+
+The screen offers a ready instruction to copy into ChatGPT or a similar assistant. It asks the assistant to interview the user and to answer with one JSON block in the format above; the list of allowed exercises inside the instruction is generated from the library, so it never goes out of date. The user pastes the answer back.
+
+Pasted text is untrusted. `parse()` and `clean()` in `custom.js`:
+
+- find the JSON in a code fence or between the outermost braces and read it with `JSON.parse` only; nothing is evaluated;
+- copy known fields only; unknown keys, links and video ids are dropped;
+- accept only ids that exist in the library and refuse the plan, naming the unknown ones;
+- clamp numbers (1 to 6 sets, 1 to 100 repetitions, 5 to 300 seconds, 10 to 300 seconds of rest), cut texts (40 characters for the name) and remove `<`, `>` and control characters;
+- keep at most 7 workouts of 14 exercises.
+
+The app shows every text through `textContent`, never as markup. The same cleaning runs again each time a stored programme is loaded, so a damaged storage entry or backup file cannot do more than a bad paste.
 
 ## Changing a programme
 
