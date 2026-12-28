@@ -185,7 +185,9 @@
   function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
   function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
   addEventListener('popstate', () => { view = 'home'; render(); scrollTo(0, 0); });
-  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? 'podsumowanie' : 'ćwiczenie ' + session.i + ' z ' + n; }
+  /* a workout may end with stretching: its own step between the last exercise and the summary */
+  function stretchDue() { const w = W[session.t]; return !!(w.stretch && w.stretch.length && !session.str); }
+  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? (stretchDue() ? 'rozciąganie' : 'podsumowanie') : 'ćwiczenie ' + session.i + ' z ' + n; }
 
   const NS = 'http://www.w3.org/2000/svg';
   function sv(t, a) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }
@@ -633,7 +635,7 @@
     const n = W[session.t].ex.length;
     app.append(topBar());
     if (session.i === 0) return renderWarm();
-    if (session.i > n) return renderEnd();
+    if (session.i > n) return stretchDue() ? renderStretch() : renderEnd();
     if (session.rest) return renderRest();
     renderEx();
   }
@@ -755,6 +757,7 @@
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
   function back() {
     reached = false; session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
+    if (session.str && session.i > W[session.t].ex.length) { session.str = 0; save(); render(); scrollTo(0, 0); return; }
     if (session.s > 0) session.s--;
     else if (session.i > 0) {
       session.i--; session.s = 0;
@@ -802,6 +805,17 @@
     }
     up(); tick = setInterval(up, 250);
   }
+  function renderStretch() {
+    const w = W[session.t];
+    app.append(el('div', 'exname', 'Rozciąganie'), el('div', 'dose', w.stretchTime || 'około 10 minut'));
+    const c = el('section', 'card'), ul = el('ul', 'plain stretch');
+    w.stretch.forEach(r => { const li = el('li'), tx = el('span'); tx.append(el('b', '', r[0]), el('small', '', r[1])); li.append(tx, el('span', '', r[2])); ul.append(li); });
+    c.append(ul, el('p', 'muted', 'Rozciągaj do wyraźnego ciągnięcia, nigdy do bólu, i oddychaj spokojnie. Gdy masz więcej czasu, przejdź całą listę drugi raz.'));
+    const dock = el('div', 'dock'), go = how => () => { tap(); session.str = how; save(); render(); scrollTo(0, 0); };
+    const nav = el('div', 'row'); nav.append(btn('ghost quiet', '‹ Ostatnie ćwiczenie', back), btn('ghost quiet', 'Pomiń rozciąganie ›', go('skip')));
+    dock.append(btn('primary', 'Rozciąganie zrobione', go('done')), nav);
+    app.append(c, el('div', 'spacer'), dock);
+  }
   function renderEnd() {
     const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', W[session.t].name + ' zrobiony'));
     const ph = photo(1); if (ph) { const pb = el('div', 'photohead end'); pb.append(ph); app.append(pb); }
@@ -820,7 +834,7 @@
     const tl = el('div', 'tiles');
     [[mins, 'czas w minutach'], [nSets, 'zrobione serie'], [nPr, 'nowe rekordy']].forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
     const dock = el('div', 'dock');
-    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', 'Wstecz do ostatniego ćwiczenia', back));
+    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', W[session.t].stretch ? 'Wstecz do rozciągania' : 'Wstecz do ostatniego ćwiczenia', back));
     if (D.cat) peek(c, 0);
     app.append(tl, c, el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
   }

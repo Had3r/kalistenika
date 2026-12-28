@@ -71,6 +71,11 @@ header h1{margin-top:6px}
 .plain li:first-child{border-top:0}
 .plain li span:first-child{min-width:0;overflow-wrap:anywhere}
 .plain li span:last-child{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.plain.stretch li{align-items:flex-start;padding:11px 0}
+.plain.stretch li span:first-child{display:flex;flex-direction:column;gap:3px}
+.plain.stretch b{font-weight:650}
+.plain.stretch small{font-size:13.5px;line-height:1.4;color:var(--muted)}
+.plain.stretch li span:last-child{white-space:normal;max-width:38%;flex:none}
 .plain.steps{counter-reset:step}
 .plain.steps li{counter-increment:step}
 .plain.steps li span:first-child{position:relative;padding-left:1.7em}
