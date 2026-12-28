@@ -32,7 +32,7 @@
   let notes = (lsGet(NKEY) || []).filter(okNote).sort((x, y) => y.ts - x.ts);
   let draft = { id: null, text: '', open: false };
   let restLen = lsGet(RKEY) === 90 ? 90 : 60;
-  let session = null, openFilm = null, view = 'home', flash = '', reached = false;
+  let session = null, openFilm = null, view = 'home', flash = '', reached = false, allTab = null;
 
   /* plan helpers */
   function lvOf(id) {
@@ -138,6 +138,7 @@
   function save() { lsSet(SKEY, session); }
   function screenKey() {
     if (view === 'hist' || view === 'pick') return view;
+    if (view === 'all') return 'all' + allTab;
     if (!(session && view === 'work')) return 'home';
     return 'w' + session.i + (session.rest ? 'r' : 'e');
   }
@@ -149,6 +150,7 @@
     lastKey = k;
     if (view === 'hist') renderHist();
     else if (view === 'pick') renderPick();
+    else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
     else renderHome();
   }
@@ -278,6 +280,7 @@
       ORDER.filter(k => k !== n).forEach(k => row.append(btn('ghost', W[k].name + ': ' + W[k].sub, () => startW(k))));
       other.append(row); app.append(other);
     }
+    app.append(btn('ghost acc', 'Podgląd wszystkich ćwiczeń', () => { allTab = n; go('all'); }));
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) hs.append(el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.'));
@@ -329,6 +332,45 @@
       const frame = now => { const u = ((now - t0) % T) / T, k = u < 0.4 ? u / 0.4 : u < 0.5 ? 1 : u < 0.9 ? 1 - (u - 0.5) / 0.4 : 0; covers.forEach(f => f.draw((1 - Math.cos(Math.PI * k)) / 2)); raf = requestAnimationFrame(frame); };
       raf = requestAnimationFrame(frame);
     } else covers.forEach(f => f.draw(1));
+  }
+
+  /* preview: every exercise of the chosen plan, one workout or stage at a time, nothing is started or saved */
+  function renderAll() {
+    if (!W[allTab]) allTab = nextT();
+    const w = W[allTab], figs = [];
+    app.append(topNav('Podgląd'));
+    app.append(el('div', 'exname', 'Wszystkie ćwiczenia'));
+    app.append(el('p', 'muted', D.title + '. Stuknij ćwiczenie, żeby zobaczyć opis i poziomy trudności.'));
+    if (ORDER.length > 1) {
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', STAGES ? 'Etap' : 'Trening');
+      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === allTab) return; allTab = k; tap(); render(); scrollTo(0, 0); }); b.setAttribute('aria-pressed', k === allTab); seg.append(b); });
+      app.append(seg);
+    }
+    app.append(el('p', 'muted', w.sub + ' · ćwiczeń: ' + w.ex.length));
+    w.ex.forEach((id, i) => {
+      const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
+      const P = D.figures[x.fig];
+      if (P) { const f = buildFig(P, x.n), box = el('div', 'fig thumb'); box.append(f.svg); sm.append(box); figs.push(f); }
+      const txt = el('div', 'xtxt');
+      txt.append(el('b', '', (i + 1) + '. ' + x.n), el('small', '', dose(x) + (EX[id].levels.length > 1 ? ' · ' + x.tag.toLowerCase() : '')));
+      if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
+      sm.append(txt); d.append(sm);
+      if (x.note) d.append(el('p', 'xnote', x.note));
+      if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
+      if (EX[id].levels.length > 1) {
+        const ul = el('ul', 'plain');
+        EX[id].levels.forEach((l, j) => { const y = ex(id, j), li = el('li', j === cur ? 'cur' : ''); li.append(el('span', '', y.tag + (y.n !== EX[id].name ? ': ' + y.n : '') + (j === cur ? ' (Twój poziom)' : '')), el('span', '', dose(y))); ul.append(li); });
+        d.append(ul);
+      }
+      app.append(d);
+    });
+    // one loop moves all the small figures
+    const still = () => figs.forEach(f => f.draw(f.moves ? 1 : 0));
+    if (figs.some(f => f.moves) && figOn) {
+      const t0 = performance.now(), T = 3000;
+      const frame = now => { const u = ((now - t0) % T) / T, k = u < 0.4 ? u / 0.4 : u < 0.5 ? 1 : u < 0.9 ? 1 - (u - 0.5) / 0.4 : 0; figs.forEach(f => { if (f.moves) f.draw((1 - Math.cos(Math.PI * k)) / 2); }); raf = requestAnimationFrame(frame); };
+      raf = requestAnimationFrame(frame);
+    } else still();
   }
 
   /* history */
