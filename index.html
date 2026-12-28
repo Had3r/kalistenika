@@ -194,12 +194,14 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 /* rest */
 .rest{display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;padding:22px 14px 16px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 /* The ring also gives way to the screen's height, so the whole rest card and the button below it fit without scrolling. */
-.ring{position:relative;width:min(64vw,260px,max(120px,calc(100vh - 510px)));width:min(64vw,260px,max(120px,calc(100dvh - 510px)));aspect-ratio:1;container-type:inline-size}
+.ring{position:relative;width:min(64vw,260px,max(96px,calc(100vh - 556px)));width:min(64vw,260px,max(96px,calc(100dvh - 556px)));aspect-ratio:1;container-type:inline-size}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none}
 .ring circle{stroke-width:7;stroke-linecap:round}
 .ring .rtrack{stroke:var(--line)}
 .ring .arc{stroke:var(--accent);stroke-linecap:butt;transition:stroke-dashoffset .25s linear}
 .ringmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+/* in a very small ring only the time fits */
+@container (max-width:150px){.ringmid .restlbl{display:none}}
 .restlbl{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .rest .clock{font-family:var(--display);font-weight:700;font-size:min(22vw,88px);font-size:34cqw;line-height:1;font-variant-numeric:tabular-nums}
 .next{display:flex;flex-direction:column;gap:1px}

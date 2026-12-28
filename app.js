@@ -774,6 +774,8 @@
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
+    // a set marked by mistake can be taken back from here: it returns to that set with nothing lost
+    const rn = el('div', 'row'); rn.append(btn('ghost quiet', '‹ Cofnij, seria nie była zrobiona', back)); rd.append(rn);
     app.append(el('div', 'spacer'), box, el('div', 'spacer'), rd);
     if (rung) { box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
     function up() {
