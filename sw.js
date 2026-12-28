@@ -1,5 +1,5 @@
 // Offline cache: network first, cache as fallback.
-const CACHE = "kalistenika-v20";
+const CACHE = "kalistenika-v23";
 const FILES = ["./", "index.html", "plan.js", "plan-po-porodzie.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

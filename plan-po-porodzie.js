@@ -77,6 +77,8 @@
     cover: "p_marsz",
     short: "Po porodzie",
     mode: "stages",
+    // a cat keeps this plan company: it peeks from behind a card and runs across the screen after a finished set
+    cat: true,
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
     pick: "Łagodny powrót do ćwiczeń po cesarskim cięciu. Trzy etapy: oddech i dno miednicy, łagodne wzmacnianie, powrót do siły.",
