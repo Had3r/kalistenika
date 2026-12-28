@@ -44,7 +44,7 @@
     return {
       n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
       side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], band: l.band || x.band || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
+      videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
@@ -449,6 +449,7 @@
       sm.append(txt); d.append(sm);
       if (x.note) d.append(el('p', 'xnote', x.note));
       if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
+      if (x.gear) { const b = el('p', 'band'); b.append(el('b', '', 'Sprzęt: '), x.gear); d.append(b); }
       d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
       if (EX[id].levels.length > 1) {
         const ul = el('ul', 'plain');
@@ -695,6 +696,7 @@
     app.append(sw0);
     if (x.opt) app.append(el('p', 'note opt', x.opt));
     app.append(el('p', 'how', x.note));
+    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(gp); }
     if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(bp); }
     const past = pastFor(id, lv, 3);
     if (!past.length) app.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
@@ -777,12 +779,12 @@
     box.append(ring, nx);
     // What comes next can be opened: its drawing and, before the first set of an exercise, the band to get ready. It stays folded
     // by default so the clock and the buttons fit a phone screen, and the choice is remembered.
-    const NP = x.fig && D.figures[x.fig], needBand = x.band && session.s === 0;
+    const NP = x.fig && D.figures[x.fig], needBand = (x.band || x.gear) && session.s === 0;
     if (NP || needBand) {
       const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
       more.open = lsGet(VKEY) === true; more.append(sm);
       if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
-      if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), x.band + '.'); more.append(pb); }
+      if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), (x.band || x.gear) + '.'); more.append(pb); }
       more.addEventListener('toggle', () => lsSet(VKEY, more.open));
       box.append(more);
     }

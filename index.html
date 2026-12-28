@@ -313,6 +313,8 @@ textarea:focus{border-color:var(--accent);outline:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:4px;border-radius:15px;background:var(--surface);border:1px solid var(--line)}
 .seg button{min-width:0;min-height:44px;padding:4px 4px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:600;font-size:15px;line-height:1.15;transition:background-color .18s ease,color .18s ease}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+/* five or more choices do not fit one row on a narrow phone: they go in rows of three */
+@media (max-width:420px){.seg:has(button:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}}
 .card .seg{background:var(--well);border-color:transparent}
 .seg.plans button{min-height:46px;font-size:16px}
 .flash{background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:12px 14px;font-weight:600;animation:pop .35s ease both}
