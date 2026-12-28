@@ -458,7 +458,7 @@
       const tabs = el('nav', 'seg plans'); tabs.setAttribute('aria-label', 'Program ćwiczeń');
       let cur = null;
       PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); if (p === D) cur = b; tabs.append(b); });
-      if (CUSTOM) tabs.append(btn('addtab', '+ Nowy', () => go('new')));
+      if (CUSTOM) { const nb = btn('addtab', '+', () => go('new')); nb.setAttribute('aria-label', 'Nowy program'); nb.title = 'Nowy program'; tabs.append(nb); }
       app.append(tabs);
       // with many programmes the row scrolls sideways: the current one is brought into view
       if (cur) requestAnimationFrame(() => { tabs.scrollLeft = Math.max(0, cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2); });

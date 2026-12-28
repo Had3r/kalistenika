@@ -400,10 +400,11 @@ textarea:focus{border-color:var(--accent);outline:none}
 @media (hover:hover){button{cursor:pointer}button:disabled{cursor:default}.primary:hover{filter:brightness(1.07)}.link:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}.seg button:not([aria-pressed="true"]):hover{color:var(--ink)}.ghost:hover,.film:hover{border-color:var(--accent)}}
 
 /* own programmes: chooser, wizard, import, preview */
-.seg.seg.plans{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none}
+.seg.seg.plans{padding-right:0;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none}
 .seg.plans::-webkit-scrollbar{display:none}
 .seg.plans button{padding:4px 14px;white-space:nowrap}
-.seg.plans .addtab{color:var(--accent);font-weight:700}
+/* the button that adds a programme stays at the right end while the tabs scroll under it */
+.seg.plans .addtab{position:sticky;right:0;z-index:1;min-width:46px;padding:4px 0;color:var(--accent);font-weight:700;font-size:24px;line-height:1;background:var(--surface);box-shadow:-10px 0 10px -6px var(--surface),inset 1px 0 0 var(--line);border-radius:0 11px 11px 0}
 .seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
 .field{width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--r-ctl);background:var(--well);color:inherit;font:inherit;font-size:17px;font-weight:600}
 .field:focus{border-color:var(--accent);outline:none}
@@ -415,6 +416,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 .promptfold summary{min-height:44px;display:flex;align-items:center;color:var(--muted);font-weight:600;cursor:pointer}
 textarea.paste{min-height:190px;font-size:16px}
 .errhead{color:var(--warn);font-weight:700}
+.errs li,.note,.muted,.lead{overflow-wrap:anywhere}
 .errs{margin:0;padding-left:20px;color:var(--warn);display:flex;flex-direction:column;gap:6px}
 #app:is(.v-new,.v-make,.v-paste,.v-preview)>.lead{margin-top:-6px}
 @media (min-width:700px){
