@@ -79,6 +79,11 @@
     mode: "stages",
     // a cat keeps this plan company: it peeks from behind a card and runs across the screen after a finished set
     cat: true,
+    // Real photographs, all released to the public domain (CC0); sources are listed in the README. One is shown per day.
+    photos: [
+      { src: "foto/kot-1.webp", at: "50% 40%" }, { src: "foto/kot-2.webp", at: "50% 55%" }, { src: "foto/kot-3.webp", at: "50% 50%" },
+      { src: "foto/kot-4.webp", at: "50% 35%" }, { src: "foto/kot-5.webp", at: "50% 45%" }, { src: "foto/kot-6.webp", at: "50% 50%" }
+    ],
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
     pick: "Łagodny powrót do ćwiczeń po cesarskim cięciu. Trzy etapy: oddech i dno miednicy, łagodne wzmacnianie, powrót do siły.",

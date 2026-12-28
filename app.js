@@ -246,6 +246,14 @@
     parts.forEach(q => svg.append(sv(q[0], q[1]))); return svg;
   }
   const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
+  /* a plan may bring photographs: one a day behind the title of its home screen, the next one over the summary */
+  function photo(shift) {
+    const L = D.photos; if (!L || !L.length) return null;
+    const f = L[(dayNo() + shift) % L.length], im = el('img', 'photo');
+    im.src = f.src; im.alt = ''; im.decoding = 'async'; if (f.at) im.style.objectPosition = f.at;
+    im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead'); });
+    return im;
+  }
   /* only the part above the edge is drawn, and the paws hang over it, so the cat reads as sitting behind the card */
   function peek(card, side) {
     card.classList.add('haspeek');
@@ -306,6 +314,7 @@
       app.append(tabs);
     }
     const head = el('header'); head.append(el('h1', '', D.title));
+    const ph = photo(0); if (ph) { head.className = 'photohead'; head.prepend(ph); }
     app.append(head, el('p', 'muted', D.lead));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     if (session) {
@@ -772,6 +781,7 @@
   }
   function renderEnd() {
     const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', W[session.t].name + ' zrobiony'));
+    const ph = photo(1); if (ph) { const pb = el('div', 'photohead end'); pb.append(ph); app.append(pb); }
     app.append(done0);
     const c = el('section', 'card'), ul = el('ul', 'plain');
     let nSets = 0, nPr = 0;

@@ -40,3 +40,17 @@ Each plan is one file; the comment at its top describes every field.
 2. Load the file in `index.html` after `plan.js` and add it to `FILES` in `sw.js`.
 
 The plan then appears on the "choose a plan" screen. Its data is stored under keys that start with `kalistenika-<id>-`, so plans never mix. Do not change the `id` of a plan that already has saved results.
+
+## Photographs
+
+The cat photographs in `foto/` (shown in the postpartum plan only) are real photographs released
+to the public domain under CC0. No attribution is required; the sources are kept here anyway.
+
+| File | Source |
+|---|---|
+| `kot-1.webp` | rawpixel, https://www.rawpixel.com/image/5906439/photo-image-background-public-domain-cat |
+| `kot-2.webp` | rawpixel, https://www.rawpixel.com/image/3297092/free-photo-image-cat-kitten-picture-animal |
+| `kot-3.webp` | rawpixel, https://www.rawpixel.com/image/3340977/free-photo-image-animal-cat-eating |
+| `kot-4.webp` | WordPress Photo Directory, 渡邉厚夫, https://wordpress.org/photos/photo/610654b432/ |
+| `kot-5.webp` | WordPress Photo Directory, Brandon Zhang, https://wordpress.org/photos/photo/220690c3a9/ |
+| `kot-6.webp` | rawpixel, https://www.rawpixel.com/image/3288737/free-photo-image-cat-teeth-animal |
