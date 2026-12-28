@@ -119,7 +119,7 @@
   }
   function playSig(n) {
     for (let i = 0; i < n; i++) {
-      const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = sig; src.playbackRate.value = i ? 1.08 : 1; g.gain.value = 0.9;
+      const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = sig; g.gain.value = i ? 0.5 : 0.8;
       src.connect(g); g.connect(actx.destination); src.start(actx.currentTime + i * (sig.duration + 0.25));
     }
   }
@@ -233,9 +233,9 @@
     const tp = (tempo && tempo.length === 4 ? tempo : [1.15, 0.35, 1.15, 0.35]).map(v => v * 1000);
     const T = tp[0] + tp[1] + tp[2] + tp[3]; let t0 = 0;
     // The drawing moves at the pace the exercise is meant to be done, so the pace is also written out: nobody has to guess whether it is a hint.
-    const sec = v => Math.max(1, Math.round(v / 1000)) + '\u00a0s';
+    const sec = v => String(Math.max(1, Math.round(v / 500) / 2)).replace('.', ',') + '\u00a0s';
     const parts = ['ruch ' + sec(tp[0])]; if (tp[1] >= 800) parts.push('zatrzymanie ' + sec(tp[1])); parts.push('powr\u00f3t ' + sec(tp[2])); if (tp[3] >= 800) parts.push('zatrzymanie ' + sec(tp[3]));
-    const pace = el('p', 'figtempo', 'Jedno powt\u00f3rzenie trwa oko\u0142o ' + sec(T) + '. ' + (tempo && tempo.length === 4 ? parts.join(', ').replace(/^./, c => c.toUpperCase()) + '. ' : '') + 'Rysunek pokazuje to tempo.');
+    const pace = el('p', 'figtempo', 'Jedno powt\u00f3rzenie trwa oko\u0142o ' + Math.max(1, Math.round(T / 1000)) + '\u00a0s. ' + (tempo && tempo.length === 4 ? parts.join(', ').replace(/^./, c => c.toUpperCase()) + '. ' : '') + 'Rysunek pokazuje to tempo.');
     const show = k => { f.draw(k); cap.textContent = (k < 0.5 ? A.cap : B.cap) || (k < 0.5 ? B.cap : A.cap) || ''; };
     const frame = now => {
       const u = (now - t0) % T;
@@ -617,6 +617,9 @@
   const curEx = () => ex(curId());
   function defVal() {
     const x = curEx(), p = pastFor(curId(), lvOf(curId()), 1)[0];
+    // a number the user set by hand in this workout stays for the remaining sets of that exercise
+    const kept = session.keep && session.keep[curId()];
+    if (typeof kept === 'number' && kept > 0) return kept;
     if (p && typeof p.v[session.s] === 'number') return p.v[session.s];
     if (p) return p.v[p.v.length - 1];
     return x.lo;
@@ -678,7 +681,7 @@
           if (k === lv) return;
           if (nums(session.reps[id]).length && armedLv !== k) { armedLv = k; warn.hidden = false; return; }
           levels[id] = k; lsSet(LKEY, levels);
-          delete session.reps[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
+          delete session.reps[id]; if (session.keep) delete session.keep[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
@@ -703,7 +706,7 @@
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
     val.append(num, cap);
     const step = x.u === 's' ? 5 : 1;
-    const setV = v => { session.val = Math.max(0, v); num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); if (onVal) onVal(); };
+    const setV = v => { session.val = Math.max(0, v); (session.keep = session.keep || {})[curId()] = session.val; num.textContent = session.val; num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); save(); if (onVal) onVal(); };
     let onVal = null;
     const minus = btn('', '−', () => setV(session.val - step)), plus = btn('', '+', () => setV(session.val + step));
     minus.setAttribute('aria-label', 'Mniej'); plus.setAttribute('aria-label', 'Więcej');

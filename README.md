@@ -58,6 +58,6 @@ to the public domain under CC0. No attribution is required; the sources are kept
 ## Sound
 
 `dzwiek/miau.mp3` is the signal of the postpartum plan (end of a rest, end of a timed hold); the
-strength plan keeps its beeps. It is a real recording released under CC0, trimmed and normalised:
-"2015-11-24.νιαούρισμα.Νιάου.noise reduced.flac" from Wikimedia Commons, category "Audio files of
-cats meowing".
+strength plan keeps its beeps. It is a real recording in the public domain: one meow cut from
+"Meow of a pleading cat.oga" on Wikimedia Commons (category "Audio files of cats meowing"),
+trimmed, softened with a low-pass filter and normalised. It plays twice, the second time quieter.
