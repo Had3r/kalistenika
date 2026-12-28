@@ -6,18 +6,20 @@
   /* plans: one is active at a time, each keeps its own history, levels and notes */
   const PLANS = window.KALISTENIKA_PLANS || [window.KALISTENIKA];
   const PKEY = 'kalistenika-plan-v1';
+  /* The first programme ever made keeps its results under keys without a programme id. That is tied to its id, not to its place in the list. */
+  const isRoot = p => p.id === 'sila';
   let chosen = lsGet(PKEY);
   if (!PLANS.some(p => p.id === chosen)) {
     chosen = null;
     // a phone that already holds results of the first plan stays on it without asking
     let old = false;
     try { old = ['historia', 'trening', 'poziomy', 'uwagi'].some(n => localStorage.getItem('kalistenika-' + n + '-v1') != null); } catch (e) {}
-    if (old || PLANS.length < 2) { chosen = PLANS[0].id; lsSet(PKEY, chosen); }
+    if (old || PLANS.length < 2) { chosen = (PLANS.find(isRoot) || PLANS[0]).id; lsSet(PKEY, chosen); }
   }
   const D = PLANS.find(p => p.id === chosen) || PLANS[0];
   const STAGES = D.mode === 'stages';
   try { document.title = D.title; } catch (e) {}
-  const key = n => 'kalistenika-' + (D === PLANS[0] ? '' : D.id + '-') + n + '-v1';
+  const key = n => 'kalistenika-' + (isRoot(D) ? '' : D.id + '-') + n + '-v1';
   const EX = D.exercises;
   const W = {};
   D.workouts.forEach(w => { W[w.id] = w; });
@@ -578,7 +580,7 @@
     try {
       const blob = new Blob([JSON.stringify({ app: 'kalistenika', v: 1, plan: D.id, hist: hist, levels: levels, notes: notes }, null, 1)], { type: 'application/json' });
       const a = el('a'); a.href = URL.createObjectURL(blob);
-      const d = new Date(); a.download = (D === PLANS[0] ? 'kalistenika-' : 'kalistenika-' + D.id + '-') + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
+      const d = new Date(); a.download = (isRoot(D) ? 'kalistenika-' : 'kalistenika-' + D.id + '-') + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '.json';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       lsSet(BKEY, Date.now()); flash = 'Kopia zapisana w pobranych plikach.'; render();
     } catch (e) { flash = 'Nie udało się zapisać kopii.'; render(); }
@@ -631,7 +633,7 @@
     return notes.map(n => { const x = ex(n.id, n.lv); return fmtDay(n.ts) + ' | ' + x.n + ' (' + x.tag.toLowerCase() + ') | ' + n.text; }).join('\n');
   }
   function copyNotes() {
-    const t = 'Uwagi do ćwiczeń (' + (D === PLANS[0] ? 'kalistenika' : D.title.toLowerCase()) + ')\n' + notesText();
+    const t = 'Uwagi do ćwiczeń (' + (isRoot(D) ? 'kalistenika' : D.title.toLowerCase()) + ')\n' + notesText();
     const done = ok => { flash = ok ? 'Uwagi skopiowane. Wklej je w rozmowie.' : 'Nie udało się skopiować. Zaznacz tekst ręcznie.'; render(); };
     try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   }

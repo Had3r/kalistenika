@@ -355,9 +355,12 @@ button:active,.film:active{transform:scale(.97)}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<script src="plan.js"></script>
-<script src="plan-po-porodzie.js"></script>
-<script src="app.js"></script>
+<div id="shell"><nav id="nav" aria-label="Aplikacja"></nav><main id="app"></main></div>
+<script src="plans.js"></script>
+<script>
+/* the programme files from the registry, in order, then the app itself */
+(function(){var f=(window.KALISTENIKA_REGISTRY||[]).map(function(r){return r.file}).concat(['app.js']);
+f.forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)})})();
+</script>
 </body>
 </html>
