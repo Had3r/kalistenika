@@ -5,7 +5,7 @@ A small phone-first web app for training at home. It holds more than one plan an
 - **Kalistenika w domu**: three strength workouts done in rotation (A, B, C).
 - **Po porodzie**: a gentle return to exercise after childbirth, in three stages. It is general guidance, not medical advice; the app says so and defers to a doctor and a pelvic health physiotherapist.
 
-Each plan shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results.
+Each plan shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results. The home screen also opens a preview of every exercise of the chosen plan, one workout or stage at a time, without starting anything.
 
 Live: https://had3r.github.io/kalistenika/
 

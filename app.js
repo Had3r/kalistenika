@@ -32,7 +32,7 @@
   let notes = (lsGet(NKEY) || []).filter(okNote).sort((x, y) => y.ts - x.ts);
   let draft = { id: null, text: '', open: false };
   let restLen = lsGet(RKEY) === 90 ? 90 : 60;
-  let session = null, openFilm = null, view = 'home', flash = '', reached = false;
+  let session = null, openFilm = null, view = 'home', flash = '', reached = false, allTab = null;
 
   /* plan helpers */
   function lvOf(id) {
@@ -48,6 +48,8 @@
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
+  /* rest after a set: the plan's value for the exercise, 30 s longer when the user asked for longer rests */
+  const restOf = x => (x.rest || 60) + (restLen === 90 ? 30 : 0);
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
   const stageNow = () => { const e = lsGet(EKEY); return W[e] ? e : hist.length ? hist[0].t : ORDER[0]; };
@@ -138,6 +140,7 @@
   function save() { lsSet(SKEY, session); }
   function screenKey() {
     if (view === 'hist' || view === 'pick') return view;
+    if (view === 'all') return 'all' + allTab;
     if (!(session && view === 'work')) return 'home';
     return 'w' + session.i + (session.rest ? 'r' : 'e');
   }
@@ -149,6 +152,7 @@
     lastKey = k;
     if (view === 'hist') renderHist();
     else if (view === 'pick') renderPick();
+    else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
     else renderHome();
   }
@@ -278,6 +282,7 @@
       ORDER.filter(k => k !== n).forEach(k => row.append(btn('ghost', W[k].name + ': ' + W[k].sub, () => startW(k))));
       other.append(row); app.append(other);
     }
+    app.append(btn('ghost acc', 'Podgląd wszystkich ćwiczeń', () => { allTab = n; go('all'); }));
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) hs.append(el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.'));
@@ -329,6 +334,46 @@
       const frame = now => { const u = ((now - t0) % T) / T, k = u < 0.4 ? u / 0.4 : u < 0.5 ? 1 : u < 0.9 ? 1 - (u - 0.5) / 0.4 : 0; covers.forEach(f => f.draw((1 - Math.cos(Math.PI * k)) / 2)); raf = requestAnimationFrame(frame); };
       raf = requestAnimationFrame(frame);
     } else covers.forEach(f => f.draw(1));
+  }
+
+  /* preview: every exercise of the chosen plan, one workout or stage at a time, nothing is started or saved */
+  function renderAll() {
+    if (!W[allTab]) allTab = nextT();
+    const w = W[allTab], figs = [];
+    app.append(topNav('Podgląd'));
+    app.append(el('div', 'exname', 'Wszystkie ćwiczenia'));
+    app.append(el('p', 'muted', D.title + '. Stuknij ćwiczenie, żeby zobaczyć opis i poziomy trudności.'));
+    if (ORDER.length > 1) {
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', STAGES ? 'Etap' : 'Trening');
+      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === allTab) return; allTab = k; tap(); render(); scrollTo(0, 0); }); b.setAttribute('aria-pressed', k === allTab); seg.append(b); });
+      app.append(seg);
+    }
+    app.append(el('p', 'muted', w.sub + ' · ćwiczeń: ' + w.ex.length));
+    w.ex.forEach((id, i) => {
+      const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
+      const P = D.figures[x.fig];
+      if (P) { const f = buildFig(P, x.n), box = el('div', 'fig thumb'); box.append(f.svg); sm.append(box); figs.push(f); }
+      const txt = el('div', 'xtxt');
+      txt.append(el('b', '', (i + 1) + '. ' + x.n), el('small', '', dose(x) + (EX[id].levels.length > 1 ? ' · ' + x.tag.toLowerCase() : '')));
+      if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
+      sm.append(txt); d.append(sm);
+      if (x.note) d.append(el('p', 'xnote', x.note));
+      if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
+      d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
+      if (EX[id].levels.length > 1) {
+        const ul = el('ul', 'plain');
+        EX[id].levels.forEach((l, j) => { const y = ex(id, j), li = el('li', j === cur ? 'cur' : ''); li.append(el('span', '', y.tag + (y.n !== EX[id].name ? ': ' + y.n : '') + (j === cur ? ' (Twój poziom)' : '')), el('span', '', dose(y))); ul.append(li); });
+        d.append(ul);
+      }
+      app.append(d);
+    });
+    // one loop moves all the small figures
+    const still = () => figs.forEach(f => f.draw(f.moves ? 1 : 0));
+    if (figs.some(f => f.moves) && figOn) {
+      const t0 = performance.now(), T = 3000;
+      const frame = now => { const u = ((now - t0) % T) / T, k = u < 0.4 ? u / 0.4 : u < 0.5 ? 1 : u < 0.9 ? 1 - (u - 0.5) / 0.4 : 0; figs.forEach(f => { if (f.moves) f.draw((1 - Math.cos(Math.PI * k)) / 2); }); raf = requestAnimationFrame(frame); };
+      raf = requestAnimationFrame(frame);
+    } else still();
   }
 
   /* history */
@@ -607,7 +652,8 @@
     session.s++; session.val = null;
     const n = W[session.t].ex.length;
     if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
-    session.rest = session.i > n ? 0 : Date.now() + (x.rest || restLen) * 1000;
+    session.rb = x.rest || 60;
+    session.rest = session.i > n ? 0 : Date.now() + restOf(x) * 1000;
     save(); render(); scrollTo(0, 0);
   }
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
@@ -628,7 +674,7 @@
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
-    row.append(btn('ghost', 'Przerwa ' + (restLen === 60 ? 90 : 60) + ' s', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restLen * 1000; save(); render(); }));
+    row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
