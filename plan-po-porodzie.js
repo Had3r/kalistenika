@@ -77,23 +77,8 @@
     cover: "p_marsz",
     short: "Po porodzie",
     mode: "stages",
-    // a small cat keeps this plan company: one line a day on the home screen, a nap during rests, a line after a workout
-    cat: {
-      home: [
-        "Kot obiecuje pilnować maty. Głównie przez sen.",
-        "Kot zrobił już dziś swoje rozciąganie. Teraz Twoja kolej.",
-        "Kot liczy powtórzenia razem z Tobą. Do trzech umie na pewno.",
-        "Kot uznał, że mata jest dla niego, ale chętnie się podzieli.",
-        "Kot trzyma kciuki. A właściwie wszystkie cztery łapy.",
-        "Kot radzi oddychać spokojnie. Sam ćwiczy to od rana.",
-        "Kot popatrzy, jak ćwiczysz. Ktoś musi nadzorować."
-      ],
-      done: [
-        "Kot widział cały trening i mruczy z uznaniem.",
-        "Kot przespał połowę, ale drugą połową jest zachwycony.",
-        "Kot stawia dziś najwyższą ocenę: powolne mrugnięcie."
-      ]
-    },
+    // a cat keeps this plan company: it peeks from behind a card and runs across the screen after a finished set
+    cat: true,
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
     pick: "Łagodny powrót do ćwiczeń po cesarskim cięciu. Trzy etapy: oddech i dno miednicy, łagodne wzmacnianie, powrót do siły.",

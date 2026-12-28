@@ -246,29 +246,38 @@ textarea:focus{border-color:var(--accent);outline:none}
 #app.typing .dock{display:none}
 #app.typing{padding-bottom:60vh}
 
-/* the cat of the postpartum plan: small, off to the side, never over a control */
-.cat{flex:none;display:block;fill:none;pointer-events:none;--c:color-mix(in srgb,var(--ink) 80%,var(--bg))}
-.cat .c-fill,.cat .c-body{fill:var(--c)}
-.cat .c-tail{stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.cat .c-eye{fill:var(--bg)}
-.cat .c-nose{fill:var(--warn)}
-.cat .c-wh{stroke:var(--muted);stroke-width:.8;stroke-linecap:round}
-.cat .c-shut{stroke:var(--bg);stroke-width:1.3;stroke-linecap:round}
-.cat.sit{width:52px;height:41px}
-.cat.sit .c-tail{transform-origin:40px 44px;animation:sway 3.2s ease-in-out infinite}
-.cat.sit .c-eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
-.catnote{display:flex;align-items:center;gap:10px;padding:0 4px;color:var(--muted);font-size:15px;line-height:1.35}
-.catnote span{min-width:0}
-.rest{position:relative}
-.cat.nap{position:absolute;right:26px;top:-27px;width:60px;height:28px}
-.cat.nap .c-body{transform-box:fill-box;transform-origin:center bottom;animation:breathe 3.6s ease-in-out infinite}
-.cat.nap .c-eye{display:none}
-.rest.end .cat.nap .c-eye{display:block}
-.rest.end .cat.nap .c-shut{display:none}
-.rest.end .cat.nap .c-body{animation:none}
-@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+/* the cats of the postpartum plan */
+.cat{display:block;fill:none;pointer-events:none;--c:color-mix(in srgb,var(--ink) 78%,var(--bg))}
+.cat .c-fill,.cat .c-paw{fill:var(--c)}
+.cat .c-eye{fill:#f4f1d0}
+.cat .c-pup{fill:#12202a}
+.cat .c-toe{stroke:var(--bg);stroke-width:.9;stroke-linecap:round;opacity:.7}
+.cat .c-tail,.cat .c-leg{stroke:var(--c);stroke-width:4;stroke-linecap:round}
+/* the cat behind a card: the card leaves room above its edge, so the cat covers nothing */
+.haspeek{position:relative;margin-top:16px}
+.cat.peek{position:absolute;top:-26px;width:56px;height:32px}
+.cat.peek.pr{right:26px}
+.cat.peek.pl{left:26px}
+.cat.peek .c-eye,.cat.peek .c-pup{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+.cat.peek .c-ear2{transform-box:fill-box;transform-origin:40% 100%;animation:twitch 7s infinite}
+/* cats that run across once after a finished set: a strip above the bottom button, taps pass through it */
+.catrun{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));height:46px;overflow:hidden;pointer-events:none;z-index:5}
+.catrun .cat{position:absolute;bottom:2px;left:0;will-change:transform}
+.catrun .run{width:62px;height:38px;animation:dash 1.15s linear both}
+.catrun .run.second{width:46px;height:28px;animation-duration:1.05s;animation-delay:.32s}
+.catrun .yarn{width:20px;height:20px;animation:roll 1.05s linear both}
+.catrun .yarn .y-ball{fill:var(--accent)}
+.catrun .yarn .y-line{stroke:var(--accent-ink);stroke-width:1.2;stroke-linecap:round;opacity:.75}
+.catrun .yarn+.run{animation-delay:.16s}
+.catrun.back{transform:scaleX(-1)}
+.catrun .c-leg{transform-box:fill-box}
+.catrun .c-leg.l1{transform-origin:50% 0;animation:leg .22s ease-in-out infinite alternate}
+.catrun .c-leg.l2{transform-origin:50% 0;animation:leg .22s ease-in-out infinite alternate-reverse}
+@keyframes dash{from{transform:translateX(-70px)}to{transform:translateX(calc(100vw + 10px))}}
+@keyframes roll{from{transform:translateX(-24px) rotate(0)}to{transform:translateX(calc(100vw + 10px)) rotate(1080deg)}}
+@keyframes leg{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.07)}}
+@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(14deg)}96%{transform:rotate(-4deg)}}
 
 /* segmented choice */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:4px;border-radius:15px;background:var(--surface);border:1px solid var(--line)}

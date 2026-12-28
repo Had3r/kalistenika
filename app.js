@@ -236,32 +236,50 @@
     return box;
   }
 
-  /* the cat of a plan that has one: drawn here, sitting or napping, never part of a workout screen's controls */
-  function cat(kind) {
-    const nap = kind === 'nap', svg = sv('svg', { class: 'cat ' + kind, viewBox: nap ? '0 0 64 30' : '0 0 64 50', 'aria-hidden': 'true' });
-    const add = (t, a) => { const e = sv(t, a); svg.append(e); return e; };
-    if (nap) {
-      add('path', { class: 'c-tail', d: 'M50 22 q10 0 6 5 h-22' });
-      add('ellipse', { class: 'c-body', cx: 35, cy: 20, rx: 19, ry: 9 });
-      add('polygon', { class: 'c-fill', points: '9,13 10,4 16,9' }); add('polygon', { class: 'c-fill', points: '25,13 24,4 18,9' });
-      add('circle', { class: 'c-fill', cx: 17, cy: 17, r: 9 });
-      add('path', { class: 'c-shut', d: 'M12 17 q2 2 4 0 M19 17 q2 2 4 0' });
-      add('circle', { class: 'c-eye', cx: 14, cy: 16.5, r: 1.5 }); add('circle', { class: 'c-eye', cx: 21, cy: 16.5, r: 1.5 });
-    } else {
-      add('path', { class: 'c-tail', d: 'M40 44 q14 2 12 -12' });
-      add('ellipse', { class: 'c-fill', cx: 30, cy: 36, rx: 11, ry: 12 });
-      add('polygon', { class: 'c-fill', points: '21,14 22,3 29,10' }); add('polygon', { class: 'c-fill', points: '39,14 38,3 31,10' });
-      add('circle', { class: 'c-fill', cx: 30, cy: 18, r: 10 });
-      add('circle', { class: 'c-eye', cx: 26, cy: 17, r: 1.6 }); add('circle', { class: 'c-eye', cx: 34, cy: 17, r: 1.6 });
-      add('path', { class: 'c-nose', d: 'M28.6 21 h2.8 l-1.4 1.6 z' });
-      add('path', { class: 'c-wh', d: 'M23 22 l-7 -1 M23 24 l-7 1.5 M37 22 l7 -1 M37 24 l7 1.5' });
-    }
-    return svg;
+  /* the cats of a plan that has them. One peeks over the top edge of a card; after a finished set one or two run across the screen once. */
+  function svgOf(cls, box, parts) {
+    const svg = sv('svg', { class: cls, viewBox: box, 'aria-hidden': 'true' });
+    parts.forEach(q => svg.append(sv(q[0], q[1]))); return svg;
   }
-  /* one line a day, the same all day */
-  const catLine = list => list[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY) % list.length];
-  function catNote(list) {
-    const b = el('p', 'catnote'); b.append(cat('sit'), el('span', '', catLine(list))); return b;
+  const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
+  /* only the part above the edge is drawn, and the paws hang over it, so the cat reads as sitting behind the card */
+  function peek(card, side) {
+    card.classList.add('haspeek');
+    const c = svgOf('cat peek ' + (side ? 'pl' : 'pr'), '0 0 56 32', [
+      ['polygon', { class: 'c-fill c-ear', points: '11,15 12,2 23,8' }], ['polygon', { class: 'c-fill c-ear2', points: '45,15 44,2 33,8' }],
+      ['path', { class: 'c-fill', d: 'M9 26 V21 a19 15 0 0 1 38 0 V26 z' }],
+      ['ellipse', { class: 'c-eye', cx: 21, cy: 19, rx: 2.6, ry: 2.8 }], ['ellipse', { class: 'c-eye', cx: 35, cy: 19, rx: 2.6, ry: 2.8 }],
+      ['ellipse', { class: 'c-pup', cx: 21, cy: 19, rx: 0.9, ry: 2.1 }], ['ellipse', { class: 'c-pup', cx: 35, cy: 19, rx: 0.9, ry: 2.1 }],
+      ['rect', { class: 'c-paw', x: 12, y: 22.5, width: 9, height: 8.5, rx: 4.2 }], ['rect', { class: 'c-paw', x: 35, y: 22.5, width: 9, height: 8.5, rx: 4.2 }],
+      ['path', { class: 'c-toe', d: 'M15 27.5 v2.5 M18 27.5 v2.5 M38 27.5 v2.5 M41 27.5 v2.5' }]
+    ]);
+    card.append(c);
+  }
+  function runner(cls) {
+    return svgOf('cat run ' + cls, '0 0 62 38', [
+      ['path', { class: 'c-tail', d: 'M13 17 q-10 -3 -7 -13' }],
+      ['path', { class: 'c-leg l1', d: 'M19 21 l-5 12' }], ['path', { class: 'c-leg l2', d: 'M21 21 l4 12' }],
+      ['path', { class: 'c-leg l2', d: 'M37 21 l-4 12' }], ['path', { class: 'c-leg l1', d: 'M39 21 l6 12' }],
+      ['ellipse', { class: 'c-fill', cx: 29, cy: 18, rx: 16, ry: 7.5 }],
+      ['polygon', { class: 'c-fill', points: '43,9 44,1 49,6' }], ['polygon', { class: 'c-fill', points: '54,9 54,1 49,6' }],
+      ['circle', { class: 'c-fill', cx: 49, cy: 13, r: 7.5 }],
+      ['circle', { class: 'c-eye', cx: 51.5, cy: 12, r: 1.3 }]
+    ]);
+  }
+  let lastRun = -1;
+  function catRun() {
+    try {
+      if (!D.cat || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      document.querySelectorAll('.catrun').forEach(e => e.remove());
+      let k = Math.floor(Math.random() * 4); if (k === lastRun) k = (k + 1) % 4; lastRun = k;
+      // 0: one cat, 1: two cats, 2: a cat after a ball of yarn, 3: one cat the other way
+      const lane = el('div', 'catrun' + (k === 3 ? ' back' : ''));
+      if (k === 2) lane.append(svgOf('cat yarn', '0 0 20 20', [['circle', { class: 'y-ball', cx: 10, cy: 10, r: 8 }], ['path', { class: 'y-line', d: 'M4 8 q6 -5 12 0 M3 12 q7 5 14 -1 M8 3 q-3 7 2 14' }]]));
+      lane.append(runner(''));
+      if (k === 1) lane.append(runner('second'));
+      document.body.append(lane);
+      setTimeout(() => lane.remove(), 1900);
+    } catch (e) {}
   }
 
   function spark(v) {
@@ -320,7 +338,6 @@
     if (!session && !STAGES) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
     app.append(more);
-    if (D.cat && !session) app.append(catNote(D.cat.home));
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
@@ -334,6 +351,7 @@
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
     app.append(hs);
+    if (D.cat) { const spots = [hs, more, app.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
     if (D.safety) app.append(fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
     app.append(fold('Zasady', D.rules || [], false, ''));
   }
@@ -698,7 +716,7 @@
     if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
     session.rb = x.rest || 60;
     session.rest = session.i > n ? 0 : Date.now() + restOf(x) * 1000;
-    save(); render(); scrollTo(0, 0);
+    save(); render(); scrollTo(0, 0); catRun();
   }
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
   function back() {
@@ -720,7 +738,6 @@
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
     const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
-    if (D.cat) box.append(cat('nap'));
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
@@ -756,9 +773,8 @@
     [[mins, 'czas w minutach'], [nSets, 'zrobione serie'], [nPr, 'nowe rekordy']].forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
     const dock = el('div', 'dock');
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', 'Wstecz do ostatniego ćwiczenia', back));
-    app.append(tl, c);
-    if (D.cat) app.append(catNote(D.cat.done));
-    app.append(el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
+    if (D.cat) peek(c, 0);
+    app.append(tl, c, el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
   }
   function finish() {
     const reps = {}, lv = {};
