@@ -1,16 +1,17 @@
 # Kalistenika w domu
 
-A small phone-first web app for training at home. It holds more than one plan and asks which one you want on the first start:
+A web app for training at home, built as a small product: it works on a phone, a tablet and a desktop window, and it holds any number of programmes. Three come with it:
 
-- **Kalistenika w domu**: three strength workouts done in rotation (A, B, C).
+- **Kalistenika w domu**: three strength workouts done in rotation (A, B, C), each ending with a short stretching list.
 - **Po porodzie**: a gentle return to exercise after childbirth, in three stages. It is general guidance, not medical advice; the app says so and defers to a doctor and a pelvic health physiotherapist.
+- **Rozciąganie**: stretching as a block of its own. Four sessions from about a quarter of an hour to half an hour; the app times every hold, leaves a few seconds to change side or position and goes on by itself.
 
-Each plan shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results. The home screen also opens a preview of every exercise of the chosen plan, one workout or stage at a time, without starting anything.
+Each programme shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results. Every exercise of a programme can be previewed without starting anything.
 
 Live: https://had3r.github.io/kalistenika/
 
 - No build step: plain HTML, CSS and JavaScript.
-- Data stays in the browser (localStorage) on the device. Each plan keeps its own history, levels and notes. The history screen can save a backup file and load it again.
+- Data stays in the browser (localStorage) on the device. Each programme keeps its own history, levels and notes. The history screen can save a backup file and load it again.
 - Installable as a PWA; `sw.js` keeps it working offline (videos need a connection).
 - The interface is in Polish.
 
@@ -18,28 +19,97 @@ Live: https://had3r.github.io/kalistenika/
 
 | File | What it holds |
 |---|---|
-| `plan.js` | The strength plan and the helpers that draw figures |
-| `plan-po-porodzie.js` | The plan after childbirth |
-| `app.js` | The app logic, shared by all plans |
+| `plans.js` | The programme registry: one line per programme file |
+| `plan.js` | The strength programme and the helpers that draw figures |
+| `plan-po-porodzie.js` | The programme after childbirth |
+| `plan-rozciaganie.js` | The stretching programme |
+| `app.js` | The app logic, shared by all programmes |
 | `index.html` | Markup and styles |
 | `sw.js` | Offline cache. Bump `CACHE` when you want installed copies to drop old files |
 
-## Changing a plan
+## Layout
 
-Each plan is one file; the comment at its top describes every field.
+| Window width | What you get |
+|---|---|
+| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. Programmes are tabs at the top of the home screen. |
+| 700 to 899 px | A wider column, two-column lists, a floating button bar in a workout. |
+| 900 to 1099 px | Two panes: the home screen is a dashboard, the exercise screen has the drawing and the films on the left and everything to read and press on the right. |
+| 1100 px and up | The same panes plus a sidebar with the programmes, the three places and the look switch. |
+
+The screens are built once in `app.js`; the panes are plain wrappers that CSS turns into columns (`display: contents` below 900 px), so there is one markup for every width.
+
+## Adding a programme
+
+A programme is one file plus one line.
+
+1. Create `plan-<name>.js` that pushes one object to `window.KALISTENIKA_PLANS` (see the example below).
+2. Add `{ file: "plan-<name>.js" }` at the end of the list in `plans.js`. If the programme has photographs or a sound, list them under `assets` so they work offline.
+3. Bump `CACHE` in `sw.js` so installed copies fetch the new files.
+
+Nothing else changes: the page loads the files named in `plans.js`, the service worker caches them from the same list, and the programme appears in the navigation and on the "choose a programme" screen. Its data is stored under keys that start with `kalistenika-<id>-`, so programmes never mix.
+
+The smallest programme that works:
+
+```js
+(function () {
+  window.KALISTENIKA_PLANS.push({
+    id: "biuro",                      // never change it once results are saved
+    title: "Przerwa w pracy",
+    lead: "Pięć minut ruchu przy biurku.",
+    workouts: [
+      { id: "a", name: "Zestaw A", ex: ["przysiad", "deska"] }
+    ],
+    exercises: {
+      przysiad: { name: "Przysiady", levels: [{ sets: 2, lo: 10, hi: 15, note: "Pięty zostają na podłodze." }] },
+      deska: { name: "Deska", unit: "s", levels: [{ sets: 2, lo: 20, hi: 30, note: "Ciało w jednej linii." }] }
+    }
+  });
+})();
+```
+
+Everything else is optional. A programme that cannot work (no `id`, a workout that names an unknown exercise) is left out and reported in the browser console, so one bad file does not stop the app.
+
+### Programme fields
+
+| Field | Meaning |
+|---|---|
+| `id`, `title` | Required. The id is part of the storage keys. |
+| `short`, `tagline` | The name and one line under it in the navigation. |
+| `lead`, `pick` | One sentence on the home screen and on the "choose a programme" screen. |
+| `color` | `{ light, dark }`: the accent colour of the programme in both looks. |
+| `mode` | Left out: the workouts are a rotation. `"stages"`: the user stays on a chosen stage. `"free"`: the user picks a session each time. |
+| `guided` | `true`: timed holds start by themselves and the app moves on after a short countdown (`lead_in` seconds, 10 by default). |
+| `rules`, `safety`, `warn`, `warmNote`, `notePh` | Texts: the rules fold, the safety fold, the warning on the warm-up, the note placeholder. |
+| `warmup` | `[[what, how much]]`, shown before the first exercise. A workout may bring its own. |
+| `figures`, `cover` | Drawings (see below) and the key of the one shown as the programme's picture. |
+| `cat`, `photos`, `sound` | The extras of the postpartum programme: cats, photographs `[{ src, at }]`, an own signal. |
+
+### Workout fields
+
+`id`, `name`, `ex` (exercise ids) are required. Optional: `sub` (one line), `mark` (the letter in the calendar; the last character of the name by default), `warmup`, `warmTitle`, `warmTime`, `stretch` (`[[name, how, time]]`, a list shown before the summary) with `stretchTime`, `when`, `freq`, `next` (texts of a stage), `start`, `done`, `saved` (own wording of the start button, the summary heading and the saved note).
+
+### Exercise fields
+
+`name` and `levels` are required. Optional: `unit` (`"p"` repetitions, the default, or `"s"` seconds), `rest` (seconds after a set, 60 by default), `std` (index of the default level, 0 by default), `group`, `side` (text such as `"na stronę"`), `sides` (`true`: the sets alternate left and right), `fig`, `videos` (`[[label, youtubeId]]`), `band`, `opt`, `word`.
+
+A level has `sets`, `lo`, `hi` and `note`, and optionally `tag` (its name on the switch), `what` (its own exercise name), `fig`, `videos`, `tempo` (`[move, hold, return, hold]` in seconds), `side`, `band`, `gear`.
+
+### Figures
+
+`window.KALISTENIKA.draw` holds `side()` and `front()`; the comment at the top of `plan.js` describes their points. One pose is a still drawing, two poses with the same lines make an animation. A programme without `figures` works too: the exercise screen then shows no drawing.
+
+### Rules that protect saved results
+
+- Exercise ids, workout ids and the programme id never change.
+- Levels are stored by index: add new levels at the end only.
+- New lines in `plans.js` go at the end.
+
+## Changing a programme
 
 - **Add an exercise:** add an entry under `exercises` with at least one level, then put its id in a workout's `ex` list.
-- **Add a difficulty level:** add an object to the exercise's `levels`, easiest first, and set `std` to the index of the default one. A level may have its own name (`what`), figure (`fig`), videos and `tempo`.
-- **Add a figure:** add one or two poses to the figures table with `side()` or `front()`. Two poses make an animation; both must list the same lines.
-- **Add a workout or a stage:** add an entry to `workouts`. A rotation follows the order of that list; with `mode: "stages"` the user picks the stage on the home screen.
-- **Keep ids stable.** Saved results refer to exercise ids and level indexes, so renaming an id or reordering levels detaches old results from that exercise.
-
-## Adding a plan
-
-1. Copy `plan-po-porodzie.js` to a new file and give the plan its own `id`, `title`, `lead`, `pick`, `rules`, `workouts` and `exercises`.
-2. Load the file in `index.html` after `plan.js` and add it to `FILES` in `sw.js`.
-
-The plan then appears on the "choose a plan" screen. Its data is stored under keys that start with `kalistenika-<id>-`, so plans never mix. Do not change the `id` of a plan that already has saved results.
+- **Add a difficulty level:** add an object at the end of the exercise's `levels`.
+- **Add a figure:** add one or two poses to the figures table with `side()` or `front()`.
+- **Add a workout, a stage or a session:** add an entry to `workouts`.
 
 ## Photographs
 
