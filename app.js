@@ -219,6 +219,10 @@
     if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
     const tp = (tempo && tempo.length === 4 ? tempo : [1.15, 0.35, 1.15, 0.35]).map(v => v * 1000);
     const T = tp[0] + tp[1] + tp[2] + tp[3]; let t0 = 0;
+    // The drawing moves at the pace the exercise is meant to be done, so the pace is also written out: nobody has to guess whether it is a hint.
+    const sec = v => Math.max(1, Math.round(v / 1000)) + '\u00a0s';
+    const parts = ['ruch ' + sec(tp[0])]; if (tp[1] >= 800) parts.push('zatrzymanie ' + sec(tp[1])); parts.push('powr\u00f3t ' + sec(tp[2])); if (tp[3] >= 800) parts.push('zatrzymanie ' + sec(tp[3]));
+    const pace = el('p', 'figtempo', 'Jedno powt\u00f3rzenie trwa oko\u0142o ' + sec(T) + '. ' + (tempo && tempo.length === 4 ? parts.join(', ').replace(/^./, c => c.toUpperCase()) + '. ' : '') + 'Rysunek pokazuje to tempo.');
     const show = k => { f.draw(k); cap.textContent = (k < 0.5 ? A.cap : B.cap) || (k < 0.5 ? B.cap : A.cap) || ''; };
     const frame = now => {
       const u = (now - t0) % T;
@@ -232,7 +236,7 @@
       if (figOn) { t0 = performance.now(); raf = requestAnimationFrame(frame); } else show(1);
     };
     f.svg.addEventListener('click', () => tg.click());
-    box.append(tg); set();
+    box.append(tg, pace); set();
     return box;
   }
 
@@ -738,6 +742,10 @@
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
     const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
+    // What comes next is also drawn, and before the first set of an exercise the band it needs is named, so the break can be used to get ready.
+    const NP = x.fig && D.figures[x.fig];
+    if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); box.append(nf); }
+    if (x.band && session.s === 0) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), x.band + '.'); box.append(pb); }
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
