@@ -157,7 +157,7 @@
         ]
       },
       dno: {
-        name: "Dno miednicy: napięcie i rozluźnienie", unit: "p", group: "Dno miednicy", rest: 20, fig: "p_dno", std: 1, videos: [["Film po polsku (1 min 55 s)", "Wroykz0s7sc"], ["Dłuższy film po polsku (4 min 51 s)", "Jtfp5wMhuRg"]],
+        name: "Dno miednicy: napięcie i rozluźnienie", unit: "p", group: "Dno miednicy", rest: 20, fig: "p_dno", std: 1, videos: [["Film po polsku (4 min 51 s)", "Jtfp5wMhuRg"], ["Krótszy film po polsku (1 min 55 s)", "Wroykz0s7sc"]],
         opt: "Po cesarskim cięciu dno miednicy bywa nadmiernie napięte. Jeśli fizjoterapeuta zaleci samo rozluźnianie, pomiń napięcia.",
         levels: [
           { tag: "Łatwiej", what: "Dno miednicy: krótkie napięcia", sets: 2, lo: 8, hi: 10, tempo: [1.5, 1, 1.5, 2], note: "Z wydechem zamknij i lekko unieś dno miednicy, jak przy zatrzymywaniu moczu i gazów. Przytrzymaj 1–2 sekundy i puść całkowicie. Odpocznij dwa razy dłużej, niż trwało napięcie." },
