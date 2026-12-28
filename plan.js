@@ -173,9 +173,9 @@
       side({ h: [61, 6], n: [60, 13], p: [60, 35], aN: [63, 23, 65, 14], lN: STANDLEG, band: [63, 65, 65, 14], cap: "guma pod stopami" }),
       side({ h: [62, 15], n: [58, 22], p: [47, 44], aN: [63, 32, 64, 23], lN: [66, 47, 60, 63, 67, 65], band: [63, 65, 64, 23], cap: "guma pod stopami" })
     ],
-    boczna_kolana: [side({ cap: "bokiem, kolana na podłodze", h: [96, 25], n: [86, 30], p: [52, 48], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [36, 63, 20, 58, 16, 55] })],
-    boczna_noga: [side({ cap: "górna noga uniesiona", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65], lF: [32, 42, 12, 40, 8, 37] })],
-    boczna: [side({ cap: "bokiem, na przedramieniu", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [72, 32, 58, 42], lN: [34, 55, 16, 62, 12, 65] })]
+    boczna_kolana: [side({ cap: "bokiem, kolana na podłodze", h: [96, 25], n: [86, 30], p: [52, 48], aN: [88, 63, 102, 63], aF: [81, 17, 78, 4], lN: [36, 63, 20, 58, 16, 55] })],
+    boczna_noga: [side({ cap: "górna noga uniesiona", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [81, 17, 78, 4], lN: [34, 55, 16, 62, 12, 65], lF: [32, 42, 12, 40, 8, 37] })],
+    boczna: [side({ cap: "bokiem, na przedramieniu, wolna ręka w górze", h: [96, 25], n: [86, 30], p: [52, 46], aN: [88, 63, 102, 63], aF: [81, 17, 78, 4], lN: [34, 55, 16, 62, 12, 65] })]
   };
 
   window.KALISTENIKA = {
@@ -338,7 +338,7 @@
         name: "Deska boczna", unit: "s", rest: 45, side: "na stronę", fig: "boczna", std: 1, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
         levels: [
           { tag: "Łatwiej", what: "Deska boczna na kolanach", fig: "boczna_kolana", sets: 2, lo: 20, hi: 30, note: "Kolana zgięte na podłodze, biodra wysoko." },
-          { tag: "Standard", sets: 2, lo: 20, hi: 30, note: "Łokieć pod barkiem, biodra wysoko." },
+          { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Leżysz bokiem, oparty na przedramieniu, stopy jedna na drugiej. Łokieć pod barkiem, biodra wysoko, ciało w jednej linii. Wolną rękę unieś w górę albo oprzyj na biodrze." },
           { tag: "Trudniej", sets: 2, lo: 30, hi: 45, fig: "boczna_noga", note: "Górna noga uniesiona albo dłuższy czas." }
         ]
       },
