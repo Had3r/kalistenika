@@ -330,8 +330,8 @@
       superman: {
         name: "Skręty supermana", unit: "p", rest: 45, side: "na stronę", fig: "superman", std: 1, videos: [["Film (46 s)", "GX6npqNRay0"]],
         levels: [
-          { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "birddog", videos: [["Film (41 s)", "YzPBmDDMWvo"]], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Wybierz to, gdy krzyż protestuje." },
-          { tag: "Standard", sets: 3, lo: 8, hi: 12, note: "Mały zakres, bez szarpania." }
+          { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "birddog", videos: [["Film (41 s)", "YzPBmDDMWvo"]], tempo: [1.1, 2, 1.1, 0.4], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Na górze zatrzymaj 2 sekundy. Wybierz to, gdy krzyż protestuje." },
+          { tag: "Standard", sets: 3, lo: 8, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Leżąc przodem, unieś klatkę i skręć tułów w bok. Na górze zatrzymaj 2 sekundy, potem wróć do środka i opuść klatkę. Mały zakres, bez szarpania." }
         ]
       },
       boczna: {
