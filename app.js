@@ -426,7 +426,8 @@
       if (k === 1) lane.append(runner('second', FURS[(FURS.indexOf(fur) + 1) % FURS.length]));
       // the cats run along the top edge of the bottom bar, whatever its height on this screen
       const dk = document.querySelector('.dock'); if (dk) lane.style.bottom = Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top) + 1) + 'px';
-      lane.style.left = Math.max(0, Math.round(app.getBoundingClientRect().left)) + 'px';
+      // beside the sidebar, never over it
+      lane.style.left = (navEl && getComputedStyle(navEl).position === 'sticky' ? Math.round(navEl.getBoundingClientRect().right) : 0) + 'px';
       document.body.append(lane);
       setTimeout(() => lane.remove(), 3400);
     } catch (e) {}

@@ -374,7 +374,8 @@ textarea:focus{border-color:var(--accent);outline:none}
 .fig.heroart{display:none;flex:none;width:min(42%,230px);padding:0;border:0;background:transparent;box-shadow:none;--surface:var(--h1)}
 .fig.heroart svg{max-height:150px}
 .fig.heroart .mat{fill:rgba(255,255,255,.14)}
-@media (min-width:480px){.fig.heroart{display:flex}}
+.herohead{container-type:inline-size}
+@container (min-width:430px){.fig.heroart{display:flex}}
 
 .pickgrid .card{--accent:var(--pl,#0b7a6f)}
 .dark .pickgrid .card{--accent:var(--pd,#3cc4b3)}
@@ -428,7 +429,7 @@ body:is([data-view="home"],[data-view="all"],[data-view="hist"]) #app{padding-bo
   #app.v-all,#app.v-pick{max-width:980px}
 }
 
-/* wide: two panes */
+/* wide: larger type and more air */
 @media (min-width:900px){
   #app{max-width:1120px;padding:36px 36px 32px;gap:20px}
   #app:is(.v-warm,.v-stretch){max-width:760px}
@@ -438,42 +439,51 @@ body:is([data-view="home"],[data-view="all"],[data-view="hist"]) #app{padding-bo
   .exname{font-size:50px}
   .dose{font-size:32px}
   .lead{font-size:17.5px}
-  .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
-  .cols>.pane{display:flex;flex-direction:column;gap:16px;min-width:0}
-  .cols.ex{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"m h" "m b";grid-template-rows:auto 1fr;column-gap:36px;row-gap:16px}
-  .cols.ex>.xhead{grid-area:h;gap:12px}
-  .cols.ex>.xmedia{grid-area:m;position:sticky;top:24px;align-self:start}
-  .cols.ex>.xbody{grid-area:b}
-  .cols.ex.nofig{grid-template-columns:minmax(0,680px);grid-template-areas:"h" "m" "b";justify-content:center}
-  .cols.ex.nofig>.xmedia{position:static}
-  #app:is(.v-ex) .xmedia .films,#app:is(.v-ex) .xbody :is(.notes,.spacer,.dock){order:0}
-  .xmedia .fig{padding:18px 18px 16px}
-  .xmedia .fig svg{max-height:min(48vh,440px)}
-  .xbody .dock{align-self:stretch;width:auto;margin:6px 0 0}
-  .cols.home>.side>.list{order:4!important}
-  .doserow{margin-top:-2px}
-  .rest{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;row-gap:14px;align-items:center;justify-items:start;text-align:left;padding:40px}
-  .rest .ring,.rest.guided .ring{grid-row:1/span 4;width:min(300px,max(170px,calc(100vh - 430px)));width:min(300px,max(170px,calc(100dvh - 430px)))}
   .next b{font-size:38px}
-  .nextmore{margin-top:0}
-  .nextmore summary{padding-left:0}
-  .fig.thumb.nextfig{margin:2px 0 0;width:180px}
-  .fig.thumb.nextfig svg{max-height:116px}
   .tile b{font-size:46px}
   .tile{padding:16px 8px 14px}
   .fig.heroart{width:min(40%,280px)}
   .fig.heroart svg{max-height:190px}
   .photohead{min-height:300px}
+  #app .rest{padding:40px;column-gap:40px}
+  .cols.ex{column-gap:36px}
 }
 
-/* a wide and tall window: the buttons of an exercise sit right under its description, nothing floats over the text */
-@media (min-width:900px) and (min-height:720px){
+/* Two panes: a wide window, and also a phone held sideways, where one column would leave room for nothing but the buttons.
+   In an exercise the buttons sit right under its description, so nothing floats over the text. */
+@media (min-width:900px),(min-width:620px) and (max-height:520px){
+  .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+  .cols>.pane{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .cols.ex{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"m h" "m b";grid-template-rows:auto 1fr;row-gap:16px}
+  .cols.ex>.xhead{grid-area:h;gap:12px}
+  .cols.ex>.xmedia{grid-area:m;position:sticky;top:24px;align-self:start}
+  .cols.ex>.xbody{grid-area:b}
+  .cols.ex.nofig{grid-template-columns:minmax(0,680px);grid-template-areas:"h" "m" "b";justify-content:center}
+  .cols.ex.nofig>.xmedia{position:static}
+  #app.v-ex .xmedia .films{order:0}
+  .xmedia .fig{padding:18px 18px 16px}
+  .xmedia .fig svg{max-height:min(48vh,440px)}
+  .cols.home>.side>.list{order:4!important}
+  .doserow{margin-top:-2px}
   #app.v-ex .cols.ex>.xbody>*{order:5}
   #app.v-ex .cols.ex>.xbody>:is(.seg,.note.opt){order:1}
   #app.v-ex .cols.ex>.xbody>.setwrap{order:2}
   #app.v-ex .cols.ex>.xbody>:is(.how,.band){order:3}
-  #app.v-ex .cols.ex>.xbody>.dock{order:4;position:static;margin:4px 0 8px}
+  #app.v-ex .cols.ex>.xbody>.dock{order:4;position:static;align-self:stretch;width:auto;margin:4px 0 8px}
   #app.v-ex .cols.ex>.xbody>.spacer{display:none}
+  .rest{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;row-gap:14px;align-items:center;justify-items:start;text-align:left}
+  .rest .ring,.rest.guided .ring{grid-row:1/span 4;width:min(300px,max(120px,calc(100vh - 430px)));width:min(300px,max(120px,calc(100dvh - 430px)))}
+  .nextmore{margin-top:0}
+  .nextmore summary{padding-left:0}
+  .fig.thumb.nextfig{margin:2px 0 0;width:180px}
+  .fig.thumb.nextfig svg{max-height:116px}
+}
+/* a small phone held sideways: the level switch of the narrow right pane goes in two columns */
+@media (max-height:520px) and (max-width:780px){.cols.ex .seg:has(button:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
+/* a short window: the button bar stays in the page instead of covering half of it */
+@media (max-height:520px){
+  .dock{position:static;margin-top:8px}
+  #app.typing{padding-bottom:16px}
 }
 
 /* desktop: the sidebar */
