@@ -4,7 +4,24 @@
   const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   /* plans: one is active at a time, each keeps its own history, levels and notes */
-  const PLANS = window.KALISTENIKA_PLANS || [window.KALISTENIKA];
+  /* A programme file may leave out everything that is optional: the gaps are filled here. A programme that cannot work
+     (no id, no workouts, a workout that names an unknown exercise) is left out and reported in the console, so one bad file does not stop the app. */
+  function usable(p) {
+    try {
+      if (!p || !p.id || !p.title || !Array.isArray(p.workouts) || !p.workouts.length || !p.exercises) throw new Error('id, title, workouts and exercises are required');
+      p.short = p.short || p.title; p.lead = p.lead || ''; p.rules = p.rules || []; p.warmup = p.warmup || []; p.figures = p.figures || {};
+      for (const id in p.exercises) {
+        const x = p.exercises[id];
+        if (!x.name || !Array.isArray(x.levels) || !x.levels.length) throw new Error('exercise ' + id + ' needs a name and at least one level');
+        x.unit = x.unit === 's' ? 's' : 'p'; if (!(x.std >= 0 && x.std < x.levels.length)) x.std = 0;
+        x.levels.forEach((l, k) => { l.tag = l.tag || (x.levels.length > 1 ? 'Poziom ' + (k + 1) : 'Standard'); l.sets = l.sets || 1; if (l.hi == null) l.hi = l.lo; l.note = l.note || ''; });
+      }
+      p.workouts.forEach(w => { if (!w.id || !w.name || !Array.isArray(w.ex)) throw new Error('a workout needs id, name and ex'); w.sub = w.sub || ''; w.ex.forEach(id => { if (!p.exercises[id]) throw new Error('workout ' + w.id + ' names an unknown exercise: ' + id); }); });
+      if (!p.cover || !p.figures[p.cover]) { const f = p.exercises[p.workouts[0].ex[0]]; p.cover = f && (f.fig || (f.levels[f.std] || {}).fig) || ''; }
+      return true;
+    } catch (e) { try { console.warn('Programme left out: ' + (p && p.id) + '. ' + e.message); } catch (e2) {} return false; }
+  }
+  const PLANS = (window.KALISTENIKA_PLANS || [window.KALISTENIKA]).filter(usable);
   const PKEY = 'kalistenika-plan-v1';
   /* The first programme ever made keeps its results under keys without a programme id. That is tied to its id, not to its place in the list. */
   const isRoot = p => p.id === 'sila';
@@ -18,7 +35,11 @@
   }
   const D = PLANS.find(p => p.id === chosen) || PLANS[0];
   const STAGES = D.mode === 'stages';
+  /* 'free': the sessions are neither a rotation nor stages, the user picks one each time. 'guided': timed holds run by themselves, one after another. */
+  const FREE = D.mode === 'free', PICKS = STAGES || FREE, GUIDED = !!D.guided, LEAD = D.lead_in || 10;
   try { document.title = D.title; } catch (e) {}
+  /* a programme may bring its own accent colour, one for the light look and one for the dark */
+  try { if (D.color) { const st = document.documentElement.style; if (D.color.light) st.setProperty('--pl', D.color.light); if (D.color.dark) st.setProperty('--pd', D.color.dark); } } catch (e) {}
   const key = n => 'kalistenika-' + (isRoot(D) ? '' : D.id + '-') + n + '-v1';
   const EX = D.exercises;
   const W = {};
@@ -45,17 +66,21 @@
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
     return {
       n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
-      side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
+      side: x.sides ? '' : l.side != null ? l.side : (x.side || ''), sides: !!x.sides, grp: x.group, opt: x.opt, rest: x.rest,
       videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
-  const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
+  /* an exercise with 'sides' alternates left and right set by set, so its dose is counted per side */
+  const dose = x => (x.sides ? (x.sets > 2 ? x.sets / 2 + ' × ' : '') : x.sets + ' × ') + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.sides ? ' na stronę' : x.side ? ' ' + x.side : '');
+  const sideOf = (x, s) => x.sides ? (s % 2 ? 'prawa strona' : 'lewa strona') : '';
   /* rest after a set: the plan's value for the exercise, 30 s longer when the user asked for longer rests */
-  const restOf = x => (x.rest || 60) + (restLen === 90 ? 30 : 0);
+  const restOf = x => GUIDED ? (x.rest || LEAD) : (x.rest || 60) + (restLen === 90 ? 30 : 0);
+  /* how long a guided session takes with the levels chosen now, in minutes */
+  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.hi * 3) + restOf(x)); }, 0) / 60));
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
   const stageNow = () => { const e = lsGet(EKEY); return W[e] ? e : hist.length ? hist[0].t : ORDER[0]; };
-  const nextT = () => STAGES ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
+  const nextT = () => PICKS ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
   function pastFor(id, lv, max) {
@@ -70,7 +95,11 @@
   const weekStart = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
   const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
   const longDay = ts => { try { return new Date(ts).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return fmtDay(ts); } };
-  const letter = t => W[t].name.slice(-1);
+  const letter = t => W[t].mark || W[t].name.slice(-1);
+  /* the few sentences built from a workout's name; a workout may bring its own wording */
+  const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
+  const startLbl = w => w.start || 'Zacznij ' + w.name.toLowerCase();
+  const doneLbl = w => w.done || w.name + ' zrobiony';
   function stats() {
     const now = Date.now(), w0 = weekStart(now);
     const weeks = new Set(hist.map(r => weekStart(r.ts)));
@@ -176,13 +205,78 @@
     clearTick(); app.textContent = '';
     if (!chosen) view = 'pick';
     const k = screenKey();
-    app.className = k !== lastKey ? 'enter' : '';
+    const scr = screenName();
+    app.className = (k !== lastKey ? 'enter ' : '') + 'v-' + scr;
+    document.body.dataset.view = scr;
     lastKey = k;
+    renderNav();
     if (view === 'hist') renderHist();
     else if (view === 'pick') renderPick();
     else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
     else renderHome();
+  }
+  /* which screen is on: the layout and the navigation depend on it */
+  function screenName() {
+    if (view === 'hist' || view === 'pick' || view === 'all') return view;
+    if (!(session && view === 'work')) return 'home';
+    const n = W[session.t].ex.length;
+    return session.i === 0 ? 'warm' : session.i > n ? (stretchDue() ? 'stretch' : 'end') : session.rest ? 'rest' : 'ex';
+  }
+  /* The navigation lives outside the screens: a sidebar on a wide window, a bar at the bottom edge on a phone or a tablet.
+     It lists the programmes, the three places of the app and the look. In a workout the bottom bar gives way to the main button. */
+  const navEl = document.getElementById('nav');
+  const ICON = {
+    home: 'M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',
+    all: 'M4 6h16M4 12h16M4 18h10',
+    hist: 'M5 20V10m7 10V4m7 16v-7'
+  };
+  function icon(k) { const s = sv('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.append(sv('path', { d: ICON[k] })); return s; }
+  function jump(v) {
+    if (v === 'home') { if (view === 'home') { scrollTo(0, 0); return; } goHome(); return; }
+    if (v === 'all' && !W[allTab]) allTab = nextT();
+    if (view !== 'home') { view = v; try { history.replaceState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); return; }
+    go(v);
+  }
+  function renderNav() {
+    if (!navEl) return;
+    navEl.textContent = '';
+    navEl.hidden = !chosen;
+    if (!chosen) return;
+    const brand = el('div', 'brand'), mark = el('span', 'mark'); mark.append(sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }));
+    mark.firstChild.append(sv('path', { d: 'M3 12h3m12 0h3M6 7v10m12-10v10M9 12h6' }));
+    const bt = el('span', 'btxt'); bt.append(el('b', '', 'Trening'), el('small', '', 'w domu'));
+    brand.append(mark, bt); navEl.append(brand);
+    const pl = el('div', 'navgroup progs'); pl.append(el('span', 'navlbl', 'Programy'));
+    PLANS.forEach(p => {
+      const b = btn('prog', '', () => { if (p !== D) usePlan(p); else jump('home'); }), th = el('span', 'pthumb fig'), P = p.figures && p.figures[p.cover];
+      if (P) { const f = buildFig(P, p.title); f.draw(P[1] ? 1 : 0); th.append(f.svg); }
+      const t = el('span', 'ptxt2'); t.append(el('b', '', p.short || p.title)); if (p.tagline) t.append(el('small', '', p.tagline));
+      b.append(th, t); if (p === D) b.setAttribute('aria-current', 'true'); b.dataset.plan = p.id; pl.append(b);
+    });
+    navEl.append(pl);
+    const cur = view === 'hist' ? 'hist' : view === 'all' ? 'all' : 'home';
+    const places = el('div', 'navgroup places');
+    [['home', session && view !== 'work' ? 'Start' : 'Start'], ['all', 'Ćwiczenia'], ['hist', 'Historia']].forEach(o => {
+      const b = btn('place', '', () => jump(o[0])); b.append(icon(o[0]), el('span', '', o[1]));
+      if (o[0] === cur) b.setAttribute('aria-current', 'page'); b.dataset.go = o[0]; places.append(b);
+    });
+    navEl.append(places);
+    const foot = el('div', 'navgroup navfoot'); foot.append(el('span', 'navlbl', 'Wygląd'), lookSeg('Jak w systemie'));
+    navEl.append(foot);
+  }
+  const TK = 'kalistenika-wyglad-v1';
+  function lookSeg(autoName) {
+    const ls = el('div', 'seg look'), cur = lsGet(TK) || 'auto';
+    ls.setAttribute('role', 'group'); ls.setAttribute('aria-label', 'Wygląd aplikacji');
+    [['auto', autoName], ['light', 'Jasny'], ['dark', 'Ciemny']].forEach(o => { const b = btn('', o[1], () => { lsSet(TK, o[0]); if (window.kalApplyTheme) window.kalApplyTheme(); render(); }); b.setAttribute('aria-pressed', o[0] === cur); ls.append(b); });
+    return ls;
+  }
+  /* two columns on a wide window, one column in the usual order on a phone: every part gets its place in that order */
+  function cols(cls) {
+    const c = el('div', 'cols ' + (cls || '')), a = el('div', 'pane main'), b = el('div', 'pane side');
+    c.append(a, b);
+    return { box: c, main: a, side: b, put: (pane, n, ...items) => { items.forEach(it => { if (it) { it.style.order = n; pane.append(it); } }); } };
   }
   function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
   function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
@@ -332,6 +426,7 @@
       if (k === 1) lane.append(runner('second', FURS[(FURS.indexOf(fur) + 1) % FURS.length]));
       // the cats run along the top edge of the bottom bar, whatever its height on this screen
       const dk = document.querySelector('.dock'); if (dk) lane.style.bottom = Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top) + 1) + 'px';
+      lane.style.left = Math.max(0, Math.round(app.getBoundingClientRect().left)) + 'px';
       document.body.append(lane);
       setTimeout(() => lane.remove(), 3400);
     } catch (e) {}
@@ -356,10 +451,13 @@
       PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); tabs.append(b); });
       app.append(tabs);
     }
-    const head = el('header'); head.append(el('h1', '', D.title));
-    const ph = photo(0); if (ph) { head.className = 'photohead'; head.prepend(ph); }
-    app.append(head, el('p', 'muted', D.lead));
+    const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
+    head.append(hx);
+    const ph = photo(0); if (ph) { head.classList.add('photohead'); head.prepend(ph); }
+    app.append(head);
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
+    const L = cols('home');
+    app.append(L.box);
     if (session) {
       const rc = el('section', 'card hero');
       rc.append(el('span', 'eyebrow', 'Trening w toku'), el('div', 'big', W[session.t].name), el('p', 'muted', 'Zatrzymany na: ' + stepLabel() + '.'));
@@ -369,31 +467,41 @@
         if (!armed) { armed = true; drop.textContent = 'Na pewno? Wyniki z niego przepadną. Stuknij ponownie'; return; }
         session = null; lsSet(SKEY, null); awake(false); render();
       });
-      rc.append(drop); app.append(rc);
-    } else if (STAGES) {
+      rc.append(drop); L.put(L.main, 1, rc);
+    } else if (PICKS) {
       const card = el('section', 'card hero'), w = W[n];
-      card.append(el('span', 'eyebrow', 'Twój etap'));
-      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Etap');
+      card.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
-      card.append(seg, el('p', 'hint', 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'), el('div', 'big', w.sub));
+      card.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
+      const hh = el('div', 'herohead'), ht = el('div', 'herotxt'); ht.append(el('div', 'big', w.sub));
+      if (GUIDED) ht.append(el('span', 'pill', 'około ' + estMin(w) + ' minut'));
+      hh.append(ht);
+      const HP = D.figures[ex(w.ex[0]).fig];
+      if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, w.name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
+      card.append(hh);
       const facts = el('dl', 'facts');
       [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
-      card.append(facts);
-      card.append(exList(w.ex), btn('primary', 'Zacznij ' + w.name.toLowerCase(), () => startW(n)));
+      if (facts.childNodes.length) card.append(facts);
+      card.append(btn('primary', startLbl(w), () => startW(n)), exList(w.ex));
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
-      app.append(card);
+      L.put(L.main, 1, card);
     } else {
       const card = el('section', 'card hero'), hh = el('div', 'herohead'), ht = el('div', 'herotxt');
       ht.append(el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
-      hh.append(ht, el('span', 'pill', exCount(W[n].ex.length)));
+      ht.append(el('span', 'pill', exCount(W[n].ex.length)));
+      hh.append(ht);
+      // the first exercise of the workout, drawn beside the title where there is room
+      const HP = D.figures[ex(W[n].ex[0]).fig];
+      if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, W[n].name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
       card.append(el('span', 'eyebrow', 'Następny w kolejce'), hh);
-      card.append(exList(W[n].ex), btn('primary', 'Zacznij ' + W[n].name.toLowerCase(), () => startW(n)));
-      app.append(card);
+      card.append(btn('primary', startLbl(W[n]), () => startW(n)), exList(W[n].ex));
+      L.put(L.main, 1, card);
     }
     const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');
-    if (!session && !STAGES) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
+    if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
-    app.append(more);
+    L.put(L.side, 2, more);
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
@@ -406,15 +514,13 @@
     }
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
-    app.append(hs);
-    if (D.cat) { const spots = [hs, more, app.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
-    if (D.safety) app.append(fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
-    app.append(fold('Zasady', D.rules || [], false, ''));
-    // the look: follows the device unless one is picked here
-    const TK = 'kalistenika-wyglad-v1', look = el('section', 'card'), ls = el('div', 'seg'), cur = lsGet(TK) || 'auto';
-    ls.setAttribute('role', 'group'); ls.setAttribute('aria-label', 'Wygląd aplikacji');
-    [['auto', 'Jak w telefonie'], ['light', 'Jasny'], ['dark', 'Ciemny']].forEach(o => { const b = btn('', o[1], () => { lsSet(TK, o[0]); if (window.kalApplyTheme) window.kalApplyTheme(); render(); }); b.setAttribute('aria-pressed', o[0] === cur); ls.append(b); });
-    look.append(el('h2', '', 'Wygląd'), ls); app.append(look);
+    L.put(L.side, 3, hs);
+    if (D.cat) { const spots = [hs, more, L.main.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
+    if (D.safety) L.put(L.side, 4, fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
+    L.put(L.main, 5, fold('Zasady', D.rules || [], false, ''));
+    // the look: follows the device unless one is picked here; on a wide window the same switch sits in the sidebar
+    const look = el('section', 'card lookcard');
+    look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(L.side, 6, look);
   }
   /* a card that opens and closes on a tap */
   function fold(title, items, open, cls) {
@@ -433,9 +539,10 @@
   function renderPick() {
     app.append(el('div', 'exname', 'Co chcesz ćwiczyć?'));
     app.append(el('p', 'muted', 'Wybierz program. Zmienisz go w każdej chwili u góry ekranu głównego, a wyniki każdego programu zapisują się osobno.'));
-    const covers = [];
+    const covers = [], grid = el('div', 'pickgrid');
     PLANS.forEach(p => {
       const c = el('section', 'card hero');
+      if (p.color) { if (p.color.light) c.style.setProperty('--pl', p.color.light); if (p.color.dark) c.style.setProperty('--pd', p.color.dark); }
       const P = p.figures[p.cover];
       if (P) { const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.append(box); if (f.moves) covers.push(f); }
       c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
@@ -444,8 +551,9 @@
         if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); return; }
         usePlan(p);
       }));
-      app.append(c);
+      grid.append(c);
     });
+    app.append(grid);
     // one loop moves the figures of all cards
     if (covers.length && figOn) {
       const t0 = performance.now(), T = 3200;
@@ -462,11 +570,12 @@
     app.append(el('div', 'exname', 'Wszystkie ćwiczenia'));
     app.append(el('p', 'muted', D.title + '. Stuknij ćwiczenie, żeby zobaczyć opis i poziomy trudności.'));
     if (ORDER.length > 1) {
-      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', STAGES ? 'Etap' : 'Trening');
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', STAGES ? 'Etap' : FREE ? 'Sesja' : 'Trening');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === allTab) return; allTab = k; tap(); render(); scrollTo(0, 0); }); b.setAttribute('aria-pressed', k === allTab); seg.append(b); });
       app.append(seg);
     }
     app.append(el('p', 'muted', w.sub + ' · ćwiczeń: ' + w.ex.length));
+    const xg = el('div', 'xgrid'); app.append(xg);
     w.ex.forEach((id, i) => {
       const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
       const P = D.figures[x.fig];
@@ -484,7 +593,7 @@
         EX[id].levels.forEach((l, j) => { const y = ex(id, j), li = el('li', j === cur ? 'cur' : ''); li.append(el('span', '', y.tag + (y.n !== EX[id].name ? ': ' + y.n : '') + (j === cur ? ' (Twój poziom)' : '')), el('span', '', dose(y))); ul.append(li); });
         d.append(ul);
       }
-      app.append(d);
+      xg.append(d);
     });
     // one loop moves all the small figures
     const still = () => figs.forEach(f => f.draw(f.moves ? 1 : 0));
@@ -505,11 +614,12 @@
     app.append(topNav('Historia'));
     app.append(el('div', 'exname', 'Historia treningów'));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
+    const L = cols('hist');
     if (!hist.length) { const e = el('section', 'card empty'); e.append(el('h2', '', 'Jeszcze nic tu nie ma'), el('p', 'muted', 'Każdy zakończony trening trafia tu sam, z datą i wynikami.')); app.append(e); }
     else {
       const sc = el('section', 'card');
-      sc.append(tiles(), calendar(5), el('p', 'muted', (STAGES ? 'Cyfra w kalendarzu to zrobiony etap.' : 'Litera w kalendarzu to zrobiony trening.') + ' Dzisiejszy dzień ma obwódkę.'));
-      app.append(sc);
+      sc.append(tiles(), calendar(5), el('p', 'muted', (STAGES ? 'Cyfra w kalendarzu to zrobiony etap.' : FREE ? 'Litera w kalendarzu to zrobiona sesja.' : 'Litera w kalendarzu to zrobiony trening.') + ' Dzisiejszy dzień ma obwódkę.'));
+      L.put(L.side, 1, sc);
     }
     const prog = el('section', 'card'); prog.append(el('h2', '', 'Postępy'));
     let any = false;
@@ -522,9 +632,10 @@
       const txt = el('div', 'ptxt'); txt.append(el('span', '', x.n), el('small', '', 'suma serii: ' + pts[0] + ' → ' + pts[pts.length - 1] + (x.u === 's' ? ' s' : '') + (d > 0 ? ' (+' + d + ')' : '')));
       row.append(txt, spark(pts.slice(-12))); prog.append(row);
     });
-    if (any) app.append(prog);
-    else if (hist.length) { prog.append(el('p', 'muted', 'Wykres pojawi się, gdy to samo ćwiczenie zrobisz co najmniej dwa razy na tym samym poziomie.')); app.append(prog); }
-    if (hist.length) app.append(el('h2', 'sect', 'Zapisane treningi'));
+    app.append(L.box);
+    if (any) L.put(L.side, 2, prog);
+    else if (hist.length) { prog.append(el('p', 'muted', 'Wykres pojawi się, gdy to samo ćwiczenie zrobisz co najmniej dwa razy na tym samym poziomie.')); L.put(L.side, 2, prog); }
+    if (hist.length) L.put(L.main, 3, el('h2', 'sect', 'Zapisane treningi'));
     hist.slice(0, 60).forEach((r, idx) => {
       // every entry folds; the newest one is open
       const c = el('details', 'card fold entry'), h = el('summary'), left = el('div', 'hhead'), ht = el('div', 'htxt');
@@ -549,7 +660,7 @@
         if (!armed) { armed = true; del.textContent = 'Na pewno? Stuknij ponownie'; return; }
         hist.splice(idx, 1); lsSet(HKEY, hist); render();
       });
-      c.append(del); app.append(c);
+      c.append(del); L.put(L.main, 3, c);
     });
     const nc = el('section', 'card'); nc.append(el('h2', '', 'Moje uwagi'));
     if (!notes.length) nc.append(el('p', 'muted', 'Uwagę dodasz w trakcie treningu, pod filmem do ćwiczenia. Tutaj zbiorą się wszystkie.'));
@@ -566,7 +677,7 @@
         d.append(p, del); nc.append(d);
       });
     }
-    app.append(nc);
+    L.put(L.main, 4, nc);
     const bk = el('section', 'card');
     bk.append(el('h2', '', 'Kopia zapasowa'), el('p', 'muted', 'Wyniki są zapisane tylko w tej przeglądarce. Plik z kopią pozwala je odtworzyć po zmianie telefonu albo wyczyszczeniu danych.'));
     const row = el('div', 'row');
@@ -574,7 +685,7 @@
     const inp = el('input'); inp.type = 'file'; inp.accept = 'application/json,.json'; inp.hidden = true; inp.id = 'import-file';
     inp.addEventListener('change', () => importData(inp));
     row.append(btn('ghost', 'Wczytaj kopię z pliku', () => inp.click()));
-    bk.append(row, inp); app.append(bk);
+    bk.append(row, inp); L.put(L.side, 5, bk);
   }
   function exportData() {
     try {
@@ -673,9 +784,9 @@
     app.append(el('div', 'exname', title), el('div', 'dose', cw.warmTime || '3 minuty'));
     const c = el('section', 'card'), ul = el('ul', 'plain');
     (cw.warmup || D.warmup).forEach(w => { const li = el('li'); li.append(el('span', '', w[0]), el('span', '', w[1])); ul.append(li); });
-    c.append(ul, el('p', D.warn ? 'note opt' : 'muted', D.warn || 'Zaczynasz na zimno, więc nie pomijaj rozgrzewki.'));
+    c.append(ul, el('p', D.warn ? 'note opt' : 'muted', D.warn || D.warmNote || 'Zaczynasz na zimno, więc nie pomijaj rozgrzewki.'));
     const dock = el('div', 'dock');
-    dock.append(btn('primary', title === 'Rozgrzewka' ? 'Rozgrzewka zrobiona' : 'Zaczynam', () => { audioOn(); tap(); session.i = 1; session.s = 0; session.val = null; save(); render(); scrollTo(0, 0); }));
+    dock.append(btn('primary', title === 'Rozgrzewka' ? 'Rozgrzewka zrobiona' : 'Zaczynam', () => { audioOn(); tap(); session.i = 1; session.s = 0; session.val = null; if (GUIDED) { session.rb = LEAD; session.rest = Date.now() + LEAD * 1000; } save(); render(); scrollTo(0, 0); }));
     app.append(c, el('div', 'spacer'), dock);
   }
   function films(x) {
@@ -698,10 +809,15 @@
   function renderEx() {
     const id = curId(), x = curEx(), lv = lvOf(id);
     if (session.val == null) session.val = defVal();
-    if (x.grp) app.append(el('span', 'eyebrow', x.grp));
-    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', 'przerwa ' + restOf(x) + ' s'));
-    app.append(el('div', 'exname', x.n), dz);
-    const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) app.append(fg);
+    // A guided hold starts by itself, once per set. After a step back or an early stop it waits for the button.
+    const akey = session.i + '-' + session.s;
+    if (GUIDED && x.u === 's' && !session.sw && !reached && session.auto !== akey) { session.auto = akey; session.goal = session.val > 0 ? session.val : x.lo; session.val = session.goal; session.sw = Date.now(); save(); }
+    // three parts: the heading, the drawing with the films, and everything to read and press. Side by side on a wide window, one column on a phone.
+    const C = el('div', 'cols ex'), H = el('div', 'pane xhead'), M = el('div', 'pane xmedia'), Bd = el('div', 'pane xbody');
+    if (x.grp) H.append(el('span', 'eyebrow', x.grp));
+    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
+    H.append(el('div', 'exname', x.n), dz);
+    const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
@@ -716,24 +832,24 @@
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
-      app.append(seg, warn);
+      Bd.append(seg, warn);
     }
     const sets = el('div', 'sets');
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
-    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
-    app.append(sw0);
-    if (x.opt) app.append(el('p', 'note opt', x.opt));
-    app.append(el('p', 'how', x.note));
-    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(gp); }
-    if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(bp); }
+    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
+    Bd.append(sw0);
+    if (x.opt) Bd.append(el('p', 'note opt', x.opt));
+    Bd.append(el('p', 'how', x.note));
+    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(gp); }
+    if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(bp); }
     const past = pastFor(id, lv, 3);
-    if (!past.length) app.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
+    if (!past.length) Bd.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
     else {
       const pl = el('ul', 'plain past');
       past.forEach(p => { const li = el('li'); li.append(el('span', '', fmtDay(p.ts)), el('span', '', p.v.join(', ') + (x.u === 's' ? ' s' : ''))); pl.append(li); });
-      app.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
+      Bd.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
     }
-    app.append(films(x), noteBox(id, lv), el('div', 'spacer'));
+    M.append(films(x)); Bd.append(noteBox(id, lv), el('div', 'spacer'));
     const dock = el('div', 'dock');
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
     val.append(num, cap);
@@ -758,18 +874,20 @@
       if (session.sw) {
         const goal = session.goal || goalNow();
         minus.disabled = plus.disabled = true;
+        const bar = el('div', 'holdbar'), fill = el('i'); bar.append(fill); st.after(bar);
         const up = () => {
           const e = (Date.now() - session.sw) / 1000;
-          if (e >= goal) { session.val = goal; session.sw = 0; reached = true; save(); beep(3); render(); return; }
+          fill.style.transform = 'scaleX(' + Math.max(0, 1 - e / goal).toFixed(3) + ')';
+          if (e >= goal) { session.val = goal; session.sw = 0; save(); beep(3); if (GUIDED) { doneSet(); return; } reached = true; render(); return; }
           num.textContent = Math.ceil(goal - e);
         };
         sw.textContent = 'Zatrzymaj wcześniej'; cap.textContent = 'sekund do końca'; tick = setInterval(up, 200); up();
       }
     }
-    dock.append(btn('primary', 'Seria zrobiona', doneSet));
+    dock.append(btn('primary', GUIDED ? (session.sw ? 'Gotowe, dalej' : 'Zrobione, dalej') : 'Seria zrobiona', doneSet));
     const nav = el('div', 'row');
-    nav.append(btn('ghost quiet', '‹ Poprzednia seria', back), btn('ghost quiet', 'Pomiń ćwiczenie ›', skip));
-    dock.append(nav); app.append(dock);
+    nav.append(btn('ghost quiet', GUIDED ? '‹ Wstecz' : '‹ Poprzednia seria', back), btn('ghost quiet', GUIDED ? 'Pomiń pozycję ›' : 'Pomiń ćwiczenie ›', skip));
+    dock.append(nav); Bd.append(dock); C.append(H, M, Bd); app.append(C);
   }
   function doneSet() {
     audioOn(); tap(); reached = false;
@@ -784,7 +902,7 @@
     session.rest = session.i > n ? 0 : Date.now() + restOf(x) * 1000;
     save(); render(); scrollTo(0, 0); catRun();
   }
-  function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
+  function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = GUIDED && session.i <= W[session.t].ex.length ? Date.now() + LEAD * 1000 : 0; session.rb = LEAD; openFilm = null; save(); render(); scrollTo(0, 0); }
   function back() {
     reached = false; session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
     if (session.str && session.i > W[session.t].ex.length) { session.str = 0; save(); render(); scrollTo(0, 0); return; }
@@ -793,45 +911,55 @@
       session.i--; session.s = 0;
       if (session.i > 0) { const r = session.reps[curId()]; session.s = r ? Math.min(r.length, curEx().sets - 1) : 0; }
     }
+    session.auto = session.i + '-' + session.s;
     save(); render(); scrollTo(0, 0);
   }
   function renderRest() {
     const x = curEx();
-    const box = el('section', 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'restlbl', 'Przerwa');
+    // a guided session uses this screen to change position: it counts down a few seconds and goes on by itself
+    const restName = !GUIDED ? 'Przerwa' : session.s === 0 ? 'Przygotuj się' : x.sides ? 'Zmień stronę' : 'Chwila przerwy';
+    if (GUIDED && session.rest <= Date.now()) { session.rest = Date.now() + LEAD * 1000; save(); }
+    const box = el('section', GUIDED ? 'rest guided' : 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'restlbl', restName);
     // the ring empties as the rest runs out
     const R = 54, C = 2 * Math.PI * R, ring = el('div', 'ring'), rs = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
     const arc = sv('circle', { class: 'arc', cx: 60, cy: 60, r: R, 'stroke-dasharray': C.toFixed(1) });
     rs.append(sv('circle', { class: 'rtrack', cx: 60, cy: 60, r: R }), arc);
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
-    const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
+    const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + ', ' + x.lo + ' s' : 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
     // What comes next can be opened: its drawing and, before the first set of an exercise, the band to get ready. It stays folded
     // by default so the clock and the buttons fit a phone screen, and the choice is remembered.
     const NP = x.fig && D.figures[x.fig], needBand = (x.band || x.gear) && session.s === 0;
     if (NP || needBand) {
       const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
-      more.open = lsGet(VKEY) === true; more.append(sm);
+      more.open = GUIDED ? lsGet(VKEY) !== false : lsGet(VKEY) === true; more.append(sm);
       if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
       if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), (x.band || x.gear) + '.'); more.append(pb); }
+      if (GUIDED && x.note && session.s === 0) more.append(el('p', 'nextband', x.note));
       more.addEventListener('toggle', () => lsSet(VKEY, more.open));
       box.append(more);
     }
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
-    row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
-    row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
+    const add = GUIDED ? 15 : 30;
+    row.append(btn('ghost', '+' + add + ' s', () => { session.rest = Math.max(session.rest, Date.now()) + add * 1000; total = session.rest - Date.now(); rung = false; box.classList.remove('end'); lbl.textContent = restName; save(); up(); }));
+    if (!GUIDED) row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
-    rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
+    rd.append(btn('primary', GUIDED ? 'Zaczynam od razu' : 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
     // a set marked by mistake can be taken back from here: it returns to that set with nothing lost
-    const rn = el('div', 'row'); rn.append(btn('ghost quiet', '‹ Cofnij, seria nie była zrobiona', back)); rd.append(rn);
+    const rn = el('div', 'row'); rn.append(btn('ghost quiet', GUIDED ? '‹ Wstecz' : '‹ Cofnij, seria nie była zrobiona', back)); rd.append(rn);
     app.append(el('div', 'spacer'), box, el('div', 'spacer'), rd);
-    if (rung) { box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
+    if (rung) { box.classList.add('end'); lbl.textContent = 'Koniec przerwy'; }
     function up() {
       const ms = Math.max(0, session.rest - Date.now()), left = Math.ceil(ms / 1000);
       clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
       arc.style.strokeDashoffset = (C * Math.min(1, 1 - ms / total)).toFixed(1);
-      if (left === 0 && !rung) { rung = true; beep(3); box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
+      if (left === 0 && !rung) {
+        rung = true;
+        if (GUIDED) { beep(1); session.rest = 0; save(); render(); scrollTo(0, 0); return; }
+        beep(3); box.classList.add('end'); lbl.textContent = 'Koniec przerwy';
+      }
     }
     up(); tick = setInterval(up, 250);
   }
@@ -841,15 +969,18 @@
     const c = el('section', 'card'), ul = el('ul', 'plain stretch');
     w.stretch.forEach(r => { const li = el('li'), tx = el('span'); tx.append(el('b', '', r[0]), el('small', '', r[1])); li.append(tx, el('span', '', r[2])); ul.append(li); });
     c.append(ul, el('p', 'muted', 'Rozciągaj do wyraźnego ciągnięcia, nigdy do bólu, i oddychaj spokojnie. Gdy masz więcej czasu, przejdź całą listę drugi raz.'));
+    const gp = PLANS.find(p => p.guided && p !== D);
+    if (gp) c.append(el('p', 'muted', 'Dłuższe sesje z odliczaniem każdej pozycji są w programie „' + gp.short + '”.'));
     const dock = el('div', 'dock'), go = how => () => { tap(); session.str = how; save(); render(); scrollTo(0, 0); };
     const nav = el('div', 'row'); nav.append(btn('ghost quiet', '‹ Ostatnie ćwiczenie', back), btn('ghost quiet', 'Pomiń rozciąganie ›', go('skip')));
     dock.append(btn('primary', 'Rozciąganie zrobione', go('done')), nav);
     app.append(c, el('div', 'spacer'), dock);
   }
   function renderEnd() {
-    const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', W[session.t].name + ' zrobiony'));
-    const ph = photo(1); if (ph) { const pb = el('div', 'photohead end'); pb.append(ph); app.append(pb); }
-    app.append(done0);
+    const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', doneLbl(W[session.t])));
+    const L = cols('end'); app.append(L.box);
+    const ph = photo(1); if (ph) { const pb = el('div', 'photohead end'); pb.append(ph); L.put(L.main, 1, pb); }
+
     const c = el('section', 'card'), ul = el('ul', 'plain');
     let nSets = 0, nPr = 0;
     W[session.t].ex.forEach(id => {
@@ -866,7 +997,9 @@
     const dock = el('div', 'dock');
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', W[session.t].stretch ? 'Wstecz do rozciągania' : 'Wstecz do ostatniego ćwiczenia', back));
     if (D.cat) peek(c, 0);
-    app.append(tl, c, el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
+    const ban = el('section', 'card hero endhero'); ban.append(done0, tl); L.put(L.main, 2, ban);
+    L.put(L.side, 4, c); L.put(L.main, 5, el('p', 'muted', 'Data zapisze się sama.'));
+    app.append(el('div', 'spacer'), dock);
   }
   function finish() {
     const reps = {}, lv = {};
@@ -875,7 +1008,7 @@
     const dur = Math.min(240, Math.max(1, Math.round((Date.now() - session.ts) / 60000)));
     hist = [{ t: session.t, ts: Date.now(), dur: dur, reps: reps, lv: lv, pr: pr }, ...hist].slice(0, 400); lsSet(HKEY, hist);
     const st = stats();
-    flash = 'Zapisano ' + W[session.t].name.charAt(0).toLowerCase() + W[session.t].name.slice(1) + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
+    flash = 'Zapisano ' + (W[session.t].saved || lc(W[session.t].name)) + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
     session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
   }
 
