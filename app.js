@@ -236,6 +236,34 @@
     return box;
   }
 
+  /* the cat of a plan that has one: drawn here, sitting or napping, never part of a workout screen's controls */
+  function cat(kind) {
+    const nap = kind === 'nap', svg = sv('svg', { class: 'cat ' + kind, viewBox: nap ? '0 0 64 30' : '0 0 64 50', 'aria-hidden': 'true' });
+    const add = (t, a) => { const e = sv(t, a); svg.append(e); return e; };
+    if (nap) {
+      add('path', { class: 'c-tail', d: 'M50 22 q10 0 6 5 h-22' });
+      add('ellipse', { class: 'c-body', cx: 35, cy: 20, rx: 19, ry: 9 });
+      add('polygon', { class: 'c-fill', points: '9,13 10,4 16,9' }); add('polygon', { class: 'c-fill', points: '25,13 24,4 18,9' });
+      add('circle', { class: 'c-fill', cx: 17, cy: 17, r: 9 });
+      add('path', { class: 'c-shut', d: 'M12 17 q2 2 4 0 M19 17 q2 2 4 0' });
+      add('circle', { class: 'c-eye', cx: 14, cy: 16.5, r: 1.5 }); add('circle', { class: 'c-eye', cx: 21, cy: 16.5, r: 1.5 });
+    } else {
+      add('path', { class: 'c-tail', d: 'M40 44 q14 2 12 -12' });
+      add('ellipse', { class: 'c-fill', cx: 30, cy: 36, rx: 11, ry: 12 });
+      add('polygon', { class: 'c-fill', points: '21,14 22,3 29,10' }); add('polygon', { class: 'c-fill', points: '39,14 38,3 31,10' });
+      add('circle', { class: 'c-fill', cx: 30, cy: 18, r: 10 });
+      add('circle', { class: 'c-eye', cx: 26, cy: 17, r: 1.6 }); add('circle', { class: 'c-eye', cx: 34, cy: 17, r: 1.6 });
+      add('path', { class: 'c-nose', d: 'M28.6 21 h2.8 l-1.4 1.6 z' });
+      add('path', { class: 'c-wh', d: 'M23 22 l-7 -1 M23 24 l-7 1.5 M37 22 l7 -1 M37 24 l7 1.5' });
+    }
+    return svg;
+  }
+  /* one line a day, the same all day */
+  const catLine = list => list[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY) % list.length];
+  function catNote(list) {
+    const b = el('p', 'catnote'); b.append(cat('sit'), el('span', '', catLine(list))); return b;
+  }
+
   function spark(v) {
     const lo = Math.min(...v), hi = Math.max(...v), n = v.length, W0 = 96, H0 = 30;
     const svg = sv('svg', { class: 'spark', viewBox: '0 0 ' + W0 + ' ' + H0, role: 'img', 'aria-label': 'Wykres postępu' });
@@ -292,6 +320,7 @@
     if (!session && !STAGES) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
     app.append(more);
+    if (D.cat && !session) app.append(catNote(D.cat.home));
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
@@ -691,6 +720,7 @@
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
     const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
+    if (D.cat) box.append(cat('nap'));
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
@@ -726,7 +756,9 @@
     [[mins, 'czas w minutach'], [nSets, 'zrobione serie'], [nPr, 'nowe rekordy']].forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
     const dock = el('div', 'dock');
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', 'Wstecz do ostatniego ćwiczenia', back));
-    app.append(tl, c, el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
+    app.append(tl, c);
+    if (D.cat) app.append(catNote(D.cat.done));
+    app.append(el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
   }
   function finish() {
     const reps = {}, lv = {};

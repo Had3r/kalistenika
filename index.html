@@ -246,6 +246,30 @@ textarea:focus{border-color:var(--accent);outline:none}
 #app.typing .dock{display:none}
 #app.typing{padding-bottom:60vh}
 
+/* the cat of the postpartum plan: small, off to the side, never over a control */
+.cat{flex:none;display:block;fill:none;pointer-events:none;--c:color-mix(in srgb,var(--ink) 80%,var(--bg))}
+.cat .c-fill,.cat .c-body{fill:var(--c)}
+.cat .c-tail{stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.cat .c-eye{fill:var(--bg)}
+.cat .c-nose{fill:var(--warn)}
+.cat .c-wh{stroke:var(--muted);stroke-width:.8;stroke-linecap:round}
+.cat .c-shut{stroke:var(--bg);stroke-width:1.3;stroke-linecap:round}
+.cat.sit{width:52px;height:41px}
+.cat.sit .c-tail{transform-origin:40px 44px;animation:sway 3.2s ease-in-out infinite}
+.cat.sit .c-eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.catnote{display:flex;align-items:center;gap:10px;padding:0 4px;color:var(--muted);font-size:15px;line-height:1.35}
+.catnote span{min-width:0}
+.rest{position:relative}
+.cat.nap{position:absolute;right:26px;top:-27px;width:60px;height:28px}
+.cat.nap .c-body{transform-box:fill-box;transform-origin:center bottom;animation:breathe 3.6s ease-in-out infinite}
+.cat.nap .c-eye{display:none}
+.rest.end .cat.nap .c-eye{display:block}
+.rest.end .cat.nap .c-shut{display:none}
+.rest.end .cat.nap .c-body{animation:none}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.07)}}
+
 /* segmented choice */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:4px;border-radius:15px;background:var(--surface);border:1px solid var(--line)}
 .seg button{min-width:0;min-height:44px;padding:4px 4px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:600;font-size:15px;line-height:1.15;transition:background-color .18s ease,color .18s ease}
