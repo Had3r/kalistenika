@@ -79,6 +79,8 @@
     mode: "stages",
     // a cat keeps this plan company: it peeks from behind a card and runs across the screen after a finished set
     cat: true,
+    // The signal at the end of a rest or of a timed hold: a real recording of a cat (CC0, source in the README) instead of the beeps.
+    sound: "dzwiek/miau.mp3",
     // Real photographs, all released to the public domain (CC0); sources are listed in the README. One is shown per day.
     photos: [
       { src: "foto/kot-1.webp", at: "50% 40%" }, { src: "foto/kot-2.webp", at: "50% 55%" }, { src: "foto/kot-3.webp", at: "50% 50%" },

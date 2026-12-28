@@ -110,10 +110,23 @@
 
   /* sound, vibration, screen */
   let actx = null, lock = null;
-  function audioOn() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+  function audioOn() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} loadSound(); }
+  /* a plan may bring its own signal: it is fetched and decoded once, after the first tap that unlocks sound; until then, and if anything fails, the beeps stay */
+  let sig = null, sigAsked = false;
+  function loadSound() {
+    if (!D.sound || sigAsked || !actx) return; sigAsked = true;
+    fetch(D.sound).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).then(buf => { sig = buf; }).catch(() => {});
+  }
+  function playSig(n) {
+    for (let i = 0; i < n; i++) {
+      const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = sig; src.playbackRate.value = i ? 1.08 : 1; g.gain.value = 0.9;
+      src.connect(g); g.connect(actx.destination); src.start(actx.currentTime + i * (sig.duration + 0.25));
+    }
+  }
   function beep(n) {
     try {
-      if (actx) for (let i = 0; i < n; i++) {
+      if (actx && sig) playSig(n > 1 ? 2 : 1);
+      else if (actx) for (let i = 0; i < n; i++) {
         const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.28;
         o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
