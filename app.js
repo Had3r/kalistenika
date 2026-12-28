@@ -44,7 +44,7 @@
     return {
       n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
       side: l.side != null ? l.side : (x.side || ''), grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], band: l.band || x.band || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
+      videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
@@ -185,7 +185,9 @@
   function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
   function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
   addEventListener('popstate', () => { view = 'home'; render(); scrollTo(0, 0); });
-  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? 'podsumowanie' : 'ćwiczenie ' + session.i + ' z ' + n; }
+  /* a workout may end with stretching: its own step between the last exercise and the summary */
+  function stretchDue() { const w = W[session.t]; return !!(w.stretch && w.stretch.length && !session.str); }
+  function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? (stretchDue() ? 'rozciąganie' : 'podsumowanie') : 'ćwiczenie ' + session.i + ' z ' + n; }
 
   const NS = 'http://www.w3.org/2000/svg';
   function sv(t, a) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }
@@ -447,6 +449,7 @@
       sm.append(txt); d.append(sm);
       if (x.note) d.append(el('p', 'xnote', x.note));
       if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
+      if (x.gear) { const b = el('p', 'band'); b.append(el('b', '', 'Sprzęt: '), x.gear); d.append(b); }
       d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
       if (EX[id].levels.length > 1) {
         const ul = el('ul', 'plain');
@@ -633,7 +636,7 @@
     const n = W[session.t].ex.length;
     app.append(topBar());
     if (session.i === 0) return renderWarm();
-    if (session.i > n) return renderEnd();
+    if (session.i > n) return stretchDue() ? renderStretch() : renderEnd();
     if (session.rest) return renderRest();
     renderEx();
   }
@@ -693,6 +696,7 @@
     app.append(sw0);
     if (x.opt) app.append(el('p', 'note opt', x.opt));
     app.append(el('p', 'how', x.note));
+    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(gp); }
     if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(bp); }
     const past = pastFor(id, lv, 3);
     if (!past.length) app.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
@@ -755,6 +759,7 @@
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
   function back() {
     reached = false; session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
+    if (session.str && session.i > W[session.t].ex.length) { session.str = 0; save(); render(); scrollTo(0, 0); return; }
     if (session.s > 0) session.s--;
     else if (session.i > 0) {
       session.i--; session.s = 0;
@@ -774,12 +779,12 @@
     box.append(ring, nx);
     // What comes next can be opened: its drawing and, before the first set of an exercise, the band to get ready. It stays folded
     // by default so the clock and the buttons fit a phone screen, and the choice is remembered.
-    const NP = x.fig && D.figures[x.fig], needBand = x.band && session.s === 0;
+    const NP = x.fig && D.figures[x.fig], needBand = (x.band || x.gear) && session.s === 0;
     if (NP || needBand) {
       const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
       more.open = lsGet(VKEY) === true; more.append(sm);
       if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
-      if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), x.band + '.'); more.append(pb); }
+      if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), (x.band || x.gear) + '.'); more.append(pb); }
       more.addEventListener('toggle', () => lsSet(VKEY, more.open));
       box.append(more);
     }
@@ -802,6 +807,17 @@
     }
     up(); tick = setInterval(up, 250);
   }
+  function renderStretch() {
+    const w = W[session.t];
+    app.append(el('div', 'exname', 'Rozciąganie'), el('div', 'dose', w.stretchTime || 'około 10 minut'));
+    const c = el('section', 'card'), ul = el('ul', 'plain stretch');
+    w.stretch.forEach(r => { const li = el('li'), tx = el('span'); tx.append(el('b', '', r[0]), el('small', '', r[1])); li.append(tx, el('span', '', r[2])); ul.append(li); });
+    c.append(ul, el('p', 'muted', 'Rozciągaj do wyraźnego ciągnięcia, nigdy do bólu, i oddychaj spokojnie. Gdy masz więcej czasu, przejdź całą listę drugi raz.'));
+    const dock = el('div', 'dock'), go = how => () => { tap(); session.str = how; save(); render(); scrollTo(0, 0); };
+    const nav = el('div', 'row'); nav.append(btn('ghost quiet', '‹ Ostatnie ćwiczenie', back), btn('ghost quiet', 'Pomiń rozciąganie ›', go('skip')));
+    dock.append(btn('primary', 'Rozciąganie zrobione', go('done')), nav);
+    app.append(c, el('div', 'spacer'), dock);
+  }
   function renderEnd() {
     const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', W[session.t].name + ' zrobiony'));
     const ph = photo(1); if (ph) { const pb = el('div', 'photohead end'); pb.append(ph); app.append(pb); }
@@ -820,7 +836,7 @@
     const tl = el('div', 'tiles');
     [[mins, 'czas w minutach'], [nSets, 'zrobione serie'], [nPr, 'nowe rekordy']].forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
     const dock = el('div', 'dock');
-    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', 'Wstecz do ostatniego ćwiczenia', back));
+    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', W[session.t].stretch ? 'Wstecz do rozciągania' : 'Wstecz do ostatniego ćwiczenia', back));
     if (D.cat) peek(c, 0);
     app.append(tl, c, el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
   }

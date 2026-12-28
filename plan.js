@@ -213,59 +213,93 @@
       ["Półprzysiady", "10, do połowy zakresu"]
     ],
 
+    // Stretching after the workout: [name, how, time]. Shown as its own step before the summary.
     workouts: [
-      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "brzuszki", "kostki", "plank"] },
-      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["przysiady", "wykroki", "bridge", "lydki", "superman", "boczna", "rowerek", "kolana", "kostki"] },
-      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "brzuszki", "rowerek", "plank"] }
+      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "brzuszki", "rowerek", "kostki", "plank"],
+        stretchTime: "około 12 minut", stretch: [
+          ["Klatka przy futrynie", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", "2 × 30 s na stronę"],
+          ["Bark w poprzek klatki", "Prostą rękę przyciągnij drugą ręką do klatki. Bark trzymaj nisko.", "30 s na stronę"],
+          ["Triceps za głową", "Łokieć nad głową, dłoń między łopatkami. Drugą ręką lekko dociśnij łokieć.", "30 s na stronę"],
+          ["Przedramiona i nadgarstki", "W klęku podpartym ustaw dłonie palcami do kolan i powoli cofnij biodra.", "2 × 20 s"],
+          ["Pozycja dziecka z rękami daleko", "Usiądź na piętach, ręce wyciągnij daleko przed siebie, czoło w stronę podłogi.", "60 s"],
+          ["Kobra", "Leżąc przodem, wypchnij się na rękach. Biodra zostają na podłodze, barki daleko od uszu.", "2 × 30 s"],
+          ["Szyja na bok", "Ucho w stronę barku, przeciwna ręka ciągnie w dół. Bez dociskania głowy.", "20 s na stronę"],
+          ["Zwis albo skłon z oparciem", "Dłonie na blacie albo oparciu krzesła, cofnij biodra i opuść klatkę między ręce.", "2 × 30 s"]
+        ] },
+      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["przysiady", "wykroki", "bridge", "lydki", "superman", "boczna", "rowerek", "kolana", "kostki"],
+        stretchTime: "około 14 minut", stretch: [
+          ["Zginacz biodra w klęku", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", "2 × 30 s na stronę"],
+          ["Tył uda w siadzie", "Jedna noga prosta, druga zgięta. Pochyl się od bioder nad prostą nogę, plecy długie.", "2 × 30 s na stronę"],
+          ["Przód uda leżąc bokiem", "Leżąc na boku, złap górną stopę i przyciągnij piętę do pośladka. Kolano cofnij za biodro.", "30 s na stronę"],
+          ["Pośladek, czwórka leżąc", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", "2 × 30 s na stronę"],
+          ["Łydka przy ścianie", "Dłonie na ścianie, jedna noga z tyłu prosta, pięta dociśnięta do podłogi.", "30 s na stronę"],
+          ["Motyl", "W siadzie złącz stopy i pozwól kolanom opaść na boki. Plecy proste.", "60 s"],
+          ["Skręt leżąc", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", "30 s na stronę"],
+          ["Pozycja dziecka", "Usiądź na piętach i połóż tułów na udach. Oddychaj spokojnie.", "60 s"]
+        ] },
+      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "brzuszki", "rowerek", "kolana", "plank"],
+        stretchTime: "około 13 minut", stretch: [
+          ["Klatka przy futrynie", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", "2 × 30 s na stronę"],
+          ["Biceps przy ścianie", "Prostą rękę oprzyj dłonią o ścianę za sobą, kciuk w górę. Obróć tułów od ręki.", "30 s na stronę"],
+          ["Zginacz biodra w klęku", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", "30 s na stronę"],
+          ["Tył uda w siadzie", "Jedna noga prosta, druga zgięta. Pochyl się od bioder nad prostą nogę, plecy długie.", "30 s na stronę"],
+          ["Pośladek, czwórka leżąc", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", "30 s na stronę"],
+          ["Kobra", "Leżąc przodem, wypchnij się na rękach. Biodra zostają na podłodze, barki daleko od uszu.", "2 × 30 s"],
+          ["Skręt leżąc", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", "30 s na stronę"],
+          ["Pozycja dziecka z rękami daleko", "Usiądź na piętach, ręce wyciągnij daleko przed siebie, czoło w stronę podłogi.", "60 s"]
+        ] }
     ],
 
     exercises: {
       pompki: {
         name: "Pompki", unit: "p", rest: 90, fig: "pompki", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
         levels: [
-          { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
-          { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
-          { tag: "Trudniej", what: "Pompki wolne", sets: 3, lo: 8, hi: 12, tempo: [3, 1, 0.8, 0.5], note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
-          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 3, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
+          { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 4, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
+          { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
+          { tag: "Trudniej", what: "Pompki wolne", sets: 4, lo: 8, hi: 12, tempo: [3, 1, 0.8, 0.5], note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
+          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 4, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
       pike: {
         name: "Pompki pike", unit: "p", rest: 90, fig: "pike", std: 1, videos: [["Film (17 s)", "XckEEwa1BPI"]],
         levels: [
-          { tag: "Łatwiej", what: "Klepnięcia w ramię", sets: 3, lo: 10, hi: 20, side: "na stronę", fig: "klep", videos: [["Film (18 s)", "sNmFn1qmT28"]], note: "Podpór na prostych rękach, biodra nieruchomo." },
-          { tag: "Standard", sets: 3, lo: 6, hi: 10, note: "Biodra wysoko nad barkami, głowa między rękami. Kolana możesz ugiąć i unieść pięty. Wysokie biodra są ważniejsze niż proste nogi." },
-          { tag: "Trudniej", what: "Pompki pike wolne", sets: 3, lo: 6, hi: 10, tempo: [3, 0.4, 1, 0.5], note: "Stopy bliżej rąk, 3 sekundy w dół." }
+          { tag: "Łatwiej", what: "Klepnięcia w ramię", sets: 4, lo: 10, hi: 20, side: "na stronę", fig: "klep", videos: [["Film (18 s)", "sNmFn1qmT28"]], note: "Podpór na prostych rękach, biodra nieruchomo." },
+          { tag: "Standard", sets: 4, lo: 6, hi: 10, note: "Biodra wysoko nad barkami, głowa między rękami. Kolana możesz ugiąć i unieść pięty. Wysokie biodra są ważniejsze niż proste nogi." },
+          { tag: "Trudniej", what: "Pompki pike wolne", sets: 4, lo: 6, hi: 10, tempo: [3, 0.4, 1, 0.5], note: "Stopy bliżej rąk, 3 sekundy w dół." },
+          { tag: "Z hantlami", what: "Wyciskanie hantli nad głowę", sets: 4, lo: 10, hi: 15, fig: "", videos: [], tempo: [1.2, 1, 3, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Stojąc albo siedząc, hantle przy barkach. Wyciśnij nad głowę do prostych rąk, opuszczaj 3 sekundy. Brzuch napięty, bez odchylania się w tył." }
         ]
       },
       wioslo: {
         name: "Wiosłowanie gumą siedząc", unit: "p", rest: 60, fig: "wioslo", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
-          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
-          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
+          { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
+          { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
+          { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
       wioslo2: {
         name: "Wiosłowanie taśmą w opadzie", unit: "p", rest: 60, fig: "wioslo2", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
         levels: [
-          { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 3, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
-          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo krótszy chwyt, 2 sekundy zatrzymania na górze." }
+          { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 4, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
+          { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
+          { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo krótszy chwyt, 2 sekundy zatrzymania na górze." },
+          { tag: "Z hantlą", what: "Wiosłowanie hantlą w opadzie", fig: "", videos: [], sets: 4, lo: 10, hi: 15, side: "na stronę", tempo: [1.1, 2, 2, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Jedna ręka i kolano oparte na krześle albo łóżku, plecy płasko. Ciągnij łokieć wzdłuż tułowia do biodra, na górze zatrzymaj 2 sekundy i ściągnij łopatkę. Opuszczaj wolno." }
         ]
       },
       sciaganie: {
         name: "Ściąganie taśmy znad głowy", unit: "p", rest: 60, fig: "sciaganie", std: 1, band: "niebieska taśma, potem czarna", videos: [["Film (84 s)", "cLK49tGKtfs"]],
         levels: [
-          { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
-          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
+          { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
+          { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
+          { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
         ]
       },
       biceps: {
         name: "Uginanie rąk z taśmą", unit: "p", rest: 60, fig: "biceps", std: 0, band: "niebieska albo czarna taśma", opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
-          { tag: "Trudniej", sets: 2, lo: 10, hi: 12, note: "Sztywniejsza taśma albo szerzej rozstawione stopy." }
+          { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo szerzej rozstawione stopy." },
+          { tag: "Z hantlami", what: "Uginanie rąk z hantlami", sets: 3, lo: 10, hi: 15, tempo: [1.2, 1, 3, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Łokcie przy tułowiu, bez bujania. W górę normalnie, sekunda napięcia na górze, opuszczaj 3 sekundy." }
         ]
       },
       yw: {
@@ -285,8 +319,8 @@
       triceps: {
         name: "Pompki tricepsowe", unit: "p", rest: 90, fig: "triceps", std: 1, opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (9 s)", "gbBSxDdf2Fc"]],
         levels: [
-          { tag: "Łatwiej", what: "Pompki tricepsowe na kolanach", fig: "triceps_kolana", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk, kolana na podłodze." },
-          { tag: "Standard", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk." }
+          { tag: "Łatwiej", what: "Pompki tricepsowe na kolanach", fig: "triceps_kolana", sets: 3, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk, kolana na podłodze." },
+          { tag: "Standard", sets: 3, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk." }
         ]
       },
       plank: {
@@ -300,25 +334,28 @@
       przysiady: {
         name: "Przysiady", unit: "p", rest: 90, fig: "przysiady", std: 1, videos: [["Film (13 s)", "ZLJBfYF_oO0"]],
         levels: [
-          { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
-          { tag: "Standard", sets: 3, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
-          { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 3, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." }
+          { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 4, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
+          { tag: "Standard", sets: 4, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
+          { tag: "Trudniej", what: "Przysiady wolne", sets: 4, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
+          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 4, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
+          { tag: "Z hantlami", what: "Przysiady z hantlami", sets: 4, lo: 12, hi: 15, tempo: [3, 1, 1.1, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle trzymaj przy barkach albo jedną oburącz przy klatce. Schodź 3 sekundy, na dole zatrzymaj 1 sekundę. Plecy proste, pięty na podłodze. Przy lekkich hantlach to wolne tempo robi robotę." }
         ]
       },
       wykroki: {
         name: "Wykroki w tył", unit: "p", rest: 90, side: "na nogę", fig: "wykroki", std: 0, videos: [["Film (19 s)", "-HjB2x75haE"]],
         levels: [
-          { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "W tył są łagodniejsze dla kolan niż w przód." },
-          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.2, 2, 1.2, 0.4], note: "2 sekundy zatrzymania na dole, kolano tuż nad podłogą." }
+          { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "W tył są łagodniejsze dla kolan niż w przód." },
+          { tag: "Trudniej", sets: 4, lo: 8, hi: 12, tempo: [1.2, 2, 1.2, 0.4], note: "2 sekundy zatrzymania na dole, kolano tuż nad podłogą." },
+          { tag: "Z hantlami", what: "Wykroki w tył z hantlami", sets: 4, lo: 8, hi: 12, tempo: [1.5, 1, 1.2, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle w opuszczonych rękach, tułów prosto. Krok w tył, kolano tuż nad podłogą, sekunda zatrzymania i powrót. Najpierw wszystkie powtórzenia na jedną nogę, potem na drugą." }
         ]
       },
       bridge: {
         name: "Glute bridge na jednej nodze", unit: "p", rest: 90, side: "na nogę", fig: "bridge", std: 1, videos: [["Film (38 s)", "3NXv0Nany-Q"]],
         levels: [
-          { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 3, lo: 20, hi: 25, side: "", fig: "bridge2", note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
-          { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
-          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.1, 3, 1.1, 0.4], note: "3 sekundy zatrzymania na górze. Noga w górze zostaje wyprostowana w kolanie, a na dole pośladki tylko muskają podłogę." }
+          { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 4, lo: 20, hi: 25, side: "", fig: "bridge2", note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
+          { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
+          { tag: "Trudniej", sets: 4, lo: 8, hi: 12, tempo: [1.1, 3, 1.1, 0.4], note: "3 sekundy zatrzymania na górze. Noga w górze zostaje wyprostowana w kolanie, a na dole pośladki tylko muskają podłogę." },
+          { tag: "Z hantlą", what: "Glute bridge na jednej nodze z hantlą", sets: 4, lo: 8, hi: 12, tempo: [1.1, 2, 1.1, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Hantlę połóż na biodrze nogi podporowej i przytrzymaj ręką. Na górze zatrzymaj 2 sekundy. Na dole pośladki tylko muskają podłogę." }
         ]
       },
       bridge2: {
@@ -331,8 +368,9 @@
       lydki: {
         name: "Wspięcia na palce", unit: "p", rest: 60, fig: "lydki", std: 0,
         levels: [
-          { tag: "Standard", sets: 3, lo: 15, hi: 20, tempo: [1, 1, 2, 0.4], note: "Stań prosto, dłoń możesz oprzeć o ścianę. Wejdź wysoko na palce, zatrzymaj 1 s i wolno opuść pięty." },
-          { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." }
+          { tag: "Standard", sets: 4, lo: 15, hi: 20, tempo: [1, 1, 2, 0.4], note: "Stań prosto, dłoń możesz oprzeć o ścianę. Wejdź wysoko na palce, zatrzymaj 1 s i wolno opuść pięty." },
+          { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." },
+          { tag: "Z hantlami", what: "Wspięcia na jednej nodze z hantlą", sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Hantla w ręce po stronie pracującej nogi, druga ręka na ścianie. Wejdź wysoko na palce, zatrzymaj sekundę, opuszczaj 2 sekundy. Najlepiej na stopniu, z piętą poniżej krawędzi." }
         ]
       },
       superman: {
