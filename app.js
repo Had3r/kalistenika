@@ -282,30 +282,56 @@
     ]);
     card.append(c);
   }
-  function runner(cls) {
-    return svgOf('cat run ' + cls, '0 0 62 38', [
-      ['path', { class: 'c-tail', d: 'M13 17 q-10 -3 -7 -13' }],
-      ['path', { class: 'c-leg l1', d: 'M19 21 l-5 12' }], ['path', { class: 'c-leg l2', d: 'M21 21 l4 12' }],
-      ['path', { class: 'c-leg l2', d: 'M37 21 l-4 12' }], ['path', { class: 'c-leg l1', d: 'M39 21 l6 12' }],
-      ['ellipse', { class: 'c-fill', cx: 29, cy: 18, rx: 16, ry: 7.5 }],
-      ['polygon', { class: 'c-fill', points: '43,9 44,1 49,6' }], ['polygon', { class: 'c-fill', points: '54,9 54,1 49,6' }],
-      ['circle', { class: 'c-fill', cx: 49, cy: 13, r: 7.5 }],
-      ['circle', { class: 'c-eye', cx: 51.5, cy: 12, r: 1.3 }]
-    ]);
+  /* a galloping cat in two poses that alternate: stretched out in the air, then gathered with the legs under the belly */
+  function runner(cls, fur) {
+    const svg = sv('svg', { class: 'cat run ' + cls, viewBox: '0 0 92 52', 'aria-hidden': 'true' });
+    if (fur) svg.style.setProperty('--c', fur);
+    const pose = (name, o) => {
+      const g = sv('g', { class: name });
+      const add = (t, a) => g.append(sv(t, a));
+      add('path', { class: 'c-leg far', d: o.hf }); add('path', { class: 'c-leg far', d: o.ff });
+      add('path', { class: 'c-tail', d: o.tail });
+      add('path', { class: 'c-fill', d: o.body });
+      add('path', { class: 'c-belly', d: o.belly });
+      o.stripes.forEach(d => add('path', { class: 'c-stripe', d: d }));
+      add('path', { class: 'c-leg', d: o.hn }); add('path', { class: 'c-leg', d: o.fn });
+      add('path', { class: 'c-sock', d: o.hs }); add('path', { class: 'c-sock', d: o.fs });
+      const [hx, hy] = o.head;
+      add('polygon', { class: 'c-fill', points: [hx - 6.5, hy - 4, hx - 5, hy - 13, hx - 0.5, hy - 7].join(' ') });
+      add('polygon', { class: 'c-fill', points: [hx + 1, hy - 7, hx + 5.5, hy - 13, hx + 7, hy - 3].join(' ') });
+      add('polygon', { class: 'c-inear', points: [hx + 2.6, hy - 7, hx + 5, hy - 10.6, hx + 5.8, hy - 5.4].join(' ') });
+      add('ellipse', { class: 'c-fill', cx: hx, cy: hy, rx: 8.6, ry: 7.6 });
+      add('ellipse', { class: 'c-belly', cx: hx + 5.2, cy: hy + 3, rx: 3.6, ry: 2.8 });
+      add('ellipse', { class: 'c-eye', cx: hx + 3.4, cy: hy - 1.4, rx: 1.7, ry: 2 });
+      add('ellipse', { class: 'c-pup', cx: hx + 3.9, cy: hy - 1.4, rx: .8, ry: 1.7 });
+      add('path', { class: 'c-nose', d: 'M' + (hx + 7.6) + ' ' + (hy + 1.6) + ' l1.8 -.2 l-.9 1.4 z' });
+      add('path', { class: 'c-whisk', d: 'M' + (hx + 6) + ' ' + (hy + 3.2) + ' l6 -1.4 M' + (hx + 6) + ' ' + (hy + 4) + ' l6 .8' });
+      return g;
+    };
+    svg.append(
+      pose('p1', { head: [72, 17], tail: 'M20 23 C12 22 6 18 3 11', body: 'M17 24 C18 15 38 12 56 14 C66 15 70 22 64 28 C50 34 26 33 18 29 Z', belly: 'M26 30 C36 33 50 33 60 29 C50 31 36 31 26 30 Z',
+        stripes: ['M30 15 l-1.5 6', 'M38 14 l-1.5 7', 'M46 14 l-1 6.5'], hn: 'M22 27 L11 33 L3 35', hf: 'M25 28 L16 37 L9 40', fn: 'M58 26 L70 31 L80 30', ff: 'M55 27 L65 36 L74 37', hs: 'M7 34 L3 35', fs: 'M76 30.4 L80 30' }),
+      pose('p2', { head: [67, 21], tail: 'M21 22 C13 17 12 9 16 3', body: 'M19 26 C20 11 42 7 54 13 C63 17 65 25 59 30 C46 35 28 35 20 31 Z', belly: 'M27 32 C36 35 48 35 56 31 C48 33 36 33 27 32 Z',
+        stripes: ['M30 12 l-1 6.5', 'M38 10 l-.5 7', 'M46 11 l.5 6.5'], hn: 'M25 30 L36 38 L46 39', hf: 'M23 30 L31 40 L40 43', fn: 'M55 29 L47 37 L41 41', ff: 'M57 29 L54 39 L49 44', hs: 'M42 38.6 L46 39', fs: 'M44 39 L41 41' })
+    );
+    return svg;
   }
   let lastRun = -1;
+  const FURS = ['', '#c9772b', '#7d7f86', '#2a2622'];
   function catRun() {
     try {
       if (!D.cat || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
       document.querySelectorAll('.catrun').forEach(e => e.remove());
       let k = Math.floor(Math.random() * 4); if (k === lastRun) k = (k + 1) % 4; lastRun = k;
-      // 0: one cat, 1: two cats, 2: a cat after a ball of yarn, 3: one cat the other way
-      const lane = el('div', 'catrun' + (k === 3 ? ' back' : ''));
+      // 0: one cat, 1: a cat with a kitten behind it, 2: a cat after a ball of yarn, 3: one cat the other way
+      const lane = el('div', 'catrun' + (k === 3 ? ' back' : '')), fur = FURS[Math.floor(Math.random() * FURS.length)];
       if (k === 2) lane.append(svgOf('cat yarn', '0 0 20 20', [['circle', { class: 'y-ball', cx: 10, cy: 10, r: 8 }], ['path', { class: 'y-line', d: 'M4 8 q6 -5 12 0 M3 12 q7 5 14 -1 M8 3 q-3 7 2 14' }]]));
-      lane.append(runner(''));
-      if (k === 1) lane.append(runner('second'));
+      lane.append(runner('', fur));
+      if (k === 1) lane.append(runner('second', FURS[(FURS.indexOf(fur) + 1) % FURS.length]));
+      // the cats run along the top edge of the bottom bar, whatever its height on this screen
+      const dk = document.querySelector('.dock'); if (dk) lane.style.bottom = Math.max(0, Math.round(innerHeight - dk.getBoundingClientRect().top) + 1) + 'px';
       document.body.append(lane);
-      setTimeout(() => lane.remove(), 1900);
+      setTimeout(() => lane.remove(), 3400);
     } catch (e) {}
   }
 

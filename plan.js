@@ -266,7 +266,7 @@
           { tag: "Łatwiej", what: "Klepnięcia w ramię", sets: 4, lo: 10, hi: 20, side: "na stronę", fig: "klep", videos: [["Film (18 s)", "sNmFn1qmT28"]], note: "Podpór na prostych rękach, biodra nieruchomo." },
           { tag: "Standard", sets: 4, lo: 6, hi: 10, note: "Biodra wysoko nad barkami, głowa między rękami. Kolana możesz ugiąć i unieść pięty. Wysokie biodra są ważniejsze niż proste nogi." },
           { tag: "Trudniej", what: "Pompki pike wolne", sets: 4, lo: 6, hi: 10, tempo: [3, 0.4, 1, 0.5], note: "Stopy bliżej rąk, 3 sekundy w dół." },
-          { tag: "Z hantlami", what: "Wyciskanie hantli nad głowę", sets: 4, lo: 10, hi: 15, fig: "", videos: [], tempo: [1.2, 1, 3, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Stojąc albo siedząc, hantle przy barkach. Wyciśnij nad głowę do prostych rąk, opuszczaj 3 sekundy. Brzuch napięty, bez odchylania się w tył." }
+          { tag: "Z hantlami", what: "Wyciskanie hantli nad głowę", sets: 4, lo: 10, hi: 15, fig: "", videos: [["Film (26 s)", "Did01dFR3Lk"]], tempo: [1.2, 1, 3, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Stojąc albo siedząc, hantle przy barkach. Wyciśnij nad głowę do prostych rąk, opuszczaj 3 sekundy. Brzuch napięty, bez odchylania się w tył." }
         ]
       },
       wioslo: {
@@ -283,7 +283,7 @@
           { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 4, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
           { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
           { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo krótszy chwyt, 2 sekundy zatrzymania na górze." },
-          { tag: "Z hantlą", what: "Wiosłowanie hantlą w opadzie", fig: "", videos: [], sets: 4, lo: 10, hi: 15, side: "na stronę", tempo: [1.1, 2, 2, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Jedna ręka i kolano oparte na krześle albo łóżku, plecy płasko. Ciągnij łokieć wzdłuż tułowia do biodra, na górze zatrzymaj 2 sekundy i ściągnij łopatkę. Opuszczaj wolno." }
+          { tag: "Z hantlą", what: "Wiosłowanie hantlą w opadzie", fig: "", videos: [["Film (35 s)", "sGcKxAh1vdw"]], sets: 4, lo: 10, hi: 15, side: "na stronę", tempo: [1.1, 2, 2, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Jedna ręka i kolano oparte na krześle albo łóżku, plecy płasko. Ciągnij łokieć wzdłuż tułowia do biodra, na górze zatrzymaj 2 sekundy i ściągnij łopatkę. Opuszczaj wolno." }
         ]
       },
       sciaganie: {
@@ -366,7 +366,7 @@
         ]
       },
       lydki: {
-        name: "Wspięcia na palce", unit: "p", rest: 60, fig: "lydki", std: 0,
+        name: "Wspięcia na palce", unit: "p", videos: [["Film (9 s)", "FMRSwhrTwg0"]], rest: 60, fig: "lydki", std: 0,
         levels: [
           { tag: "Standard", sets: 4, lo: 15, hi: 20, tempo: [1, 1, 2, 0.4], note: "Stań prosto, dłoń możesz oprzeć o ścianę. Wejdź wysoko na palce, zatrzymaj 1 s i wolno opuść pięty." },
           { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." },
