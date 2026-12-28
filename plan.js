@@ -12,7 +12,8 @@
       unit   - "p" repetitions, "s" seconds
       side   - optional text after the dose, e.g. "na stronę"
       group  - optional label above the name, e.g. "Brzuch"
-      rest   - optional rest in seconds after a set (default: the app's 60 or 90)
+      rest   - rest in seconds after a set: 90 after heavy compound moves, 60 after band work,
+               30-45 after core work (default 60). The user can add 30 s to all of them in the app.
       opt    - optional hint shown in orange
       fig    - key in `figures`
       videos - [[label, YouTube id], ...]
@@ -182,11 +183,13 @@
     cover: "pompki",
     short: "Kalistenika",
     title: "Kalistenika w domu",
-    lead: "Podłoga i taśma, około 30–40 minut. Brzuch jest na końcu każdego treningu.",
-    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 30–40 minut.",
+    lead: "Podłoga i taśma, około 40–45 minut. Brzuch jest na końcu każdego treningu.",
+    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 40–45 minut.",
     rules: [
       "Treningi robisz po kolei: A, B, C i znów A.",
       "Między treningami zrób co najmniej dzień przerwy.",
+      "Przerwy między seriami ustawia aplikacja: 90 sekund po ciężkich ćwiczeniach, 60 po taśmach, 30–45 po brzuchu. Gdy w kolejnej serii robisz o 3 powtórzenia mniej, wydłuż przerwę.",
+      "W ćwiczeniach na stronę robisz obie strony po kolei i dopiero potem odpoczywasz.",
       "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.",
       "Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.",
       "Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.",
@@ -210,7 +213,7 @@
 
     exercises: {
       pompki: {
-        name: "Pompki", unit: "p", fig: "pompki", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
+        name: "Pompki", unit: "p", rest: 90, fig: "pompki", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
         levels: [
           { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 3, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
@@ -219,7 +222,7 @@
         ]
       },
       pike: {
-        name: "Pompki pike", unit: "p", fig: "pike", std: 1, videos: [["Film (17 s)", "XckEEwa1BPI"]],
+        name: "Pompki pike", unit: "p", rest: 90, fig: "pike", std: 1, videos: [["Film (17 s)", "XckEEwa1BPI"]],
         levels: [
           { tag: "Łatwiej", what: "Klepnięcia w ramię", sets: 3, lo: 10, hi: 20, side: "na stronę", fig: "klep", videos: [["Film (18 s)", "sNmFn1qmT28"]], note: "Podpór na prostych rękach, biodra nieruchomo." },
           { tag: "Standard", sets: 3, lo: 6, hi: 10, note: "Biodra wysoko nad barkami, głowa między rękami. Kolana możesz ugiąć i unieść pięty. Wysokie biodra są ważniejsze niż proste nogi." },
@@ -227,7 +230,7 @@
         ]
       },
       wioslo: {
-        name: "Wiosłowanie gumą siedząc", unit: "p", fig: "wioslo", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
+        name: "Wiosłowanie gumą siedząc", unit: "p", rest: 60, fig: "wioslo", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
           { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
@@ -235,7 +238,7 @@
         ]
       },
       wioslo2: {
-        name: "Wiosłowanie taśmą w opadzie", unit: "p", fig: "wioslo2", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
+        name: "Wiosłowanie taśmą w opadzie", unit: "p", rest: 60, fig: "wioslo2", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
         levels: [
           { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 3, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
@@ -243,7 +246,7 @@
         ]
       },
       sciaganie: {
-        name: "Ściąganie taśmy znad głowy", unit: "p", fig: "sciaganie", std: 1, band: "niebieska taśma, potem czarna", videos: [["Film (84 s)", "cLK49tGKtfs"]],
+        name: "Ściąganie taśmy znad głowy", unit: "p", rest: 60, fig: "sciaganie", std: 1, band: "niebieska taśma, potem czarna", videos: [["Film (84 s)", "cLK49tGKtfs"]],
         levels: [
           { tag: "Łatwiej", sets: 3, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
@@ -251,35 +254,35 @@
         ]
       },
       biceps: {
-        name: "Uginanie rąk z taśmą", unit: "p", fig: "biceps", std: 0, band: "niebieska albo czarna taśma", opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
+        name: "Uginanie rąk z taśmą", unit: "p", rest: 60, fig: "biceps", std: 0, band: "niebieska albo czarna taśma", opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
           { tag: "Trudniej", sets: 2, lo: 10, hi: 12, note: "Sztywniejsza taśma albo szerzej rozstawione stopy." }
         ]
       },
       yw: {
-        name: "Leżąc przodem: z „Y” do „W”", unit: "p", fig: "yw", std: 0, videos: [["Film (90 s)", "CFt3WjCBbpc"]],
+        name: "Leżąc przodem: z „Y” do „W”", unit: "p", rest: 60, fig: "yw", std: 0, videos: [["Film (90 s)", "CFt3WjCBbpc"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 10, hi: 12, note: "Ręce w „Y”, ściągnij łokcie do żeber w „W”, zatrzymaj 2 s. Czoło nisko, nie zadzieraj głowy." },
           { tag: "Trudniej", sets: 3, lo: 8, hi: 10, note: "Zatrzymaj 4 sekundy w „W”, ręce cały czas nad podłogą." }
         ]
       },
       guma: {
-        name: "Rozciąganie taśmy przed klatką", unit: "p", fig: "guma", std: 0, band: "zielona taśma, potem niebieska", videos: [["Film (12 s)", "MpyEGXCLS8M"]],
+        name: "Rozciąganie taśmy przed klatką", unit: "p", rest: 60, fig: "guma", std: 0, band: "zielona taśma, potem niebieska", videos: [["Film (12 s)", "MpyEGXCLS8M"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 15, hi: 15, note: "Chwyć taśmę na szerokość barków, ręce proste przed sobą. Rozchyl ją na boki, aż dotknie klatki, i ściągnij łopatki." },
           { tag: "Trudniej", sets: 3, lo: 12, hi: 15, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania." }
         ]
       },
       triceps: {
-        name: "Pompki tricepsowe", unit: "p", fig: "triceps", std: 1, opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (9 s)", "gbBSxDdf2Fc"]],
+        name: "Pompki tricepsowe", unit: "p", rest: 90, fig: "triceps", std: 1, opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (9 s)", "gbBSxDdf2Fc"]],
         levels: [
           { tag: "Łatwiej", what: "Pompki tricepsowe na kolanach", fig: "triceps_kolana", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk, kolana na podłodze." },
           { tag: "Standard", sets: 2, lo: 8, hi: 12, note: "Z podporu na przedramionach do prostych rąk." }
         ]
       },
       plank: {
-        name: "Plank", unit: "s", group: "Brzuch", fig: "plank", std: 1, videos: [["Film (54 s)", "6xWUlLvltvQ"]],
+        name: "Plank", unit: "s", rest: 45, group: "Brzuch", fig: "plank", std: 1, videos: [["Film (54 s)", "6xWUlLvltvQ"]],
         levels: [
           { tag: "Łatwiej", what: "Plank na kolanach", fig: "plank_kolana", sets: 2, lo: 30, hi: 40, note: "Na przedramionach, kolana na podłodze." },
           { tag: "Standard", sets: 2, lo: 40, hi: 60, note: "Na przedramionach, ciało w jednej linii." },
@@ -287,7 +290,7 @@
         ]
       },
       przysiady: {
-        name: "Przysiady", unit: "p", fig: "przysiady", std: 1, videos: [["Film (13 s)", "ZLJBfYF_oO0"]],
+        name: "Przysiady", unit: "p", rest: 90, fig: "przysiady", std: 1, videos: [["Film (13 s)", "ZLJBfYF_oO0"]],
         levels: [
           { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 3, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 3, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
@@ -296,14 +299,14 @@
         ]
       },
       wykroki: {
-        name: "Wykroki w tył", unit: "p", side: "na nogę", fig: "wykroki", std: 0, videos: [["Film (19 s)", "-HjB2x75haE"]],
+        name: "Wykroki w tył", unit: "p", rest: 90, side: "na nogę", fig: "wykroki", std: 0, videos: [["Film (19 s)", "-HjB2x75haE"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "W tył są łagodniejsze dla kolan niż w przód." },
           { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: [1.2, 2, 1.2, 0.4], note: "2 sekundy zatrzymania na dole, kolano tuż nad podłogą." }
         ]
       },
       bridge: {
-        name: "Glute bridge na jednej nodze", unit: "p", side: "na nogę", fig: "bridge", std: 1, videos: [["Film (38 s)", "3NXv0Nany-Q"]],
+        name: "Glute bridge na jednej nodze", unit: "p", rest: 90, side: "na nogę", fig: "bridge", std: 1, videos: [["Film (38 s)", "3NXv0Nany-Q"]],
         levels: [
           { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 3, lo: 20, hi: 25, side: "", fig: "bridge2", note: "Na górze zatrzymaj 1 s i napnij pośladki." },
           { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Druga noga w górze, biodra równo." },
@@ -311,28 +314,28 @@
         ]
       },
       bridge2: {
-        name: "Glute bridge obunóż", unit: "p", fig: "bridge2", std: 0, videos: [["Wersja na jednej nodze (38 s)", "3NXv0Nany-Q"]],
+        name: "Glute bridge obunóż", unit: "p", rest: 60, fig: "bridge2", std: 0, videos: [["Wersja na jednej nodze (38 s)", "3NXv0Nany-Q"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 20, hi: 25, note: "Na górze zatrzymaj 1 s i napnij pośladki." },
           { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", note: "Druga noga w górze, biodra równo." }
         ]
       },
       lydki: {
-        name: "Wspięcia na palce", unit: "p", fig: "lydki", std: 0,
+        name: "Wspięcia na palce", unit: "p", rest: 60, fig: "lydki", std: 0,
         levels: [
           { tag: "Standard", sets: 3, lo: 15, hi: 20, tempo: [1, 1, 2, 0.4], note: "Stań prosto, dłoń możesz oprzeć o ścianę. Wejdź wysoko na palce, zatrzymaj 1 s i wolno opuść pięty." },
           { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." }
         ]
       },
       superman: {
-        name: "Skręty supermana", unit: "p", side: "na stronę", fig: "superman", std: 1, videos: [["Film (46 s)", "GX6npqNRay0"]],
+        name: "Skręty supermana", unit: "p", rest: 45, side: "na stronę", fig: "superman", std: 1, videos: [["Film (46 s)", "GX6npqNRay0"]],
         levels: [
           { tag: "Łatwiej", what: "Bird-dog", sets: 3, lo: 8, hi: 12, fig: "birddog", videos: [["Film (41 s)", "YzPBmDDMWvo"]], note: "Klęk podparty, przeciwna ręka i noga w górę, plecy nieruchomo. Wybierz to, gdy krzyż protestuje." },
           { tag: "Standard", sets: 3, lo: 8, hi: 12, note: "Mały zakres, bez szarpania." }
         ]
       },
       boczna: {
-        name: "Deska boczna", unit: "s", side: "na stronę", fig: "boczna", std: 1, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
+        name: "Deska boczna", unit: "s", rest: 45, side: "na stronę", fig: "boczna", std: 1, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
         levels: [
           { tag: "Łatwiej", what: "Deska boczna na kolanach", fig: "boczna_kolana", sets: 2, lo: 20, hi: 30, note: "Kolana zgięte na podłodze, biodra wysoko." },
           { tag: "Standard", sets: 2, lo: 20, hi: 30, note: "Łokieć pod barkiem, biodra wysoko." },

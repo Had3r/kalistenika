@@ -48,6 +48,8 @@
     };
   }
   const dose = x => x.sets + ' × ' + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.side ? ' ' + x.side : '');
+  /* rest after a set: the plan's value for the exercise, 30 s longer when the user asked for longer rests */
+  const restOf = x => (x.rest || 60) + (restLen === 90 ? 30 : 0);
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
   const stageNow = () => { const e = lsGet(EKEY); return W[e] ? e : hist.length ? hist[0].t : ORDER[0]; };
@@ -357,6 +359,7 @@
       sm.append(txt); d.append(sm);
       if (x.note) d.append(el('p', 'xnote', x.note));
       if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
+      d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
       if (EX[id].levels.length > 1) {
         const ul = el('ul', 'plain');
         EX[id].levels.forEach((l, j) => { const y = ex(id, j), li = el('li', j === cur ? 'cur' : ''); li.append(el('span', '', y.tag + (y.n !== EX[id].name ? ': ' + y.n : '') + (j === cur ? ' (Twój poziom)' : '')), el('span', '', dose(y))); ul.append(li); });
@@ -649,7 +652,8 @@
     session.s++; session.val = null;
     const n = W[session.t].ex.length;
     if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
-    session.rest = session.i > n ? 0 : Date.now() + (x.rest || restLen) * 1000;
+    session.rb = x.rest || 60;
+    session.rest = session.i > n ? 0 : Date.now() + restOf(x) * 1000;
     save(); render(); scrollTo(0, 0);
   }
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = 0; openFilm = null; save(); render(); scrollTo(0, 0); }
@@ -670,7 +674,7 @@
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
-    row.append(btn('ghost', 'Przerwa ' + (restLen === 60 ? 90 : 60) + ' s', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restLen * 1000; save(); render(); }));
+    row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
