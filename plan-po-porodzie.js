@@ -76,6 +76,8 @@
     id: "porod",
     cover: "p_marsz",
     short: "Po porodzie",
+    tagline: "Łagodny powrót do formy",
+    color: { light: "#b0365b", dark: "#f291ad" },
     mode: "stages",
     // a cat keeps this plan company: it peeks from behind a card and runs across the screen after a finished set
     cat: true,

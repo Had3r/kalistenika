@@ -190,6 +190,8 @@
     id: "sila",
     cover: "pompki",
     short: "Kalistenika",
+    tagline: "Siła całego ciała",
+    color: { light: "#0b7a6f", dark: "#3cc4b3" },
     title: "Kalistenika w domu",
     lead: "Podłoga i taśma, około 40–45 minut. Brzuch jest na końcu każdego treningu.",
     pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 40–45 minut.",
