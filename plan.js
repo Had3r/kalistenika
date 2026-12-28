@@ -160,6 +160,10 @@
       side({ h: [95, 43], n: [84, 46], p: [52, 54], aN: [86, 63, 100, 64], lN: [33, 58, 14, 61, 11, 65], lF: [33, 58, 14, 61, 11, 65] }),
       side({ h: [95, 43], n: [84, 46], p: [52, 54], aN: [86, 63, 100, 64], lN: [33, 58, 14, 61, 11, 65], lF: [33, 53, 14, 50, 10, 53], cap: "jedna stopa w górę" })
     ],
+    lydki: [
+      side(STAND),
+      side({ h: [61, 0], n: [60, 7], p: [60, 29], aN: [60, 19, 61, 30], lN: [60, 43, 60, 57, 67, 65], cap: "pięty w górę" })
+    ],
     polprzysiad: [
       side(STAND),
       side({ h: [62, 10], n: [59, 17], p: [53, 38], aN: [68, 24, 78, 26], lN: [64, 48, 60, 63, 67, 65], cap: "do połowy" })
@@ -178,8 +182,8 @@
     cover: "pompki",
     short: "Kalistenika",
     title: "Kalistenika w domu",
-    lead: "Podłoga i taśma, około 30–35 minut. Brzuch jest na końcu każdego treningu.",
-    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 30–35 minut.",
+    lead: "Podłoga i taśma, około 30–40 minut. Brzuch jest na końcu każdego treningu.",
+    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 30–40 minut.",
     rules: [
       "Treningi robisz po kolei: A, B, C i znów A.",
       "Między treningami zrób co najmniej dzień przerwy.",
@@ -200,7 +204,7 @@
 
     workouts: [
       { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "brzuszki", "kostki", "plank"] },
-      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["przysiady", "wykroki", "bridge", "superman", "boczna", "rowerek", "kolana"] },
+      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["przysiady", "wykroki", "bridge", "lydki", "superman", "boczna", "rowerek", "kolana", "kostki"] },
       { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "brzuszki", "rowerek", "plank"] }
     ],
 
@@ -311,6 +315,13 @@
         levels: [
           { tag: "Standard", sets: 3, lo: 20, hi: 25, note: "Na górze zatrzymaj 1 s i napnij pośladki." },
           { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", note: "Druga noga w górze, biodra równo." }
+        ]
+      },
+      lydki: {
+        name: "Wspięcia na palce", unit: "p", fig: "lydki", std: 0,
+        levels: [
+          { tag: "Standard", sets: 3, lo: 15, hi: 20, tempo: [1, 1, 2, 0.4], note: "Stań prosto, dłoń możesz oprzeć o ścianę. Wejdź wysoko na palce, zatrzymaj 1 s i wolno opuść pięty." },
+          { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." }
         ]
       },
       superman: {
