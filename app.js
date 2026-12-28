@@ -135,6 +135,19 @@
   const app = document.getElementById('app');
   function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function btn(c, x, fn) { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  /* a row that leads somewhere: a title, one line under it and an arrow */
+  function linkRow(title, sub, fn) {
+    const b = btn('link', '', fn), t = el('span', 'ltxt');
+    t.append(el('b', '', title)); if (sub) t.append(el('small', '', sub));
+    b.append(t); return b;
+  }
+  const exCount = n => n + (n === 1 ? ' ćwiczenie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' ćwiczenia' : ' ćwiczeń');
+  /* the list of a workout: number, name, dose */
+  function exList(ids) {
+    const ul = el('ol', 'plain steps');
+    ids.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
+    return ul;
+  }
   let tick = null, lastKey = '';
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function save() { lsSet(SKEY, session); }
@@ -246,17 +259,17 @@
     app.append(head, el('p', 'muted', D.lead));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     if (session) {
-      const rc = el('section', 'card');
+      const rc = el('section', 'card hero');
       rc.append(el('span', 'eyebrow', 'Trening w toku'), el('div', 'big', W[session.t].name), el('p', 'muted', 'Zatrzymany na: ' + stepLabel() + '.'));
       rc.append(btn('primary', 'Wróć do treningu', () => { audioOn(); awake(true); go('work'); }));
       let armed = false;
-      const drop = btn('ghost', 'Porzuć ten trening', () => {
+      const drop = btn('ghost quiet', 'Porzuć ten trening', () => {
         if (!armed) { armed = true; drop.textContent = 'Na pewno? Wyniki z niego przepadną. Stuknij ponownie'; return; }
         session = null; lsSet(SKEY, null); awake(false); render();
       });
       rc.append(drop); app.append(rc);
     } else if (STAGES) {
-      const card = el('section', 'card'), w = W[n];
+      const card = el('section', 'card hero'), w = W[n];
       card.append(el('span', 'eyebrow', 'Twój etap'));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
@@ -264,28 +277,24 @@
       const facts = el('dl', 'facts');
       [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
       card.append(facts);
-      const ul = el('ul', 'plain');
-      w.ex.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
-      card.append(ul, btn('primary', 'Zacznij ' + w.name.toLowerCase(), () => startW(n)));
+      card.append(exList(w.ex), btn('primary', 'Zacznij ' + w.name.toLowerCase(), () => startW(n)));
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
       app.append(card);
     } else {
-      const card = el('section', 'card');
-      card.append(el('span', 'eyebrow', 'Następny w kolejce'), el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
-      const ul = el('ul', 'plain');
-      W[n].ex.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
-      card.append(ul, btn('primary', 'Zacznij ' + W[n].name.toLowerCase(), () => startW(n)));
+      const card = el('section', 'card hero'), hh = el('div', 'herohead'), ht = el('div', 'herotxt');
+      ht.append(el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
+      hh.append(ht, el('span', 'pill', exCount(W[n].ex.length)));
+      card.append(el('span', 'eyebrow', 'Następny w kolejce'), hh);
+      card.append(exList(W[n].ex), btn('primary', 'Zacznij ' + W[n].name.toLowerCase(), () => startW(n)));
       app.append(card);
-      const other = el('section', 'card');
-      other.append(el('h2', '', 'Inny trening'));
-      const row = el('div', 'row');
-      ORDER.filter(k => k !== n).forEach(k => row.append(btn('ghost', W[k].name + ': ' + W[k].sub, () => startW(k))));
-      other.append(row); app.append(other);
     }
-    app.append(btn('ghost acc', 'Podgląd wszystkich ćwiczeń', () => { allTab = n; go('all'); }));
+    const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');
+    if (!session && !STAGES) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
+    more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
+    app.append(more);
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
-    if (!hist.length) hs.append(el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.'));
+    if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
     else {
       hs.append(tiles(), calendar(2));
       const r = hist[0];
@@ -293,7 +302,8 @@
       const bk = lsGet(BKEY);
       if (hist.length >= 4 && (!bk || (Date.now() - bk > 30 * DAY && r.ts > bk))) hs.append(el('p', 'note opt', bk ? 'Ostatnia kopia zapasowa ma ponad miesiąc. Zrób nową w historii.' : 'Nie masz jeszcze kopii zapasowej wyników. Zrobisz ją w historii.'));
     }
-    hs.append(btn('ghost', 'Historia i kopia zapasowa', () => go('hist')));
+    const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
+    hs.append(hl);
     app.append(hs);
     if (D.safety) app.append(fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
     app.append(fold('Zasady', D.rules || [], false, ''));
@@ -317,7 +327,7 @@
     app.append(el('p', 'muted', 'Wybierz program. Zmienisz go w każdej chwili u góry ekranu głównego, a wyniki każdego programu zapisują się osobno.'));
     const covers = [];
     PLANS.forEach(p => {
-      const c = el('section', 'card');
+      const c = el('section', 'card hero');
       const P = p.figures[p.cover];
       if (P) { const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.append(box); if (f.moves) covers.push(f); }
       c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
@@ -386,7 +396,7 @@
     app.append(topNav('Historia'));
     app.append(el('div', 'exname', 'Historia treningów'));
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
-    if (!hist.length) app.append(el('p', 'muted', 'Jeszcze nic nie zapisano. Każdy zakończony trening trafia tu sam, z datą i wynikami.'));
+    if (!hist.length) { const e = el('section', 'card empty'); e.append(el('h2', '', 'Jeszcze nic tu nie ma'), el('p', 'muted', 'Każdy zakończony trening trafia tu sam, z datą i wynikami.')); app.append(e); }
     else {
       const sc = el('section', 'card');
       sc.append(tiles(), calendar(5), el('p', 'muted', (STAGES ? 'Cyfra w kalendarzu to zrobiony etap.' : 'Litera w kalendarzu to zrobiony trening.') + ' Dzisiejszy dzień ma obwódkę.'));
@@ -405,12 +415,15 @@
     });
     if (any) app.append(prog);
     else if (hist.length) { prog.append(el('p', 'muted', 'Wykres pojawi się, gdy to samo ćwiczenie zrobisz co najmniej dwa razy na tym samym poziomie.')); app.append(prog); }
+    if (hist.length) app.append(el('h2', 'sect', 'Zapisane treningi'));
     hist.slice(0, 60).forEach((r, idx) => {
-      const c = el('section', 'card'), h = el('div', 'wrow'), left = el('div', 'hhead');
-      left.append(el('span', 'chip', letter(r.t)), el('h2', '', longDay(r.ts)));
+      // every entry folds; the newest one is open
+      const c = el('details', 'card fold entry'), h = el('summary'), left = el('div', 'hhead'), ht = el('div', 'htxt');
+      c.open = idx === 0;
+      const t = new Date(r.ts), meta = W[r.t].name + ' · ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + (r.dur ? ' · ' + r.dur + ' min' : '');
+      ht.append(el('h2', '', longDay(r.ts)), el('small', '', meta));
+      left.append(el('span', 'chip', letter(r.t)), ht);
       h.append(left);
-      const t = new Date(r.ts), meta = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + (r.dur ? ' · ' + r.dur + ' min' : '');
-      h.append(el('span', 'muted', meta));
       c.append(h);
       const ul = el('ul', 'plain');
       Object.keys(r.reps).forEach(id => {
@@ -574,7 +587,8 @@
     const id = curId(), x = curEx(), lv = lvOf(id);
     if (session.val == null) session.val = defVal();
     if (x.grp) app.append(el('span', 'eyebrow', x.grp));
-    app.append(el('div', 'exname', x.n), el('div', 'dose', dose(x)));
+    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', 'przerwa ' + restOf(x) + ' s'));
+    app.append(el('div', 'exname', x.n), dz);
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) app.append(fg);
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
@@ -594,9 +608,10 @@
     }
     const sets = el('div', 'sets');
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
-    app.append(sets, el('p', 'muted', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
+    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
+    app.append(sw0);
     if (x.opt) app.append(el('p', 'note opt', x.opt));
-    app.append(el('p', 'muted', x.note));
+    app.append(el('p', 'how', x.note));
     if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); app.append(bp); }
     const past = pastFor(id, lv, 3);
     if (!past.length) app.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
@@ -640,7 +655,7 @@
     }
     dock.append(btn('primary', 'Seria zrobiona', doneSet));
     const nav = el('div', 'row');
-    nav.append(btn('ghost', '‹ Poprzednia seria', back), btn('ghost', 'Pomiń ćwiczenie ›', skip));
+    nav.append(btn('ghost quiet', '‹ Poprzednia seria', back), btn('ghost quiet', 'Pomiń ćwiczenie ›', skip));
     dock.append(nav); app.append(dock);
   }
   function doneSet() {
@@ -668,9 +683,14 @@
   }
   function renderRest() {
     const x = curEx();
-    const box = el('section', 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'muted', 'Przerwa');
-    const bar = el('div', 'track'), fill = el('div', 'fill'); bar.append(fill);
-    box.append(lbl, clock, bar, el('p', '', 'Następnie: ' + x.n + ', seria ' + (session.s + 1) + ' z ' + x.sets));
+    const box = el('section', 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'restlbl', 'Przerwa');
+    // the ring empties as the rest runs out
+    const R = 54, C = 2 * Math.PI * R, ring = el('div', 'ring'), rs = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
+    const arc = sv('circle', { class: 'arc', cx: 60, cy: 60, r: R, 'stroke-dasharray': C.toFixed(1) });
+    rs.append(sv('circle', { class: 'rtrack', cx: 60, cy: 60, r: R }), arc);
+    const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
+    const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
+    box.append(ring, nx);
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
@@ -678,31 +698,35 @@
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
-    app.append(box, el('div', 'spacer'), rd);
+    app.append(el('div', 'spacer'), box, el('div', 'spacer'), rd);
     if (rung) { box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
     function up() {
       const ms = Math.max(0, session.rest - Date.now()), left = Math.ceil(ms / 1000);
       clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-      fill.style.width = Math.min(100, 100 - ms / total * 100) + '%';
+      arc.style.strokeDashoffset = (C * Math.min(1, 1 - ms / total)).toFixed(1);
       if (left === 0 && !rung) { rung = true; beep(3); box.className = 'rest end'; lbl.textContent = 'Koniec przerwy'; }
     }
     up(); tick = setInterval(up, 250);
   }
   function renderEnd() {
-    app.append(el('div', 'exname', W[session.t].name + ' zrobiony'));
+    const done0 = el('div', 'done'); done0.append(el('span', 'tick'), el('div', 'exname', W[session.t].name + ' zrobiony'));
+    app.append(done0);
     const c = el('section', 'card'), ul = el('ul', 'plain');
+    let nSets = 0, nPr = 0;
     W[session.t].ex.forEach(id => {
       const v = nums(session.reps[id]), x = ex(id);
       const li = el('li'), nm = el('span', '', x.n);
-      if (v.length && hist.length && v.reduce((a, b) => a + b, 0) > bestSum(id, lvOf(id), hist) && bestSum(id, lvOf(id), hist) > 0) nm.append(el('em', 'badge', 'rekord'));
+      nSets += v.length;
+      if (v.length && hist.length && v.reduce((a, b) => a + b, 0) > bestSum(id, lvOf(id), hist) && bestSum(id, lvOf(id), hist) > 0) { nPr++; nm.append(el('em', 'badge', 'rekord')); }
       li.append(nm, el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
     });
     c.append(ul);
     const mins = Math.max(1, Math.round((Date.now() - session.ts) / 60000));
-    app.append(el('p', 'muted', 'Czas treningu: około ' + mins + ' min. Data zapisze się sama.'));
+    const tl = el('div', 'tiles');
+    [[mins, 'czas w minutach'], [nSets, 'zrobione serie'], [nPr, 'nowe rekordy']].forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
     const dock = el('div', 'dock');
-    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost', 'Wstecz do ostatniego ćwiczenia', back));
-    app.append(c, el('div', 'spacer'), dock);
+    dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', 'Wstecz do ostatniego ćwiczenia', back));
+    app.append(tl, c, el('p', 'muted', 'Data zapisze się sama.'), el('div', 'spacer'), dock);
   }
   function finish() {
     const reps = {}, lv = {};
