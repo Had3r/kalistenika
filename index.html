@@ -181,22 +181,28 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 
 /* rest */
 .rest{display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;padding:22px 14px 16px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-.ring{position:relative;width:min(64vw,260px);aspect-ratio:1}
+/* The ring also gives way to the screen's height, so the whole rest card and the button below it fit without scrolling. */
+.ring{position:relative;width:min(64vw,260px,max(120px,calc(100vh - 510px)));width:min(64vw,260px,max(120px,calc(100dvh - 510px)));aspect-ratio:1;container-type:inline-size}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none}
 .ring circle{stroke-width:7;stroke-linecap:round}
 .ring .rtrack{stroke:var(--line)}
 .ring .arc{stroke:var(--accent);stroke-linecap:butt;transition:stroke-dashoffset .25s linear}
 .ringmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .restlbl{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.rest .clock{font-family:var(--display);font-weight:700;font-size:min(22vw,88px);line-height:1;font-variant-numeric:tabular-nums}
+.rest .clock{font-family:var(--display);font-weight:700;font-size:min(22vw,88px);font-size:34cqw;line-height:1;font-variant-numeric:tabular-nums}
 .next{display:flex;flex-direction:column;gap:1px}
 .next small{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .next b{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;text-wrap:balance}
 .next span{color:var(--muted);font-size:15px}
-.fig.thumb.nextfig{width:132px;margin-top:-8px}
+.nextmore{width:100%;margin-top:-8px}
+.nextmore summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+.nextmore summary::-webkit-details-marker{display:none}
+.nextmore summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.nextmore[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.fig.thumb.nextfig{width:132px;margin:2px auto 0}
 .fig.thumb.nextfig svg{max-height:86px}
-.nextband{margin:-6px 0 0;font-size:15px;color:var(--muted);text-wrap:balance}
-.rest.end .nextband{color:var(--accent-ink)}
+.nextband{margin:8px 0 0;font-size:15px;color:var(--muted);text-wrap:balance}
+.rest.end .nextmore summary,.rest.end .nextband{color:var(--accent-ink)}
 .rest .row{width:100%}
 .rest.end{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .rest.end .restlbl,.rest.end .next small,.rest.end .next span{color:var(--accent-ink)}
@@ -313,7 +319,8 @@ button:active,.film:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:359px){.big{font-size:34px}.exname{font-size:31px}.primary{font-size:22px;letter-spacing:.02em}.seg button{font-size:14px}.stepper{grid-template-columns:60px 1fr 60px}}
-@media (max-height:640px){.exname{font-size:28px}.stepper .val{font-size:48px}.ring{width:min(48vw,44vh,200px)}.rest .clock{font-size:min(17vw,64px)}.rest{gap:12px;padding:14px}}
+@media (max-height:640px){.exname{font-size:28px}.stepper .val{font-size:48px}.rest{gap:12px;padding:14px}}
+@media (max-height:600px){.rest{gap:8px;padding:12px}.nextmore{margin-top:-4px}}
 @media (min-width:700px){#app{padding-top:28px}}
 </style>
 </head>

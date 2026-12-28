@@ -24,7 +24,7 @@
   const ORDER = D.workouts.map(w => w.id);
 
   /* storage: everything stays in this browser */
-  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1';
+  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
   let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
   let levels = lsGet(LKEY) || {};
@@ -742,10 +742,17 @@
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
     const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
-    // What comes next is also drawn, and before the first set of an exercise the band it needs is named, so the break can be used to get ready.
-    const NP = x.fig && D.figures[x.fig];
-    if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); box.append(nf); }
-    if (x.band && session.s === 0) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), x.band + '.'); box.append(pb); }
+    // What comes next can be opened: its drawing and, before the first set of an exercise, the band to get ready. It stays folded
+    // by default so the clock and the buttons fit a phone screen, and the choice is remembered.
+    const NP = x.fig && D.figures[x.fig], needBand = x.band && session.s === 0;
+    if (NP || needBand) {
+      const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
+      more.open = lsGet(VKEY) === true; more.append(sm);
+      if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
+      if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), x.band + '.'); more.append(pb); }
+      more.addEventListener('toggle', () => lsSet(VKEY, more.open));
+      box.append(more);
+    }
     let rung = session.rest <= Date.now(), total = Math.max(1, session.rest - Date.now());
     const row = el('div', 'row');
     row.append(btn('ghost', '+30 s', () => { session.rest = Math.max(session.rest, Date.now()) + 30000; total = session.rest - Date.now(); rung = false; box.className = 'rest'; lbl.textContent = 'Przerwa'; save(); up(); }));
