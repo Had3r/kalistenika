@@ -99,7 +99,7 @@
   const letter = t => W[t].mark || W[t].name.slice(-1);
   /* the few sentences built from a workout's name; a workout may bring its own wording */
   const lc = t => t.charAt(0).toLowerCase() + t.slice(1);
-  const startLbl = w => w.start || 'Zacznij ' + w.name.toLowerCase();
+  const startLbl = w => w.start || 'Zacznij ' + lc(w.name);
   const doneLbl = w => w.done || w.name + ' zrobiony';
   function stats() {
     const now = Date.now(), w0 = weekStart(now);
@@ -192,8 +192,9 @@
     const ul = el('ol', 'plain steps');
     ids.forEach(id => {
       const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
-      // a small still drawing of the position; the stylesheet shows it only in the wide main card
-      if (P) { const f = buildFig(P, x.n), box = el('i', 'fig sfig'); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); li.append(box); }
+      // a small still drawing of the position; the stylesheet shows it in the main card of the home screen
+      const box = el('i', 'fig sfig'); li.append(box);
+      if (P) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
       li.append(el('span', '', dose(x))); ul.append(li);
     });
     return ul;
@@ -390,8 +391,6 @@
       im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead', 'kino'); });
       return im;
     };
-    // once the film has played in this visit, a phone shows a lower head, so the main card starts higher
-    film.low = seen;
     if (seen || calm) return still();
     const vid = document.createElement('video'); vid.className = 'photo';
     vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.autoplay = true; vid.preload = 'auto';
@@ -494,64 +493,73 @@
       if (cur) requestAnimationFrame(() => { tabs.scrollLeft = Math.max(0, cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2); });
     }
     const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
-    head.append(hx);
-    const fm = film(), ph = fm || photo(0); if (ph) { head.classList.add('photohead'); if (fm) head.classList.add('kino'); if (fm && film.low) head.classList.add('low'); head.prepend(ph); }
-    app.append(head);
+    head.append(hx); app.append(head);
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     const L = cols('home');
     app.append(L.box);
     // under the main card: a narrow column (regularity, links, settings) and a wide one with the texts; on a phone both are part of the one column
     const zs = el('div', 'homeside'), zi = el('div', 'homeinfo'); L.side.append(zs, zi);
     const wide = matchMedia('(min-width:900px)').matches;
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    /* The main card has two parts. The first one opens with the film or a photograph and carries the name of what is next
+       and the start button; the second one is what belongs to it (the exercise list). A phone stacks them, a wide window sets them side by side. */
+    const card = el('section', 'card hero'), hm = el('div', 'heromain'), hs2 = el('div', 'heroside');
+    const top = (eyebrow, title, lines, figOf) => {
+      const t = el('div', 'herotop'), tx = el('div', 'headtxt');
+      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big', title));
+      const fl = lines.filter(Boolean); if (fl.length) tx.append(el('p', 'factline', fl.join(' · ')));
+      const fm = film(), ph = fm || photo(0);
+      if (ph) { t.classList.add('photohead'); if (fm) t.classList.add('kino'); t.append(ph); }
+      t.append(tx);
+      // a programme without pictures shows the first exercise drawn beside the name
+      const HP = !ph && figOf && D.figures[ex(figOf.ex[0]).fig];
+      if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, figOf.name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); t.append(art); }
+      return t;
+    };
+    const factsOf = w => { const f = el('dl', 'facts'); [['Kiedy', w.when], ['Jak często', w.freq]].forEach(r => { if (r[1]) f.append(el('dt', '', r[0]), el('dd', '', r[1])); }); return f.childNodes.length ? f : null; };
     if (session) {
-      const rc = el('section', 'card hero');
-      rc.append(el('span', 'eyebrow', 'Trening w toku'), el('div', 'big', W[session.t].name), el('p', 'muted', 'Zatrzymany na: ' + stepLabel() + '.'));
-      rc.append(btn('primary', 'Wróć do treningu', () => { audioOn(); awake(true); go('work'); }));
+      hm.append(top('Trening w toku', W[session.t].name, ['Zatrzymany na: ' + stepLabel() + '.'], W[session.t]));
+      hs2.append(btn('primary', 'Wróć do treningu', () => { audioOn(); awake(true); go('work'); }));
       let armed = false;
       const drop = btn('ghost quiet', 'Porzuć ten trening', () => {
         if (!armed) { armed = true; drop.textContent = 'Na pewno? Wyniki z niego przepadną. Stuknij ponownie'; return; }
         session = null; lsSet(SKEY, null); awake(false); render();
       });
-      rc.append(drop); L.put(L.main, 1, rc);
+      hs2.append(drop); card.classList.add('going');
     } else if (PICKS) {
-      // the head of the card is one block, so a wide window can set the exercise list beside it
-      const card = el('section', 'card hero'), w = W[n], hm = el('div', 'heromain');
-      hm.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
+      const w = W[n];
+      hm.append(top(FREE ? 'Wybierz sesję' : 'Twój etap', cap(w.sub), [GUIDED ? 'około ' + estMin(w) + ' minut' : '', exCount(w.ex.length)], w));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
       hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
-      const hh = el('div', 'herohead'), ht = el('div', 'herotxt'); ht.append(el('div', 'big', w.sub));
-      if (GUIDED) ht.append(el('span', 'pill', 'około ' + estMin(w) + ' minut'));
-      hh.append(ht);
-      const HP = D.figures[ex(w.ex[0]).fig];
-      if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, w.name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
-      hm.append(hh);
-      const facts = el('dl', 'facts');
-      [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
       // the start button comes before the long description, so a phone shows it without scrolling
       hm.append(btn('primary', startLbl(w), () => startW(n)));
-      if (facts.childNodes.length) hm.append(facts);
-      card.append(hm, exList(w.ex));
-      if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
-      L.put(L.main, 1, card);
+      const facts = factsOf(w); if (facts) hm.append(facts);
+      hs2.append(exList(w.ex));
+      if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); hs2.append(nx); }
     } else {
-      const card = el('section', 'card hero'), hh = el('div', 'herohead'), ht = el('div', 'herotxt');
-      ht.append(el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
-      ht.append(el('span', 'pill', exCount(W[n].ex.length) + (GUIDED ? ', około ' + estMin(W[n]) + ' minut' : '')));
-      hh.append(ht);
-      // the first exercise of the workout, drawn beside the title where there is room
-      const HP = D.figures[ex(W[n].ex[0]).fig];
-      if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, W[n].name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
-      const hm = el('div', 'heromain');
-      hm.append(el('span', 'eyebrow', 'Teraz w kolejce'), hh, btn('primary', startLbl(W[n]), () => startW(n)));
-      const qf = el('dl', 'facts');
-      [['Kiedy', W[n].when], ['Jak często', W[n].freq]].forEach(f => { if (f[1]) qf.append(el('dt', '', f[0]), el('dd', '', f[1])); });
-      if (qf.childNodes.length) hm.append(qf);
-      card.append(hm, exList(W[n].ex));
-      L.put(L.main, 1, card);
+      const w = W[n];
+      hm.append(top('Teraz w kolejce', w.name, [cap(w.sub), exCount(w.ex.length), GUIDED ? 'około ' + estMin(w) + ' minut' : ''], w));
+      hm.append(btn('primary', startLbl(w), () => startW(n)));
+      const facts = factsOf(w); if (facts) hm.append(facts);
+      hs2.append(exList(w.ex));
     }
-    const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');
-    if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow(W[k].start || 'Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
+    card.append(hm, hs2); L.put(L.main, 1, card);
+    /* what else can be started: the other sessions as small cover cards in a row that scrolls sideways when they do not fit, then the catalogue */
+    const more = el('nav', 'more'); more.setAttribute('aria-label', 'Więcej');
+    const others = !session && !PICKS ? ORDER.filter(k => k !== n) : [];
+    if (others.length) {
+      const row = el('div', 'sessrow'), shown = new Set();
+      others.forEach(k => {
+        // each cover shows a drawing of its own: the first exercise of the session that no other cover has taken
+        const w = W[k], b = btn('sesscard', '', () => startW(k)), art = el('span', 'fig scover'), t = el('span', 'ltxt');
+        const figs = w.ex.map(id => ex(id).fig).filter(g => D.figures[g]), key = figs.find(g => !shown.has(g)) || figs[0], P = D.figures[key]; shown.add(key);
+        if (P) { const f = buildFig(P, w.name); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); art.append(f.svg); }
+        t.append(el('b', '', startLbl(w)), el('small', '', cap(w.sub) + ', ' + exCount(w.ex.length)));
+        b.append(art, t); row.append(b);
+      });
+      more.append(el('h2', '', 'Poza kolejką'), row);
+    }
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
     L.put(zs, 2, more);
     const hs = el('section', 'card');
@@ -567,7 +575,7 @@
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
     L.put(zs, 3, hs);
-    if (D.cat) { const spots = [hs, more, L.main.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
+    if (D.cat) { const spots = [hs, more, card].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
     if (D.safety) L.put(zi, 4, fold(D.safety.title, D.safety.items, wide || !hist.length, 'safety'));
     if ((D.rules || []).length) L.put(zi, 5, fold('Zasady', D.rules, wide, ''));
     if (D.custom && CUSTOM) {
@@ -608,8 +616,13 @@
     PLANS.forEach(p => {
       const c = el('section', 'card hero');
       if (p.color) { if (p.color.light) c.style.setProperty('--pl', p.color.light); if (p.color.dark) c.style.setProperty('--pd', p.color.dark); }
-      const P = p.figures[p.cover];
-      if (P) { const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.append(box); if (f.moves) covers.push(f); }
+      // the cover: the programme's photograph, or its drawn figure when it has none or the picture does not load
+      const P = p.figures[p.cover], drawn = () => { if (!P) return; const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.prepend(box); if (f.moves) covers.push(f); f.draw(1); };
+      if (p.video && p.video.still) {
+        const t = el('div', 'herotop photohead'), im = el('img', 'photo'); im.src = p.video.still; im.alt = ''; im.decoding = 'async'; if (p.video.at) im.style.objectPosition = p.video.at;
+        im.addEventListener('error', () => { t.remove(); drawn(); });
+        t.append(im); c.append(t);
+      } else drawn();
       c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
       if (p.safety) c.append(el('p', 'note opt', p.safety.items[0]));
       c.append(btn('primary', 'Wybieram: ' + (p.short || p.title).toLowerCase(), () => {
