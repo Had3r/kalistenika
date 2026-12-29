@@ -148,7 +148,7 @@
   ];
   /* the fixed part: done in every full session, before the session's own block */
   var FIXED = ["r_walek", "r_klek", "r_walek_lezac", "r_uda_l", "r_uda_p", "r_lydka_l", "r_lydka_p", "r_robak", "r_hinge"];
-  var DAYS = "W dni bez treningu walki, co 2–3 dni, kiedy Ci pasuje. Gdy tego samego dnia jest kalistenika, najpierw ona.";
+  var DAYS = "W dzień bez innych treningów, co 2–3 dni, kiedy Ci pasuje.";
   var OFTEN = "Co najmniej 2 sesje w tygodniu. Przy 3 efekty przychodzą szybciej.";
   var OLD_PREP = [["Mata albo dywan", "żeby kolana miały miękko"], ["Marsz w miejscu", "2 minuty, jeśli zaczynasz na zimno"], ["Krążenia ramion i bioder", "po 10 w każdą stronę"]];
 
@@ -156,13 +156,13 @@
     id: "rozciaganie",
     cover: "s_zginacz",
     short: "Rozciąganie",
-    tagline: "Biodro, skłon, kopnięcia",
+    tagline: "Trzy pełne sesje po kolei",
     color: { light: "#5546c2", dark: "#aaa0f7" },
     guided: true,
     title: "Rozciąganie",
     video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "88% 30%" },
-    lead: "Twój program na trzaskające biodro, skłon bez bólu krzyża i wyższe kopnięcia. Trzy pełne sesje robisz po kolei, a aplikacja pokazuje tę, na którą przyszła kolej.",
-    pick: "Program na trzaskające biodro, skłon bez bólu krzyża i wyższe kopnięcia. Trzy sesje robione po kolei, a w każdej tylne uda z paskiem. Aplikacja odlicza pozycje i zmianę strony.",
+    lead: "Trzy pełne sesje robisz po kolei, w dzień bez innych treningów. Aplikacja pokazuje tę, na którą przyszła kolej.",
+    pick: "Trzy pełne sesje rozciągania robione po kolei, w dzień bez innych treningów. Aplikacja odlicza pozycje i zmianę strony.",
     warn: "Mrowienie oznacza natychmiastowy stop. Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku.",
     notePh: "Np. przy jakim zakresie przeskakuje biodro, czy krzyż bolał następnego dnia",
     safety: {
@@ -179,7 +179,7 @@
     },
     rules: [
       "Są trzy pełne sesje. Sesja A to biodro, sesja B to tułów, a sesja C to kopnięcia. Robisz je po kolei, licząc zrobione sesje, a nie dni tygodnia. Aplikacja zawsze pokazuje tę, na którą przyszła kolej. W każdej są tylne uda z paskiem.",
-      "Każda sesja jest pełna i trwa do 30 minut. Rób ją w dni bez treningu walki, co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
+      "Każda sesja jest pełna i trwa do 30 minut. Rób ją w dzień bez innych treningów, co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
       "Zakres do kopnięć buduje się w biodrach. Kopnięcie idzie tak wysoko, jak pozwala biodro przy spokojnym krzyżu. Pierwszy cel to wysokość żeber bez bólu pleców, a wysokość głowy przyjdzie później.",
       "Rozciągaj do wyraźnego ciągnięcia, a nie do granicy. Mrowienie pojawia się u Ciebie wtedy, gdy ciągniesz za mocno, i zawsze oznacza stop.",
       "Wymachy nóg należą do rozgrzewki przed treningiem walki. Długie przytrzymania rób po treningu albo w inne dni.",
