@@ -384,6 +384,8 @@
       im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead', 'kino'); });
       return im;
     };
+    // once the film has played in this visit, a phone shows a lower head, so the main card starts higher
+    film.low = seen;
     if (seen || calm) return still();
     const vid = document.createElement('video'); vid.className = 'photo';
     vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.autoplay = true; vid.preload = 'auto';
@@ -480,18 +482,21 @@
       const tabs = el('nav', 'seg plans'); tabs.setAttribute('aria-label', 'Program ćwiczeń');
       let cur = null;
       PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); if (p === D) cur = b; tabs.append(b); });
-      if (CUSTOM) { const nb = btn('addtab', '+', () => go('new')); nb.setAttribute('aria-label', 'Nowy program'); nb.title = 'Nowy program'; tabs.append(nb); }
+      if (CUSTOM) { const nb = btn('addtab', '+ Nowy', () => go('new')); nb.setAttribute('aria-label', 'Nowy program'); nb.title = 'Nowy program'; tabs.append(nb); }
       app.append(tabs);
       // with many programmes the row scrolls sideways: the current one is brought into view
       if (cur) requestAnimationFrame(() => { tabs.scrollLeft = Math.max(0, cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2); });
     }
     const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
     head.append(hx);
-    const fm = film(), ph = fm || photo(0); if (ph) { head.classList.add('photohead'); if (fm) head.classList.add('kino'); head.prepend(ph); }
+    const fm = film(), ph = fm || photo(0); if (ph) { head.classList.add('photohead'); if (fm) head.classList.add('kino'); if (fm && film.low) head.classList.add('low'); head.prepend(ph); }
     app.append(head);
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     const L = cols('home');
     app.append(L.box);
+    // under the main card: a narrow column (regularity, links, settings) and a wide one with the texts; on a phone both are part of the one column
+    const zs = el('div', 'homeside'), zi = el('div', 'homeinfo'); L.side.append(zs, zi);
+    const wide = matchMedia('(min-width:900px)').matches;
     if (session) {
       const rc = el('section', 'card hero');
       rc.append(el('span', 'eyebrow', 'Trening w toku'), el('div', 'big', W[session.t].name), el('p', 'muted', 'Zatrzymany na: ' + stepLabel() + '.'));
@@ -538,7 +543,7 @@
     const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');
     if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
-    L.put(L.side, 2, more);
+    L.put(zs, 2, more);
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
@@ -551,10 +556,10 @@
     }
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
-    L.put(L.side, 3, hs);
+    L.put(zs, 3, hs);
     if (D.cat) { const spots = [hs, more, L.main.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
-    if (D.safety) L.put(L.side, 4, fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
-    L.put(L.main, 5, fold('Zasady', D.rules || [], false, ''));
+    if (D.safety) L.put(zi, 4, fold(D.safety.title, D.safety.items, wide || !hist.length, 'safety'));
+    if ((D.rules || []).length) L.put(zi, 5, fold('Zasady', D.rules, wide, ''));
     if (D.custom && CUSTOM) {
       const mc = el('section', 'card own'), inp = el('input', 'field'); inp.type = 'text'; inp.maxLength = 40; inp.value = D.title; inp.setAttribute('aria-label', 'Nazwa programu');
       const row = el('div', 'row');
@@ -566,11 +571,11 @@
       });
       row.append(del);
       mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row);
-      L.put(L.side, 5, mc);
+      L.put(zs, 5, mc);
     }
     // the look: follows the device unless one is picked here; on a wide window the same switch sits in the sidebar
     const look = el('section', 'card lookcard');
-    look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(L.side, 6, look);
+    look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(zs, 6, look);
   }
   /* a card that opens and closes on a tap */
   function fold(title, items, open, cls) {
@@ -660,9 +665,9 @@
   }
 
   /* history */
-  function topNav(label) {
+  function topNav(label, back) {
     const top = el('div', 'wtop'), r = el('div', 'wrow');
-    r.append(btn('homebtn', '‹ Ekran główny', goHome), el('span', '', label));
+    r.append(btn('homebtn', back || '‹ Ekran główny', goHome), el('span', '', label));
     top.append(r); return top;
   }
   function renderHist() {
@@ -936,7 +941,7 @@
     return x.lo;
   }
   function topBar() {
-    const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel());
+    const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel(), '‹ Przerwij, wrócę później');
     const tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = Math.min(100, session.i / (n + 1) * 100) + '%'; tr.append(f);
     top.append(tr); return top;
   }

@@ -107,6 +107,7 @@
       "Codzienny spacer jest częścią planu. Wydłużaj go stopniowo.",
       "Przez pierwsze tygodnie nie dźwigaj nic cięższego od dziecka.",
       "Brzuszki, pełną deskę, bieganie i skoki wprowadza dopiero fizjoterapeuta, po sprawdzeniu brzucha.",
+      "Mobilizację blizny pokazuje fizjoterapeuta po zagojeniu rany. Nie jest częścią tego planu.",
       "Uwagi i pytania zapisuj przy ćwiczeniach. W historii skopiujesz je wszystkie i pokażesz fizjoterapeucie.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
     ],
@@ -120,7 +121,7 @@
     workouts: [
       {
         id: "e1", name: "Etap 1", sub: "oddech i dno miednicy",
-        when: "Od pierwszych dni, gdy położna albo lekarz pozwoli się ruszać. Po cesarskim cięciu zwykle przez pierwsze 6–8 tygodni.",
+        when: "Od pierwszych dni, gdy położna albo lekarz pozwoli się ruszać. Po cesarskim cięciu zwykle przez pierwsze 6–8 tygodni. Oddech i dno miednicy możesz zacząć w pierwszych dniach, a przechylenia miednicy i wysuwanie pięty dołóż dopiero wtedy, gdy pozwala na to ból rany.",
         freq: "Codziennie, nawet dwa razy dziennie. Około 8 minut.",
         next: "Do etapu 2 przejdź po wizycie kontrolnej, gdy lekarz pozwoli ćwiczyć, blizna jest zagojona, a ćwiczenia z etapu 1 nie wywołują bólu.",
         warmTitle: "Przygotowanie", warmTime: "1 minuta",

@@ -205,7 +205,7 @@
       "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.",
       "Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.",
       "Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.",
-      "Z treningu możesz wyjść przyciskiem „Ekran główny”. Trening poczeka, aż do niego wrócisz.",
+      "Z treningu możesz wyjść przyciskiem „Przerwij, wrócę później”. Trening poczeka, aż do niego wrócisz.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
     ],
 

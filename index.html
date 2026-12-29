@@ -120,7 +120,6 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .fold[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .fold[open] summary{margin-bottom:6px}
 .fold:not([open]){gap:0}
-.safety{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
 .safety h2{color:var(--warn)}
 .facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15.5px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .facts dt{color:var(--muted);white-space:nowrap}
@@ -390,7 +389,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 .seg.plans::-webkit-scrollbar{display:none}
 .seg.plans button{padding:4px 14px;white-space:nowrap}
 /* the button that adds a programme stays at the right end while the tabs scroll under it */
-.seg.plans .addtab{position:sticky;right:0;z-index:1;min-width:46px;padding:4px 0;color:var(--accent);font-weight:700;font-size:24px;line-height:1;background:var(--surface);box-shadow:-10px 0 10px -6px var(--surface),inset 1px 0 0 var(--line);border-radius:0 4px 4px 0}
+.seg.plans .addtab{position:sticky;right:0;z-index:1;min-width:46px;padding:4px 12px;color:var(--ink);font-weight:600;font-size:15px;line-height:1;background:var(--surface);box-shadow:-10px 0 10px -6px var(--surface),inset 1px 0 0 var(--line);border-radius:0 4px 4px 0}
 .seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
 .field{width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 34%,var(--line));border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:17px;font-weight:600}
 .field:focus{border-color:var(--accent);outline:none}
@@ -480,7 +479,7 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   #app.v-ex .xmedia .films{order:0}
   .xmedia .fig{padding:18px 18px 16px}
   .xmedia .fig svg{max-height:min(48vh,440px)}
-  .cols.home>.side>.list{order:4!important}
+  .cols.home .homeside>.list{order:4!important}
   .doserow{margin-top:-2px}
   #app.v-ex .cols.ex>.xbody>*{order:5}
   #app.v-ex .cols.ex>.xbody>:is(.seg,.note.opt){order:1}
@@ -549,6 +548,7 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
 /* a film behind the programme's name: dark like the film itself, taller than a photograph so the figure fits */
 .photohead.kino{background:#0b0c11;min-height:clamp(210px,58vw,320px)}
 .photohead.kino .photo{object-position:50% 40%}
+@media (max-width:699px){.photohead.kino.low{min-height:128px}}
 @media (max-height:520px){.photohead.kino{min-height:150px}}
 @media (min-width:900px){
   .photohead.kino{min-height:380px;align-items:center}
@@ -558,18 +558,23 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   .photohead.kino h1{font-size:64px}
 }
 /* the head of the main card: part of the card's own column on a phone, a block of its own on a wide window */
-.heromain{display:contents}
+.heromain,.homeside,.homeinfo{display:contents}
 /* a wide window: the main card runs the full width with the exercise list beside its head, the other cards sit in a row under it */
 @media (min-width:900px){
-  .cols.home{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cols.home{grid-template-columns:minmax(260px,320px) minmax(0,1fr);align-items:start}
   .cols.home>.pane{display:contents}
-  .cols.home .card{grid-column:span 3}
   .cols.home .card.hero{grid-column:1/-1}
+  .homeside{order:2;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .homeinfo{order:3;display:block;min-width:0;padding:4px 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)}
+  .homeinfo:empty{display:none}
+  .homeinfo>.card{padding:20px 0;border:0;border-radius:0;background:none}
+  .homeinfo>.card+.card{border-top:1px solid var(--line)}
+  .homeinfo .rules ul{display:block;columns:200px 3;column-gap:32px;column-rule:1px solid var(--line);padding:0;list-style:none;font-size:15px;line-height:1.45}
+  .homeinfo .rules li{break-inside:avoid;padding-bottom:10px}
   .cols.home .card.hero:has(>.steps){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:40px;row-gap:16px;align-items:start;padding:30px 32px 28px}
   .cols.home .card.hero>.heromain{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:start}
   .cols.home .card.hero:has(>.steps)>p{grid-column:1/-1}
 }
-@media (min-width:1400px){.cols.home .card{grid-column:span 2}}
 
 /* motion: short and calm, switched off by the system setting */
 button,.film{transition:transform .08s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
