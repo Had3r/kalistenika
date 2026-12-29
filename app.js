@@ -380,7 +380,7 @@
     let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) {}
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
     const still = () => {
-      const im = el('img', 'photo'); im.src = v.still; im.alt = ''; im.decoding = 'async';
+      const im = el('img', 'photo'); im.src = v.still; im.alt = ''; im.decoding = 'async'; if (v.at) im.style.objectPosition = v.at;
       im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead', 'kino'); });
       return im;
     };
@@ -388,7 +388,7 @@
     const vid = document.createElement('video'); vid.className = 'photo';
     vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.autoplay = true; vid.preload = 'auto';
     vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
-    if (v.poster) vid.poster = v.poster;
+    if (v.poster) vid.poster = v.poster; if (v.at) vid.style.objectPosition = v.at;
     vid.addEventListener('playing', () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} });
     vid.addEventListener('error', () => { if (vid.parentNode) vid.replaceWith(still()); });
     vid.src = v.src;

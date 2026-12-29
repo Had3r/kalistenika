@@ -58,6 +58,7 @@
     mode: "free",
     guided: true,
     title: "Rozciąganie",
+    video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "88% 30%" },
     lead: "Osobne sesje rozciągania, od kwadransa do pół godziny. Aplikacja odlicza każdą pozycję i sama przechodzi do następnej.",
     pick: "Osobne sesje rozciągania, od kwadransa do pół godziny. Aplikacja odlicza każdą pozycję, zmianę strony i sama przechodzi dalej.",
     warmNote: "Rozciągaj rozgrzane mięśnie. Po treningu siłowym możesz zacząć od razu.",
