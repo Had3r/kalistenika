@@ -1,5 +1,5 @@
 // Offline cache: network first, cache as fallback.
-const CACHE = "kalistenika-v27";
+const CACHE = "kalistenika-v28";
 // The programme files and their assets come from the registry, so a new programme needs no change here.
 importScripts("plans.js");
 const REG = self.KALISTENIKA_REGISTRY || [];
@@ -16,6 +16,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  // films are streamed in parts, which the cache cannot store: they go straight to the network
+  if (e.request.headers.has("range") || url.pathname.endsWith(".mp4")) return;
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })
       .then((res) => {

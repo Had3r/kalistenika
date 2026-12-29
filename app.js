@@ -372,6 +372,28 @@
     im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead'); });
     return im;
   }
+  /* a short film behind the programme's name: it plays once per visit, without sound, and stays on its last frame.
+     With reduced motion, data saving, or after it has played, the last frame is shown as a picture. */
+  function film() {
+    const v = D.video; if (!v || !v.src || !v.still) return null;
+    const key = 'kalistenika-film-' + D.id;
+    let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) {}
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
+    const still = () => {
+      const im = el('img', 'photo'); im.src = v.still; im.alt = ''; im.decoding = 'async';
+      im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead', 'kino'); });
+      return im;
+    };
+    if (seen || calm) return still();
+    const vid = document.createElement('video'); vid.className = 'photo';
+    vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.autoplay = true; vid.preload = 'auto';
+    vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
+    if (v.poster) vid.poster = v.poster;
+    vid.addEventListener('playing', () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} });
+    vid.addEventListener('error', () => { if (vid.parentNode) vid.replaceWith(still()); });
+    vid.src = v.src;
+    return vid;
+  }
   /* only the part above the edge is drawn, and the paws hang over it, so the cat reads as sitting behind the card */
   function peek(card, side) {
     card.classList.add('haspeek');
@@ -465,7 +487,7 @@
     }
     const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
     head.append(hx);
-    const ph = photo(0); if (ph) { head.classList.add('photohead'); head.prepend(ph); }
+    const fm = film(), ph = fm || photo(0); if (ph) { head.classList.add('photohead'); if (fm) head.classList.add('kino'); head.prepend(ph); }
     app.append(head);
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     const L = cols('home');
@@ -481,21 +503,23 @@
       });
       rc.append(drop); L.put(L.main, 1, rc);
     } else if (PICKS) {
-      const card = el('section', 'card hero'), w = W[n];
-      card.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
+      // the head of the card is one block, so a wide window can set the exercise list beside it
+      const card = el('section', 'card hero'), w = W[n], hm = el('div', 'heromain');
+      hm.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
-      card.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
+      hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
       const hh = el('div', 'herohead'), ht = el('div', 'herotxt'); ht.append(el('div', 'big', w.sub));
       if (GUIDED) ht.append(el('span', 'pill', 'około ' + estMin(w) + ' minut'));
       hh.append(ht);
       const HP = D.figures[ex(w.ex[0]).fig];
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, w.name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
-      card.append(hh);
+      hm.append(hh);
       const facts = el('dl', 'facts');
       [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
-      if (facts.childNodes.length) card.append(facts);
-      card.append(btn('primary', startLbl(w), () => startW(n)), exList(w.ex));
+      if (facts.childNodes.length) hm.append(facts);
+      hm.append(btn('primary', startLbl(w), () => startW(n)));
+      card.append(hm, exList(w.ex));
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
       L.put(L.main, 1, card);
     } else {
@@ -506,8 +530,9 @@
       // the first exercise of the workout, drawn beside the title where there is room
       const HP = D.figures[ex(W[n].ex[0]).fig];
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, W[n].name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
-      card.append(el('span', 'eyebrow', 'Następny w kolejce'), hh);
-      card.append(btn('primary', startLbl(W[n]), () => startW(n)), exList(W[n].ex));
+      const hm = el('div', 'heromain');
+      hm.append(el('span', 'eyebrow', 'Następny w kolejce'), hh, btn('primary', startLbl(W[n]), () => startW(n)));
+      card.append(hm, exList(W[n].ex));
       L.put(L.main, 1, card);
     }
     const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');

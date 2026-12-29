@@ -194,6 +194,8 @@
     color: { light: "#0b7a6f", dark: "#3cc4b3" },
     title: "Kalistenika w domu",
     lead: "Podłoga i taśma, około 40–45 minut. Brzuch jest na końcu każdego treningu.",
+    // a short film behind the name on the home screen: played once per visit, then its last frame stays
+    video: { src: "wideo/pompki.mp4", poster: "wideo/pompki-start.jpg", still: "wideo/pompki-koniec.jpg" },
     pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 40–45 minut.",
     rules: [
       "Treningi robisz po kolei: A, B, C i znów A.",

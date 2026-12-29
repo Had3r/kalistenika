@@ -8,7 +8,7 @@
 */
 (function (g) {
   g.KALISTENIKA_REGISTRY = [
-    { file: "plan.js" },
+    { file: "plan.js", assets: ["wideo/pompki-koniec.jpg"] },
     { file: "plan-po-porodzie.js", assets: ["foto/kot-1.webp", "foto/kot-2.webp", "foto/kot-3.webp", "foto/kot-4.webp", "foto/kot-5.webp", "foto/kot-6.webp", "dzwiek/miau.mp3"] },
     { file: "plan-rozciaganie.js" }
   ];

@@ -166,3 +166,15 @@ to the public domain under CC0. No attribution is required; the sources are kept
 strength plan keeps its beeps. It is a real recording in the public domain: one meow cut from
 "Meow of a pleading cat.oga" on Wikimedia Commons (category "Audio files of cats meowing"),
 trimmed, softened with a low-pass filter and normalised. It plays twice, the second time quieter.
+
+## Film on the home screen
+
+A programme may name a short film for the head of its home screen:
+`video: { src, poster, still }` in the plan file. It plays once per visit, without sound, and
+stays on its last frame; with reduced motion or data saving, and on every later return in the
+same visit, the `still` picture is shown instead. The film is not kept for offline use (the
+`still` is, through the `assets` line in `plans.js`).
+
+`wideo/pompki.mp4` is the first 8.6 s of the Pexels clip "A Man Doing Push Ups"
+(https://www.pexels.com/video/a-man-doing-push-ups-4367576/, Pexels licence: free to use, no
+attribution required), scaled to 1280x720 without sound.

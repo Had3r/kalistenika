@@ -558,6 +558,29 @@ body:is([data-view="home"],[data-view="all"],[data-view="hist"]) #app{padding-bo
   #app.v-pick>.exname{font-size:64px}
 }
 @media (min-width:1560px){.xgrid{grid-template-columns:repeat(3,minmax(0,1fr))}#app{max-width:1280px}}
+/* a film behind the programme's name: dark like the film itself, taller than a photograph so the figure fits */
+.photohead.kino{background:#0b0c11;min-height:clamp(210px,58vw,320px)}
+.photohead.kino .photo{object-position:50% 40%}
+@media (min-width:900px){
+  .photohead.kino{min-height:380px;align-items:center}
+  .photohead.kino .photo{left:auto;right:0;width:70%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 36%);mask-image:linear-gradient(90deg,transparent,#000 36%)}
+  .photohead.kino::after{background:linear-gradient(180deg,rgba(11,12,17,0) 60%,rgba(11,12,17,.55))}
+  .photohead.kino .headtxt{max-width:46%;padding:36px 40px}
+  .photohead.kino h1{font-size:64px}
+}
+/* the head of the main card: part of the card's own column on a phone, a block of its own on a wide window */
+.heromain{display:contents}
+/* a wide window: the main card runs the full width with the exercise list beside its head, the other cards sit in a row under it */
+@media (min-width:900px){
+  .cols.home{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cols.home>.pane{display:contents}
+  .cols.home .card{grid-column:span 3}
+  .cols.home .card.hero{grid-column:1/-1}
+  .cols.home .card.hero:has(>.steps){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:40px;row-gap:16px;align-items:start;padding:30px 32px 28px}
+  .cols.home .card.hero>.heromain{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:center}
+  .cols.home .card.hero:has(>.steps)>p{grid-column:1/-1}
+}
+@media (min-width:1400px){.cols.home .card{grid-column:span 2}}
 
 /* motion: short and calm, switched off by the system setting */
 button,.film{transition:transform .08s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
