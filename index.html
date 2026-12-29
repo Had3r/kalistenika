@@ -137,25 +137,25 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .xrow .plain{border-top:1px solid var(--line)}
 
 /* the figure */
-.fig{position:relative;--surface:var(--well);background:var(--well);border:0;border-radius:var(--r-card);padding:10px 12px 12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
-.fig svg{display:block;width:100%;height:auto;max-height:184px;fill:none;stroke-linecap:round;stroke-linejoin:round;--f-hi:var(--ink);--f-lo:color-mix(in srgb,var(--ink) 52%,var(--surface));--f-far:color-mix(in srgb,var(--ink) 50%,var(--surface));--f-farlo:color-mix(in srgb,var(--ink) 28%,var(--surface))}
-.fig .mat{fill:color-mix(in srgb,var(--accent) 14%,var(--surface));stroke:none}
-.fig .shadow{fill:#000;opacity:.3;stroke:none}
+.fig{position:relative;--surface:var(--accent-soft);background:var(--accent-soft);border:0;border-radius:var(--r-card);padding:10px 12px 12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.fig svg{display:block;width:100%;height:auto;max-height:184px;fill:none;stroke-linecap:round;stroke-linejoin:round;--f-ink:color-mix(in srgb,var(--ink) 64%,var(--accent));--f-hi:color-mix(in srgb,var(--f-ink) 88%,var(--surface));--f-lo:color-mix(in srgb,var(--f-ink) 46%,var(--surface));--f-far:color-mix(in srgb,var(--f-ink) 50%,var(--surface));--f-farlo:color-mix(in srgb,var(--f-ink) 26%,var(--surface))}
+.fig .mat{fill:color-mix(in srgb,var(--accent) 20%,var(--surface));stroke:none}
+.fig .shadow{fill:var(--f-ink);opacity:.16;stroke:none}
 .fig .u{transform:translate(.9px,1.1px)}
-.fig .t.k-near{stroke:var(--f-hi);stroke-width:4.4}
-.fig .u.k-near{stroke:var(--f-lo);stroke-width:5.2}
-.fig .t.k-body{stroke:var(--f-hi);stroke-width:7.2}
-.fig .u.k-body{stroke:var(--f-lo);stroke-width:8}
-.fig .t.k-far{stroke:var(--f-far);stroke-width:4.2}
-.fig .u.k-far{stroke:var(--f-farlo);stroke-width:5}
+.fig .t.k-near{stroke:var(--f-hi);stroke-width:5}
+.fig .u.k-near{stroke:var(--f-lo);stroke-width:5.8}
+.fig .t.k-body{stroke:var(--f-hi);stroke-width:6.4}
+.fig .u.k-body{stroke:var(--f-lo);stroke-width:7.2}
+.fig .t.k-far{stroke:var(--f-far);stroke-width:4.8}
+.fig .u.k-far{stroke:var(--f-farlo);stroke-width:5.6}
 .fig .t.k-band{stroke:var(--accent);stroke-width:2.2}
 .fig .u.k-band{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface));stroke-width:2.6}
 .fig .t.k-prop{stroke:color-mix(in srgb,var(--ink) 30%,var(--surface));stroke-width:3}
 .fig .u.k-prop{stroke:color-mix(in srgb,var(--ink) 16%,var(--surface));stroke-width:3.8}
 .fig .hu{fill:var(--f-lo);stroke:none;transform:translate(.9px,1.1px)}
 .fig .head{stroke:none}
-.fig .hs0{stop-color:#fff}
-.fig .hs1{stop-color:color-mix(in srgb,var(--ink) 62%,var(--surface))}
+.fig .hs0{stop-color:color-mix(in srgb,var(--f-ink) 62%,var(--surface))}
+.fig .hs1{stop-color:var(--f-hi)}
 .fig.cover{padding:8px 10px;border-radius:14px}
 .fig.cover svg{max-height:124px}
 .fig.thumb{flex:none;width:84px;padding:2px 4px;border-radius:12px}
@@ -435,12 +435,56 @@ textarea:focus{border-color:var(--accent);outline:none}
 @media (hover:hover){button{cursor:pointer}button:disabled{cursor:default}.primary:hover{filter:brightness(1.07)}.link:hover,.sesscard:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.seg button:not([aria-pressed="true"]):hover{color:var(--ink)}.ghost:hover,.film:hover{border-color:var(--accent)}}
 
 /* own programmes: chooser, wizard, import, preview */
-.seg.seg.plans{display:flex;gap:8px;padding:0;border-radius:0;background:none;overflow-x:auto;scrollbar-width:none}
-.seg.plans::-webkit-scrollbar{display:none}
-.seg.plans button{flex:none;min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;white-space:nowrap;box-shadow:none}
-.seg.plans button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
-/* the button that adds a programme stays at the right end while the chips scroll under it */
-.seg.plans .addtab{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--bg);color:var(--muted)}
+/* the top of a phone: the current programme (it opens the list) and the settings */
+.topbar{display:flex;align-items:center;gap:10px}
+.progsw{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:var(--shadow)}
+.progsw .pthumb.fig,.sheet .pthumb.fig{flex:none;width:56px;padding:1px 3px;border-radius:10px}
+.progsw .pthumb.fig svg,.sheet .pthumb.fig svg{max-height:40px}
+.progsw .ptxt2,.sheet .ptxt2{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;min-width:0}
+.progsw .ptxt2 small{font-size:12.5px;color:var(--muted);line-height:1.2}
+.progsw .ptxt2 b{font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{flex:none;width:8px;height:8px;margin:0 4px 4px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+.iconbtn{flex:none;width:48px;min-height:48px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.iconbtn .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;padding:0;background:none}
+.topbar .iconbtn{width:56px;min-height:56px;border-radius:16px;box-shadow:var(--shadow)}
+/* a sheet: from the bottom on a phone, a centred panel on a wide window */
+dialog.sheet{width:100%;max-width:560px;max-height:min(86vh,720px);max-height:min(86dvh,720px);margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--surface);color:var(--ink);overflow:auto;box-shadow:0 -8px 40px rgba(0,0,0,.24)}
+dialog.sheet::backdrop{background:rgba(8,9,12,.5)}
+.sheethead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 10px 20px;background:var(--surface)}
+.sheethead h2{margin:0;font-size:20px}
+.sheethead .iconbtn{border:0;background:var(--well)}
+.sheetbody{display:flex;flex-direction:column;gap:6px;padding:4px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .prog{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 10px;border:0;border-radius:14px;background:transparent;color:var(--ink);text-align:left}
+.sheet .prog[aria-current]{background:var(--accent-soft)}
+.sheet .prog[aria-current] .pthumb.fig{--surface:var(--seg-on);background:var(--seg-on)}
+.sheet .prog.add{color:var(--muted)}
+.sheet .pthumb.plus{flex:none;width:56px;height:42px;display:grid;place-items:center;border:1px dashed color-mix(in srgb,var(--ink) 30%,var(--line));border-radius:10px;font-size:22px;line-height:1;color:var(--muted)}
+.sheet .ptxt2 b{font-weight:600;font-size:16px;line-height:1.25}
+.sheet .ptxt2 small{font-size:13.5px;color:var(--muted);line-height:1.3}
+.setsheet .sheetbody{gap:12px;padding-inline:20px}
+.setsheet h3{margin:4px 0 0;font-size:16px}
+.setsheet .link{margin-top:6px}
+@media (min-width:700px){dialog.sheet{margin:auto;border-radius:24px}}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:sheetup .22s cubic-bezier(.2,.7,.2,1)}}
+@keyframes sheetup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+/* the set screen: what a set does not need sits behind one control that names its content and the chosen level */
+.xmore summary{justify-content:flex-start;gap:10px}
+.xmore summary::after{margin-left:auto}
+.xmore .xmorelbl{font-weight:600;font-size:16px}
+.xmore[open]{gap:14px}
+.xmore .how{margin:0}
+/* a calm reminder about a copy of the results, with its button */
+.remind{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--well);font-size:15px;line-height:1.35}
+.remind span{min-width:0}
+.remind button{flex:none;width:auto}
+/* a phone: the other sessions are short rows, so the home screen stays short */
+@media (max-width:899px){
+  .sessrow{flex-direction:column;gap:8px;margin:0;padding:0;overflow:visible}
+  .sesscard{flex:none;flex-direction:row;align-items:center;gap:12px;padding:8px 12px 8px 8px}
+  .fig.scover{flex:none;width:76px;padding:2px 4px;border-radius:10px}
+  .fig.scover svg{max-height:48px}
+  .sesscard .ltxt{padding:0}
+}
 .seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
 .field{width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 34%,var(--line));border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:17px;font-weight:600}
 .field:focus{border-color:var(--accent);outline:none}
@@ -592,7 +636,7 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   #nav .seg button{font-size:13px;min-height:44px}
   #app{--pad:44px;width:auto;flex:1 1 0;min-width:0;max-width:1180px;padding:40px var(--pad) 36px}
   body:is([data-view="home"],[data-view="all"],[data-view="hist"]) #app{padding-bottom:36px}
-  .v-home>.seg.plans,.lookcard{display:none}
+  .v-home>.topbar{display:none}
   .pagehead .eyebrow{display:block}
   .xgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pickgrid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -654,7 +698,6 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
      and the way to the catalogue is a slim row at the end */
   .cols.home:not(:has(.sessrow)) .homeinfo:not(:empty){grid-column:span 7;order:3}
   .cols.home:not(:has(.sessrow)) .homeside>.card{align-self:start}
-  .cols.home .lookcard{grid-column:1/-1;order:6}
   .cols.home:not(:has(.sessrow)) .homeinfo .rules ul{columns:240px 2}
   .cols.home:not(:has(.sessrow)) .more{grid-column:1/-1;order:5;padding:0;border:0;background:none;box-shadow:none}
   .cols.home:not(:has(.sessrow)) .more>.link{margin-top:0;background:var(--surface);box-shadow:var(--shadow)}

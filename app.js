@@ -55,6 +55,8 @@
   const okNote = n => n && typeof n.ts === 'number' && typeof n.text === 'string' && EX[n.id];
   let notes = (lsGet(NKEY) || []).filter(okNote).sort((x, y) => y.ts - x.ts);
   let draft = { id: null, text: '', open: false };
+  /* the set screen keeps the description, the levels, the film and the notes behind one control: which exercise has it open */
+  let moreFor = null;
   let restLen = lsGet(RKEY) === 90 ? 90 : 60;
   let session = null, openFilm = null, view = 'home', flash = '', reached = false, allTab = null;
 
@@ -254,7 +256,9 @@
   const ICON = {
     home: 'M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',
     all: 'M4 6h16M4 12h16M4 18h10',
-    hist: 'M5 20V10m7 10V4m7 16v-7'
+    hist: 'M5 20V10m7 10V4m7 16v-7',
+    gear: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 4.5v5M9 14.5v5',
+    close: 'M6 6l12 12M18 6 6 18'
   };
   function icon(k) { const s = sv('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.append(sv('path', { d: ICON[k] })); return s; }
   function jump(v) {
@@ -295,7 +299,7 @@
   function lookSeg(autoName) {
     const ls = el('div', 'seg look'), cur = lsGet(TK) || 'auto';
     ls.setAttribute('role', 'group'); ls.setAttribute('aria-label', 'Wygląd aplikacji');
-    [['auto', autoName], ['light', 'Jasny'], ['dark', 'Ciemny']].forEach(o => { const b = btn('', o[1], () => { lsSet(TK, o[0]); if (window.kalApplyTheme) window.kalApplyTheme(); render(); }); b.setAttribute('aria-pressed', o[0] === cur); ls.append(b); });
+    [['auto', autoName], ['light', 'Jasny'], ['dark', 'Ciemny']].forEach(o => { const b = btn('', o[1], () => { lsSet(TK, o[0]); if (window.kalApplyTheme) window.kalApplyTheme(); const sh = document.querySelector('dialog.setsheet'); render(); if (sh) openSettings(); }); b.setAttribute('aria-pressed', o[0] === cur); ls.append(b); });
     return ls;
   }
   /* two columns on a wide window, one column in the usual order on a phone: every part gets its place in that order */
@@ -494,16 +498,15 @@
   /* home */
   function renderHome() {
     const n = nextT();
-    if (PLANS.length > 1) {
-      // the plans are tabs at the very top: the current one is marked, a tap opens the other
-      const tabs = el('nav', 'seg plans'); tabs.setAttribute('aria-label', 'Program ćwiczeń');
-      let cur = null;
-      PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); if (p === D) cur = b; tabs.append(b); });
-      if (CUSTOM) { const nb = btn('addtab', '+ Nowy', () => go('new')); nb.setAttribute('aria-label', 'Nowy program'); nb.title = 'Nowy program'; tabs.append(nb); }
-      app.append(tabs);
-      // with many programmes the row scrolls sideways: the current one is brought into view
-      if (cur) requestAnimationFrame(() => { tabs.scrollLeft = Math.max(0, cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2); });
-    }
+    /* The top of a phone: the current programme, which opens the list of all of them, and the settings. On a wide
+       window the side panel does both, so this bar is hidden there. */
+    const bar = el('div', 'topbar');
+    const sw = btn('progsw', '', openPlans), swt = el('span', 'ptxt2'), sth = el('span', 'pthumb fig'), SP = D.figures && D.figures[D.cover];
+    if (SP) { const f = buildFig(SP, D.title); f.draw(SP[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); sth.append(f.svg); }
+    swt.append(el('small', '', 'Program'), el('b', '', D.short || D.title));
+    sw.append(sth, swt, el('span', 'chev')); sw.setAttribute('aria-haspopup', 'dialog'); sw.setAttribute('aria-label', 'Program: ' + (D.short || D.title) + '. Zmień program');
+    const gear = btn('iconbtn', '', openSettings); gear.setAttribute('aria-label', 'Ustawienia'); gear.title = 'Ustawienia'; gear.append(icon('gear'));
+    bar.append(sw, gear); app.append(bar);
     const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
     head.append(hx); app.append(head);
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
@@ -579,8 +582,11 @@
       hs.append(tiles(), calendar(2));
       const r = hist[0];
       hs.append(el('p', 'muted', 'Ostatnio: ' + W[r.t].name + ', ' + longDay(r.ts) + '.'));
+      // a calm reminder with the button right there: after three workouts without any copy, or when the last copy is over a month old
       const bk = lsGet(BKEY);
-      if (hist.length >= 4 && (!bk || (Date.now() - bk > 30 * DAY && r.ts > bk))) hs.append(el('p', 'note opt', bk ? 'Ostatnia kopia zapasowa ma ponad miesiąc. Zrób nową w historii.' : 'Nie masz jeszcze kopii zapasowej wyników. Zrobisz ją w historii.'));
+      if (bk ? (Date.now() - bk > 30 * DAY && r.ts > bk) : hist.length >= 3) {
+        const rm = el('div', 'remind'); rm.append(el('span', '', bk ? 'Ostatnia kopia wyników ma ponad miesiąc.' : 'Wyniki są zapisane tylko w tej przeglądarce.'), btn('ghost small', 'Zapisz kopię', exportData)); hs.append(rm);
+      }
     }
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
@@ -601,9 +607,38 @@
       mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row);
       L.put(zs, 5, mc);
     }
-    // the look: follows the device unless one is picked here; on a wide window the same switch sits in the sidebar
-    const look = el('section', 'card lookcard');
-    look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(zs, 6, look);
+  }
+  /* A sheet: a panel over the page, from the bottom on a phone. It closes on its button, on a tap outside and on Escape. */
+  function sheet(title, cls, fill) {
+    const old = document.querySelector('dialog.sheet'); if (old) old.remove();
+    const d = el('dialog', 'sheet ' + cls), hd = el('div', 'sheethead'), x = btn('iconbtn', '', () => d.close());
+    x.setAttribute('aria-label', 'Zamknij'); x.append(icon('close'));
+    hd.append(el('h2', '', title), x); d.append(hd); d.setAttribute('aria-label', title);
+    const body = el('div', 'sheetbody'); fill(body, d); d.append(body);
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    return d;
+  }
+  /* every programme with its picture and one line about it, then the way to a new one: two taps change the programme */
+  function openPlans() {
+    sheet('Programy', 'plansheet', (body, d) => {
+      PLANS.forEach(p => {
+        const b = btn('prog', '', () => { if (p !== D) usePlan(p); else d.close(); }), th = el('span', 'pthumb fig'), P = p.figures && p.figures[p.cover];
+        if (P) { const f = buildFig(P, p.title); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); th.append(f.svg); }
+        const t = el('span', 'ptxt2'); t.append(el('b', '', p.short || p.title)); if (p.tagline) t.append(el('small', '', p.tagline));
+        b.append(th, t); if (p === D) { b.setAttribute('aria-current', 'true'); b.append(el('span', 'pill', 'Wybrany')); } b.dataset.plan = p.id; body.append(b);
+      });
+      if (CUSTOM) { const nb = btn('prog add', '', () => { d.close(); go('new'); }), pi = el('span', 'pthumb plus', '+'), nt = el('span', 'ptxt2'); nt.append(el('b', '', 'Nowy program'), el('small', '', 'Kreator albo plan z czatu')); nb.append(pi, nt); body.append(nb); }
+    });
+  }
+  /* the settings of the app: for now the look, which follows the device unless one is picked here */
+  function openSettings() {
+    sheet('Ustawienia', 'setsheet', body => {
+      body.append(el('h3', '', 'Wygląd'), lookSeg('Jak w telefonie'), el('p', 'muted', 'Jasny albo ciemny wygląd aplikacji. Domyślnie taki sam jak w telefonie.'));
+      body.append(linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i plik z kopią', () => { const d = body.closest('dialog'); if (d) d.close(); go('hist'); }));
+    });
   }
   /* a card that opens and closes on a tap */
   function fold(title, items, open, cls) {
@@ -1027,6 +1062,24 @@
     const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
     H.append(el('div', 'exname', x.n), dz);
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
+    const sets = el('div', 'sets');
+    for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
+    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
+    Bd.append(sw0);
+    if (x.opt) Bd.append(el('p', 'note opt', x.opt));
+    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(gp); }
+    if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(bp); }
+    /* One control holds what a set does not need: the description, the levels, the film, earlier results and the notes.
+       Its label names what is inside and shows the chosen level, so the level is never hidden knowledge. On a wide window
+       there is room, so it starts open; on a phone it opens on a tap and stays open for this exercise. */
+    const more = el('details', 'card fold xmore'), msum = el('summary'), mparts = ['Opis'];
+    if (EX[id].levels.length > 1) mparts.push('poziom'); if (x.videos.length) mparts.push('film'); mparts.push('uwagi');
+    msum.append(el('span', 'xmorelbl', mparts.slice(0, -1).join(', ') + ' i ' + mparts[mparts.length - 1]));
+    if (EX[id].levels.length > 1 && x.tag) { const tg = el('span', 'pill', x.tag); tg.setAttribute('aria-label', 'Wybrany poziom: ' + x.tag); msum.append(tg); }
+    more.append(msum);
+    more.open = moreFor === id || matchMedia('(min-width:900px)').matches || !!(openFilm && x.videos.some(f => f[1] === openFilm)) || (draft.id === id && draft.open);
+    more.addEventListener('toggle', () => { moreFor = more.open ? id : (moreFor === id ? null : moreFor); });
+    more.append(el('p', 'how', x.note));
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
@@ -1036,29 +1089,24 @@
         const b = btn('', l.tag, () => {
           if (k === lv) return;
           if (nums(session.reps[id]).length && armedLv !== k) { armedLv = k; warn.hidden = false; return; }
+          moreFor = id;
           levels[id] = k; lsSet(LKEY, levels);
           delete session.reps[id]; if (session.keep) delete session.keep[id]; session.s = 0; session.val = null; session.sw = 0; openFilm = null; save(); tap(); render();
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
-      Bd.append(seg, warn);
+      more.append(seg, warn);
     }
-    const sets = el('div', 'sets');
-    for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
-    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
-    Bd.append(sw0);
-    if (x.opt) Bd.append(el('p', 'note opt', x.opt));
-    Bd.append(el('p', 'how', x.note));
-    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(gp); }
-    if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(bp); }
+    if (x.videos.length) more.append(films(x));
     const past = pastFor(id, lv, 3);
-    if (!past.length) Bd.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
+    if (!past.length) more.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
     else {
       const pl = el('ul', 'plain past');
       past.forEach(p => { const li = el('li'); li.append(el('span', '', fmtDay(p.ts)), el('span', '', p.v.join(', ') + (x.u === 's' ? ' s' : ''))); pl.append(li); });
-      Bd.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
+      more.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
     }
-    M.append(films(x)); Bd.append(noteBox(id, lv), el('div', 'spacer'));
+    more.append(noteBox(id, lv));
+    Bd.append(more, el('div', 'spacer'));
     const dock = el('div', 'dock');
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
     val.append(num, cap);
@@ -1216,6 +1264,8 @@
     const pr = Object.keys(reps).filter(id => { const b = bestSum(id, lv[id], hist); return b > 0 && reps[id].reduce((a, c) => a + c, 0) > b; });
     const dur = Math.min(240, Math.max(1, Math.round((Date.now() - session.ts) / 60000)));
     hist = [{ t: session.t, ts: Date.now(), dur: dur, reps: reps, lv: lv, pr: pr }, ...hist].slice(0, 400); lsSet(HKEY, hist);
+    // ask the browser once to keep the saved results even when the device runs short of space
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     const st = stats();
     flash = 'Zapisano ' + (W[session.t].saved || lc(W[session.t].name)) + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
     session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
