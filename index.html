@@ -603,48 +603,66 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
 @media (max-height:520px){.photohead,.herotop.photohead{min-height:200px}}
 /* the two zones under the main card: part of the one column on a phone, blocks of their own on a wide window */
 .homeside,.homeinfo{display:contents}
-/* a wide window: the main card runs the full width, the picture and the start button on the left and the exercise list on the right; the other cards sit in a row under it */
+/* A wide window. The picture is the widest thing on the screen: it runs across the whole content column with the name and the
+   start button on it. The exercises follow as one calm grid of large tiles. Under the card the regularity and the other
+   sessions stand side by side at one height, and the texts close the page at full width. */
 @media (min-width:900px){
-  .cols.home{grid-template-columns:minmax(260px,320px) minmax(0,1fr);align-items:start}
-  .cols.home>.pane{display:contents}
-  .cols.home .card.hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:28px;align-items:stretch;padding:0}
-  .cols.home .herotop{flex:1 1 auto;padding:30px 30px 28px;border-radius:calc(var(--r-card) - 1px) 0 0 0}
-  /* a workout in progress has no exercise tiles: the picture runs the full width and the second button sits under it */
-  .cols.home .card.hero.going{grid-template-columns:minmax(0,1fr)}
-  .cols.home .card.hero.going .herotop{border-radius:calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0}
-  .cols.home .card.hero.going .herotop.photohead{min-height:400px}
-  .cols.home .card.hero.going .heroside{align-self:stretch;align-items:flex-start;padding:16px 30px 20px}
-  .cols.home .card.hero.going .heroside .ghost{min-width:280px}
-  .cols.home .herotop:last-child{border-radius:calc(var(--r-card) - 1px) 0 0 calc(var(--r-card) - 1px)}
-  .cols.home .herotop.photohead{min-height:460px}
-  .cols.home .herotop .big{font-size:46px}
-  .cols.home .heromain>:not(.herotop){margin-inline:24px 0}
-  .cols.home .heromain>:last-child:not(.herotop){margin-bottom:20px}
-  .cols.home .heroside{align-self:center;padding:22px 24px 22px 0}
+  .cols.home{grid-template-columns:repeat(12,minmax(0,1fr));align-items:stretch;gap:20px}
+  .cols.home>.pane,.cols.home .homeside{display:contents}
+  .cols.home .card.hero{grid-column:1/-1;display:flex;flex-direction:column;padding:0}
+  .cols.home .herotop{padding:36px 36px 34px;gap:20px}
+  .cols.home .herotop.photohead{min-height:clamp(400px,56vh,600px)}
+  .cols.home .herotop.photohead::after{background:linear-gradient(90deg,color-mix(in srgb,var(--pl,#0b7a6f) 30%,rgba(8,9,12,.78)),rgba(8,9,12,.34) 46%,rgba(8,9,12,0) 72%),linear-gradient(180deg,rgba(8,9,12,0) 48%,rgba(8,9,12,.5))}
+  .cols.home .herotop .headtxt{max-width:560px;gap:10px}
+  .cols.home .herotop .eyebrow{font-size:15px}
+  .cols.home .herotop .big{font-size:clamp(48px,5.2vw,68px);line-height:1}
+  .cols.home .herotop .factline{font-size:18px}
+  .cols.home .herotop .primary{min-width:300px;min-height:58px;font-size:18px}
+  .cols.home .heromain>:not(.herotop){margin-inline:28px}
+  .cols.home .heromain>.herotop+*{margin-top:8px}
+  .cols.home .heroside{padding:24px 28px 28px;gap:16px}
   .cols.home .heroside>*{margin-inline:0}
-  .cols.home .heroside .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px 12px;padding:0;overflow:visible}
-  .cols.home .heroside .steps .fig.sfig{height:84px}
-  .cols.home .heroside .steps .fig.sfig svg{max-height:72px}
+  .cols.home .card.hero.going .heroside{align-items:flex-start;padding:18px 36px 22px}
+  .cols.home .card.hero.going .heroside .ghost{min-width:300px}
+  .cols.home .heroside .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px;padding:0;overflow:visible}
+  .cols.home .heroside .steps .fig.sfig{height:132px;border-radius:16px}
+  .cols.home .heroside .steps .fig.sfig svg{max-height:112px}
+  .cols.home .heroside .steps li span:first-child{padding-top:10px;font-size:16px}
+  .cols.home .heroside .steps li span:last-child{font-size:14px}
+  .cols.home .heroside .steps li span:first-child::before{left:10px;top:10px}
   .fig.heroart{width:min(42%,260px)}
   .fig.heroart svg{max-height:170px}
-  .homeside{order:2;display:flex;flex-direction:column;gap:16px;min-width:0}
-  .homeinfo{order:3;display:block;min-width:0;padding:4px 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  /* the row under the main card */
+  .cols.home .homeside>.card{grid-column:span 5;order:2}
+  .cols.home .more{grid-column:span 7;order:3;gap:14px;padding:22px 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  .cols.home .more h2{margin:0}
+  .cols.home .sessrow{flex:1 1 auto;flex-wrap:wrap;gap:14px;margin:0;padding:0;overflow:visible}
+  .cols.home .sesscard{flex:1 1 200px;gap:12px;padding:10px 10px 16px;box-shadow:none;background:var(--bg)}
+  .cols.home .fig.scover{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:150px;padding:10px;border-radius:14px}
+  .cols.home .fig.scover svg{width:100%;max-height:230px}
+  .cols.home .sesscard .ltxt{padding:0 6px}
+  .cols.home .sesscard .ltxt b{font-size:17px}
+  .cols.home .sesscard .ltxt small{font-size:14px}
+  .cols.home .more>.link{margin-top:auto;box-shadow:none;background:var(--bg)}
+  .homeinfo{grid-column:1/-1;order:4;display:block;min-width:0;padding:4px 28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
   .homeinfo:empty{display:none}
-  .homeinfo>.card{padding:20px 0;border:0;border-radius:0;background:none;box-shadow:none}
+  .homeinfo>.card{padding:22px 0;border:0;border-radius:0;background:none;box-shadow:none}
   .homeinfo>.card+.card{border-top:1px solid var(--line)}
-  .homeinfo .rules ul{display:block;columns:200px 3;column-gap:32px;column-rule:1px solid var(--line);padding:0;list-style:none;font-size:15px;line-height:1.45}
+  .homeinfo .rules ul{display:block;columns:240px 3;column-gap:36px;column-rule:1px solid var(--line);padding:0;list-style:none;font-size:15px;line-height:1.5}
   .homeinfo .rules li{break-inside:avoid;padding-bottom:10px}
-  /* in the narrow zone the other sessions are rows of one card */
-  .more{gap:0;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
-  .more h2{padding:10px 10px 6px}
-  .sessrow{flex-direction:column;gap:0;margin:0;padding:0;overflow:visible}
-  .sesscard{flex:none;flex-direction:row;align-items:center;gap:12px;padding:8px 10px;border:0;border-radius:12px;background:transparent;box-shadow:none}
-  .fig.scover{flex:none;width:68px;padding:1px 3px;border-radius:10px}
-  .fig.scover svg{max-height:44px}
-  .sesscard .ltxt{padding:0}
-  .more>.link{min-height:60px;padding:8px 10px;border:0;border-radius:12px;box-shadow:none;background:transparent}
-  .more>.sessrow+.link{margin-top:4px}
+  /* no other session to start (a staged programme, a workout in progress): the texts stand beside the regularity,
+     and the way to the catalogue is a slim row at the end */
+  .cols.home:not(:has(.sessrow)) .homeinfo:not(:empty){grid-column:span 7;order:3}
+  .cols.home:not(:has(.sessrow)) .homeside>.card{align-self:start}
+  .cols.home .lookcard{grid-column:1/-1;order:6}
+  .cols.home:not(:has(.sessrow)) .homeinfo .rules ul{columns:240px 2}
+  .cols.home:not(:has(.sessrow)) .more{grid-column:1/-1;order:5;padding:0;border:0;background:none;box-shadow:none}
+  .cols.home:not(:has(.sessrow)) .more>.link{margin-top:0;background:var(--surface);box-shadow:var(--shadow)}
+  .cols.home:not(:has(.sessrow)):has(.homeinfo:empty) .more{grid-column:span 7;order:3;align-self:start}
 }
+@media (min-width:1280px){.cols.home .heroside .steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* the side panel is as tall as the page, so a long page never shows a bare strip under it */
+@media (min-width:1100px){#shell:has(>#nav:not([hidden])){background:linear-gradient(90deg,var(--surface) 0 271px,var(--line) 271px 272px,transparent 272px)}}
 
 /* motion: short and calm, switched off by the system setting */
 button,.film{transition:transform .08s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
