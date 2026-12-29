@@ -8,7 +8,7 @@
   What this file uses on top of the common format (see "Adding a programme" in the README):
     guided: true    - a plan of timed positions. By default every hold waits for a tap on "Start" and, when
                       its time is up, the next position opens and waits again; nothing moves on by a timer.
-                      With the setting "Rozciąganie prowadzi się samo" a hold starts by itself and the app
+                      With the choice "Prowadź mnie" (default is "Klikam sam") a hold starts by itself and the app
                       counts down a few seconds for the change of side or position and goes on.
                       Sets counted in repetitions wait for the button in both ways.
     sides: true     - on an exercise: the sets alternate left and right, so "sets: 2" is one hold per side.
@@ -31,7 +31,7 @@
     o = o || {};
     var per = o.per || 30, sets = o.sets || (o.sides ? 2 : 1);
     var lv = function (tag, sec) { return { tag: tag, sets: sets, lo: sec, hi: sec, note: note }; };
-    return { name: name, unit: "s", rest: o.rest || 10, group: group, fig: fig, std: 1, sides: !!o.sides,
+    return { name: name, unit: "s", rest: o.rest || 10, group: group, fig: fig, std: 1, sides: !!o.sides, videos: o.videos || [],
       levels: [lv("Krócej", Math.round(per * 2 / 3 / 5) * 5), lv("Standard", per), lv("Dłużej", Math.round(per * 1.5 / 5) * 5)] };
   }
 
@@ -150,7 +150,7 @@
   ];
   /* the fixed part: done in every full session, before the session's own block */
   var FIXED = ["r_walek", "r_klek", "r_walek_lezac", "r_uda_l", "r_uda_p", "r_lydka_l", "r_lydka_p", "r_robak", "r_hinge"];
-  var DAYS = "W dzień bez innych treningów, co 2–3 dni, kiedy Ci pasuje.";
+  var DAYS = "W dowolny dzień, co 2–3 dni, także w dniu kalisteniki. Wtedy najpierw zrób trening siłowy, a rozciągaj się po nim albo później tego dnia.";
   var OFTEN = "Co najmniej 2 sesje w tygodniu. Przy 3 efekty przychodzą szybciej.";
   var OLD_PREP = [["Mata albo dywan", "żeby kolana miały miękko"], ["Marsz w miejscu", "2 minuty, jeśli zaczynasz na zimno"], ["Krążenia ramion i bioder", "po 10 w każdą stronę"]];
 
@@ -163,8 +163,8 @@
     guided: true,
     title: "Rozciąganie",
     video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "46% 60%" },
-    lead: "Trzy pełne sesje robisz po kolei, w dzień bez innych treningów. Aplikacja pokazuje tę, na którą przyszła kolej.",
-    pick: "Trzy pełne sesje rozciągania robione po kolei, w dzień bez innych treningów. Każdą pozycję zaczynasz stuknięciem, a aplikacja odlicza jej czas.",
+    lead: "Trzy pełne sesje robisz po kolei, w dowolny dzień. Aplikacja pokazuje tę, na którą przyszła kolej.",
+    pick: "Trzy pełne sesje rozciągania robione po kolei, w dowolny dzień. Każdą pozycję zaczynasz stuknięciem, a aplikacja odlicza jej czas.",
     warn: "Mrowienie oznacza natychmiastowy stop. Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku.",
     notePh: "Np. przy jakim zakresie przeskakuje biodro, czy krzyż bolał następnego dnia",
     safety: {
@@ -181,14 +181,16 @@
     },
     rules: [
       "Są trzy pełne sesje. Sesja A to biodro, sesja B to tułów, a sesja C to kopnięcia. Robisz je po kolei, licząc zrobione sesje, a nie dni tygodnia. Aplikacja zawsze pokazuje tę, na którą przyszła kolej. W każdej są tylne uda z paskiem.",
-      "Każda sesja jest pełna i trwa do 30 minut. Rób ją w dzień bez innych treningów, co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
+      "Każda sesja jest pełna i trwa do 30 minut. Rób ją co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
+      "Każdy dzień się nadaje, także dzień kalisteniki. W takim dniu najpierw zrób trening siłowy, a rozciągaj się po nim albo później tego dnia. Nigdy tuż przed nim, bo długie przytrzymania na pewien czas obniżają siłę.",
+      "Po Treningu B, czyli po nogach, aktywne ćwiczenia sesji, takie jak wolne kopnięcia i unoszenie nogi w końcowym zakresie, będą słabsze. To normalne. Rób je czysto, a nie wysoko.",
       "Zakres do kopnięć buduje się w biodrach. Kopnięcie idzie tak wysoko, jak pozwala biodro przy spokojnym krzyżu. Pierwszy cel to wysokość żeber bez bólu pleców, a wysokość głowy przyjdzie później.",
       "Rozciągaj do wyraźnego ciągnięcia, a nie do granicy. Mrowienie pojawia się u Ciebie wtedy, gdy ciągniesz za mocno, i zawsze oznacza stop.",
       "Wymachy nóg należą do rozgrzewki przed treningiem walki. Długie przytrzymania rób po treningu albo w inne dni.",
       "Pierwszą zmianę, którą da się zmierzyć, widać zwykle po 4–8 tygodniach. Cztery tygodnie przerwy ją cofają.",
       "Potrzebujesz wałka o średnicy 10 cm, mini gumy oporowej, paska albo ręcznika, kija od szczotki, kawałka ściany i krzesła albo kanapy.",
       "Pozycję na czas zaczynasz przyciskiem „Start”. Gdy czas minie, aplikacja pokazuje następną pozycję i czeka, aż znów stukniesz. Nic nie zmienia się samo, więc opis i film obejrzysz spokojnie. Przy ćwiczeniach na powtórzenia stukasz po zrobionej serii.",
-      "Wolisz nie dotykać telefonu? W ustawieniach włącz „Rozciąganie prowadzi się samo”. Pozycje zaczynają się wtedy same po krótkim odliczaniu.",
+      "Wolisz nie dotykać telefonu? Na ekranie rozgrzewki albo w ustawieniach wybierz „Prowadź mnie”. Pozycje zaczynają się wtedy same po odliczaniu, które trwa 10, 20 albo 30 sekund i które możesz zatrzymać przyciskiem „Poczekaj”.",
       "W pozycjach na stronę zaczynasz od lewej. Dłuższe ćwiczenia robisz najpierw w całości na jedną nogę, a potem na drugą.",
       "Co 2 tygodnie zmierz unoszenie prostej nogi na leżąco, zakres bez trzasku i to, czy krzyż bolał dzień po sesji. Zapisz to w uwagach przy ćwiczeniach.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
@@ -219,24 +221,24 @@
         ex: ["s_klatka", "s_oparcie", "s_zginacz", "s_tyl_uda", "s_posladek", "s_skret", "s_dziecko"] }
     ],
     exercises: {
-      s_szyja: hold("Szyja na bok", "Szyja", "s_szyja", "Ucho w stronę barku, przeciwna ręka ciągnie w dół. Bez dociskania głowy.", { sides: true, per: 20 }),
-      s_klatka: hold("Klatka przy futrynie", "Klatka i barki", "s_klatka", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", { sides: true }),
-      s_bark: hold("Bark w poprzek klatki", "Klatka i barki", "s_bark", "Prostą rękę przyciągnij drugą ręką do klatki. Bark trzymaj nisko.", { sides: true }),
-      s_triceps: hold("Triceps za głową", "Ramiona", "s_triceps", "Łokieć nad głową, dłoń między łopatkami. Drugą ręką lekko dociśnij łokieć.", { sides: true }),
-      s_biceps: hold("Biceps przy ścianie", "Ramiona", "s_biceps", "Prostą rękę oprzyj dłonią o ścianę za sobą, kciuk w górę. Obróć tułów od ręki.", { sides: true }),
-      s_oparcie: hold("Skłon z oparciem", "Plecy i barki", "s_oparcie", "Dłonie na blacie albo oparciu krzesła, cofnij biodra i opuść klatkę między ręce.", { sets: 2 }),
-      s_przedramie: hold("Przedramiona i nadgarstki", "Ramiona", "s_przedramie", "W klęku podpartym ustaw dłonie palcami do kolan i powoli cofnij biodra.", { sets: 2, per: 20 }),
-      s_kobra: hold("Kobra", "Brzuch i przód bioder", "s_kobra", "Leżąc przodem, wypchnij się na rękach. Biodra zostają na podłodze, barki daleko od uszu.", { sets: 2 }),
-      s_dziecko: hold("Pozycja dziecka", "Plecy", "s_dziecko", "Usiądź na piętach, ręce wyciągnij daleko przed siebie, czoło w stronę podłogi. Oddychaj spokojnie.", { per: 60 }),
-      s_lydka: hold("Łydka przy ścianie", "Nogi", "s_lydka", "Dłonie na ścianie, jedna noga z tyłu prosta, pięta dociśnięta do podłogi.", { sides: true }),
-      s_sklon: hold("Skłon w staniu", "Tył nóg i plecy", "s_sklon", "Stopy na szerokość bioder, kolana lekko ugięte. Opuść tułów i pozwól głowie i rękom swobodnie wisieć.", { per: 45 }),
-      s_przysiad: hold("Głęboki przysiad", "Biodra", "s_przysiad", "Zejdź nisko, pięty zostają na podłodze. Łokciami rozepchnij kolana, plecy długie. Gdy pięty się odrywają, złap się futryny.", { per: 45 }),
-      s_zginacz: hold("Zginacz biodra w klęku", "Biodra", "s_zginacz", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", { sides: true, sets: 4 }),
-      s_tyl_uda: hold("Tył uda w siadzie", "Nogi", "s_tyl_uda", "Jedna noga prosta, druga zgięta. Pochyl się od bioder nad prostą nogę, plecy długie.", { sides: true, sets: 4 }),
-      s_motyl: hold("Motyl", "Biodra", "s_motyl", "W siadzie złącz stopy i pozwól kolanom opaść na boki. Plecy proste.", { per: 60 }),
-      s_przod_uda: hold("Przód uda leżąc bokiem", "Nogi", "s_przod_uda", "Leżąc na boku, złap górną stopę i przyciągnij piętę do pośladka. Kolano cofnij za biodro.", { sides: true }),
-      s_posladek: hold("Pośladek, czwórka leżąc", "Biodra", "s_posladek", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", { sides: true, sets: 4 }),
-      s_skret: hold("Skręt leżąc", "Plecy", "s_skret", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", { sides: true }),
+      s_szyja: hold("Szyja na bok", "Szyja", "s_szyja", "Ucho w stronę barku, przeciwna ręka ciągnie w dół. Bez dociskania głowy.", { videos: [film("0:58", EN, "Hv_IT8IfkAM", "Film: na krześle, ręka trzyma siedzisko")], sides: true, per: 20 }),
+      s_klatka: hold("Klatka przy futrynie", "Klatka i barki", "s_klatka", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", { videos: [film("0:42", EN, "YAtrTy1C2Fs")], sides: true }),
+      s_bark: hold("Bark w poprzek klatki", "Klatka i barki", "s_bark", "Prostą rękę przyciągnij drugą ręką do klatki. Bark trzymaj nisko.", { videos: [film("0:54", EN, "q1QZ3h8HVtw")], sides: true }),
+      s_triceps: hold("Triceps za głową", "Ramiona", "s_triceps", "Łokieć nad głową, dłoń między łopatkami. Drugą ręką lekko dociśnij łokieć.", { videos: [film("0:40", EN, "Uvk1Y8O1_yM")], sides: true }),
+      s_biceps: hold("Biceps przy ścianie", "Ramiona", "s_biceps", "Prostą rękę oprzyj dłonią o ścianę za sobą, kciuk w górę. Obróć tułów od ręki.", { videos: [film("0:33", EN, "lLExu9lFiQw")], sides: true }),
+      s_oparcie: hold("Skłon z oparciem", "Plecy i barki", "s_oparcie", "Dłonie na blacie albo oparciu krzesła, cofnij biodra i opuść klatkę między ręce.", { videos: [film("0:36", EN, "jXB-gTLFDp8", "Film: z dłońmi na ścianie")], sets: 2 }),
+      s_przedramie: hold("Przedramiona i nadgarstki", "Ramiona", "s_przedramie", "W klęku podpartym ustaw dłonie palcami do kolan i powoli cofnij biodra.", { videos: [film("0:33", EN, "LPw6XB61I24", "Film: kilka ustawień dłoni")], sets: 2, per: 20 }),
+      s_kobra: hold("Kobra", "Brzuch i przód bioder", "s_kobra", "Leżąc przodem, wypchnij się na rękach. Biodra zostają na podłodze, barki daleko od uszu.", { videos: [film("0:12", EN, "H6qgSQgY10w")], sets: 2 }),
+      s_dziecko: hold("Pozycja dziecka", "Plecy", "s_dziecko", "Usiądź na piętach, ręce wyciągnij daleko przed siebie, czoło w stronę podłogi. Oddychaj spokojnie.", { videos: [film("0:52", EN, "b28CkrCUUj8")], per: 60 }),
+      s_lydka: hold("Łydka przy ścianie", "Nogi", "s_lydka", "Dłonie na ścianie, jedna noga z tyłu prosta, pięta dociśnięta do podłogi.", { videos: [film("0:46", EN, "osYF1clbyMs", "Film: z prostym i z ugiętym kolanem")], sides: true }),
+      s_sklon: hold("Skłon w staniu", "Tył nóg i plecy", "s_sklon", "Stopy na szerokość bioder, kolana lekko ugięte. Opuść tułów i pozwól głowie i rękom swobodnie wisieć.", { videos: [film("0:26", EN, "0zepzp5kXBo")], per: 45 }),
+      s_przysiad: hold("Głęboki przysiad", "Biodra", "s_przysiad", "Zejdź nisko, pięty zostają na podłodze. Łokciami rozepchnij kolana, plecy długie. Gdy pięty się odrywają, złap się futryny.", { videos: [film("0:55", EN, "99RvhuDJOa4")], per: 45 }),
+      s_zginacz: hold("Zginacz biodra w klęku", "Biodra", "s_zginacz", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", { videos: [film("0:21", EN, "KiTGo4L4Bgg")], sides: true, sets: 4 }),
+      s_tyl_uda: hold("Tył uda w siadzie", "Nogi", "s_tyl_uda", "Jedna noga prosta, druga zgięta. Pochyl się od bioder nad prostą nogę, plecy długie.", { videos: [film("1:01", EN, "_Ivm4C53zBQ")], sides: true, sets: 4 }),
+      s_motyl: hold("Motyl", "Biodra", "s_motyl", "W siadzie złącz stopy i pozwól kolanom opaść na boki. Plecy proste.", { videos: [film("0:16", EN, "DqkNkG72H_k")], per: 60 }),
+      s_przod_uda: hold("Przód uda leżąc bokiem", "Nogi", "s_przod_uda", "Leżąc na boku, złap górną stopę i przyciągnij piętę do pośladka. Kolano cofnij za biodro.", { videos: [film("0:28", EN, "Ql3ZxIgLl4U")], sides: true }),
+      s_posladek: hold("Pośladek, czwórka leżąc", "Biodra", "s_posladek", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", { videos: [film("0:16", EN, "Wt24Nxp3x_c"), film("1:41", EN, "eGqbnFII3J8", "Dłuższe omówienie")], sides: true, sets: 4 }),
+      s_skret: hold("Skręt leżąc", "Plecy", "s_skret", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", { videos: [film("0:53", EN, "G28BnPX-tlA")], sides: true }),
 
       /* the own programme, in the order of a session */
       r_walek: pos("Wałek pod przód uda i zginacze bioder", "Biodro", "r_walek", 60, 2, { sides: true, tempo: [6, 2, 6, 0.5], videos: [film("0:45", EN, "FxDCoeb79aE", "Część 1, wałek jeździ"), film("0:50", EN, "HM8mOf8VNB8", "Część 2, wałek stoi")],
@@ -273,32 +275,32 @@
       /* the block for kicks: range in the hips, strength at the end of the range, then the kick itself */
       k_rock: steps("Przywodziciele w klęku podpartym", "Kopnięcia", "k_rock", "s", 10, 0, [
         { tag: "Standard", sets: 4, lo: 30, hi: 30, side: "na zmianę", tempo: [3, 4, 3, 1], note: "Na czworakach wystaw jedną nogę prosto w bok, ze stopą na podłodze. Najpierw kilka razy wolno cofnij biodra w stronę pięt i wróć, potem zostań z tyłu do końca serii. Plecy są płaskie, a ruch kończy się tam, gdzie krzyż zaczyna się zaokrąglać. Co serię zmieniasz nogę, zaczynając od lewej, więc wychodzą 2 serie na stronę." },
-        { tag: "Trudniej", what: "Żaba", fig: "k_zaba", sets: 4, lo: 30, hi: 30, videos: [["Film (po angielsku)", "orMZYFWo9P0"]], note: "Wersja na później. Oba kolana szeroko na boki, golenie równolegle, przedramiona na podłodze. Cofaj biodra wolno, tylko dopóki plecy zostają płaskie. Podłóż coś miękkiego pod kolana." }
-      ], { videos: [["Film (po angielsku)", "EfoutrDC5tY"]], opt: "Ma ciągnąć po wewnętrznej stronie uda, bez bólu w pachwinie." }),
+        { tag: "Trudniej", what: "Żaba", fig: "k_zaba", sets: 4, lo: 30, hi: 30, videos: [["Film (0:16, po angielsku)", "orMZYFWo9P0"]], note: "Wersja na później. Oba kolana szeroko na boki, golenie równolegle, przedramiona na podłodze. Cofaj biodra wolno, tylko dopóki plecy zostają płaskie. Podłóż coś miękkiego pod kolana." }
+      ], { videos: [["Film (0:16, po angielsku)", "EfoutrDC5tY"]], opt: "Ma ciągnąć po wewnętrznej stronie uda, bez bólu w pachwinie." }),
       k_9090: steps("Siad 90/90 z przejściami", "Kopnięcia", "k_9090", "p", 20, 0, [
         { tag: "Łatwiej", what: "Siad 90/90 z dłońmi na podłodze", sets: 2, lo: 8, hi: 8, tempo: [2.5, 0.5, 2.5, 0.5], note: "Usiądź z kolanami zgiętymi pod kątem prostym, jedna noga z przodu, druga z boku. Dłonie oprzyj na podłodze za sobą. Przenoś wolno oba kolana na drugą stronę i z powrotem, razem 8 przejść. Siedź wysoko i ruszaj biodrami. Gdy trzeba się pochylić albo zaokrąglić plecy, żeby kolana opadły, zakres jest za duży." },
         { tag: "Standard", sets: 2, lo: 8, hi: 8, tempo: [2.5, 0.5, 2.5, 0.5], note: "To samo bez podpierania się rękami. Tułów zostaje wysoko, a ruch robią biodra." }
-      ], { time: 45, videos: [["Film (po angielsku)", "m51AZSXMvEA"], ["Dłuższe omówienie (po angielsku)", "SXjqfo1_eWQ"]] }),
+      ], { time: 45, videos: [["Film (0:31, po angielsku)", "m51AZSXMvEA"], ["Dłuższe omówienie (0:58, po angielsku)", "SXjqfo1_eWQ"]] }),
       k_odwodzenie: steps("Unoszenie nogi bokiem z zatrzymaniem", "Kopnięcia", "r_nogabok", "p", 20, 0, [
         { tag: "Standard", sets: 2, lo: 8, hi: 8, tempo: [1.5, 2, 1.5, 0.3], note: "Leżysz na boku, dolna noga ugięta, górna prosta w linii tułowia. Unieś górną nogę, zatrzymaj ją na 2 sekundy i wolno opuść. W każdej serii zrób 8 powtórzeń lewą nogą, a potem 8 prawą. Biodra jedno nad drugim, palce lekko w dół, nic się nie buja." },
         { tag: "Trudniej", what: "Kolano w bok przy ścianie", fig: "k_komora", sets: 2, lo: 4, hi: 4, tempo: [1.5, 5, 1.5, 1], videos: [film("2:12", EN, "KTPula5K2-I", "Ćwiczenia przy ścianie")], note: "Wersja na później. Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano w bok do wysokości biodra, tak jak przed kopnięciem, i przytrzymaj 5 sekund. W każdej serii 4 przytrzymania lewą nogą i 4 prawą. Stoisz wysoko na nodze podporowej. " + TALL }
-      ], { side: "na stronę", time: 60, videos: [["Film (po angielsku)", "-rDiQXjeXO0"]] }),
+      ], { side: "na stronę", time: 60, videos: [["Film (0:47, po angielsku)", "-rDiQXjeXO0"]] }),
       k_opuszczanie: steps("Opuszczanie nogi na leżąco", "Kopnięcia", "k_opuszczanie", "p", 20, 0, [
         { tag: "Łatwiej", what: "Opuszczanie zgiętej nogi na leżąco", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "Potrzebny pasek albo ręcznik. Leżysz na plecach, jedną nogę trzymasz w górze na pasku. Drugą, z ugiętym kolanem, opuszczaj wolno w stronę podłogi i unoś z powrotem. W każdej serii 6 powtórzeń jedną nogą, potem zamień nogi. Żebra w dół, a krzyż nie zmienia położenia, gdy noga się rusza." },
         { tag: "Standard", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "To samo z prostą nogą. Przejdź na tę wersję dopiero wtedy, gdy zgięta noga schodzi bez trzasku i bez ruchu w krzyżu." }
-      ], { side: "na stronę", time: 60, opt: NO_SNAP, videos: [["Film (po angielsku)", "_2JoLqqMNcs"]] }),
+      ], { side: "na stronę", time: 60, opt: NO_SNAP, videos: [["Film: wersja bez paska (0:21, po angielsku)", "_2JoLqqMNcs"]] }),
       k_kon: steps("Pozycja jeźdźca", "Kopnięcia", "k_kon", "s", 15, 1, [
         { tag: "Łatwiej", what: "Płytki wykrok w bok z podporą", fig: "k_wykrok", sets: 2, lo: 30, hi: 30, side: "na zmianę", videos: [film("2:04", EN, "pC38tzqXdZk", "Wykrok w bok")], note: "Stań szeroko, z dłonią na oparciu krzesła albo futrynie. Przenieś ciężar na jedną nogę i ugnij ją płytko, druga zostaje prosta. Plecy proste, pięta ugiętej nogi na podłodze. Pierwsza seria na lewą nogę, druga na prawą." },
         { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Stań bardzo szeroko, stopy lekko na zewnątrz. Zejdź nisko, jak na konia, kolana idą nad stopy, a plecy zostają proste. Trzymaj pozycję i oddychaj spokojnie." },
-        { tag: "Trudniej", what: "Przysiad kozacki", fig: "k_kozak", sets: 2, lo: 30, hi: 30, videos: [["Film (po angielsku)", "tpczTeSkHz0"]], note: "Wersja na później. Z szerokiego rozkroku schodź wolno na jedną nogę, druga zostaje prosta, z palcami w górę. Przechodź z nogi na nogę przez całą serię. Pięta ugiętej nogi zostaje na podłodze, plecy proste. Gdy plecy się zaokrąglają, wróć do pozycji jeźdźca." }
-      ], { videos: [["Film (po angielsku)", "mjdMjaYXIcI"]] }),
+        { tag: "Trudniej", what: "Przysiad kozacki", fig: "k_kozak", sets: 2, lo: 30, hi: 30, videos: [["Film (3:01, po angielsku)", "tpczTeSkHz0"]], note: "Wersja na później. Z szerokiego rozkroku schodź wolno na jedną nogę, druga zostaje prosta, z palcami w górę. Przechodź z nogi na nogę przez całą serię. Pięta ugiętej nogi zostaje na podłodze, plecy proste. Gdy plecy się zaokrąglają, wróć do pozycji jeźdźca." }
+      ], { videos: [["Film (0:54, po angielsku)", "mjdMjaYXIcI"]] }),
       k_kopenhaga: steps("Deska kopenhaska na kolanie", "Kopnięcia", "k_kopenhaga", "s", 10, 0, [
         { tag: "Łatwiej", what: "Deska kopenhaska z dolną stopą na podłodze", sets: 4, lo: 15, hi: 15, note: "Potrzebne krzesło albo kanapa. Połóż się bokiem, na przedramieniu, i oprzyj górne kolano na siedzisku. Dolna stopa stoi na podłodze i bierze część ciężaru. Unieś biodra do linii od barku do kolana. Lewa strona oznacza, że leżysz na lewym boku." },
         { tag: "Standard", sets: 4, lo: 15, hi: 15, note: "To samo, ale dolna noga wisi pod siedziskiem i nie pomaga. Biodra nie opadają i nie skręcają się. Lewa strona oznacza, że leżysz na lewym boku." }
-      ], { sides: true, videos: [["Film (po angielsku)", "YRRnnZsRs9U"]], opt: "Ma pracować wewnętrzna strona górnego uda. Ból w pachwinie oznacza koniec serii." }),
+      ], { sides: true, videos: [["Film (7:19, po angielsku)", "YRRnnZsRs9U"]], opt: "Ma pracować wewnętrzna strona górnego uda. Ból w pachwinie oznacza koniec serii." }),
       k_kopniecia: steps("Wolne kopnięcia przy ścianie", "Kopnięcia", "k_kopniecie", "p", 20, 0, [
         { tag: "Standard", sets: 2, lo: 5, hi: 5, tempo: [2.5, 2, 2, 0.8], note: "Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano, obróć biodro i stopę podporową, a potem wolno wyprostuj nogę. Zatrzymaj ją na 2 sekundy i wróć tą samą drogą. W każdej serii 5 kopnięć lewą nogą i 5 prawą. " + TALL + " Nowy zakres sam nie przechodzi do kopnięcia, dlatego ćwiczysz też sam ruch, wolno i czysto. Niższe czyste kopnięcie daje więcej niż wyższe z wygiętym krzyżem." }
-      ], { side: "na stronę", time: 70, videos: [film("0:37", EN, "SxNvrpRPgKY", "Kopnięcie z podporą przy ścianie"), ["Ogólny film o wyższych kopnięciach (po angielsku)", "IbVjc1Kl0lI"]] })
+      ], { side: "na stronę", time: 70, videos: [film("0:37", EN, "SxNvrpRPgKY", "Kopnięcie z podporą przy ścianie"), ["Ogólny film o wyższych kopnięciach (8:02, po angielsku)", "IbVjc1Kl0lI"]] })
     },
     figures: FIG
   });

@@ -222,7 +222,7 @@
       "Między treningami zrób co najmniej dzień przerwy.",
       "Przerwy między seriami ustawia aplikacja: 90 sekund po ciężkich ćwiczeniach, 60 po taśmach, 30–45 po brzuchu. Gdy w kolejnej serii robisz o 3 powtórzenia mniej, wydłuż przerwę.",
       "W ćwiczeniach na stronę robisz obie strony po kolei i dopiero potem odpoczywasz.",
-      "Rozciąganie nie jest częścią tych treningów. Robisz je osobno, jako pełne sesje w programie „Rozciąganie”, w dniu bez innego treningu.",
+      "Rozciąganie nie jest częścią tych treningów. Robisz je osobno, jako pełne sesje w programie „Rozciąganie”. Możesz to zrobić także w dniu treningu, ale po nim albo później tego dnia, nigdy tuż przed nim, bo długie przytrzymania na pewien czas obniżają siłę.",
       "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.",
       "Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.",
       "Większość ćwiczeń na brzuch trzyma kręgosłup nieruchomo (dead bug, deska, deska boczna). To oszczędza krzyż, a brzuch pracuje tak samo mocno.",

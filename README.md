@@ -4,9 +4,9 @@ A web app for training at home, built as a small product: it works on a phone, a
 
 - **Kalistenika w domu**: three strength workouts done in rotation (A, B, C). They have no stretching at the end: stretching is the separate programme below.
 - **Po porodzie**: a gentle return to exercise after childbirth, in three stages. It is general guidance, not medical advice; the app says so and defers to a doctor and a pelvic health physiotherapist.
-- **Rozciąganie**: stretching as a block of its own. Four sessions from about a quarter of an hour to half an hour; every hold starts on a tap and the app times it; the next position then waits for the next tap. A setting ("Rozciąganie prowadzi się samo", off by default, kept under `kalistenika-prowadzenie-v1`) brings back the hands-free way, where holds start by themselves after a short countdown.
+- **Rozciąganie**: stretching as a block of its own, for any day (on a Kalistenika day: after the strength workout, never right before it). Four sessions from about a quarter of an hour to half an hour. By default ("Klikam sam") every hold starts on a tap and the app times it; the next position then waits for the next tap and nothing advances on a timer. The other choice ("Prowadź mnie", kept under `kalistenika-prowadzenie-v1`) is hands-free: a preparation countdown of 10, 20 or 30 seconds (20 by default, kept under `kalistenika-odliczanie-v1`) runs before each new position, with "Start teraz" and "Poczekaj" to skip or hold it. The choice sits on the warm-up screen and in the settings. Every exercise has a film.
 
-Each programme shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results. Every exercise of a programme can be previewed without starting anything.
+Each programme shows one exercise per screen with difficulty levels, an animated figure, a rest timer with sound, short video demos, own notes and a log of results. The film button sits under the figure, outside the fold. The last five seconds of every hold and rest are marked (colour, size and a pulse once a second), and when the time is up a band across the screen stays until the next tap; with reduced motion the change is static. Every exercise of a programme can be previewed without starting anything.
 
 Live: https://had3r.github.io/kalistenika/
 
@@ -95,7 +95,7 @@ Everything else is optional. A programme that cannot work (no `id`, a workout th
 | `lead`, `pick` | One sentence on the home screen and on the "choose a programme" screen. |
 | `color` | `{ light, dark }`: the accent colour of the programme in both looks. |
 | `mode` | Left out: the workouts are a rotation. `"stages"`: the user stays on a chosen stage. `"free"`: the user picks a session each time. |
-| `guided` | `true`: a plan of timed positions. Each hold waits for a tap and the next position opens when its time is up, with no pause screen and no timer in between. With the hands-free setting on, holds start by themselves and the app moves on after a short countdown (`lead_in` seconds, 10 by default). |
+| `guided` | `true`: a plan of timed positions. Each hold waits for a tap and the next position opens when its time is up, with no pause screen and no timer in between. With the hands-free choice on, holds start by themselves after a preparation countdown (10, 20 or 30 seconds, chosen by the user; 20 by default) before a new position and a short pause between sets and sides. |
 | `rules`, `safety`, `warn`, `warmNote`, `notePh` | Texts: the rules fold, the safety fold, the warning on the warm-up, the note placeholder. |
 | `warmup` | `[[what, how much]]`, shown before the first exercise. A workout may bring its own. |
 | `figures`, `cover` | Drawings (see below) and the key of the one shown as the programme's picture. |
