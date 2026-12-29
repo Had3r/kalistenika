@@ -1135,6 +1135,9 @@
     const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)));
     if (!(TAP && x.u === 's')) dz.append(el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
     H.append(el('div', 'exname', x.n), dz);
+    // on a phone the side is named right under the dose, above the drawing, where it cannot be missed
+    const sideNow = x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) : '';
+    if (sideNow) { H.append(el('p', 'sidenow', sideNow)); C.classList.add('hasside'); }
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     // the film button stays in sight next to the drawing, in every programme
     if (x.videos.length) M.append(films(x));
@@ -1157,6 +1160,8 @@
     more.open = moreFor === id || matchMedia('(min-width:900px)').matches || !!(openFilm && x.videos.some(f => f[1] === openFilm)) || (draft.id === id && draft.open);
     more.addEventListener('toggle', () => { moreFor = more.open ? id : (moreFor === id ? null : moreFor); });
     if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else more.append(el('p', 'how', x.note));
+    // on a phone the pace sentence leaves the drawing box and is kept with the description
+    const ft = fg && fg.querySelector('.figtempo'); if (ft) more.append(el('p', 'how tempocopy', ft.textContent));
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');

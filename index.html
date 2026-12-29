@@ -393,6 +393,28 @@ textarea:focus{border-color:var(--accent);outline:none}
   .sweep{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 }
 .films .video{scroll-margin-top:64px}
+.sidenow{align-self:flex-start;margin:2px 0 0;padding:5px 14px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700;line-height:1.3}
+@media (min-width:900px){.sidenow{display:none}}
+@media (min-width:900px){.tempocopy{display:none}}
+@media (max-width:899px){
+  .cols.ex.hasside .setwrap .setlbl{display:none}
+  .xmedia .fig{padding:6px 12px 8px;gap:2px}
+  .xmedia .fig svg{max-height:min(184px,14vh)}
+  .xmedia .fig .figtempo{display:none}
+  .xmedia .films .row .film{min-height:44px;padding:4px 10px}
+  #app.v-ex{gap:10px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+}
+/* a short phone: the drawing becomes a thumbnail beside the film button, so the text below stays in sight */
+@media (max-width:899px) and (max-height:760px){
+  .cols.ex:not(.nofig)>.xmedia{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:10px;align-items:center}
+  .cols.ex>.xmedia .fig{padding:4px 6px}
+  .cols.ex>.xmedia .fig svg{max-height:72px}
+  .cols.ex>.xmedia .fig .figcap{display:none}
+  .cols.ex>.xmedia .films:has(.video){grid-column:1/-1}
+  .cols.ex>.xmedia .films .row{flex-direction:column;flex-wrap:nowrap}
+  .cols.ex>.xmedia .films .row .film{width:100%;white-space:normal}
+  .cols.ex>.xmedia:not(:has(.films)){grid-template-columns:1fr}
+}
 #app:is(.v-ex) .xbody .notes{order:6}
 #app:is(.v-ex) .xbody .spacer{order:7}
 #app:is(.v-ex) .xbody .dock{order:8}
