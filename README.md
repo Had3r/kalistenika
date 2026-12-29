@@ -79,6 +79,7 @@ Everything else is optional. A programme that cannot work (no `id`, a workout th
 | `lead`, `pick` | One sentence on the home screen and on the "choose a programme" screen. |
 | `color` | `{ light, dark }`: the accent colour of the programme in both looks. |
 | `mode` | Left out: the workouts are a rotation. `"stages"`: the user stays on a chosen stage. `"free"`: the user picks a session each time. |
+| `rotate` | Only with `mode: "free"`: a list of workout ids that take turns. The home screen suggests the one after the last of them that was done (the first one when none was), counted by workouts done and never by days. A workout picked by hand holds until the next workout is saved. Workouts outside the list never move the turn. |
 | `guided` | `true`: timed holds start by themselves and the app moves on after a short countdown (`lead_in` seconds, 10 by default). |
 | `rules`, `safety`, `warn`, `warmNote`, `notePh` | Texts: the rules fold, the safety fold, the warning on the warm-up, the note placeholder. |
 | `warmup` | `[[what, how much]]`, shown before the first exercise. A workout may bring its own. |
@@ -88,11 +89,11 @@ Everything else is optional. A programme that cannot work (no `id`, a workout th
 
 ### Workout fields
 
-`id`, `name`, `ex` (exercise ids) are required. Optional: `sub` (one line), `mark` (the letter in the calendar; the last character of the name by default), `warmup`, `warmTitle`, `warmTime`, `stretch` (`[[name, how, time]]`, a list shown before the summary) with `stretchTime`, `when`, `freq`, `next` (texts of a stage), `start`, `done`, `saved` (own wording of the start button, the summary heading and the saved note).
+`id`, `name`, `ex` (exercise ids) are required. Optional: `retired` (`true`: the workout can no longer be chosen, but results saved with its id stay in the history, the calendar and backups; retire a workout instead of deleting it, because rows with an unknown workout id are dropped), `sub` (one line), `mark` (the letter in the calendar; the last character of the name by default), `warmup`, `warmTitle`, `warmTime`, `stretch` (`[[name, how, time]]`, a list shown before the summary) with `stretchTime`, `when`, `freq`, `next` (texts of a stage), `start`, `done`, `saved` (own wording of the start button, the summary heading and the saved note).
 
 ### Exercise fields
 
-`name` and `levels` are required. Optional: `unit` (`"p"` repetitions, the default, or `"s"` seconds), `rest` (seconds after a set, 60 by default), `std` (index of the default level, 0 by default), `group`, `side` (text such as `"na stronę"`), `sides` (`true`: the sets alternate left and right), `fig`, `videos` (`[[label, youtubeId]]`), `band`, `opt`, `word`.
+`name` and `levels` are required. Optional: `unit` (`"p"` repetitions, the default, or `"s"` seconds), `time` (seconds one set of a repetition exercise takes, used for the length of a guided session; 3 s per repetition by default), `rest` (seconds after a set, 60 by default), `std` (index of the default level, 0 by default), `group`, `side` (text such as `"na stronę"`), `sides` (`true`: the sets alternate left and right), `fig`, `videos` (`[[label, youtubeId]]`), `band`, `opt`, `word`.
 
 A level has `sets`, `lo`, `hi` and `note`, and optionally `tag` (its name on the switch), `what` (its own exercise name), `fig`, `videos`, `tempo` (`[move, hold, return, hold]` in seconds), `side`, `band`, `gear`.
 
