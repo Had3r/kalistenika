@@ -32,10 +32,14 @@ Live: https://had3r.github.io/kalistenika/
 
 | Window width | What you get |
 |---|---|
-| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. Programmes are tabs at the top of the home screen. |
+| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. Programmes are chips in a row at the top of the home screen; the row scrolls sideways when they do not fit. |
 | 700 to 899 px | A wider column, two-column lists, a floating button bar in a workout. |
 | 900 to 1099 px | Two panes: the home screen is a dashboard, the exercise screen has the drawing and the films on the left and everything to read and press on the right. |
 | 1100 px and up | The same panes plus a sidebar with the programmes, the three places and the look switch. |
+
+The look: the device's own interface font (no web font is loaded), sentence case, sizes 28, 22, 17, 15 and 13 px in weights 700, 600 and 400. Cards have a 20 px radius and one soft shadow in the light look, controls 13 to 14 px, the main button is 54 px high. Backgrounds are neutral and the programme's colour is used only as an accent. The sidebar follows the light or dark look.
+
+The home screen opens with the main card: the film or photograph, edge to edge, with the name of the next session as the one large line of the screen and the start button on it. The exercises follow as tiles (drawing on the programme's colour, name, dose, last result): one row that scrolls sideways below 900 px, a grid beside the picture above. Then comes the regularity card with the week drawn as a ring (sessions done out of one round of the programme, four at most; a programme in stages counts days with a session out of seven), and the other sessions as cover cards, each with a drawing no other cover uses. The first screen shows one cover card per programme with its `still` picture, or its drawn figure when it has none.
 
 The screens are built once in `app.js`; the panes are plain wrappers that CSS turns into columns (`display: contents` below 900 px), so there is one markup for every width.
 
@@ -156,7 +160,7 @@ trimmed, softened with a low-pass filter and normalised. It plays twice, the sec
 
 ## Film on the home screen
 
-A programme may name a short film for the head of its home screen:
+A programme may name a short film for the top of the main card of its home screen:
 `video: { src, poster, still, at }` in the plan file (`at` is an optional CSS `object-position`
 that keeps the subject in view on narrow screens). It plays once per visit, without sound, and
 stays on its last frame; with reduced motion or data saving, and on every later return in the
@@ -168,6 +172,6 @@ attribution required). Each is scaled to 1280x720 without sound.
 
 | File | Source |
 |---|---|
-| `wideo/pompki.mp4` | 8.5 s of "Doing push-ups against a dark background", https://mixkit.co/free-stock-video/doing-push-ups-against-a-dark-background-11765/ |
+| `wideo/pompki.mp4` | the first 4.7 s of "Muscular man doing push-ups in the gym", https://mixkit.co/free-stock-video/muscular-man-doing-push-ups-in-the-gym-24309/ |
 | `wideo/porod.mp4` | the first 8.5 s of "Mother lulling her baby in her arms", https://mixkit.co/free-stock-video/mother-lulling-her-baby-in-her-arms-49971/ |
-| `wideo/rozciaganie.mp4` | 6.6 s of "Man stretching in the dark and smoke", played backwards so that it ends with the arms overhead, https://mixkit.co/free-stock-video/man-stretching-in-the-dark-and-smoke-948/ |
+| `wideo/rozciaganie.mp4` | the first 4.6 s of "Man stretching at a running track", https://mixkit.co/free-stock-video/man-stretching-at-a-running-track-16381/ |

@@ -1,5 +1,5 @@
 // Offline cache: network first, cache as fallback.
-const CACHE = "kalistenika-v35";
+const CACHE = "kalistenika-v37";
 // The programme files and their assets come from the registry, so a new programme needs no change here.
 importScripts("plans.js");
 const REG = self.KALISTENIKA_REGISTRY || [];
