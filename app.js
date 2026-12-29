@@ -143,6 +143,48 @@
     }
     return box;
   }
+  /* One calendar for every programme. It only reads: each programme keeps its own history under its own key, and this view
+     lays those histories side by side. A day shows its number and one dot per session, in the colour of the programme.
+     The choice between this programme and all of them is remembered under a key of its own. */
+  const CALKEY = 'kalistenika-kalendarz-v1';
+  function otherDays() {
+    return PLANS.map(p => {
+      let rows = [];
+      if (p === D) rows = hist; else { const v = lsGet('kalistenika-' + (isRoot(p) ? '' : p.id + '-') + 'historia-v1'); if (Array.isArray(v)) rows = v.filter(r => r && typeof r.ts === 'number'); }
+      return { p: p, rows: rows };
+    }).filter(o => o.rows.length);
+  }
+  const sessWord = n => n === 1 ? 'trening' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'treningi' : 'treningów';
+  function calBlock(weeksBack, hint) {
+    const all = otherDays(), box = el('div', 'calblock');
+    // the switch appears only when another programme has something to show
+    if (!all.some(o => o.p !== D)) { box.append(calendar(weeksBack)); if (hint) box.append(el('p', 'muted', hint)); return box; }
+    const both = lsGet(CALKEY) === 'all', seg = el('div', 'seg calsw'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Zakres kalendarza');
+    [[false, 'Ten program'], [true, 'Wszystkie programy']].forEach(o => { const b = btn('', o[1], () => { if (o[0] === both) return; lsSet(CALKEY, o[0] ? 'all' : 'one'); tap(); render(); }); b.setAttribute('aria-pressed', o[0] === both); seg.append(b); });
+    box.append(seg);
+    if (!both) { box.append(calendar(weeksBack)); if (hint) box.append(el('p', 'muted', hint)); return box; }
+    const cal = el('div', 'cal multi'), now = Date.now(), start = weekStart(now) - (weeksBack - 1) * 7 * DAY, seen = new Set();
+    const tint = (e, p) => { const c = p.color || {}; e.style.setProperty('--cl', c.light || '#0b7a6f'); e.style.setProperty('--cd', c.dark || '#3cc4b3'); };
+    ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].forEach(d => cal.append(el('span', 'dow', d)));
+    for (let k = 0; k < weeksBack * 7; k++) {
+      const d = new Date(start); d.setDate(d.getDate() + k);
+      const ts = d.getTime(), c = el('i', ts > now ? 'future' : ''), dots = el('span', 'dots'), names = [];
+      c.append(el('span', 'dn', d.getDate()));
+      all.forEach(o => { const n = o.rows.filter(r => sameDay(r.ts, ts)).length; if (!n) return; seen.add(o.p); names.push((o.p.short || o.p.title) + (n > 1 ? ' × ' + n : '')); for (let j = 0; j < Math.min(n, 2); j++) { if (dots.childNodes.length < 4) { const dot = el('b', 'dot'); tint(dot, o.p); dots.append(dot); } } });
+      if (names.length) c.classList.add('has');
+      c.append(dots);
+      if (sameDay(ts, now)) c.classList.add('today');
+      c.title = fmtDay(ts) + (names.length ? ': ' + names.join(', ') : '');
+      cal.append(c);
+    }
+    box.append(cal);
+    const lg = el('ul', 'callegend');
+    all.filter(o => seen.has(o.p)).forEach(o => { const li = el('li'), dot = el('b', 'dot'); tint(dot, o.p); li.append(dot, el('span', '', o.p.short || o.p.title)); lg.append(li); });
+    if (lg.childNodes.length) box.append(lg);
+    const w0 = weekStart(now), wk = all.reduce((a, o) => a + o.rows.filter(r => r.ts >= w0).length, 0);
+    box.append(el('p', 'muted', wk ? 'W tym tygodniu we wszystkich programach: ' + wk + ' ' + sessWord(wk) + '.' : 'W tym tygodniu nie ma jeszcze żadnego treningu.'));
+    return box;
+  }
   function bestSum(id, lv, rows) {
     let m = 0;
     for (const r of rows) { if (rowLv(r, id) !== lv) continue; const v = nums(r.reps[id]); const t = v.reduce((a, b) => a + b, 0); if (t > m) m = t; }
@@ -579,7 +621,7 @@
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) { hs.append(tiles(), calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
     else {
-      hs.append(tiles(), calendar(2));
+      hs.append(tiles(), calBlock(2));
       const r = hist[0];
       hs.append(el('p', 'muted', 'Ostatnio: ' + W[r.t].name + ', ' + longDay(r.ts) + '.'));
       // a calm reminder with the button right there: after three workouts without any copy, or when the last copy is over a month old
@@ -748,7 +790,7 @@
     if (!hist.length) { const e = el('section', 'card empty'); e.append(el('h2', '', 'Jeszcze nic tu nie ma'), el('p', 'muted', 'Każdy zakończony trening trafia tu sam, z datą i wynikami.')); app.append(e); }
     else {
       const sc = el('section', 'card');
-      sc.append(tiles(), calendar(5), el('p', 'muted', (STAGES ? 'Cyfra w kalendarzu to zrobiony etap.' : FREE ? 'Litera w kalendarzu to zrobiona sesja.' : 'Litera w kalendarzu to zrobiony trening.') + ' Dzisiejszy dzień ma obwódkę.'));
+      sc.append(tiles(), calBlock(5, (STAGES ? 'Cyfra w kalendarzu to zrobiony etap.' : FREE ? 'Litera w kalendarzu to zrobiona sesja.' : 'Litera w kalendarzu to zrobiony trening.') + ' Dzisiejszy dzień ma obwódkę.'));
       L.put(L.side, 1, sc);
     }
     const prog = el('section', 'card'); prog.append(el('h2', '', 'Postępy'));

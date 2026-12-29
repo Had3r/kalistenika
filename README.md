@@ -32,14 +32,22 @@ Live: https://had3r.github.io/kalistenika/
 
 | Window width | What you get |
 |---|---|
-| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. Programmes are chips in a row at the top of the home screen; the row scrolls sideways when they do not fit. |
+| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. The top of the home screen shows the current programme, which opens the list of all programmes in a sheet (two taps change the programme), and a settings button with the look switch. |
 | 700 to 899 px | A wider column, two-column lists, a floating button bar in a workout. |
-| 900 to 1099 px | Two panes: the home screen is a dashboard, the exercise screen has the drawing and the films on the left and everything to read and press on the right. |
+| 900 to 1099 px | The home screen is led by a picture across the whole width; the exercise screen has the drawing on the left and everything to read and press on the right. |
 | 1100 px and up | The same panes plus a sidebar with the programmes, the three places and the look switch. |
 
 The look: the device's own interface font (no web font is loaded), sentence case, sizes 28, 22, 17, 15 and 13 px in weights 700, 600 and 400. Cards have a 20 px radius and one soft shadow in the light look, controls 13 to 14 px, the main button is 54 px high. Backgrounds are neutral and the programme's colour is used only as an accent. The sidebar follows the light or dark look.
 
-The home screen opens with the main card: the film or photograph, edge to edge, with the name of the next session as the one large line of the screen and the start button on it. The exercises follow as tiles (drawing on the programme's colour, name, dose, last result): one row that scrolls sideways below 900 px, a grid beside the picture above. Then comes the regularity card with the week drawn as a ring (sessions done out of one round of the programme, four at most; a programme in stages counts days with a session out of seven), and the other sessions as cover cards, each with a drawing no other cover uses. The first screen shows one cover card per programme with its `still` picture, or its drawn figure when it has none.
+The home screen opens with the main card: the film or photograph, edge to edge, with the name of the next session as the one large line of the screen and the start button on it. The exercises follow as tiles (drawing on the programme's colour, name, dose, last result): one row that scrolls sideways below 900 px, a grid of four or five large tiles under the picture above. On a wide window the picture runs across the whole content column, the regularity card and the other sessions stand side by side at one height, and the rules close the page. Then comes the regularity card with the week drawn as a ring (sessions done out of one round of the programme, four at most; a programme in stages counts days with a session out of seven), and the other sessions as cover cards, each with a drawing no other cover uses. The first screen shows one cover card per programme with its `still` picture, or its drawn figure when it has none.
+
+The set screen shows only what a set needs: the dose, the drawing, the number to enter and the buttons. The description, the levels, the film, earlier results and the notes sit in one fold whose label names its content and shows the chosen level; it starts open on a wide window.
+
+The catalogue ("Wszystkie ćwiczenia") states roughly how long the chosen workout takes. `KALISTENIKA_ESTIMATE` in `plans.js` works it out from the plan: the warm-up, every set with the rest the app gives after it, and the stretching at the end; exercises marked as optional are named apart.
+
+The regularity card can show one calendar for every programme ("Wszystkie programy"): a dot per session in the colour of its programme, with a legend. It only reads the histories; the choice is kept under `kalistenika-kalendarz-v1`. The streak, the ring and the totals always describe the current programme.
+
+Saved results stay in the browser. After a saved workout the app asks the browser for persistent storage, and the home screen reminds about a copy (with the button) after three workouts without one or when the last copy is over a month old.
 
 The screens are built once in `app.js`; the panes are plain wrappers that CSS turns into columns (`display: contents` below 900 px), so there is one markup for every width.
 
