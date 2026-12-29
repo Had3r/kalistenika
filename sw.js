@@ -1,6 +1,10 @@
 // Offline cache: network first, cache as fallback.
-const CACHE = "kalistenika-v26";
-const FILES = ["./", "index.html", "plan.js", "plan-po-porodzie.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "foto/kot-1.webp", "foto/kot-2.webp", "foto/kot-3.webp", "foto/kot-4.webp", "foto/kot-5.webp", "foto/kot-6.webp", "dzwiek/miau.mp3"];
+const CACHE = "kalistenika-v27";
+// The programme files and their assets come from the registry, so a new programme needs no change here.
+importScripts("plans.js");
+const REG = self.KALISTENIKA_REGISTRY || [];
+const FILES = ["./", "index.html", "plans.js", "custom.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
+  .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
