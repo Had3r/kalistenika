@@ -1,20 +1,30 @@
 /*
-  Third programme: stretching as a block of its own. The positions are the ones the strength plan
-  lists after each workout, with a few more, and here every hold is timed by the app.
+  Third programme: stretching as a block of its own. Since December 2026 it is the user's own programme
+  for two goals, a snapping hip and bending forward without low-back pain: a fixed part done in every
+  session, then one of two short strength blocks, A and B, in turn. Three shorter versions and an optional
+  upper-body session come with it. The four generic sessions it replaced are retired, not removed.
 
   What this file uses on top of the common format (see "Adding a programme" in the README):
     mode: "free"    - the sessions are not a rotation: the user picks one each time.
+    rotate          - session ids that take turns: the home screen offers the one after the last of them
+                      that was done, until the user picks another session.
     guided: true    - a timed hold starts by itself, and after it the app counts down a few seconds
                       for the change of side or position and goes on. Nothing has to be tapped.
+                      Sets counted in repetitions wait for the button.
     sides: true     - on an exercise: the sets alternate left and right, so "sets: 2" is one hold per side.
+    time            - on an exercise: seconds one set takes, for the session's length on the home screen.
+    retired: true   - on a session: it can no longer be chosen, but its saved results stay in the history.
     mark            - on a session: the letter shown in the calendar.
     start, done, saved - on a session: its own wording for the start button, the summary and the saved note.
 
-  Level order is storage: add new levels at the end only. Exercise and session ids never change.
+  Level order is storage: add new levels at the end only. Exercise and session ids never change, and an
+  exercise or a session that is no longer used stays defined so that old results remain readable.
 */
 (function () {
   "use strict";
-  var side = window.KALISTENIKA.draw.side, front = window.KALISTENIKA.draw.front;
+  var base = window.KALISTENIKA, side = base.draw.side, front = base.draw.front, F = base.figures;
+  var porod = window.KALISTENIKA_PLANS.filter(function (p) { return p.id === "porod"; })[0];
+  var PF = (porod && porod.figures) || {};
 
   /* one hold: three lengths to choose from. "per" is the standard length in seconds. */
   function hold(name, group, fig, note, o) {
@@ -26,7 +36,32 @@
   }
 
   var WALL_R = [104, 66, 104, -6], WALL_L = [26, 66, 26, -6];
+  /* the foam roller seen from its end: a small closed shape resting on the floor */
+  function roller(cx) { return [cx - 5, 61, cx - 3.5, 57.5, cx, 56, cx + 3.5, 57.5, cx + 5, 61, cx + 3.5, 64.5, cx, 66, cx - 3.5, 64.5, cx - 5, 61]; }
+  var BACK = { h: [16, 59], n: [24, 60], p: [56, 60] }, UP = [66, 38, 92, 38, 94, 32];
+  function onBack(o) { var r = {}, k; for (k in BACK) r[k] = BACK[k]; for (k in o) r[k] = o[k]; return side(r); }
+  var PRONE = { h: [97, 40], n: [89, 46], p: [57, 54], aN: [91, 59, 102, 63], lN: [38, 56, 18, 58, 13, 53] };
+  function prone(cx, cap) { var r = { cap: cap, prop: roller(cx) }, k; for (k in PRONE) r[k] = PRONE[k]; return side(r); }
   var FIG = {
+    r_walek: [prone(41, "wałek jedzie od kolana w górę uda"), prone(53, "zatrzymaj go pod pachwiną")],
+    r_walek_lezac: [side({ cap: "kość krzyżowa na wałku, jedna noga opada", h: [16, 61], n: [24, 61], p: [56, 54], aN: [38, 50, 54, 39], lN: [52, 36, 70, 34, 74, 29], lF: [77, 57, 99, 62, 103, 57], prop: roller(56) })],
+    r_uda: [
+      onBack({ cap: "napnij nogę w dół przeciw paskowi", aN: [34, 52, 41, 45], lN: [69, 43, 82, 26, 77, 23], lF: [76, 43, 87, 62, 94, 64], band: [81, 25, 41, 45] }),
+      onBack({ cap: "rozluźnij i wciągnij głębiej", aN: [33, 51, 38, 43], lN: [66, 41, 75, 22, 70, 20], lF: [76, 43, 87, 62, 94, 64], band: [74, 21, 38, 43] })
+    ],
+    r_robak: [
+      onBack({ cap: "kolana nad biodrami", aN: [26, 47, 27, 35], lN: UP }),
+      onBack({ cap: "noga wolno w dół ze zgiętym kolanem", aN: [26, 47, 27, 35], lN: UP, lF: [76, 50, 97, 59, 101, 54] })
+    ],
+    r_hinge: [
+      side({ cap: "kij dotyka potylicy, łopatek i kości krzyżowej", h: [58, 6], n: [58, 13], p: [58, 36], aN: [51, 23, 55, 33], aF: [62, 7, 56, 3], lN: [59, 50, 58, 63, 65, 65], band: [54, -2, 54, 41] }),
+      side({ cap: "biodra w tył, plecy proste", h: [80, 18], n: [73, 22], p: [50, 37], aN: [62, 36, 53, 33], aF: [79, 10, 78, 14], lN: [57, 51, 56, 63, 63, 65], band: [87, 9, 44, 37] })
+    ],
+    r_psoas: [
+      onBack({ cap: "guma na stopach, kolana nad biodrami", aN: [38, 62, 52, 63], lN: UP, band: [93, 35, 96, 32.4] }),
+      onBack({ cap: "jedna noga wolno w dół przeciw gumie", aN: [38, 62, 52, 63], lN: UP, lF: [77, 49, 98, 54, 101, 48], band: [93, 35, 101, 51.4] })
+    ],
+    r_most: F.bridge2, r_ptak: F.birddog, r_bok: F.boczna_kolana, r_nogabok: PF.p_nogabok,
     s_klatka: [side({ cap: "przedramię na futrynie, krok w przód", h: [61, 6], n: [60, 13], p: [59, 35], aN: [72, 13, 72, 1], aF: [58, 25, 59, 36], lN: [64, 49, 66, 63, 73, 65], lF: [53, 49, 48, 63, 55, 65], prop: [76, 66, 76, -6] })],
     s_bark: [front({ cap: "prosta ręka w poprzek klatki", h: [60, 7], sh: [49, 17, 71, 17], p: [60, 39], aL: [61, 20, 75, 21], aR: [70, 29, 62, 20], lg: [55, 52, 54, 65, 65, 52, 66, 65] })],
     s_triceps: [front({ cap: "łokieć nad głową, druga ręka dociska", h: [60, 9], sh: [49, 19, 71, 19], p: [60, 41], aL: [47, 3, 56, 14], aR: [73, 5, 49, 0], lg: [55, 53, 54, 65, 65, 53, 66, 65] })],
@@ -48,48 +83,115 @@
   };
 
   var CALM = "Rozciągaj do wyraźnego ciągnięcia, nigdy do bólu, i oddychaj spokojnie.";
+  var NO_SNAP = "Tylko w zakresie bez trzasku w biodrze. Trzask w serii oznacza za duży zakres, a nie kolejne powtórzenie.";
+  var PL = "po polsku", EN = "po angielsku";
+  function film(len, lang, id, what) { return [(what || "Film") + " (" + len + ", " + lang + ")", id]; }
+
+  /* one timed position of the own programme: a single length, changed with the stepper when needed */
+  function pos(name, group, fig, sec, sets, o) {
+    return { name: name, unit: "s", rest: o.rest || 10, group: group, fig: fig, std: 0, sides: !!o.sides, opt: o.opt, videos: o.videos || [],
+      levels: [{ tag: "Standard", sets: sets, lo: sec, hi: sec, note: o.note }] };
+  }
+  /* one strength exercise counted in repetitions; `time` is how long a set takes */
+  function reps(name, group, fig, n, o) {
+    return { name: name, unit: "p", rest: 20, group: group, fig: fig, std: 0, side: o.side || "", time: o.time, opt: o.opt, videos: o.videos || [],
+      levels: [{ tag: "Standard", sets: 2, lo: n, hi: n, tempo: o.tempo, note: o.note }] };
+  }
+
+  var STRAP = "Potrzebny pasek albo ręcznik. Leżysz na plecach, druga noga jest ugięta, a jej stopa stoi na podłodze. Pasek załóż na śródstopie. W pozycji ciągnięcia napnij nogę w dół przeciw paskowi na 6–8 sekund, rozluźnij i wciągnij ją głębiej. W jednej serii zrób 3–4 takie cykle. Kolano zostaje proste przez cały czas, a ruch robi tylko biodro. Gdy plecy się unoszą, ugnij kolano lekko i trzymaj to ugięcie przez całą serię.";
+  var STRAP_OPT = "Pod kolanem ma ciągnąć. Nie może palić ani mrowić.";
+  var STRAP_FILMS = [film("1:55", EN, "VBLWcb7ate8"), film("7:10", PL, "9CJ4d0nlqyI", "Technika napnij i rozluźnij")];
+  var CALF = "Ręce na ścianie, pięta tylnej nogi wciśnięta w podłogę. Pierwsze trzymanie rób z prostym kolanem, a drugie z ugiętym, bo ugięte kolano rozciąga głębszą część łydki.";
+  var CALF_FILMS = [film("0:46", EN, "osYF1clbyMs")];
+  var RAISE = "Dolna noga jest ugięta, górna prosta w linii tułowia. Unoś górną nogę wolno do około 30–40 stopni, z palcami lekko w dół. Biodro nie ucieka w tył i nic się nie buja.";
+  var RAISE_FILMS = [film("0:26", PL, "EpIwBtYLS8I")];
+  var BRIDGE = "Kolana ugięte pod kątem prostym, łokieć pod barkiem. Unieś biodra do linii od barku do kolana i nie skręcaj tułowia.";
+  var BRIDGE_FILMS = [film("0:15", PL, "OFZOaz5cNBc")];
+
+  var WARM = [
+    ["Marsz w miejscu", "30 sekund"],
+    ["Półprzysiady", "10, do połowy zakresu"],
+    ["Kot i krowa", "10, tylko w zakresie bez bólu"],
+    ["Małe krążenia kolanem przy ścianie", "5 kół lewym i 5 prawym, tak małych, żeby biodro nie przeskoczyło"]
+  ];
+  /* the fixed part: done in every full session, before the session's own block */
+  var FIXED = ["r_walek", "r_klek", "r_walek_lezac", "r_uda_l", "r_uda_p", "r_lydka_l", "r_lydka_p", "r_robak", "r_hinge"];
+  var DAYS = "W dni bez treningu walki, co 2–3 dni, kiedy Ci pasuje. Gdy tego samego dnia jest kalistenika, najpierw ona.";
+  var OFTEN = "Co najmniej 2 sesje w tygodniu. Przy 3 efekty przychodzą szybciej.";
+  var OLD_PREP = [["Mata albo dywan", "żeby kolana miały miękko"], ["Marsz w miejscu", "2 minuty, jeśli zaczynasz na zimno"], ["Krążenia ramion i bioder", "po 10 w każdą stronę"]];
 
   window.KALISTENIKA_PLANS.push({
     id: "rozciaganie",
     cover: "s_zginacz",
     short: "Rozciąganie",
-    tagline: "Sesje z odliczaniem",
+    tagline: "Biodro i skłon",
     color: { light: "#5546c2", dark: "#aaa0f7" },
     mode: "free",
+    /* The full sessions that take turns, counted by sessions done and never by days of the week.
+       A third full session (the fixed part and a block for kicks) goes here once its exercises are settled. */
+    rotate: ["a", "b"],
     guided: true,
     title: "Rozciąganie",
     video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "88% 30%" },
-    lead: "Osobne sesje rozciągania, od kwadransa do pół godziny. Aplikacja odlicza każdą pozycję i sama przechodzi do następnej.",
-    pick: "Osobne sesje rozciągania, od kwadransa do pół godziny. Aplikacja odlicza każdą pozycję, zmianę strony i sama przechodzi dalej.",
-    warmNote: "Rozciągaj rozgrzane mięśnie. Po treningu siłowym możesz zacząć od razu.",
-    notePh: "Np. ciągnie mocniej po lewej stronie, za krótko, kolano uwiera",
+    lead: "Twój program na trzaskające biodro i skłon bez bólu krzyża. Część stała w każdej sesji, a po niej blok siły, za każdym razem inny.",
+    pick: "Program na trzaskające biodro i skłon bez bólu krzyża. Część stała w każdej sesji, a po niej blok siły, za każdym razem inny. Aplikacja odlicza pozycje i zmianę strony.",
+    warn: "Mrowienie oznacza natychmiastowy stop. Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku.",
+    notePh: "Np. przy jakim zakresie przeskakuje biodro, czy krzyż bolał następnego dnia",
+    safety: {
+      title: "Zasady twarde",
+      items: [
+        "Mrowienie oznacza natychmiastowy stop. To nie jest sygnał rozciągania.",
+        "Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku, ból nie.",
+        "Żadnych skłonów z zaokrąglonymi plecami pod obciążeniem. Skłon to zgięcie z bioder z prostymi plecami.",
+        "Dead bug i psoas march rób tylko w zakresie bez trzasku. Trzask w serii oznacza za duży zakres, a nie kolejne powtórzenie. Nie przetrzymuj trzasku.",
+        "Gdy rano krzyż daje znać, poprzednia sesja była za mocna. Następną zrób lżej.",
+        "Nigdy nie rozciągaj statycznie przed treningiem walki.",
+        "To nie jest opinia medyczna. Fizjoterapeuta 15 września 2026 nie widział przeciwwskazań do treningu walki i zalecił przerwać ćwiczenia, które powodują ból."
+      ]
+    },
     rules: [
-      "Sesję wybierasz na ekranie głównym. Pełna zajmuje około pół godziny, pozostałe są krótsze.",
-      "Po rozpoczęciu nie musisz niczego dotykać. Aplikacja odlicza pozycję, daje sygnał, zostawia kilka sekund na zmianę i odlicza następną.",
-      "W pozycjach na stronę zaczynasz od lewej strony, potem jest prawa.",
-      "Długość trzymania zmienisz przy każdej pozycji. „Krócej”, „Standard” i „Dłużej” zapamiętują się osobno dla każdej pozycji.",
-      CALM,
-      "Rozciągaj rozgrzane mięśnie, najlepiej po treningu albo po kilku minutach marszu.",
-      "Ostry ból, mrowienie albo drętwienie oznaczają, że trzeba wyjść z pozycji.",
+      "Pełne sesje mają tę samą część stałą i różnią się blokiem siły na końcu. Robisz je po kolei, licząc zrobione sesje, a nie dni tygodnia. Aplikacja podpowiada tę, która jest następna, a Ty możesz wybrać dowolną.",
+      "Sesja trwa do 30 minut. Rób ją w dni bez treningu walki, co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
+      "Gdy brakuje czasu, wybierz wersję na 20, 10 albo 3 minuty. Trzy minuty tylnych ud też się liczą i możesz je zrobić w dzień treningu walki, ale po sali.",
+      "Potrzebujesz wałka o średnicy 10 cm, mini gumy oporowej, paska albo ręcznika, kija od szczotki i kawałka ściany.",
+      "Pozycje na czas aplikacja odlicza sama i sama przechodzi dalej. Przy ćwiczeniach na powtórzenia czeka, aż stukniesz przycisk.",
+      "W pozycjach na stronę zaczynasz od lewej. Dłuższe ćwiczenia robisz najpierw w całości na jedną nogę, a potem na drugą.",
+      "Co 2 tygodnie zmierz unoszenie prostej nogi na leżąco, zakres bez trzasku i to, czy krzyż bolał dzień po sesji. Zapisz to w uwagach przy ćwiczeniach.",
+      "Sesja „Góra” to dodatek z wcześniejszej wersji aplikacji. Nie jest częścią Twojego programu.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
     ],
-    warmup: [
-      ["Mata albo dywan", "żeby kolana miały miękko"],
-      ["Marsz w miejscu", "2 minuty, jeśli zaczynasz na zimno"],
-      ["Krążenia ramion i bioder", "po 10 w każdą stronę"]
-    ],
+    warmup: WARM,
     workouts: [
-      { id: "cale", name: "Całe ciało", mark: "C", sub: "Pełna sesja", start: "Zacznij pełną sesję", done: "Pełna sesja zrobiona", saved: "pełną sesję rozciągania",
-        warmTitle: "Przygotowanie", warmTime: "2 minuty",
+      { id: "a", name: "Sesja A", mark: "A", sub: "Część stała i blok A", start: "Zacznij sesję A", done: "Sesja A zrobiona", saved: "sesję A",
+        when: DAYS, freq: OFTEN, warmTime: "2,5 minuty",
+        ex: FIXED.concat(["r_psoas", "r_most"]) },
+      { id: "b", name: "Sesja B", mark: "B", sub: "Część stała i blok B", start: "Zacznij sesję B", done: "Sesja B zrobiona", saved: "sesję B",
+        when: DAYS, freq: OFTEN, warmTime: "2,5 minuty",
+        ex: FIXED.concat(["r_ptak", "r_noga_l", "r_noga_p", "r_bok_p", "r_bok_l"]) },
+      { id: "m20", name: "20 min", mark: "S", sub: "Wersja na 20 minut", start: "Zacznij wersję na 20 minut", done: "Wersja na 20 minut zrobiona", saved: "wersję na 20 minut",
+        when: "Gdy na pełną sesję brakuje czasu. Lepiej skrócić sesję, niż ją opuścić.", warmTime: "2,5 minuty",
+        ex: ["r_walek", "r_klek", "r_uda_l_kr", "r_uda_p_kr", "r_robak", "r_hinge", "r_psoas"] },
+      { id: "m10", name: "10 min", mark: "D", sub: "Wersja na 10 minut", start: "Zacznij wersję na 10 minut", done: "Wersja na 10 minut zrobiona", saved: "wersję na 10 minut",
+        when: "Gdy masz tylko kwadrans. Tylne uda, dead bug i zgięcie z bioder.",
+        warmTitle: "Przygotowanie", warmTime: "1 minuta", warmup: [["Pasek albo ręcznik i kij", "pod ręką"], ["Marsz w miejscu", "30 sekund"], ["Półprzysiady", "10, do połowy zakresu"]],
+        ex: ["r_uda_l", "r_uda_p", "r_robak", "r_hinge"] },
+      { id: "m3", name: "3 min", mark: "M", sub: "Same tylne uda", start: "Zacznij 3 minuty tylnych ud", done: "Tylne uda zrobione", saved: "3 minuty tylnych ud",
+        when: "Także w dzień treningu walki, ale dopiero po sali. To nie jest obowiązek, a dzień się liczy.",
+        warmTitle: "Przygotowanie", warmTime: "pół minuty", warmup: [["Pasek albo ręcznik", "pod ręką"], ["Kilka spokojnych oddechów", "leżąc na plecach"]],
+        ex: ["r_uda_l_kr", "r_uda_p_kr"] },
+      { id: "gora", name: "Góra", mark: "G", sub: "Dodatek na barki, klatkę i ręce", start: "Zacznij sesję górnej części ciała", done: "Góra ciała rozciągnięta", saved: "rozciąganie górnej części ciała",
+        when: "Kiedy chcesz, po treningu albo po kilku minutach marszu. To dodatek spoza Twojego programu.",
+        warmTitle: "Przygotowanie", warmTime: "2 minuty", warmup: OLD_PREP,
+        ex: ["s_szyja", "s_klatka", "s_bark", "s_triceps", "s_biceps", "s_przedramie"] },
+      /* Three of the four generic sessions held positions this programme forbids. They are retired: no longer offered, still readable in the history. */
+      { id: "cale", name: "Całe ciało", mark: "C", sub: "Pełna sesja", start: "Zacznij pełną sesję", done: "Pełna sesja zrobiona", saved: "pełną sesję rozciągania", retired: true,
+        warmTitle: "Przygotowanie", warmTime: "2 minuty", warmup: OLD_PREP,
         ex: ["s_szyja", "s_klatka", "s_bark", "s_triceps", "s_biceps", "s_oparcie", "s_lydka", "s_sklon", "s_przysiad", "s_zginacz", "s_przedramie", "s_kobra", "s_dziecko", "s_tyl_uda", "s_motyl", "s_przod_uda", "s_posladek", "s_skret"] },
-      { id: "gora", name: "Góra", mark: "G", sub: "Barki, klatka i plecy", start: "Zacznij sesję górnej części ciała", done: "Góra ciała rozciągnięta", saved: "rozciąganie górnej części ciała",
-        warmTitle: "Przygotowanie", warmTime: "2 minuty",
-        ex: ["s_szyja", "s_klatka", "s_bark", "s_triceps", "s_biceps", "s_oparcie", "s_przedramie", "s_kobra", "s_dziecko"] },
-      { id: "nogi", name: "Nogi", mark: "N", sub: "Biodra i nogi", start: "Zacznij sesję bioder i nóg", done: "Biodra i nogi rozciągnięte", saved: "rozciąganie bioder i nóg",
-        warmTitle: "Przygotowanie", warmTime: "2 minuty",
+      { id: "nogi", name: "Nogi", mark: "N", sub: "Biodra i nogi", start: "Zacznij sesję bioder i nóg", done: "Biodra i nogi rozciągnięte", saved: "rozciąganie bioder i nóg", retired: true,
+        warmTitle: "Przygotowanie", warmTime: "2 minuty", warmup: OLD_PREP,
         ex: ["s_lydka", "s_sklon", "s_przysiad", "s_zginacz", "s_tyl_uda", "s_motyl", "s_przod_uda", "s_posladek", "s_skret", "s_dziecko"] },
-      { id: "krotka", name: "Krótka", mark: "K", sub: "Krótka sesja", start: "Zacznij krótką sesję", done: "Krótka sesja zrobiona", saved: "krótką sesję rozciągania",
-        warmTitle: "Przygotowanie", warmTime: "1 minuta",
+      { id: "krotka", name: "Krótka", mark: "K", sub: "Krótka sesja", start: "Zacznij krótką sesję", done: "Krótka sesja zrobiona", saved: "krótką sesję rozciągania", retired: true,
+        warmTitle: "Przygotowanie", warmTime: "1 minuta", warmup: OLD_PREP,
         ex: ["s_klatka", "s_oparcie", "s_zginacz", "s_tyl_uda", "s_posladek", "s_skret", "s_dziecko"] }
     ],
     exercises: {
@@ -110,7 +212,43 @@
       s_motyl: hold("Motyl", "Biodra", "s_motyl", "W siadzie złącz stopy i pozwól kolanom opaść na boki. Plecy proste.", { per: 60 }),
       s_przod_uda: hold("Przód uda leżąc bokiem", "Nogi", "s_przod_uda", "Leżąc na boku, złap górną stopę i przyciągnij piętę do pośladka. Kolano cofnij za biodro.", { sides: true }),
       s_posladek: hold("Pośladek, czwórka leżąc", "Biodra", "s_posladek", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", { sides: true, sets: 4 }),
-      s_skret: hold("Skręt leżąc", "Plecy", "s_skret", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", { sides: true })
+      s_skret: hold("Skręt leżąc", "Plecy", "s_skret", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", { sides: true }),
+
+      /* the own programme, in the order of a session */
+      r_walek: pos("Wałek pod przód uda i zginacze bioder", "Biodro", "r_walek", 60, 2, { sides: true, videos: [film("0:45", EN, "FxDCoeb79aE", "Część 1, wałek jeździ"), film("0:50", EN, "HM8mOf8VNB8", "Część 2, wałek stoi")],
+        opt: "Nie roluj boku uda ani kolana i nie dociskaj tak, żeby wstrzymywać oddech.",
+        note: "Potrzebny wałek. Leżysz przodem na łokciach, wałek pod jednym udem tuż nad kolanem. Przez około 40 sekund przetaczaj się wolno w górę aż do pachwiny i z powrotem, jeden przejazd trwa 5–8 sekund. Na ostatnim dojeździe zostaw wałek pod pachwiną na około 20 sekund, zatrzymując go po 10–15 sekund na tkliwym punkcie. Druga noga leży obok wałka i reguluje docisk. Biodra równo, twarzą do podłogi, bez obracania się na bok." }),
+      r_klek: pos("Zginacze bioder w klęku", "Biodro", "s_zginacz", 45, 2, { sides: true, videos: [film("0:21", EN, "KiTGo4L4Bgg")],
+        opt: "Bez pogłębiania łuku w lędźwiach, bo wtedy rozciągasz krzyż, a nie zginacz.",
+        note: "Lewa strona oznacza lewe kolano na podłodze. Najpierw podwiń miednicę i napnij pośladek, dopiero potem przesuń biodro w przód. Jedno przytrzymanie na stronę." }),
+      r_walek_lezac: pos("Zginacze bioder na wałku", "Biodro", "r_walek_lezac", 45, 2, { sides: true, videos: [film("0:50", EN, "ClhwXo4oY7Q")],
+        note: "Potrzebny wałek. Leżysz na plecach z kością krzyżową na wałku. Lewa strona oznacza lewe kolano przy klatce, a prawa noga opada swobodnie, prosto przed biodrem. Rozciąga się noga, która opada. Zastygasz w pozycji i zmieniasz nogi tylko raz, w połowie. To ćwiczenie zalecił fizjoterapeuta." }),
+      r_uda_l: pos("Tylne uda z paskiem, lewa noga", "Skłon", "r_uda", 60, 3, { rest: 15, videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP }),
+      r_uda_p: pos("Tylne uda z paskiem, prawa noga", "Skłon", "r_uda", 60, 3, { rest: 15, videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP }),
+      r_lydka_l: pos("Łydka przy ścianie, lewa noga z tyłu", "Skłon", "s_lydka", 30, 2, { rest: 6, videos: CALF_FILMS, note: CALF }),
+      r_lydka_p: pos("Łydka przy ścianie, prawa noga z tyłu", "Skłon", "s_lydka", 30, 2, { rest: 6, videos: CALF_FILMS, note: CALF }),
+      r_robak: reps("Dead bug ze zgiętym kolanem", "Biodro i skłon", "r_robak", 8, { side: "na stronę", time: 55, tempo: [3.5, 0.3, 1.5, 0.5], videos: [film("0:23", EN, "VVXZaz3u9iY")], opt: NO_SNAP,
+        note: "Leżysz na plecach, oba kolana ugięte i uniesione nad biodrami, ręce w górze. Lędźwie cały czas dociśnięte do podłogi. Opuszczaj jedną nogę w całości, ze zgiętym kolanem, wolno przez 3–4 sekundy w stronę podłogi, i wróć. Nogi pracują na zmianę, aż będzie po 8 na stronę. Pięta dotyka podłogi tylko wtedy, gdy po drodze nie ma trzasku. Gdy klika krzyż albo lędźwie się odrywają, noga jest za nisko i trzeba skrócić ruch." }),
+      r_hinge: reps("Zgięcie z bioder z kijem", "Skłon", "r_hinge", 8, { time: 25, tempo: [2, 0.5, 1.5, 0.5], videos: [film("0:12", PL, "OFBu0cpZdAw")],
+        note: "Potrzebny kij od szczotki. Trzymaj go wzdłuż pleców tak, żeby dotykał potylicy, łopatek i kości krzyżowej. Schodź z bioder, z lekko ugiętymi kolanami, tylko dopóki kij trzyma wszystkie trzy punkty. To jedyny skłon w planie." }),
+
+      /* strength block A */
+      r_psoas: reps("Psoas march z gumą", "Biodro", "r_psoas", 10, { side: "na nogę", time: 40, tempo: [3, 0.3, 1.5, 0.5], videos: [film("0:44", EN, "Tgx_gowosZg")], opt: NO_SNAP,
+        note: "Potrzebna mini guma. Załóż ją na stopy i unieś kolana nad biodra. Jedną nogę prostuj wolno w dół przeciw gumie przez 3 sekundy, druga trzyma pozycję. Nogi pracują na zmianę, aż będzie po 10 na nogę. Kręgosłup zostaje w pozycji neutralnej, mała naturalna szczelina pod lędźwiami jest w porządku i nie dociskaj krzyża na siłę do podłogi. Szczelina nie może rosnąć, gdy noga idzie w dół. Sprawdzisz to dłonią pod lędźwiami." }),
+      r_most: reps("Mostek biodrowy", "Biodro i skłon", "r_most", 10, { time: 35, tempo: [1.2, 3, 1.2, 0.5], videos: [film("1:03", PL, "UCzKSVPYY0Y")],
+        note: "Na górze podwiń miednicę i przytrzymaj 3 sekundy. Nie wypychaj żeber. Mają pracować pośladki, a nie krzyż." }),
+
+      /* strength block B */
+      r_ptak: reps("Bird dog", "Skłon", "r_ptak", 6, { side: "na stronę", time: 60, tempo: [1.2, 5, 1.2, 0.5], videos: [film("1:07", PL, "0QuPtNr3Vvo")],
+        note: "Na czworakach, plecy jak stół i nic się nie kołysze. Wyciągnij rękę i przeciwną nogę, nie wyżej niż tułów, i przytrzymaj 5 sekund. Strony pracują na zmianę, aż będzie po 6 na stronę." }),
+      r_noga_l: reps("Unoszenie nogi bokiem, lewa noga", "Biodro", "r_nogabok", 12, { time: 25, tempo: [1.5, 0.3, 1.5, 0.3], videos: RAISE_FILMS, note: "Leżysz na prawym boku i unosisz lewą nogę. " + RAISE }),
+      r_noga_p: reps("Unoszenie nogi bokiem, prawa noga", "Biodro", "r_nogabok", 12, { time: 25, tempo: [1.5, 0.3, 1.5, 0.3], videos: RAISE_FILMS, note: "Leżysz na lewym boku i unosisz prawą nogę. " + RAISE }),
+      r_bok_p: pos("Podpór bokiem na kolanach, prawy bok", "Skłon", "r_bok", 20, 2, { rest: 10, videos: BRIDGE_FILMS, note: "Leżysz na prawym boku. " + BRIDGE }),
+      r_bok_l: pos("Podpór bokiem na kolanach, lewy bok", "Skłon", "r_bok", 20, 2, { rest: 10, videos: BRIDGE_FILMS, note: "Leżysz na lewym boku. " + BRIDGE }),
+
+      /* the shorter dose of the hamstring stretch, for the 20-minute and the 3-minute versions */
+      r_uda_l_kr: pos("Tylne uda z paskiem krócej, lewa noga", "Skłon", "r_uda", 45, 2, { rest: 15, videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP }),
+      r_uda_p_kr: pos("Tylne uda z paskiem krócej, prawa noga", "Skłon", "r_uda", 45, 2, { rest: 15, videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP })
     },
     figures: FIG
   });

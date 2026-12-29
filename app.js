@@ -44,10 +44,13 @@
   const EX = D.exercises;
   const W = {};
   D.workouts.forEach(w => { W[w.id] = w; });
-  const ORDER = D.workouts.map(w => w.id);
+  /* a retired workout can no longer be chosen, but stays known so that its saved results remain readable */
+  const ORDER = D.workouts.filter(w => !w.retired).map(w => w.id);
+  /* workouts that take turns in a programme where the user otherwise picks freely */
+  const ROT = (D.rotate || []).filter(k => ORDER.includes(k));
 
   /* storage: everything stays in this browser */
-  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
+  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), CKEY = key('wybor'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
   let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
   let levels = lsGet(LKEY) || {};
@@ -65,7 +68,7 @@
   function ex(id, lv) {
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
     return {
-      n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
+      n: l.what || x.name, tag: l.tag, time: x.time, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
       side: x.sides ? '' : l.side != null ? l.side : (x.side || ''), sides: !!x.sides, grp: x.group, opt: x.opt, rest: x.rest,
       videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
@@ -76,10 +79,19 @@
   /* rest after a set: the plan's value for the exercise, 30 s longer when the user asked for longer rests */
   const restOf = x => GUIDED ? (x.rest || LEAD) : (x.rest || 60) + (restLen === 90 ? 30 : 0);
   /* how long a guided session takes with the levels chosen now, in minutes */
-  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.hi * 3) + restOf(x)); }, 0) / 60));
+  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.time || x.hi * 3) + restOf(x)); }, 0) / 60));
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
-  const stageNow = () => { const e = lsGet(EKEY); return W[e] ? e : hist.length ? hist[0].t : ORDER[0]; };
+  const stageNow = () => {
+    if (ROT.length) {
+      // a session picked by hand holds until the next workout is saved; after that the turn moves on
+      const c = lsGet(CKEY), last = hist.find(r => ROT.includes(r.t));
+      if (c && ORDER.includes(c.t) && (!hist.length || c.ts > hist[0].ts)) return c.t;
+      return last ? ROT[(ROT.indexOf(last.t) + 1) % ROT.length] : ROT[0];
+    }
+    const e = lsGet(EKEY); return ORDER.includes(e) ? e : hist.length && ORDER.includes(hist[0].t) ? hist[0].t : ORDER[0];
+  };
+  const pickStage = k => ROT.length ? lsSet(CKEY, { t: k, ts: Date.now() }) : lsSet(EKEY, k);
   const nextT = () => PICKS ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
@@ -507,8 +519,8 @@
       const card = el('section', 'card hero'), w = W[n], hm = el('div', 'heromain');
       hm.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
-      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
-      hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
+      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; pickStage(k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
+      hm.append(seg, el('p', 'hint', FREE ? (ROT.length ? 'Zaznaczona jest sesja, która jest teraz w kolejce. Stuknij inną, żeby zobaczyć, co w niej jest, i ją wybrać.' : 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.') : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
       const hh = el('div', 'herohead'), ht = el('div', 'herotxt'); ht.append(el('div', 'big', w.sub));
       if (GUIDED) ht.append(el('span', 'pill', 'około ' + estMin(w) + ' minut'));
       hh.append(ht);
@@ -984,7 +996,7 @@
     // three parts: the heading, the drawing with the films, and everything to read and press. Side by side on a wide window, one column on a phone.
     const C = el('div', 'cols ex'), H = el('div', 'pane xhead'), M = el('div', 'pane xmedia'), Bd = el('div', 'pane xbody');
     if (x.grp) H.append(el('span', 'eyebrow', x.grp));
-    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
+    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
     H.append(el('div', 'exname', x.n), dz);
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     if (EX[id].levels.length > 1) {
