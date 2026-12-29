@@ -137,25 +137,25 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .xrow .plain{border-top:1px solid var(--line)}
 
 /* the figure */
-.fig{position:relative;--surface:var(--well);background:var(--well);border:0;border-radius:var(--r-card);padding:10px 12px 12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
-.fig svg{display:block;width:100%;height:auto;max-height:184px;fill:none;stroke-linecap:round;stroke-linejoin:round;--f-hi:var(--ink);--f-lo:color-mix(in srgb,var(--ink) 52%,var(--surface));--f-far:color-mix(in srgb,var(--ink) 50%,var(--surface));--f-farlo:color-mix(in srgb,var(--ink) 28%,var(--surface))}
-.fig .mat{fill:color-mix(in srgb,var(--accent) 14%,var(--surface));stroke:none}
-.fig .shadow{fill:#000;opacity:.3;stroke:none}
+.fig{position:relative;--surface:var(--accent-soft);background:var(--accent-soft);border:0;border-radius:var(--r-card);padding:10px 12px 12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.fig svg{display:block;width:100%;height:auto;max-height:184px;fill:none;stroke-linecap:round;stroke-linejoin:round;--f-ink:color-mix(in srgb,var(--ink) 64%,var(--accent));--f-hi:color-mix(in srgb,var(--f-ink) 88%,var(--surface));--f-lo:color-mix(in srgb,var(--f-ink) 46%,var(--surface));--f-far:color-mix(in srgb,var(--f-ink) 50%,var(--surface));--f-farlo:color-mix(in srgb,var(--f-ink) 26%,var(--surface))}
+.fig .mat{fill:color-mix(in srgb,var(--accent) 20%,var(--surface));stroke:none}
+.fig .shadow{fill:var(--f-ink);opacity:.16;stroke:none}
 .fig .u{transform:translate(.9px,1.1px)}
-.fig .t.k-near{stroke:var(--f-hi);stroke-width:4.4}
-.fig .u.k-near{stroke:var(--f-lo);stroke-width:5.2}
-.fig .t.k-body{stroke:var(--f-hi);stroke-width:7.2}
-.fig .u.k-body{stroke:var(--f-lo);stroke-width:8}
-.fig .t.k-far{stroke:var(--f-far);stroke-width:4.2}
-.fig .u.k-far{stroke:var(--f-farlo);stroke-width:5}
+.fig .t.k-near{stroke:var(--f-hi);stroke-width:5}
+.fig .u.k-near{stroke:var(--f-lo);stroke-width:5.8}
+.fig .t.k-body{stroke:var(--f-hi);stroke-width:6.4}
+.fig .u.k-body{stroke:var(--f-lo);stroke-width:7.2}
+.fig .t.k-far{stroke:var(--f-far);stroke-width:4.8}
+.fig .u.k-far{stroke:var(--f-farlo);stroke-width:5.6}
 .fig .t.k-band{stroke:var(--accent);stroke-width:2.2}
 .fig .u.k-band{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface));stroke-width:2.6}
 .fig .t.k-prop{stroke:color-mix(in srgb,var(--ink) 30%,var(--surface));stroke-width:3}
 .fig .u.k-prop{stroke:color-mix(in srgb,var(--ink) 16%,var(--surface));stroke-width:3.8}
 .fig .hu{fill:var(--f-lo);stroke:none;transform:translate(.9px,1.1px)}
 .fig .head{stroke:none}
-.fig .hs0{stop-color:#fff}
-.fig .hs1{stop-color:color-mix(in srgb,var(--ink) 62%,var(--surface))}
+.fig .hs0{stop-color:color-mix(in srgb,var(--f-ink) 62%,var(--surface))}
+.fig .hs1{stop-color:var(--f-hi)}
 .fig.cover{padding:8px 10px;border-radius:14px}
 .fig.cover svg{max-height:124px}
 .fig.thumb{flex:none;width:84px;padding:2px 4px;border-radius:12px}
@@ -182,6 +182,7 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .dose{font-weight:600;font-size:17px;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
 .setwrap{display:flex;flex-direction:column;gap:8px}
 .setlbl{font-size:13px;font-weight:600;color:var(--muted)}
+.sidehint{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sets{display:flex;gap:6px}
 .sets i{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .sets i.on{background:var(--accent)}
@@ -272,6 +273,17 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .cal i.today{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-weight:600;opacity:1}
 .cal i.on.today{box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 3.5px var(--surface)}
 #app.enter .cal i.on{animation:pop .4s ease both;animation-delay:.2s}
+/* one calendar for every programme: the number of the day and a dot for each session, in the colour of its programme */
+.calblock{display:flex;flex-direction:column;gap:12px;min-width:0}
+.calsw button{font-size:14px}
+.cal.multi i{aspect-ratio:auto;max-width:none;min-height:42px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0}
+.cal.multi i.has{background:var(--well);color:var(--ink);font-weight:600}
+.cal.multi .dots{display:flex;gap:3px;height:7px}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--cl,var(--accent))}
+:root.dark .dot{background:var(--cd,var(--accent))}
+.callegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.callegend li{display:flex;align-items:center;gap:7px}
+.callegend .dot{width:10px;height:10px}
 
 /* history */
 .hhead{display:flex;align-items:center;gap:12px;min-width:0}
@@ -435,12 +447,58 @@ textarea:focus{border-color:var(--accent);outline:none}
 @media (hover:hover){button{cursor:pointer}button:disabled{cursor:default}.primary:hover{filter:brightness(1.07)}.link:hover,.sesscard:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.seg button:not([aria-pressed="true"]):hover{color:var(--ink)}.ghost:hover,.film:hover{border-color:var(--accent)}}
 
 /* own programmes: chooser, wizard, import, preview */
-.seg.seg.plans{display:flex;gap:8px;padding:0;border-radius:0;background:none;overflow-x:auto;scrollbar-width:none}
-.seg.plans::-webkit-scrollbar{display:none}
-.seg.plans button{flex:none;min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;white-space:nowrap;box-shadow:none}
-.seg.plans button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
-/* the button that adds a programme stays at the right end while the chips scroll under it */
-.seg.plans .addtab{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--bg);color:var(--muted)}
+/* the top of a phone: the current programme (it opens the list) and the settings */
+.topbar{display:flex;align-items:center;gap:10px}
+.progsw{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:var(--shadow)}
+.progsw .pthumb.fig,.sheet .pthumb.fig{flex:none;width:56px;padding:1px 3px;border-radius:10px}
+.progsw .pthumb.fig svg,.sheet .pthumb.fig svg{max-height:40px}
+.progsw .ptxt2,.sheet .ptxt2{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;min-width:0}
+.progsw .ptxt2 small{font-size:12.5px;color:var(--muted);line-height:1.2}
+.progsw .ptxt2 b{font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.chev{flex:none;width:8px;height:8px;margin:0 4px 4px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+.iconbtn{flex:none;width:48px;min-height:48px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.iconbtn .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;padding:0;background:none}
+.topbar .iconbtn{width:56px;min-height:56px;border-radius:16px;box-shadow:var(--shadow)}
+/* a sheet: from the bottom on a phone, a centred panel on a wide window */
+dialog.sheet{width:100%;max-width:560px;max-height:min(86vh,720px);max-height:min(86dvh,720px);margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--surface);color:var(--ink);overflow:auto;box-shadow:0 -8px 40px rgba(0,0,0,.24)}
+dialog.sheet::backdrop{background:rgba(8,9,12,.5)}
+.sheethead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 10px 20px;background:var(--surface)}
+.sheethead h2{margin:0;font-size:20px}
+.sheethead .iconbtn{border:0;background:var(--well)}
+.sheetbody{display:flex;flex-direction:column;gap:6px;padding:4px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .prog{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 10px;border:0;border-radius:14px;background:transparent;color:var(--ink);text-align:left}
+.sheet .prog[aria-current]{background:var(--accent-soft)}
+.sheet .prog[aria-current] .pthumb.fig{--surface:var(--seg-on);background:var(--seg-on)}
+.sheet .prog.add{color:var(--muted)}
+.sheet .pthumb.plus{flex:none;width:56px;height:42px;display:grid;place-items:center;border:1px dashed color-mix(in srgb,var(--ink) 30%,var(--line));border-radius:10px;font-size:22px;line-height:1;color:var(--muted)}
+.sheet .ptxt2 b{font-weight:600;font-size:16px;line-height:1.25}
+.sheet .ptxt2 small{font-size:13.5px;color:var(--muted);line-height:1.3}
+.setsheet .sheetbody{gap:12px;padding-inline:20px}
+.setsheet h3{margin:4px 0 0;font-size:16px}
+.setsheet .link{margin-top:6px}
+@media (min-width:700px){dialog.sheet{margin:auto;border-radius:24px}}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:sheetup .22s cubic-bezier(.2,.7,.2,1)}}
+@keyframes sheetup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+/* the set screen: what a set does not need sits behind one control that names its content and the chosen level */
+.xmore summary{justify-content:flex-start;gap:10px}
+.xmore summary::after{margin-left:auto}
+.xmore .xmorelbl{font-weight:600;font-size:16px}
+.xmore[open]{gap:14px}
+.xmore .how{margin:0}
+/* four levels side by side do not fit inside the fold on the narrowest phones */
+@media (max-width:359px){.xmore{padding-left:12px;padding-right:12px}.xmore .seg button{font-size:13.5px;padding:4px 1px;letter-spacing:-.01em}}
+/* a calm reminder about a copy of the results, with its button */
+.remind{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--well);font-size:15px;line-height:1.35}
+.remind span{min-width:0}
+.remind button{flex:none;width:auto}
+/* a phone: the other sessions are short rows, so the home screen stays short */
+@media (max-width:899px){
+  .sessrow{flex-direction:column;gap:8px;margin:0;padding:0;overflow:visible}
+  .sesscard{flex:none;flex-direction:row;align-items:center;gap:12px;padding:8px 12px 8px 8px}
+  .fig.scover{flex:none;width:76px;padding:2px 4px;border-radius:10px}
+  .fig.scover svg{max-height:48px}
+  .sesscard .ltxt{padding:0}
+}
 .seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
 .field{width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 34%,var(--line));border-radius:var(--r-ctl);background:var(--surface);color:inherit;font:inherit;font-size:17px;font-weight:600}
 .field:focus{border-color:var(--accent);outline:none}
@@ -592,7 +650,7 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   #nav .seg button{font-size:13px;min-height:44px}
   #app{--pad:44px;width:auto;flex:1 1 0;min-width:0;max-width:1180px;padding:40px var(--pad) 36px}
   body:is([data-view="home"],[data-view="all"],[data-view="hist"]) #app{padding-bottom:36px}
-  .v-home>.seg.plans,.lookcard{display:none}
+  .v-home>.topbar{display:none}
   .pagehead .eyebrow{display:block}
   .xgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pickgrid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -603,48 +661,65 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
 @media (max-height:520px){.photohead,.herotop.photohead{min-height:200px}}
 /* the two zones under the main card: part of the one column on a phone, blocks of their own on a wide window */
 .homeside,.homeinfo{display:contents}
-/* a wide window: the main card runs the full width, the picture and the start button on the left and the exercise list on the right; the other cards sit in a row under it */
+/* A wide window. The picture is the widest thing on the screen: it runs across the whole content column with the name and the
+   start button on it. The exercises follow as one calm grid of large tiles. Under the card the regularity and the other
+   sessions stand side by side at one height, and the texts close the page at full width. */
 @media (min-width:900px){
-  .cols.home{grid-template-columns:minmax(260px,320px) minmax(0,1fr);align-items:start}
-  .cols.home>.pane{display:contents}
-  .cols.home .card.hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:28px;align-items:stretch;padding:0}
-  .cols.home .herotop{flex:1 1 auto;padding:30px 30px 28px;border-radius:calc(var(--r-card) - 1px) 0 0 0}
-  /* a workout in progress has no exercise tiles: the picture runs the full width and the second button sits under it */
-  .cols.home .card.hero.going{grid-template-columns:minmax(0,1fr)}
-  .cols.home .card.hero.going .herotop{border-radius:calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0}
-  .cols.home .card.hero.going .herotop.photohead{min-height:400px}
-  .cols.home .card.hero.going .heroside{align-self:stretch;align-items:flex-start;padding:16px 30px 20px}
-  .cols.home .card.hero.going .heroside .ghost{min-width:280px}
-  .cols.home .herotop:last-child{border-radius:calc(var(--r-card) - 1px) 0 0 calc(var(--r-card) - 1px)}
-  .cols.home .herotop.photohead{min-height:460px}
-  .cols.home .herotop .big{font-size:46px}
-  .cols.home .heromain>:not(.herotop){margin-inline:24px 0}
-  .cols.home .heromain>:last-child:not(.herotop){margin-bottom:20px}
-  .cols.home .heroside{align-self:center;padding:22px 24px 22px 0}
+  .cols.home{grid-template-columns:repeat(12,minmax(0,1fr));align-items:stretch;gap:20px}
+  .cols.home>.pane,.cols.home .homeside{display:contents}
+  .cols.home .card.hero{grid-column:1/-1;display:flex;flex-direction:column;padding:0}
+  .cols.home .herotop{padding:36px 36px 34px;gap:20px}
+  .cols.home .herotop.photohead{min-height:clamp(400px,56vh,600px)}
+  .cols.home .herotop.photohead::after{background:linear-gradient(90deg,color-mix(in srgb,var(--pl,#0b7a6f) 30%,rgba(8,9,12,.78)),rgba(8,9,12,.34) 46%,rgba(8,9,12,0) 72%),linear-gradient(180deg,rgba(8,9,12,0) 48%,rgba(8,9,12,.5))}
+  .cols.home .herotop .headtxt{max-width:560px;gap:10px}
+  .cols.home .herotop .eyebrow{font-size:15px}
+  .cols.home .herotop .big{font-size:clamp(48px,5.2vw,68px);line-height:1}
+  .cols.home .herotop .factline{font-size:18px}
+  .cols.home .herotop .primary{min-width:300px;min-height:58px;font-size:18px}
+  .cols.home .heromain>:not(.herotop){margin-inline:28px}
+  .cols.home .heromain>.herotop+*{margin-top:8px}
+  .cols.home .heroside{padding:24px 28px 28px;gap:16px}
   .cols.home .heroside>*{margin-inline:0}
-  .cols.home .heroside .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px 12px;padding:0;overflow:visible}
-  .cols.home .heroside .steps .fig.sfig{height:84px}
-  .cols.home .heroside .steps .fig.sfig svg{max-height:72px}
+  .cols.home .card.hero.going .heroside{align-items:flex-start;padding:18px 36px 22px}
+  .cols.home .card.hero.going .heroside .ghost{min-width:300px}
+  .cols.home .heroside .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px;padding:0;overflow:visible}
+  .cols.home .heroside .steps .fig.sfig{height:132px;border-radius:16px}
+  .cols.home .heroside .steps .fig.sfig svg{max-height:112px}
+  .cols.home .heroside .steps li span:first-child{padding-top:10px;font-size:16px}
+  .cols.home .heroside .steps li span:last-child{font-size:14px}
+  .cols.home .heroside .steps li span:first-child::before{left:10px;top:10px}
   .fig.heroart{width:min(42%,260px)}
   .fig.heroart svg{max-height:170px}
-  .homeside{order:2;display:flex;flex-direction:column;gap:16px;min-width:0}
-  .homeinfo{order:3;display:block;min-width:0;padding:4px 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  /* the row under the main card */
+  .cols.home .homeside>.card{grid-column:span 5;order:2}
+  .cols.home .more{grid-column:span 7;order:3;gap:14px;padding:22px 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  .cols.home .more h2{margin:0}
+  .cols.home .sessrow{flex:1 1 auto;flex-wrap:wrap;gap:14px;margin:0;padding:0;overflow:visible}
+  .cols.home .sesscard{flex:1 1 200px;gap:12px;padding:10px 10px 16px;box-shadow:none;background:var(--bg)}
+  .cols.home .fig.scover{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:150px;padding:10px;border-radius:14px}
+  .cols.home .fig.scover svg{width:100%;max-height:230px}
+  .cols.home .sesscard .ltxt{padding:0 6px}
+  .cols.home .sesscard .ltxt b{font-size:17px}
+  .cols.home .sesscard .ltxt small{font-size:14px}
+  .cols.home .more>.link{margin-top:auto;box-shadow:none;background:var(--bg)}
+  .homeinfo{grid-column:1/-1;order:4;display:block;min-width:0;padding:4px 28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
   .homeinfo:empty{display:none}
-  .homeinfo>.card{padding:20px 0;border:0;border-radius:0;background:none;box-shadow:none}
+  .homeinfo>.card{padding:22px 0;border:0;border-radius:0;background:none;box-shadow:none}
   .homeinfo>.card+.card{border-top:1px solid var(--line)}
-  .homeinfo .rules ul{display:block;columns:200px 3;column-gap:32px;column-rule:1px solid var(--line);padding:0;list-style:none;font-size:15px;line-height:1.45}
+  .homeinfo .rules ul{display:block;columns:240px 3;column-gap:36px;column-rule:1px solid var(--line);padding:0;list-style:none;font-size:15px;line-height:1.5}
   .homeinfo .rules li{break-inside:avoid;padding-bottom:10px}
-  /* in the narrow zone the other sessions are rows of one card */
-  .more{gap:0;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
-  .more h2{padding:10px 10px 6px}
-  .sessrow{flex-direction:column;gap:0;margin:0;padding:0;overflow:visible}
-  .sesscard{flex:none;flex-direction:row;align-items:center;gap:12px;padding:8px 10px;border:0;border-radius:12px;background:transparent;box-shadow:none}
-  .fig.scover{flex:none;width:68px;padding:1px 3px;border-radius:10px}
-  .fig.scover svg{max-height:44px}
-  .sesscard .ltxt{padding:0}
-  .more>.link{min-height:60px;padding:8px 10px;border:0;border-radius:12px;box-shadow:none;background:transparent}
-  .more>.sessrow+.link{margin-top:4px}
+  /* no other session to start (a staged programme, a workout in progress): the texts stand beside the regularity,
+     and the way to the catalogue is a slim row at the end */
+  .cols.home:not(:has(.sessrow)) .homeinfo:not(:empty){grid-column:span 7;order:3}
+  .cols.home:not(:has(.sessrow)) .homeside>.card{align-self:start}
+  .cols.home:not(:has(.sessrow)) .homeinfo .rules ul{columns:240px 2}
+  .cols.home:not(:has(.sessrow)) .more{grid-column:1/-1;order:5;padding:0;border:0;background:none;box-shadow:none}
+  .cols.home:not(:has(.sessrow)) .more>.link{margin-top:0;background:var(--surface);box-shadow:var(--shadow)}
+  .cols.home:not(:has(.sessrow)):has(.homeinfo:empty) .more{grid-column:span 7;order:3;align-self:start}
 }
+@media (min-width:1280px){.cols.home .heroside .steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* the side panel is as tall as the page, so a long page never shows a bare strip under it */
+@media (min-width:1100px){#shell:has(>#nav:not([hidden])){background:linear-gradient(90deg,var(--surface) 0 271px,var(--line) 271px 272px,transparent 272px)}}
 
 /* motion: short and calm, switched off by the system setting */
 button,.film{transition:transform .08s ease,background-color .18s ease,border-color .18s ease,color .18s ease}

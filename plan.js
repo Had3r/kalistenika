@@ -215,13 +215,14 @@
     title: "Kalistenika w domu",
     lead: "Podłoga, taśma i hantle, około 40–45 minut. Brzuch jest na końcu każdego treningu.",
     // a short film behind the name on the home screen: played once per visit, then its last frame stays
-    video: { src: "wideo/pompki.mp4", poster: "wideo/pompki-start.jpg", still: "wideo/pompki-koniec.jpg", at: "44% 40%" },
+    video: { src: "wideo/pompki.mp4", poster: "wideo/pompki-start.jpg", still: "wideo/pompki-koniec.jpg", at: "72% 50%" },
     pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga, taśma i hantle, około 40–45 minut.",
     rules: [
       "Treningi robisz po kolei: A, B, C i znów A.",
       "Między treningami zrób co najmniej dzień przerwy.",
       "Przerwy między seriami ustawia aplikacja: 90 sekund po ciężkich ćwiczeniach, 60 po taśmach, 30–45 po brzuchu. Gdy w kolejnej serii robisz o 3 powtórzenia mniej, wydłuż przerwę.",
       "W ćwiczeniach na stronę robisz obie strony po kolei i dopiero potem odpoczywasz.",
+      "Rozciąganie nie jest częścią tych treningów. Robisz je osobno, jako pełne sesje w programie „Rozciąganie”, w dniu bez innego treningu.",
       "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.",
       "Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.",
       "Większość ćwiczeń na brzuch trzyma kręgosłup nieruchomo (dead bug, deska, deska boczna). To oszczędza krzyż, a brzuch pracuje tak samo mocno.",
@@ -241,39 +242,9 @@
 
     // Stretching after the workout: [name, how, time]. Shown as its own step before the summary.
     workouts: [
-      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "deadbug", "boczna", "brzuszki", "plank"],
-        stretchTime: "około 12 minut", stretch: [
-          ["Klatka przy futrynie", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", "2 × 30 s na stronę"],
-          ["Bark w poprzek klatki", "Prostą rękę przyciągnij drugą ręką do klatki. Bark trzymaj nisko.", "30 s na stronę"],
-          ["Triceps za głową", "Łokieć nad głową, dłoń między łopatkami. Drugą ręką lekko dociśnij łokieć.", "30 s na stronę"],
-          ["Przedramiona i nadgarstki", "W klęku podpartym ustaw dłonie palcami do kolan i powoli cofnij biodra.", "2 × 20 s"],
-          ["Pozycja dziecka z rękami daleko", "Usiądź na piętach, ręce wyciągnij daleko przed siebie, czoło w stronę podłogi.", "60 s"],
-          ["Kobra", "Leżąc przodem, wypchnij się na rękach. Biodra zostają na podłodze, barki daleko od uszu.", "2 × 30 s"],
-          ["Szyja na bok", "Ucho w stronę barku, przeciwna ręka ciągnie w dół. Bez dociskania głowy.", "20 s na stronę"],
-          ["Zwis albo skłon z oparciem", "Dłonie na blacie albo oparciu krzesła, cofnij biodra i opuść klatkę między ręce.", "2 × 30 s"]
-        ] },
-      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["bulgarski", "wykroki", "rdl", "bridge", "lydki", "superman", "boczna", "deadbug", "kolana"],
-        stretchTime: "około 14 minut", stretch: [
-          ["Zginacz biodra w klęku", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", "2 × 30 s na stronę"],
-          ["Tył uda leżąc z paskiem", "Leżąc na plecach, załóż pasek albo ręcznik na stopę i unieś prostą nogę. Druga noga leży na podłodze, lędźwie zostają na podłodze.", "2 × 30 s na stronę"],
-          ["Przód uda leżąc bokiem", "Leżąc na boku, złap górną stopę i przyciągnij piętę do pośladka. Kolano cofnij za biodro.", "30 s na stronę"],
-          ["Pośladek, czwórka leżąc", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", "2 × 30 s na stronę"],
-          ["Łydka przy ścianie", "Dłonie na ścianie, jedna noga z tyłu prosta, pięta dociśnięta do podłogi.", "30 s na stronę"],
-          ["Motyl", "W siadzie złącz stopy i pozwól kolanom opaść na boki. Plecy proste.", "60 s"],
-          ["Skręt leżąc", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", "30 s na stronę"],
-          ["Pozycja dziecka", "Usiądź na piętach i połóż tułów na udach. Oddychaj spokojnie.", "60 s"]
-        ] },
-      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "deadbug", "boczna", "brzuszki", "plank"],
-        stretchTime: "około 13 minut", stretch: [
-          ["Klatka przy futrynie", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", "2 × 30 s na stronę"],
-          ["Biceps przy ścianie", "Prostą rękę oprzyj dłonią o ścianę za sobą, kciuk w górę. Obróć tułów od ręki.", "30 s na stronę"],
-          ["Zginacz biodra w klęku", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", "30 s na stronę"],
-          ["Tył uda w siadzie", "Jedna noga prosta, druga zgięta. Pochyl się od bioder nad prostą nogę, plecy długie.", "30 s na stronę"],
-          ["Pośladek, czwórka leżąc", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", "30 s na stronę"],
-          ["Kobra", "Leżąc przodem, wypchnij się na rękach. Biodra zostają na podłodze, barki daleko od uszu.", "2 × 30 s"],
-          ["Skręt leżąc", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", "30 s na stronę"],
-          ["Pozycja dziecka z rękami daleko", "Usiądź na piętach, ręce wyciągnij daleko przed siebie, czoło w stronę podłogi.", "60 s"]
-        ] }
+      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "deadbug", "boczna", "brzuszki", "plank"] },
+      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["bulgarski", "wykroki", "rdl", "bridge", "lydki", "superman", "boczna", "deadbug", "kolana"] },
+      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "deadbug", "boczna", "brzuszki", "plank"] }
     ],
 
     exercises: {
@@ -386,7 +357,7 @@
         ]
       },
       bridge2: {
-        name: "Glute bridge obunóż", unit: "p", rest: 60, fig: "bridge2", std: 0, videos: [["Wersja na jednej nodze (38 s)", "3NXv0Nany-Q"]],
+        name: "Glute bridge obunóż", unit: "p", rest: 60, fig: "bridge2", std: 0, videos: [["Film (21 s)", "tqp5XQPpTxY"], ["Wersja na jednej nodze (38 s)", "3NXv0Nany-Q"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 20, hi: 25, note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
           { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." }
@@ -446,7 +417,7 @@
         ]
       },
       deadbug: {
-        name: "Dead bug", unit: "p", side: "na stronę", group: "Brzuch", rest: 30, fig: "deadbug", std: 0, videos: [["Film (23 s)", "VVXZaz3u9iY"]],
+        name: "Dead bug", unit: "p", side: "na stronę", group: "Brzuch", rest: 30, fig: "deadbug", std: 0, videos: [["Film: same nogi, kolano zgięte (44 s)", "8edX8dvhpXY"]],
         levels: [
           { tag: "Standard", what: "Dead bug ze zgiętym kolanem", sets: 2, lo: 8, hi: 8, tempo: [3.5, 0.5, 1.5, 0.5], note: "Leżysz na plecach, ręce w górze, kolana nad biodrami. Dociśnij lędźwie do podłogi i trzymaj je tam przez całą serię. Opuszczaj jedną rękę za głowę i przeciwną nogę w dół przez 3–4 sekundy, kolano zostaje zgięte, pięta tylko dotyka podłogi. Wróć i zmień stronę. Brzuch pracuje tu bez zginania kręgosłupa. Gdy biodro przeskakuje, skróć ruch." },
           { tag: "Trudniej", what: "Dead bug z prostą nogą", fig: "deadbug_prosta", sets: 3, lo: 8, hi: 10, tempo: [3.5, 0.5, 1.5, 0.5], videos: [["Film (43 s)", "kt-gcgqucUw"]], note: "Nogę prostujesz nisko nad podłogą, lędźwie dalej dociśnięte. Gdy lędźwie odrywają się od podłogi albo biodro przeskakuje, wróć do zgiętego kolana." }
