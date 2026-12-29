@@ -247,7 +247,7 @@
         ]
       },
       pompki: {
-        name: "Pompki na kolanach", unit: "p", rest: 45, fig: "pompki_kolana", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
+        name: "Pompki na kolanach", unit: "p", rest: 45, fig: "pompki_kolana", std: 1, videos: [["Film (27 s)", "6DFAEphpiE0"], ["Dłuższy film z omówieniem (2 min 5 s)", "lFR1GWy1Dcs"]],
         opt: "Gdy brzuch uwypukla się pośrodku albo ciągnie blizna, zostań przy ścianie.",
         levels: [
           { tag: "Łatwiej", what: "Pompki przy ścianie", fig: "p_sciana", sets: 2, lo: 12, hi: 15, videos: [["Film (31 s)", "ZUuYbRgcHmg"]], note: "Dłonie na ścianie na wysokości barków, ciało proste. Odepchnij się na wydechu." },
@@ -272,7 +272,7 @@
         ]
       },
       bokdeska: {
-        name: "Deska boczna na kolanach", unit: "s", side: "na stronę", rest: 40, fig: "boczna_kolana", std: 0, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
+        name: "Deska boczna na kolanach", unit: "s", side: "na stronę", rest: 40, fig: "boczna_kolana", std: 0, videos: [["Film (15 s)", "OFZOaz5cNBc"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 15, hi: 20, note: "Łokieć pod barkiem, kolana zgięte na podłodze, biodra wysoko. Oddychaj spokojnie. Film pokazuje wersję na prostych nogach." },
           { tag: "Trudniej", sets: 2, lo: 20, hi: 30, note: "Ta sama pozycja, dłuższy czas." },
