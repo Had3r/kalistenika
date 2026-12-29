@@ -278,14 +278,14 @@
       ], { time: 45, videos: [["Film (po angielsku)", "m51AZSXMvEA"], ["Dłuższe omówienie (po angielsku)", "SXjqfo1_eWQ"]] }),
       k_odwodzenie: steps("Unoszenie nogi bokiem z zatrzymaniem", "Kopnięcia", "r_nogabok", "p", 20, 0, [
         { tag: "Standard", sets: 2, lo: 8, hi: 8, tempo: [1.5, 2, 1.5, 0.3], note: "Leżysz na boku, dolna noga ugięta, górna prosta w linii tułowia. Unieś górną nogę, zatrzymaj ją na 2 sekundy i wolno opuść. W każdej serii zrób 8 powtórzeń lewą nogą, a potem 8 prawą. Biodra jedno nad drugim, palce lekko w dół, nic się nie buja." },
-        { tag: "Trudniej", what: "Kolano w bok przy ścianie", fig: "k_komora", sets: 2, lo: 4, hi: 4, tempo: [1.5, 5, 1.5, 1], videos: [], note: "Wersja na później. Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano w bok do wysokości biodra, tak jak przed kopnięciem, i przytrzymaj 5 sekund. W każdej serii 4 przytrzymania lewą nogą i 4 prawą. Stoisz wysoko na nodze podporowej. " + TALL }
+        { tag: "Trudniej", what: "Kolano w bok przy ścianie", fig: "k_komora", sets: 2, lo: 4, hi: 4, tempo: [1.5, 5, 1.5, 1], videos: [film("2:12", EN, "KTPula5K2-I", "Ćwiczenia przy ścianie")], note: "Wersja na później. Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano w bok do wysokości biodra, tak jak przed kopnięciem, i przytrzymaj 5 sekund. W każdej serii 4 przytrzymania lewą nogą i 4 prawą. Stoisz wysoko na nodze podporowej. " + TALL }
       ], { side: "na stronę", time: 60, videos: [["Film (po angielsku)", "-rDiQXjeXO0"]] }),
       k_opuszczanie: steps("Opuszczanie nogi na leżąco", "Kopnięcia", "k_opuszczanie", "p", 20, 0, [
         { tag: "Łatwiej", what: "Opuszczanie zgiętej nogi na leżąco", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "Potrzebny pasek albo ręcznik. Leżysz na plecach, jedną nogę trzymasz w górze na pasku. Drugą, z ugiętym kolanem, opuszczaj wolno w stronę podłogi i unoś z powrotem. W każdej serii 6 powtórzeń jedną nogą, potem zamień nogi. Żebra w dół, a krzyż nie zmienia położenia, gdy noga się rusza." },
         { tag: "Standard", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "To samo z prostą nogą. Przejdź na tę wersję dopiero wtedy, gdy zgięta noga schodzi bez trzasku i bez ruchu w krzyżu." }
       ], { side: "na stronę", time: 60, opt: NO_SNAP, videos: [["Film (po angielsku)", "_2JoLqqMNcs"]] }),
       k_kon: steps("Pozycja jeźdźca", "Kopnięcia", "k_kon", "s", 15, 1, [
-        { tag: "Łatwiej", what: "Płytki wykrok w bok z podporą", fig: "k_wykrok", sets: 2, lo: 30, hi: 30, side: "na zmianę", videos: [], note: "Stań szeroko, z dłonią na oparciu krzesła albo futrynie. Przenieś ciężar na jedną nogę i ugnij ją płytko, druga zostaje prosta. Plecy proste, pięta ugiętej nogi na podłodze. Pierwsza seria na lewą nogę, druga na prawą." },
+        { tag: "Łatwiej", what: "Płytki wykrok w bok z podporą", fig: "k_wykrok", sets: 2, lo: 30, hi: 30, side: "na zmianę", videos: [film("2:04", EN, "pC38tzqXdZk", "Wykrok w bok")], note: "Stań szeroko, z dłonią na oparciu krzesła albo futrynie. Przenieś ciężar na jedną nogę i ugnij ją płytko, druga zostaje prosta. Plecy proste, pięta ugiętej nogi na podłodze. Pierwsza seria na lewą nogę, druga na prawą." },
         { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Stań bardzo szeroko, stopy lekko na zewnątrz. Zejdź nisko, jak na konia, kolana idą nad stopy, a plecy zostają proste. Trzymaj pozycję i oddychaj spokojnie." },
         { tag: "Trudniej", what: "Przysiad kozacki", fig: "k_kozak", sets: 2, lo: 30, hi: 30, videos: [["Film (po angielsku)", "tpczTeSkHz0"]], note: "Wersja na później. Z szerokiego rozkroku schodź wolno na jedną nogę, druga zostaje prosta, z palcami w górę. Przechodź z nogi na nogę przez całą serię. Pięta ugiętej nogi zostaje na podłodze, plecy proste. Gdy plecy się zaokrąglają, wróć do pozycji jeźdźca." }
       ], { videos: [["Film (po angielsku)", "mjdMjaYXIcI"]] }),
@@ -295,7 +295,7 @@
       ], { sides: true, videos: [["Film (po angielsku)", "YRRnnZsRs9U"]], opt: "Ma pracować wewnętrzna strona górnego uda. Ból w pachwinie oznacza koniec serii." }),
       k_kopniecia: steps("Wolne kopnięcia przy ścianie", "Kopnięcia", "k_kopniecie", "p", 20, 0, [
         { tag: "Standard", sets: 2, lo: 5, hi: 5, tempo: [2.5, 2, 2, 0.8], note: "Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano, obróć biodro i stopę podporową, a potem wolno wyprostuj nogę. Zatrzymaj ją na 2 sekundy i wróć tą samą drogą. W każdej serii 5 kopnięć lewą nogą i 5 prawą. " + TALL + " Nowy zakres sam nie przechodzi do kopnięcia, dlatego ćwiczysz też sam ruch, wolno i czysto. Niższe czyste kopnięcie daje więcej niż wyższe z wygiętym krzyżem." }
-      ], { side: "na stronę", time: 70, videos: [["Ogólny film o wyższych kopnięciach (po angielsku)", "IbVjc1Kl0lI"]] })
+      ], { side: "na stronę", time: 70, videos: [film("0:37", EN, "SxNvrpRPgKY", "Kopnięcie z podporą przy ścianie"), ["Ogólny film o wyższych kopnięciach (po angielsku)", "IbVjc1Kl0lI"]] })
     },
     figures: FIG
   });
