@@ -248,7 +248,7 @@
       r_uda_p: pos("Tylne uda z paskiem, prawa noga", "Skłon", "r_uda", 60, 3, { rest: 15, tempo: [2, 5, 1, 7], videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP }),
       r_lydka_l: pos("Łydka przy ścianie, lewa noga z tyłu", "Skłon", "s_lydka", 30, 2, { rest: 6, videos: CALF_FILMS, note: CALF }),
       r_lydka_p: pos("Łydka przy ścianie, prawa noga z tyłu", "Skłon", "s_lydka", 30, 2, { rest: 6, videos: CALF_FILMS, note: CALF }),
-      r_robak: reps("Dead bug ze zgiętym kolanem", "Biodro i skłon", "r_robak", 8, { side: "na stronę", time: 55, tempo: [3.5, 0.3, 1.5, 0.5], videos: [film("0:23", EN, "VVXZaz3u9iY")], opt: NO_SNAP,
+      r_robak: reps("Dead bug ze zgiętym kolanem", "Biodro i skłon", "r_robak", 8, { side: "na stronę", time: 55, tempo: [3.5, 0.3, 1.5, 0.5], videos: [film("0:44", EN, "8edX8dvhpXY", "Film: same nogi, kolano zgięte")], opt: NO_SNAP,
         note: "Leżysz na plecach, oba kolana ugięte i uniesione nad biodrami, ręce w górze. Lędźwie cały czas dociśnięte do podłogi. Opuszczaj jedną nogę w całości, ze zgiętym kolanem, wolno przez 3–4 sekundy w stronę podłogi, i wróć. Nogi pracują na zmianę, aż będzie po 8 na stronę. Pięta dotyka podłogi tylko wtedy, gdy po drodze nie ma trzasku. Gdy klika krzyż albo lędźwie się odrywają, noga jest za nisko i trzeba skrócić ruch." }),
       r_hinge: reps("Zgięcie z bioder z kijem", "Skłon", "r_hinge", 8, { time: 25, tempo: [2, 0.5, 1.5, 0.5], videos: [film("0:12", PL, "OFBu0cpZdAw")],
         note: "Potrzebny kij od szczotki. Trzymaj go wzdłuż pleców tak, żeby dotykał potylicy, łopatek i kości krzyżowej. Schodź z bioder, z lekko ugiętymi kolanami, tylko dopóki kij trzyma wszystkie trzy punkty. To jedyny skłon w planie." }),

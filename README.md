@@ -2,7 +2,7 @@
 
 A web app for training at home, built as a small product: it works on a phone, a tablet and a desktop window, and it holds any number of programmes. Three come with it:
 
-- **Kalistenika w domu**: three strength workouts done in rotation (A, B, C), each ending with a short stretching list.
+- **Kalistenika w domu**: three strength workouts done in rotation (A, B, C). They have no stretching at the end: stretching is the separate programme below.
 - **Po porodzie**: a gentle return to exercise after childbirth, in three stages. It is general guidance, not medical advice; the app says so and defers to a doctor and a pelvic health physiotherapist.
 - **Rozciąganie**: stretching as a block of its own. Four sessions from about a quarter of an hour to half an hour; the app times every hold, leaves a few seconds to change side or position and goes on by itself.
 
@@ -43,7 +43,11 @@ The home screen opens with the main card: the film or photograph, edge to edge, 
 
 The set screen shows only what a set needs: the dose, the drawing, the number to enter and the buttons. The description, the levels, the film, earlier results and the notes sit in one fold whose label names its content and shows the chosen level; it starts open on a wide window.
 
-The catalogue ("Wszystkie ćwiczenia") states roughly how long the chosen workout takes. `KALISTENIKA_ESTIMATE` in `plans.js` works it out from the plan: the warm-up, every set with the rest the app gives after it, and the stretching at the end; exercises marked as optional are named apart.
+The catalogue ("Wszystkie ćwiczenia") states roughly how long the chosen workout takes. `KALISTENIKA_ESTIMATE` in `plans.js` works it out from the plan: the warm-up, every set with the rest the app gives after it, and the stretching at the end when the workout defines one; exercises marked as optional are named apart.
+
+A timed exercise whose dose is per side (`unit: "s"` with `side: "na stronę"` or `"na nogę"`) runs one countdown per side: left, right, left, right, with a 10 s pause to change sides and the exercise's rest after both. The plan keeps its plain `sets` and label, and the dose still reads "2 × 30 s na stronę"; a result therefore holds one value per countdown. Older results with one value per round stay as they are and fill both sides of their round.
+
+The number a set starts with is the last result for that exercise and level, but never under the lower bound of the level; a number set by hand during the workout wins for the remaining sets.
 
 The regularity card can show one calendar for every programme ("Wszystkie programy"): a dot per session in the colour of its programme, with a legend. It only reads the histories; the choice is kept under `kalistenika-kalendarz-v1`. The streak, the ring and the totals always describe the current programme.
 
