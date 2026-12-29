@@ -32,7 +32,7 @@ apply();if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.ad
 }
 /* the dark look: the class is set by the small script in the head, from the device's setting or from the choice made on the home screen */
   :root.dark{
-    --bg:#0d0e12; --surface:#16181c; --well:#1f2227; --ink:#eeeeea; --muted:#a2a6ad; --line:#292c33; --seg-on:#343841;
+    --bg:#0d0e12; --surface:#17191f; --well:#23262e; --ink:#f0f0ec; --muted:#a4a8b0; --line:#2c3038; --seg-on:#3a3e48;
     --accent:var(--pd,#3cc4b3); --accent-ink:#071418; --accent-soft:color-mix(in srgb,var(--accent) 20%,var(--surface)); --warn:#f0a35e; --warn-soft:#33271d;
     --shadow:none;
     color-scheme:dark;
@@ -52,13 +52,14 @@ h2.sect{margin:8px 0 -4px;color:var(--ink)}
 /* surfaces */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
 /* a film or a photograph with text on it: the text sits on a dark fade at the bottom, so it reads on any picture */
-.photohead{position:relative;display:flex;align-items:flex-end;min-height:clamp(190px,54vw,280px);border-radius:14px;overflow:hidden;background:#0b0c11;isolation:isolate}
+.photohead{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,54vw,280px);border-radius:var(--r-card);overflow:hidden;background:#0b0c11;isolation:isolate}
 .photohead .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.photohead::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,12,17,0) 28%,rgba(11,12,17,.84))}
-.photohead .headtxt{padding:16px;gap:4px;color:#fff}
-.photohead .eyebrow{color:rgba(255,255,255,.8)}
-.photohead .factline{color:rgba(255,255,255,.9)}
-.photohead.end{min-height:clamp(130px,36vw,200px);border-radius:var(--r-card)}
+/* the fade under the text takes a little of the programme's colour */
+.photohead::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,9,12,.12),rgba(8,9,12,0) 26%,rgba(8,9,12,.3) 52%,color-mix(in srgb,var(--pl,#0b7a6f) 26%,rgba(8,9,12,.94)))}
+.photohead .headtxt{gap:6px;color:#fff}
+.photohead .eyebrow{color:rgba(255,255,255,.84)}
+.photohead .factline{color:rgba(255,255,255,.92)}
+.photohead.end{min-height:clamp(130px,36vw,200px)}
 .photohead.end::after{display:none}
 .card.empty{align-items:flex-start;border-style:dashed;box-shadow:none;background:transparent}
 .eyebrow{font-size:13px;font-weight:600;color:var(--muted)}
@@ -176,7 +177,7 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 /* in an exercise the dose is the headline: the name sits above it in a smaller size */
 .xhead .exname{font-size:22px}
 .doserow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
-.doserow .dose{font-size:34px;font-weight:700;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
+.doserow .dose{font-size:40px;font-weight:700;line-height:1.02;letter-spacing:-.03em;color:var(--ink)}
 .pill{flex:none;padding:4px 10px;border-radius:999px;background:var(--well);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dose{font-weight:600;font-size:17px;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
 .setwrap{display:flex;flex-direction:column;gap:8px}
@@ -192,11 +193,21 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .stepper{display:grid;grid-template-columns:68px 1fr 68px;gap:10px;align-items:center}
 .stepper button{width:56px;height:56px;min-height:56px;justify-self:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-weight:400;font-size:28px;line-height:1}
 .stepper button:disabled{opacity:.35}
-.stepper .val{text-align:center;font-weight:700;font-size:48px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stepper .val{text-align:center;font-weight:700;font-size:56px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stepper .val small{display:block;font-weight:400;font-size:13px;letter-spacing:0;color:var(--muted);line-height:1.4}
 .spacer{flex:1}
 .dock{position:sticky;bottom:0;margin:0 calc(-1*var(--pad)) calc(-20px - env(safe-area-inset-bottom,0px));padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .dock .ghost.quiet{border-color:transparent;min-height:44px;padding:4px 6px;font-size:15px;line-height:1.2}
+
+/* warm-up and the stretching after a workout: the time is the headline, the steps are numbered rows of a generous height */
+#app:is(.v-warm,.v-stretch)>.exname{font-size:17px;font-weight:600;letter-spacing:0;color:var(--muted)}
+#app:is(.v-warm,.v-stretch)>.dose{margin-top:-8px;font-size:44px;font-weight:700;line-height:1.05;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+#app:is(.v-warm,.v-stretch) .card>.plain{counter-reset:row;font-size:17px}
+#app:is(.v-warm,.v-stretch) .card>.plain li{counter-increment:row;align-items:center;gap:14px;padding:15px 0}
+#app:is(.v-warm,.v-stretch) .card>.plain li::before{content:counter(row);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#app:is(.v-warm,.v-stretch) .card>.plain li span:first-child{flex:1 1 40%;overflow-wrap:break-word}
+#app.v-warm .card>.plain li span:last-child{flex:0 1 auto;max-width:52%;white-space:normal}
+#app:is(.v-warm,.v-stretch) .card>.plain.stretch li{align-items:flex-start}
 
 /* rest */
 .rest{display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;padding:22px 14px 16px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -210,7 +221,7 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 /* in a very small ring only the time fits */
 @container (max-width:150px){.ringmid .restlbl{display:none}}
 .restlbl{font-size:13px;font-weight:600;color:var(--muted)}
-.rest .clock{font-weight:700;font-size:min(16vw,64px);font-size:25cqw;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rest .clock{font-weight:700;font-size:min(18vw,72px);font-size:28cqw;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .next{display:flex;flex-direction:column;gap:1px}
 .next small{font-size:13px;font-weight:600;color:var(--muted)}
 .next b{font-weight:700;font-size:22px;line-height:1.2;text-wrap:balance}
@@ -239,6 +250,17 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 
 /* regularity */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* the week: the number of sessions inside a ring that fills towards one round of the programme */
+.tile.week{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:12px 14px;background:var(--accent-soft)}
+.wring{position:relative;flex:none;width:76px;height:76px;display:grid;place-items:center}
+.wring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none}
+.wring circle{stroke-width:6;stroke-linecap:round}
+.wring .rtrack{stroke:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.wring .arc{stroke:var(--accent)}
+.tile.week b{font-size:30px;letter-spacing:-.02em}
+.tile.week span{font-size:15px;font-weight:600;color:var(--ink)}
+.tiles:has(.week){grid-template-columns:repeat(2,1fr)}
+#app.enter .wring .arc{animation:ringfill .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:.15s}
 .tile{min-width:0;padding:10px 12px;border-radius:14px;background:var(--well);display:flex;flex-direction:column;gap:2px}
 .tile b{font-weight:700;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile span{font-size:13px;color:var(--muted);line-height:1.2;overflow-wrap:anywhere}
@@ -349,28 +371,37 @@ textarea:focus{border-color:var(--accent);outline:none}
 .pagehead h1{margin:0}
 .lead{color:var(--muted);font-size:15px;max-width:62ch;text-wrap:pretty}
 
-/* the main card of the home screen: the film or a photograph with the name of what comes next, the start button, then the exercise list */
-.card.hero{padding:10px;gap:0}
-.heromain{display:flex;flex-direction:column;gap:14px;min-width:0;padding-bottom:8px}
-.heroside{display:flex;flex-direction:column;gap:12px;min-width:0;padding:6px 0 8px}
+/* The main card of the home screen. Its first part is the film or a photograph, edge to edge, with the one large line of the
+   screen (the name of what comes next) and the start button on it. Its second part is the exercises as tiles. */
+.card.hero{padding:0;gap:0}
+.heromain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.heroside{display:flex;flex-direction:column;gap:12px;min-width:0;padding:14px 0 16px}
 .heroside:empty{display:none}
-.heromain>:not(.herotop),.heroside>*{margin-inline:8px}
+.heromain>:not(.herotop),.heroside>*{margin-inline:16px}
+.heromain>:last-child:not(.herotop){margin-bottom:2px}
 .card.hero .primary,.card.hero .ghost{width:auto}
-.card.hero.going .heroside{padding-top:8px}
-.herotop{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px}
-.herotop.photohead{align-items:flex-end}
-.herotop:not(.photohead){padding:18px 16px;background:var(--well)}
+.herotop{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:18px 16px 16px;border-radius:calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0}
+.herotop.photohead{min-height:clamp(360px,58vh,540px);min-height:clamp(360px,58svh,540px)}
+.herotop:not(.photohead){background:linear-gradient(160deg,var(--accent-soft),var(--well))}
 .herotop:not(.photohead) .eyebrow{color:var(--accent)}
-.fig.heroart{flex:none;width:min(40%,180px);padding:0;background:transparent}
-.fig.heroart svg{max-height:110px}
-/* the list of the main card: a small drawing, the name and the dose under it; on a wide window the dose goes to the right edge */
-.heroside .steps{border-top:1px solid var(--line)}
-.heroside .steps li{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:center;padding:9px 0}
-.heroside .steps li span:first-child{grid-column:2;grid-row:1;align-self:end;padding-left:0;line-height:1.3}
-.heroside .steps li span:first-child::before{display:none}
-.heroside .steps li span:last-child{grid-column:2;grid-row:2;align-self:start;text-align:left;white-space:normal;font-size:13px}
-.heroside .steps .fig.sfig{display:flex;grid-column:1;grid-row:1/span 2;width:56px;height:40px;padding:0;border-radius:10px;justify-content:center;overflow:hidden}
-.heroside .steps .fig.sfig svg{max-height:40px}
+.herotop .eyebrow{font-size:13px;letter-spacing:.01em}
+.herotop .big{font-size:36px;line-height:1.04;letter-spacing:-.03em}
+.herotop .factline{font-size:15px}
+/* on the picture the button takes the light tone of the programme's colour, so it stands out on any frame */
+.photohead .primary{background:var(--pd,#3cc4b3);color:#071418}
+.fig.heroart{align-self:flex-end;width:min(60%,240px);padding:0;background:transparent;--surface:var(--accent-soft)}
+.fig.heroart svg{max-height:120px}
+/* the exercises of the main card: tiles with a drawing on the programme's colour, the name, the dose and the last result.
+   Below 900 px they are one row that scrolls sideways; on a wide window they wrap into a grid beside the picture. */
+.heroside .steps{flex-direction:row;gap:10px;margin-inline:0;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px}
+.heroside .steps::-webkit-scrollbar{display:none}
+.heroside .steps li{position:relative;flex:0 0 136px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:3px;padding:0;border:0;scroll-snap-align:start}
+.heroside .steps li span:first-child{position:static;order:2;padding:6px 2px 0;font-size:14px;font-weight:600;line-height:1.25}
+.heroside .steps li span:first-child::before{left:8px;top:8px;z-index:1;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--surface);color:var(--ink);font-size:12px;line-height:22px;text-align:center;box-sizing:border-box}
+.heroside .steps li span:last-child{order:3;padding:0 2px;text-align:left;white-space:normal;font-size:13px;line-height:1.3}
+.heroside .steps li small{display:block;color:var(--accent);font-weight:600}
+.heroside .steps .fig.sfig{display:flex;order:1;justify-content:center;width:100%;height:96px;padding:6px 8px;border-radius:14px;background:var(--accent-soft);--surface:var(--accent-soft)}
+.heroside .steps .fig.sfig svg{max-height:84px}
 
 /* what else can be started: cover cards in a row, then the catalogue */
 .more{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -388,8 +419,10 @@ textarea:focus{border-color:var(--accent);outline:none}
 .pickgrid .card{--accent:var(--pl,#0b7a6f)}
 .dark .pickgrid .card{--accent:var(--pd,#3cc4b3)}
 .pickgrid .card.hero{gap:12px;padding-bottom:16px}
-.pickgrid .card.hero>:not(.herotop){margin-inline:8px}
-.pickgrid .herotop.photohead{min-height:0;aspect-ratio:16/9}
+.pickgrid .card.hero>:not(.herotop){margin-inline:18px}
+.pickgrid .herotop.photohead{min-height:0;aspect-ratio:16/10;padding:0}
+.pickgrid .fig.cover{margin-top:18px}
+.pickgrid .big{font-size:26px}
 .pickgrid .photohead::after{display:none}
 .endhero.endhero{padding:18px;gap:16px;align-items:stretch}
 .holdbar{height:4px;background:var(--line);overflow:hidden}
@@ -405,7 +438,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 .seg.seg.plans{display:flex;gap:8px;padding:0;border-radius:0;background:none;overflow-x:auto;scrollbar-width:none}
 .seg.plans::-webkit-scrollbar{display:none}
 .seg.plans button{flex:none;min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;white-space:nowrap;box-shadow:none}
-.seg.plans button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+.seg.plans button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
 /* the button that adds a programme stays at the right end while the chips scroll under it */
 .seg.plans .addtab{position:sticky;right:0;z-index:1;border-style:dashed;border-color:color-mix(in srgb,var(--ink) 30%,var(--line));background:var(--bg);color:var(--muted);box-shadow:-14px 0 12px -4px var(--bg)}
 .seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
@@ -453,16 +486,16 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   h1{font-size:32px}
   .big{font-size:28px}
   .card{padding:20px}
-  .card.hero{padding:12px}
+  .card.hero{padding:0}
   .dock{align-self:center;width:min(100%,600px);margin:0 auto;bottom:16px;padding:14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shadow)}
   .photohead{min-height:290px}
-  .heroside .steps li{grid-template-columns:56px minmax(0,1fr) auto}
-  .heroside .steps li span:first-child{grid-row:1/span 2;align-self:center}
-  .heroside .steps li span:last-child{grid-column:3;grid-row:1/span 2;align-self:center;text-align:right;white-space:nowrap;font-size:14px}
+  .herotop{padding:24px 22px 22px}
+  .herotop.photohead{min-height:clamp(380px,50vh,520px)}
+  .herotop .big{font-size:40px}
+  .herotop .primary{align-self:flex-start;min-width:280px}
   .sesscard{flex-basis:30%}
-  .photohead .headtxt{padding:20px 22px}
   .ring{width:min(280px,max(120px,calc(100vh - 560px)));width:min(280px,max(120px,calc(100dvh - 560px)))}
-  .rest .clock{font-size:25cqw}
+  .rest .clock{font-size:28cqw}
   .xgrid,.pickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
   .pickgrid{align-items:stretch}
   .pickgrid .card .primary{margin-top:auto}
@@ -479,7 +512,7 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   .exname{font-size:34px}
   .lead{font-size:17px}
   .xhead .exname{font-size:24px}
-  .doserow .dose{font-size:40px}
+  .doserow .dose{font-size:48px}
   .next b{font-size:28px}
   .tile b{font-size:26px}
   #app .rest{padding:40px;column-gap:40px}
@@ -567,23 +600,25 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
 }
 @media (min-width:1560px){.xgrid{grid-template-columns:repeat(3,minmax(0,1fr))}#app{max-width:1280px}}
 /* a phone held sideways: a lower picture, so the start button stays in view */
-@media (max-height:520px){.photohead{min-height:150px}}
+@media (max-height:520px){.photohead,.herotop.photohead{min-height:200px}}
 /* the two zones under the main card: part of the one column on a phone, blocks of their own on a wide window */
 .homeside,.homeinfo{display:contents}
 /* a wide window: the main card runs the full width, the picture and the start button on the left and the exercise list on the right; the other cards sit in a row under it */
 @media (min-width:900px){
   .cols.home{grid-template-columns:minmax(260px,320px) minmax(0,1fr);align-items:start}
   .cols.home>.pane{display:contents}
-  .cols.home .card.hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:28px;align-items:stretch;padding:12px}
-  .cols.home .heromain{padding-bottom:6px}
-  .cols.home .herotop{flex:1 1 auto}
-  .cols.home .herotop.photohead{min-height:330px}
-  .cols.home .photohead .headtxt{padding:24px 26px}
-  .cols.home .heroside{align-self:center;padding:8px 12px 8px 0}
+  .cols.home .card.hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:28px;align-items:stretch;padding:0}
+  .cols.home .herotop{flex:1 1 auto;padding:30px 30px 28px;border-radius:calc(var(--r-card) - 1px) 0 0 0}
+  .cols.home .herotop:last-child{border-radius:calc(var(--r-card) - 1px) 0 0 calc(var(--r-card) - 1px)}
+  .cols.home .herotop.photohead{min-height:460px}
+  .cols.home .herotop .big{font-size:46px}
+  .cols.home .heromain>:not(.herotop){margin-inline:24px 0}
+  .cols.home .heromain>:last-child:not(.herotop){margin-bottom:20px}
+  .cols.home .heroside{align-self:center;padding:22px 24px 22px 0}
   .cols.home .heroside>*{margin-inline:0}
-  .cols.home .heroside .steps{border-top:0}
-  .cols.home .heroside .steps li{padding:7px 0}
-  .cols.home .card.hero.going .heroside{padding:8px 40px 8px 12px}
+  .cols.home .heroside .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px 12px;padding:0;overflow:visible}
+  .cols.home .heroside .steps .fig.sfig{height:84px}
+  .cols.home .heroside .steps .fig.sfig svg{max-height:72px}
   .fig.heroart{width:min(42%,260px)}
   .fig.heroart svg{max-height:170px}
   .homeside{order:2;display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -620,9 +655,13 @@ button:active,.film:active{transform:scale(.97)}
 @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes bump{50%{transform:scale(1.12)}}
 @keyframes pulse{50%{transform:scale(1.02)}}
+@keyframes ringfill{from{stroke-dashoffset:169.6}}
+@keyframes settle{from{transform:scale(1.07)}to{transform:none}}
+/* the picture of the main card settles slowly when the screen opens */
+#app.enter .herotop .photo{animation:settle 1.8s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@media (max-width:359px){.big{font-size:23px}.exname{font-size:25px}.primary{font-size:16px}.seg button{font-size:14px}.stepper{grid-template-columns:60px 1fr 60px}}
+@media (max-width:359px){.big{font-size:23px}.herotop .big{font-size:30px}.doserow .dose{font-size:34px}.exname{font-size:25px}.primary{font-size:16px}.seg button{font-size:14px}.stepper{grid-template-columns:60px 1fr 60px}}
 @media (max-height:640px){.exname{font-size:24px}.stepper .val{font-size:40px}.rest{gap:12px;padding:14px}}
 @media (max-height:600px){.rest{gap:8px;padding:12px}.nextmore{margin-top:-4px}}
 </style>

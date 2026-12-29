@@ -113,6 +113,14 @@
     [[st.week, 'w tym tygodniu'], [st.streak, st.streak === 1 ? 'tydzień z rzędu' : 'tygodni z rzędu'], [st.total, 'treningów łącznie']].forEach(t => {
       const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); box.append(d);
     });
+    // The week is drawn as a ring around its number: sessions done out of one round of the programme (four at most).
+    // A programme in stages has no round, so its ring counts the days of this week with a session.
+    const w0 = weekStart(Date.now()), days = new Set(hist.filter(r => r.ts >= w0).map(r => new Date(r.ts).toDateString())).size;
+    const goal = STAGES ? 7 : Math.max(2, Math.min(ORDER.length, 4)), part = Math.min(1, (STAGES ? days : st.week) / goal);
+    const R = 27, C = 2 * Math.PI * R, wk = box.firstChild, ring = el('div', 'wring'), s = sv('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' });
+    s.append(sv('circle', { class: 'rtrack', cx: 32, cy: 32, r: R }), sv('circle', { class: 'arc', cx: 32, cy: 32, r: R, 'stroke-dasharray': C.toFixed(1), 'stroke-dashoffset': (C * (1 - part)).toFixed(1) }));
+    wk.classList.add('week'); ring.append(s, wk.firstChild); wk.prepend(ring);
+    if (!STAGES) wk.lastChild.textContent = 'z ' + goal + ' w tym tygodniu';
     return box;
   }
   /* what a calendar day shows: the workouts of that day, each once, two at most */
@@ -188,14 +196,18 @@
   }
   const exCount = n => n + (n === 1 ? ' ćwiczenie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' ćwiczenia' : ' ćwiczeń');
   /* the list of a workout: number, name, dose */
-  function exList(ids) {
+  function exList(ids, withLast) {
     const ul = el('ol', 'plain steps');
     ids.forEach(id => {
       const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
       // a small still drawing of the position; the stylesheet shows it in the main card of the home screen
       const box = el('i', 'fig sfig'); li.append(box);
       if (P) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
-      li.append(el('span', '', dose(x))); ul.append(li);
+      const ds = el('span', '', dose(x));
+      // on the home screen: what was done last time on this level
+      const last = withLast ? pastFor(id, lvOf(id), 1)[0] : null;
+      if (last) ds.append(el('small', '', 'ostatnio ' + last.v.join(', ') + (x.u === 's' ? ' s' : '')));
+      li.append(ds); ul.append(li);
     });
     return ul;
   }
@@ -501,25 +513,26 @@
     const zs = el('div', 'homeside'), zi = el('div', 'homeinfo'); L.side.append(zs, zi);
     const wide = matchMedia('(min-width:900px)').matches;
     const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-    /* The main card has two parts. The first one opens with the film or a photograph and carries the name of what is next
-       and the start button; the second one is what belongs to it (the exercise list). A phone stacks them, a wide window sets them side by side. */
+    /* The main card has two parts. The first one is the film or a photograph with the name of what is next and the start
+       button on it; the second one is what belongs to it (the exercises as tiles: a row that scrolls sideways on a phone,
+       a grid beside the picture on a wide window). */
     const card = el('section', 'card hero'), hm = el('div', 'heromain'), hs2 = el('div', 'heroside');
-    const top = (eyebrow, title, lines, figOf) => {
+    const top = (eyebrow, title, lines, figOf, start) => {
       const t = el('div', 'herotop'), tx = el('div', 'headtxt');
       tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big', title));
       const fl = lines.filter(Boolean); if (fl.length) tx.append(el('p', 'factline', fl.join(' · ')));
       const fm = film(), ph = fm || photo(0);
       if (ph) { t.classList.add('photohead'); if (fm) t.classList.add('kino'); t.append(ph); }
-      t.append(tx);
-      // a programme without pictures shows the first exercise drawn beside the name
+      // a programme without pictures shows the first exercise drawn above the name
       const HP = !ph && figOf && D.figures[ex(figOf.ex[0]).fig];
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, figOf.name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); t.append(art); }
+      // the start button sits on the picture, under the name
+      t.append(tx, start);
       return t;
     };
     const factsOf = w => { const f = el('dl', 'facts'); [['Kiedy', w.when], ['Jak często', w.freq]].forEach(r => { if (r[1]) f.append(el('dt', '', r[0]), el('dd', '', r[1])); }); return f.childNodes.length ? f : null; };
     if (session) {
-      hm.append(top('Trening w toku', W[session.t].name, ['Zatrzymany na: ' + stepLabel() + '.'], W[session.t]));
-      hs2.append(btn('primary', 'Wróć do treningu', () => { audioOn(); awake(true); go('work'); }));
+      hm.append(top('Trening w toku', W[session.t].name, ['Zatrzymany na: ' + stepLabel() + '.'], W[session.t], btn('primary', 'Wróć do treningu', () => { audioOn(); awake(true); go('work'); })));
       let armed = false;
       const drop = btn('ghost quiet', 'Porzuć ten trening', () => {
         if (!armed) { armed = true; drop.textContent = 'Na pewno? Wyniki z niego przepadną. Stuknij ponownie'; return; }
@@ -528,21 +541,18 @@
       hs2.append(drop); card.classList.add('going');
     } else if (PICKS) {
       const w = W[n];
-      hm.append(top(FREE ? 'Wybierz sesję' : 'Twój etap', cap(w.sub), [GUIDED ? 'około ' + estMin(w) + ' minut' : '', exCount(w.ex.length)], w));
+      hm.append(top(FREE ? 'Wybierz sesję' : 'Twój etap', cap(w.sub), [GUIDED ? 'około ' + estMin(w) + ' minut' : '', exCount(w.ex.length)], w, btn('primary', startLbl(w), () => startW(n))));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
       hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
-      // the start button comes before the long description, so a phone shows it without scrolling
-      hm.append(btn('primary', startLbl(w), () => startW(n)));
       const facts = factsOf(w); if (facts) hm.append(facts);
-      hs2.append(exList(w.ex));
+      hs2.append(exList(w.ex, true));
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); hs2.append(nx); }
     } else {
       const w = W[n];
-      hm.append(top('Teraz w kolejce', w.name, [cap(w.sub), exCount(w.ex.length), GUIDED ? 'około ' + estMin(w) + ' minut' : ''], w));
-      hm.append(btn('primary', startLbl(w), () => startW(n)));
+      hm.append(top('Teraz w kolejce', w.name, [cap(w.sub), exCount(w.ex.length), GUIDED ? 'około ' + estMin(w) + ' minut' : ''], w, btn('primary', startLbl(w), () => startW(n))));
       const facts = factsOf(w); if (facts) hm.append(facts);
-      hs2.append(exList(w.ex));
+      hs2.append(exList(w.ex, true));
     }
     card.append(hm, hs2); L.put(L.main, 1, card);
     /* what else can be started: the other sessions as small cover cards in a row that scrolls sideways when they do not fit, then the catalogue */
@@ -561,10 +571,10 @@
       more.append(el('h2', '', 'Poza kolejką'), row);
     }
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
-    L.put(zs, 2, more);
+    L.put(zs, 3, more);
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
-    if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
+    if (!hist.length) { hs.append(tiles(), calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
     else {
       hs.append(tiles(), calendar(2));
       const r = hist[0];
@@ -574,7 +584,7 @@
     }
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
-    L.put(zs, 3, hs);
+    L.put(zs, 2, hs);
     if (D.cat) { const spots = [hs, more, card].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
     if (D.safety) L.put(zi, 4, fold(D.safety.title, D.safety.items, wide || !hist.length, 'safety'));
     if ((D.rules || []).length) L.put(zi, 5, fold('Zasady', D.rules, wide, ''));
