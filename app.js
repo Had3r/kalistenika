@@ -37,7 +37,7 @@
   const STAGES = D.mode === 'stages';
   /* 'free': the sessions are neither a rotation nor stages, the user picks one each time. 'guided': timed holds run by themselves, one after another. */
   const FREE = D.mode === 'free', PICKS = STAGES || FREE, GUIDED = !!D.guided, LEAD = D.lead_in || 10;
-  try { document.title = D.title; } catch (e) {}
+  try { document.title = D.title + ' · Forma'; } catch (e) {}
   /* a programme may bring its own accent colour, one for the light look and one for the dark */
   try { if (D.color) { const st = document.documentElement.style; if (D.color.light) st.setProperty('--pl', D.color.light); if (D.color.dark) st.setProperty('--pd', D.color.dark); } } catch (e) {}
   const key = n => 'kalistenika-' + (isRoot(D) ? '' : D.id + '-') + n + '-v1';
@@ -250,8 +250,8 @@
     navEl.hidden = !chosen;
     if (!chosen) return;
     const brand = el('div', 'brand'), mark = el('span', 'mark'); mark.append(sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }));
-    mark.firstChild.append(sv('path', { d: 'M3 12h3m12 0h3M6 7v10m12-10v10M9 12h6' }));
-    const bt = el('span', 'btxt'); bt.append(el('b', '', 'Trening'), el('small', '', 'w domu'));
+    mark.firstChild.append(sv('path', { d: 'M8 19V5h9M8 12h6' }));
+    const bt = el('span', 'btxt'); bt.append(el('b', '', 'Forma'), el('small', '', 'trening w domu'));
     brand.append(mark, bt); navEl.append(brand);
     const pl = el('div', 'navgroup progs'); pl.append(el('span', 'navlbl', 'Programy'));
     PLANS.forEach(p => {

@@ -1,4 +1,4 @@
-# Kalistenika w domu
+# Forma (trening w domu)
 
 A web app for training at home, built as a small product: it works on a phone, a tablet and a desktop window, and it holds any number of programmes. Three come with it:
 
