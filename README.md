@@ -172,6 +172,6 @@ attribution required). Each is scaled to 1280x720 without sound.
 
 | File | Source |
 |---|---|
-| `wideo/pompki.mp4` | the first 4.7 s of "Muscular man doing push-ups in the gym", https://mixkit.co/free-stock-video/muscular-man-doing-push-ups-in-the-gym-24309/ |
+| `wideo/pompki.mp4` | the first 4.7 s of "Man doing plank exercise in his living room", https://mixkit.co/free-stock-video/man-doing-plank-exercise-in-his-living-room-36813/ |
 | `wideo/porod.mp4` | the first 8.5 s of "Mother lulling her baby in her arms", https://mixkit.co/free-stock-video/mother-lulling-her-baby-in-her-arms-49971/ |
 | `wideo/rozciaganie.mp4` | the first 4.6 s of "Man stretching at a running track", https://mixkit.co/free-stock-video/man-stretching-at-a-running-track-16381/ |
