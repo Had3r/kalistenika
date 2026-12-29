@@ -609,6 +609,12 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   .cols.home>.pane{display:contents}
   .cols.home .card.hero{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:28px;align-items:stretch;padding:0}
   .cols.home .herotop{flex:1 1 auto;padding:30px 30px 28px;border-radius:calc(var(--r-card) - 1px) 0 0 0}
+  /* a workout in progress has no exercise tiles: the picture runs the full width and the second button sits under it */
+  .cols.home .card.hero.going{grid-template-columns:minmax(0,1fr)}
+  .cols.home .card.hero.going .herotop{border-radius:calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0}
+  .cols.home .card.hero.going .herotop.photohead{min-height:400px}
+  .cols.home .card.hero.going .heroside{align-self:stretch;align-items:flex-start;padding:16px 30px 20px}
+  .cols.home .card.hero.going .heroside .ghost{min-width:280px}
   .cols.home .herotop:last-child{border-radius:calc(var(--r-card) - 1px) 0 0 calc(var(--r-card) - 1px)}
   .cols.home .herotop.photohead{min-height:460px}
   .cols.home .herotop .big{font-size:46px}
