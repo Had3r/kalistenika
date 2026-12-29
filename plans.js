@@ -25,6 +25,25 @@
     - an exercise marked as optional is counted apart.
     o.level(id) gives the chosen level of an exercise; without it the standard level is used.
   */
+  /* A timed exercise whose dose is "per side" is run one countdown per side: left, right, left, right. The plan keeps
+     its plain "sets" (rounds of both sides) and its label; the app doubles the countdowns, as with the "sides" flag. */
+  g.KALISTENIKA_PER_SIDE = function (x, l) {
+    return !x.sides && x.unit === "s" && /^na (stronę|nogę)$/.test((l && l.side != null ? l.side : x.side) || "");
+  };
+  /* The number a set starts with. One set by hand in this workout wins; otherwise the last result, but never under
+     the lower bound of the level: a result saved before the plan changed must not pull today's goal down. */
+  g.KALISTENIKA_PREFILL = function (unit, lo, past, kept) {
+    if (typeof kept === "number" && kept > 0) return kept;
+    if (typeof past !== "number") return lo;
+    return Math.max(past, lo);
+  };
+  /* Which value of an earlier result belongs to set s. Results of a per-side timed exercise used to hold one value
+     per round; such an entry gives the same number to both sides of its round. */
+  g.KALISTENIKA_PAST_AT = function (v, s, sets, pairs) {
+    if (!v || !v.length) return null;
+    var i = pairs && v.length <= sets / 2 ? Math.floor(s / 2) : s;
+    return typeof v[i] === "number" ? v[i] : v[v.length - 1];
+  };
   var MIN = function (t, d) { var m = /(\d+(?:[.,]\d+)?)/.exec(t || ""); return m ? parseFloat(m[1].replace(",", ".")) * 60 : d; };
   g.KALISTENIKA_ESTIMATE = function (plan, w, o) {
     o = o || {};
@@ -36,6 +55,8 @@
       var rep = l.tempo && l.tempo.length === 4 ? l.tempo[0] + l.tempo[1] + l.tempo[2] + l.tempo[3] : 3;
       var work = x.time ? x.time : (x.unit === "s" ? mid : mid * rep) * side;
       var rest = guided ? (x.rest || lead) : (x.rest || 60) + (o.longer ? 30 : 0);
+      /* a timed dose per side is held side by side, with a short pause to change sides */
+      if (!x.time && g.KALISTENIKA_PER_SIDE(x, l)) work += guided ? lead : 10;
       var all = l.sets * (work + rest);
       if (/^opcjonaln/i.test(x.opt || "")) out.optional += all; else out.core += all;
     });

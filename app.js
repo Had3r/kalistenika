@@ -36,7 +36,7 @@
   const D = PLANS.find(p => p.id === chosen) || PLANS[0];
   const STAGES = D.mode === 'stages';
   /* 'free': the sessions are neither a rotation nor stages, the user picks one each time. 'guided': timed holds run by themselves, one after another. */
-  const FREE = D.mode === 'free', PICKS = STAGES || FREE, GUIDED = !!D.guided, LEAD = D.lead_in || 10;
+  const FREE = D.mode === 'free', PICKS = STAGES || FREE, GUIDED = !!D.guided, LEAD = D.lead_in || 10, CHANGE = 10;
   try { document.title = D.title + ' · Forma'; } catch (e) {}
   /* a programme may bring its own accent colour, one for the light look and one for the dark */
   try { if (D.color) { const st = document.documentElement.style; if (D.color.light) st.setProperty('--pl', D.color.light); if (D.color.dark) st.setProperty('--pd', D.color.dark); } } catch (e) {}
@@ -67,9 +67,11 @@
   }
   function ex(id, lv) {
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
+    // a timed dose per side runs as the 'sides' exercises do: one countdown per side, so twice the plan's sets
+    const pairs = KALISTENIKA_PER_SIDE(x, l), sides = !!x.sides || pairs;
     return {
-      n: l.what || x.name, tag: l.tag, time: x.time, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
-      side: x.sides ? '' : l.side != null ? l.side : (x.side || ''), sides: !!x.sides, grp: x.group, opt: x.opt, rest: x.rest,
+      n: l.what || x.name, tag: l.tag, time: x.time, sets: pairs ? l.sets * 2 : l.sets, pairs: pairs, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
+      side: sides ? '' : l.side != null ? l.side : (x.side || ''), sides: sides, grp: x.group, opt: x.opt, rest: x.rest,
       videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
@@ -1047,10 +1049,7 @@
     const x = curEx(), p = pastFor(curId(), lvOf(curId()), 1)[0];
     // a number the user set by hand in this workout stays for the remaining sets of that exercise
     const kept = session.keep && session.keep[curId()];
-    if (typeof kept === 'number' && kept > 0) return kept;
-    if (p && typeof p.v[session.s] === 'number') return p.v[session.s];
-    if (p) return p.v[p.v.length - 1];
-    return x.lo;
+    return KALISTENIKA_PREFILL(x.u, x.lo, p ? KALISTENIKA_PAST_AT(p.v, session.s, x.sets, x.pairs) : null, kept);
   }
   function topBar() {
     const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel(), '‹ Przerwij, wrócę później');
@@ -1106,8 +1105,9 @@
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     const sets = el('div', 'sets');
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
-    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
+    const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
     Bd.append(sw0);
+    if (x.pairs) Bd.append(el('p', 'sidehint', 'Każdą stronę odliczasz osobno: lewa, potem prawa. Dłuższa przerwa jest dopiero po obu stronach.'));
     if (x.opt) Bd.append(el('p', 'note opt', x.opt));
     if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(gp); }
     if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(bp); }
@@ -1197,8 +1197,10 @@
     session.s++; session.val = null;
     const n = W[session.t].ex.length;
     if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
-    session.rb = x.rest || 60;
-    session.rest = session.i > n ? 0 : Date.now() + restOf(x) * 1000;
+    // between the two sides of a per-side hold there is only a short pause to change sides; the rest comes after both
+    session.chg = x.pairs && session.s % 2 === 1 ? 1 : 0;
+    session.rb = session.chg ? CHANGE : x.rest || 60;
+    session.rest = session.i > n ? 0 : Date.now() + (session.chg ? CHANGE : restOf(x)) * 1000;
     save(); render(); scrollTo(0, 0); catRun();
   }
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = GUIDED && session.i <= W[session.t].ex.length ? Date.now() + LEAD * 1000 : 0; session.rb = LEAD; openFilm = null; save(); render(); scrollTo(0, 0); }
@@ -1216,7 +1218,7 @@
   function renderRest() {
     const x = curEx();
     // a guided session uses this screen to change position: it counts down a few seconds and goes on by itself
-    const restName = !GUIDED ? 'Przerwa' : session.s === 0 ? 'Przygotuj się' : x.sides ? 'Zmień stronę' : 'Chwila przerwy';
+    const restName = !GUIDED ? (session.chg ? 'Zmień stronę' : 'Przerwa') : session.s === 0 ? 'Przygotuj się' : x.sides ? 'Zmień stronę' : 'Chwila przerwy';
     if (GUIDED && session.rest <= Date.now()) { session.rest = Date.now() + LEAD * 1000; save(); }
     const box = el('section', GUIDED ? 'rest guided' : 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'restlbl', restName);
     // the ring empties as the rest runs out
@@ -1224,7 +1226,7 @@
     const arc = sv('circle', { class: 'arc', cx: 60, cy: 60, r: R, 'stroke-dasharray': C.toFixed(1) });
     rs.append(sv('circle', { class: 'rtrack', cx: 60, cy: 60, r: R }), arc);
     const mid = el('div', 'ringmid'); mid.append(lbl, clock); ring.append(rs, mid);
-    const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + ', ' + x.lo + ' s' : 'Seria ' + (session.s + 1) + ' z ' + x.sets));
+    const nx = el('p', 'next'); nx.append(el('small', '', 'Następnie'), el('b', '', x.n), el('span', '', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + (x.pairs ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : ', ' + x.lo + ' s') : 'Seria ' + (session.s + 1) + ' z ' + x.sets));
     box.append(ring, nx);
     // What comes next can be opened: its drawing and, before the first set of an exercise, the band to get ready. It stays folded
     // by default so the clock and the buttons fit a phone screen, and the choice is remembered.
@@ -1242,14 +1244,14 @@
     const row = el('div', 'row');
     const add = GUIDED ? 15 : 30;
     row.append(btn('ghost', '+' + add + ' s', () => { session.rest = Math.max(session.rest, Date.now()) + add * 1000; total = session.rest - Date.now(); rung = false; box.classList.remove('end'); lbl.textContent = restName; save(); up(); }));
-    if (!GUIDED) row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
+    if (!GUIDED && !session.chg) row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', GUIDED ? 'Zaczynam od razu' : 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
     // a set marked by mistake can be taken back from here: it returns to that set with nothing lost
     const rn = el('div', 'row'); rn.append(btn('ghost quiet', GUIDED ? '‹ Wstecz' : '‹ Cofnij, seria nie była zrobiona', back)); rd.append(rn);
     app.append(el('div', 'spacer'), box, el('div', 'spacer'), rd);
-    if (rung) { box.classList.add('end'); lbl.textContent = 'Koniec przerwy'; }
+    if (rung) { box.classList.add('end'); lbl.textContent = session.chg ? 'Druga strona' : 'Koniec przerwy'; }
     function up() {
       const ms = Math.max(0, session.rest - Date.now()), left = Math.ceil(ms / 1000);
       clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
@@ -1257,7 +1259,7 @@
       if (left === 0 && !rung) {
         rung = true;
         if (GUIDED) { beep(1); session.rest = 0; save(); render(); scrollTo(0, 0); return; }
-        beep(3); box.classList.add('end'); lbl.textContent = 'Koniec przerwy';
+        beep(3); box.classList.add('end'); lbl.textContent = session.chg ? 'Druga strona' : 'Koniec przerwy';
       }
     }
     up(); tick = setInterval(up, 250);

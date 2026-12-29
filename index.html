@@ -182,6 +182,7 @@ button,a.film{font:inherit;cursor:pointer;border-radius:var(--r-ctl);min-height:
 .dose{font-weight:600;font-size:17px;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
 .setwrap{display:flex;flex-direction:column;gap:8px}
 .setlbl{font-size:13px;font-weight:600;color:var(--muted)}
+.sidehint{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
 .sets{display:flex;gap:6px}
 .sets i{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .sets i.on{background:var(--accent)}
@@ -453,7 +454,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 .progsw .pthumb.fig svg,.sheet .pthumb.fig svg{max-height:40px}
 .progsw .ptxt2,.sheet .ptxt2{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;min-width:0}
 .progsw .ptxt2 small{font-size:12.5px;color:var(--muted);line-height:1.2}
-.progsw .ptxt2 b{font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progsw .ptxt2 b{font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .chev{flex:none;width:8px;height:8px;margin:0 4px 4px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
 .iconbtn{flex:none;width:48px;min-height:48px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
 .iconbtn .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;padding:0;background:none}
@@ -484,6 +485,8 @@ dialog.sheet::backdrop{background:rgba(8,9,12,.5)}
 .xmore .xmorelbl{font-weight:600;font-size:16px}
 .xmore[open]{gap:14px}
 .xmore .how{margin:0}
+/* four levels side by side do not fit inside the fold on the narrowest phones */
+@media (max-width:359px){.xmore{padding-left:12px;padding-right:12px}.xmore .seg button{font-size:13.5px;padding:4px 1px;letter-spacing:-.01em}}
 /* a calm reminder about a copy of the results, with its button */
 .remind{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--well);font-size:15px;line-height:1.35}
 .remind span{min-width:0}
