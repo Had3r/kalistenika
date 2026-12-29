@@ -190,7 +190,12 @@
   /* the list of a workout: number, name, dose */
   function exList(ids) {
     const ul = el('ol', 'plain steps');
-    ids.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
+    ids.forEach(id => {
+      const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
+      // a small still drawing of the position; the stylesheet shows it only in the wide main card
+      if (P) { const f = buildFig(P, x.n), box = el('i', 'fig sfig'); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); li.append(box); }
+      li.append(el('span', '', dose(x))); ul.append(li);
+    });
     return ul;
   }
   let tick = null, lastKey = '';
@@ -523,8 +528,9 @@
       hm.append(hh);
       const facts = el('dl', 'facts');
       [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
-      if (facts.childNodes.length) hm.append(facts);
+      // the start button comes before the long description, so a phone shows it without scrolling
       hm.append(btn('primary', startLbl(w), () => startW(n)));
+      if (facts.childNodes.length) hm.append(facts);
       card.append(hm, exList(w.ex));
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
       L.put(L.main, 1, card);
@@ -538,6 +544,9 @@
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, W[n].name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
       const hm = el('div', 'heromain');
       hm.append(el('span', 'eyebrow', 'Teraz w kolejce'), hh, btn('primary', startLbl(W[n]), () => startW(n)));
+      const qf = el('dl', 'facts');
+      [['Kiedy', W[n].when], ['Jak często', W[n].freq]].forEach(f => { if (f[1]) qf.append(el('dt', '', f[0]), el('dd', '', f[1])); });
+      if (qf.childNodes.length) hm.append(qf);
       card.append(hm, exList(W[n].ex));
       L.put(L.main, 1, card);
     }
