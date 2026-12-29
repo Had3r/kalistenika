@@ -46,11 +46,9 @@
   D.workouts.forEach(w => { W[w.id] = w; });
   /* a retired workout can no longer be chosen, but stays known so that its saved results remain readable */
   const ORDER = D.workouts.filter(w => !w.retired).map(w => w.id);
-  /* workouts that take turns in a programme where the user otherwise picks freely */
-  const ROT = (D.rotate || []).filter(k => ORDER.includes(k));
 
   /* storage: everything stays in this browser */
-  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), CKEY = key('wybor'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
+  const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
   const okRow = r => r && W[r.t] && typeof r.ts === 'number' && r.reps && typeof r.reps === 'object';
   let hist = (lsGet(HKEY) || []).filter(okRow).sort((x, y) => y.ts - x.ts);
   let levels = lsGet(LKEY) || {};
@@ -82,16 +80,7 @@
   const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.time || x.hi * 3) + restOf(x)); }, 0) / 60));
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
-  const stageNow = () => {
-    if (ROT.length) {
-      // a session picked by hand holds until the next workout is saved; after that the turn moves on
-      const c = lsGet(CKEY), last = hist.find(r => ROT.includes(r.t));
-      if (c && ORDER.includes(c.t) && (!hist.length || c.ts > hist[0].ts)) return c.t;
-      return last ? ROT[(ROT.indexOf(last.t) + 1) % ROT.length] : ROT[0];
-    }
-    const e = lsGet(EKEY); return ORDER.includes(e) ? e : hist.length && ORDER.includes(hist[0].t) ? hist[0].t : ORDER[0];
-  };
-  const pickStage = k => ROT.length ? lsSet(CKEY, { t: k, ts: Date.now() }) : lsSet(EKEY, k);
+  const stageNow = () => { const e = lsGet(EKEY); return ORDER.includes(e) ? e : hist.length && ORDER.includes(hist[0].t) ? hist[0].t : ORDER[0]; };
   const nextT = () => PICKS ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
@@ -519,8 +508,8 @@
       const card = el('section', 'card hero'), w = W[n], hm = el('div', 'heromain');
       hm.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
-      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; pickStage(k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
-      hm.append(seg, el('p', 'hint', FREE ? (ROT.length ? 'Zaznaczona jest sesja, która jest teraz w kolejce. Stuknij inną, żeby zobaczyć, co w niej jest, i ją wybrać.' : 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.') : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
+      ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
+      hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
       const hh = el('div', 'herohead'), ht = el('div', 'herotxt'); ht.append(el('div', 'big', w.sub));
       if (GUIDED) ht.append(el('span', 'pill', 'około ' + estMin(w) + ' minut'));
       hh.append(ht);
@@ -537,18 +526,18 @@
     } else {
       const card = el('section', 'card hero'), hh = el('div', 'herohead'), ht = el('div', 'herotxt');
       ht.append(el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
-      ht.append(el('span', 'pill', exCount(W[n].ex.length)));
+      ht.append(el('span', 'pill', exCount(W[n].ex.length) + (GUIDED ? ', około ' + estMin(W[n]) + ' minut' : '')));
       hh.append(ht);
       // the first exercise of the workout, drawn beside the title where there is room
       const HP = D.figures[ex(W[n].ex[0]).fig];
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, W[n].name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
       const hm = el('div', 'heromain');
-      hm.append(el('span', 'eyebrow', 'Następny w kolejce'), hh, btn('primary', startLbl(W[n]), () => startW(n)));
+      hm.append(el('span', 'eyebrow', 'Teraz w kolejce'), hh, btn('primary', startLbl(W[n]), () => startW(n)));
       card.append(hm, exList(W[n].ex));
       L.put(L.main, 1, card);
     }
     const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');
-    if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
+    if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow(W[k].start || 'Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
     L.put(L.side, 2, more);
     const hs = el('section', 'card');

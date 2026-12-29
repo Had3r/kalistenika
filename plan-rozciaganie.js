@@ -1,18 +1,16 @@
 /*
   Third programme: stretching as a block of its own. Since December 2026 it is the user's own programme
-  for two goals, a snapping hip and bending forward without low-back pain: a fixed part done in every
-  session, then one of two short strength blocks, A and B, in turn. Three shorter versions and an optional
-  upper-body session come with it. The four generic sessions it replaced are retired, not removed.
+  for three goals: a snapping hip, bending forward without low-back pain and higher kicks. Three full
+  sessions are done in turn, counted by sessions done and never by days of the week: A (hip), B (trunk)
+  and C (kicks). The user does not choose; the home screen shows the next one.
+  The four generic sessions it replaced are retired, not removed.
 
   What this file uses on top of the common format (see "Adding a programme" in the README):
-    mode: "free"    - the sessions are not a rotation: the user picks one each time.
-    rotate          - session ids that take turns: the home screen offers the one after the last of them
-                      that was done, until the user picks another session.
     guided: true    - a timed hold starts by itself, and after it the app counts down a few seconds
                       for the change of side or position and goes on. Nothing has to be tapped.
                       Sets counted in repetitions wait for the button.
     sides: true     - on an exercise: the sets alternate left and right, so "sets: 2" is one hold per side.
-    time            - on an exercise: seconds one set takes, for the session's length on the home screen.
+    time            - on an exercise: seconds one set takes.
     retired: true   - on a session: it can no longer be chosen, but its saved results stay in the history.
     mark            - on a session: the letter shown in the calendar.
     start, done, saved - on a session: its own wording for the start button, the summary and the saved note.
@@ -160,13 +158,10 @@
     short: "Rozciąganie",
     tagline: "Biodro, skłon, kopnięcia",
     color: { light: "#5546c2", dark: "#aaa0f7" },
-    mode: "free",
-    /* The full sessions that take turns, counted by sessions done and never by days of the week. */
-    rotate: ["a", "b", "c"],
     guided: true,
     title: "Rozciąganie",
     video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "88% 30%" },
-    lead: "Twój program na trzaskające biodro, skłon bez bólu krzyża i wyższe kopnięcia. Trzy sesje robisz po kolei, licząc zrobione sesje, a nie dni.",
+    lead: "Twój program na trzaskające biodro, skłon bez bólu krzyża i wyższe kopnięcia. Trzy pełne sesje robisz po kolei, a aplikacja pokazuje tę, na którą przyszła kolej.",
     pick: "Program na trzaskające biodro, skłon bez bólu krzyża i wyższe kopnięcia. Trzy sesje robione po kolei, a w każdej tylne uda z paskiem. Aplikacja odlicza pozycje i zmianę strony.",
     warn: "Mrowienie oznacza natychmiastowy stop. Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku.",
     notePh: "Np. przy jakim zakresie przeskakuje biodro, czy krzyż bolał następnego dnia",
@@ -183,47 +178,33 @@
       ]
     },
     rules: [
-      "Są trzy pełne sesje. Sesja A to biodro, sesja B to tułów, a sesja C to kopnięcia. Robisz je po kolei, licząc zrobione sesje, a nie dni tygodnia. Aplikacja podpowiada tę, która jest następna, a Ty możesz wybrać dowolną.",
-      "Sesja trwa do 30 minut. Rób ją w dni bez treningu walki, co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
+      "Są trzy pełne sesje. Sesja A to biodro, sesja B to tułów, a sesja C to kopnięcia. Robisz je po kolei, licząc zrobione sesje, a nie dni tygodnia. Aplikacja zawsze pokazuje tę, na którą przyszła kolej. W każdej są tylne uda z paskiem.",
+      "Każda sesja jest pełna i trwa do 30 minut. Rób ją w dni bez treningu walki, co drugi albo co trzeci dzień, jak Ci pasuje. Poniżej 2 sesji w tygodniu plan nie działa niezależnie od długości.",
       "Zakres do kopnięć buduje się w biodrach. Kopnięcie idzie tak wysoko, jak pozwala biodro przy spokojnym krzyżu. Pierwszy cel to wysokość żeber bez bólu pleców, a wysokość głowy przyjdzie później.",
       "Rozciągaj do wyraźnego ciągnięcia, a nie do granicy. Mrowienie pojawia się u Ciebie wtedy, gdy ciągniesz za mocno, i zawsze oznacza stop.",
       "Wymachy nóg należą do rozgrzewki przed treningiem walki. Długie przytrzymania rób po treningu albo w inne dni.",
       "Pierwszą zmianę, którą da się zmierzyć, widać zwykle po 4–8 tygodniach. Cztery tygodnie przerwy ją cofają.",
-      "Gdy brakuje czasu, wybierz wersję na 20, 10 albo 3 minuty. Trzy minuty tylnych ud też się liczą i możesz je zrobić w dzień treningu walki, ale po sali.",
       "Potrzebujesz wałka o średnicy 10 cm, mini gumy oporowej, paska albo ręcznika, kija od szczotki, kawałka ściany i krzesła albo kanapy.",
       "Pozycje na czas aplikacja odlicza sama i sama przechodzi dalej. Przy ćwiczeniach na powtórzenia czeka, aż stukniesz przycisk.",
       "W pozycjach na stronę zaczynasz od lewej. Dłuższe ćwiczenia robisz najpierw w całości na jedną nogę, a potem na drugą.",
       "Co 2 tygodnie zmierz unoszenie prostej nogi na leżąco, zakres bez trzasku i to, czy krzyż bolał dzień po sesji. Zapisz to w uwagach przy ćwiczeniach.",
-      "Sesja „Góra” to dodatek z wcześniejszej wersji aplikacji. Nie jest częścią Twojego programu.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
     ],
     warmup: WARM,
     workouts: [
-      { id: "a", name: "Sesja A", mark: "A", sub: "Biodro", start: "Zacznij sesję A", done: "Sesja A zrobiona", saved: "sesję A",
+      { id: "a", name: "Sesja A", mark: "A", sub: "biodro", start: "Zacznij sesję A", done: "Sesja A zrobiona", saved: "sesję A",
         when: DAYS, freq: OFTEN, warmTime: "2,5 minuty",
         ex: FIXED.concat(["r_psoas", "r_most"]) },
-      { id: "b", name: "Sesja B", mark: "B", sub: "Tułów", start: "Zacznij sesję B", done: "Sesja B zrobiona", saved: "sesję B",
+      { id: "b", name: "Sesja B", mark: "B", sub: "tułów", start: "Zacznij sesję B", done: "Sesja B zrobiona", saved: "sesję B",
         when: DAYS, freq: OFTEN, warmTime: "2,5 minuty",
         ex: FIXED.concat(["r_ptak", "r_noga_l", "r_noga_p", "r_bok_p", "r_bok_l"]) },
-      { id: "c", name: "Sesja C", mark: "C", sub: "Kopnięcia", start: "Zacznij sesję C", done: "Sesja C zrobiona", saved: "sesję C",
+      { id: "c", name: "Sesja C", mark: "C", sub: "kopnięcia", start: "Zacznij sesję C", done: "Sesja C zrobiona", saved: "sesję C",
         when: DAYS, freq: OFTEN, warmTime: "2,5 minuty",
         ex: ["r_klek", "r_uda_l", "r_uda_p", "r_hinge", "k_rock", "k_9090", "k_odwodzenie", "k_opuszczanie", "k_kon", "k_kopenhaga", "k_kopniecia"] },
-      { id: "m20", name: "20 min", mark: "S", sub: "Wersja na 20 minut", start: "Zacznij wersję na 20 minut", done: "Wersja na 20 minut zrobiona", saved: "wersję na 20 minut",
-        when: "Gdy na pełną sesję brakuje czasu. Lepiej skrócić sesję, niż ją opuścić.", warmTime: "2,5 minuty",
-        ex: ["r_walek", "r_klek", "r_uda_l_kr", "r_uda_p_kr", "r_robak", "r_hinge", "r_psoas"] },
-      { id: "m10", name: "10 min", mark: "D", sub: "Wersja na 10 minut", start: "Zacznij wersję na 10 minut", done: "Wersja na 10 minut zrobiona", saved: "wersję na 10 minut",
-        when: "Gdy masz tylko kwadrans. Tylne uda, dead bug i zgięcie z bioder.",
-        warmTitle: "Przygotowanie", warmTime: "1 minuta", warmup: [["Pasek albo ręcznik i kij", "pod ręką"], ["Marsz w miejscu", "30 sekund"], ["Półprzysiady do połowy zakresu", "10 razy"]],
-        ex: ["r_uda_l", "r_uda_p", "r_robak", "r_hinge"] },
-      { id: "m3", name: "3 min", mark: "M", sub: "Same tylne uda", start: "Zacznij 3 minuty tylnych ud", done: "Tylne uda zrobione", saved: "3 minuty tylnych ud",
-        when: "Także w dzień treningu walki, ale dopiero po sali. To nie jest obowiązek, a dzień się liczy.",
-        warmTitle: "Przygotowanie", warmTime: "pół minuty", warmup: [["Pasek albo ręcznik", "pod ręką"], ["Kilka spokojnych oddechów", "leżąc na plecach"]],
-        ex: ["r_uda_l_kr", "r_uda_p_kr"] },
-      { id: "gora", name: "Góra", mark: "G", sub: "Dodatek na barki, klatkę i ręce", start: "Zacznij sesję górnej części ciała", done: "Góra ciała rozciągnięta", saved: "rozciąganie górnej części ciała",
-        when: "Kiedy chcesz, po treningu albo po kilku minutach marszu. To dodatek spoza Twojego programu.",
+      { id: "gora", name: "Góra", mark: "G", sub: "Dodatek na barki, klatkę i ręce", start: "Zacznij sesję górnej części ciała", done: "Góra ciała rozciągnięta", saved: "rozciąganie górnej części ciała", retired: true,
         warmTitle: "Przygotowanie", warmTime: "2 minuty", warmup: OLD_PREP,
         ex: ["s_szyja", "s_klatka", "s_bark", "s_triceps", "s_biceps", "s_przedramie"] },
-      /* Three of the four generic sessions held positions this programme forbids. They are retired: no longer offered, still readable in the history. */
+      /* The four generic sessions of the first version (three held positions this programme forbids). They are retired: no longer offered, still readable in the history. */
       { id: "cale", name: "Całe ciało", mark: "P", sub: "Pełna sesja", start: "Zacznij pełną sesję", done: "Pełna sesja zrobiona", saved: "pełną sesję rozciągania", retired: true,
         warmTitle: "Przygotowanie", warmTime: "2 minuty", warmup: OLD_PREP,
         ex: ["s_szyja", "s_klatka", "s_bark", "s_triceps", "s_biceps", "s_oparcie", "s_lydka", "s_sklon", "s_przysiad", "s_zginacz", "s_przedramie", "s_kobra", "s_dziecko", "s_tyl_uda", "s_motyl", "s_przod_uda", "s_posladek", "s_skret"] },
@@ -314,11 +295,7 @@
       ], { sides: true, videos: [["Film (po angielsku)", "YRRnnZsRs9U"]], opt: "Ma pracować wewnętrzna strona górnego uda. Ból w pachwinie oznacza koniec serii." }),
       k_kopniecia: steps("Wolne kopnięcia przy ścianie", "Kopnięcia", "k_kopniecie", "p", 20, 0, [
         { tag: "Standard", sets: 2, lo: 5, hi: 5, tempo: [2.5, 2, 2, 0.8], note: "Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano, obróć biodro i stopę podporową, a potem wolno wyprostuj nogę. Zatrzymaj ją na 2 sekundy i wróć tą samą drogą. W każdej serii 5 kopnięć lewą nogą i 5 prawą. " + TALL + " Nowy zakres sam nie przechodzi do kopnięcia, dlatego ćwiczysz też sam ruch, wolno i czysto. Niższe czyste kopnięcie daje więcej niż wyższe z wygiętym krzyżem." }
-      ], { side: "na stronę", time: 70, videos: [["Ogólny film o wyższych kopnięciach (po angielsku)", "IbVjc1Kl0lI"]] }),
-
-      /* the shorter dose of the hamstring stretch, for the 20-minute and the 3-minute versions */
-      r_uda_l_kr: pos("Tylne uda z paskiem krócej, lewa noga", "Skłon", "r_uda", 45, 2, { rest: 15, tempo: [2, 5, 1, 7], videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP }),
-      r_uda_p_kr: pos("Tylne uda z paskiem krócej, prawa noga", "Skłon", "r_uda", 45, 2, { rest: 15, tempo: [2, 5, 1, 7], videos: STRAP_FILMS, opt: STRAP_OPT, note: STRAP })
+      ], { side: "na stronę", time: 70, videos: [["Ogólny film o wyższych kopnięciach (po angielsku)", "IbVjc1Kl0lI"]] })
     },
     figures: FIG
   });

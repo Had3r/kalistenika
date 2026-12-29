@@ -79,7 +79,6 @@ Everything else is optional. A programme that cannot work (no `id`, a workout th
 | `lead`, `pick` | One sentence on the home screen and on the "choose a programme" screen. |
 | `color` | `{ light, dark }`: the accent colour of the programme in both looks. |
 | `mode` | Left out: the workouts are a rotation. `"stages"`: the user stays on a chosen stage. `"free"`: the user picks a session each time. |
-| `rotate` | Only with `mode: "free"`: a list of workout ids that take turns. The home screen suggests the one after the last of them that was done (the first one when none was), counted by workouts done and never by days. A workout picked by hand holds until the next workout is saved. Workouts outside the list never move the turn. |
 | `guided` | `true`: timed holds start by themselves and the app moves on after a short countdown (`lead_in` seconds, 10 by default). |
 | `rules`, `safety`, `warn`, `warmNote`, `notePh` | Texts: the rules fold, the safety fold, the warning on the warm-up, the note placeholder. |
 | `warmup` | `[[what, how much]]`, shown before the first exercise. A workout may bring its own. |
