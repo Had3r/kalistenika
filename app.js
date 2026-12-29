@@ -667,7 +667,9 @@
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === allTab) return; allTab = k; tap(); render(); scrollTo(0, 0); }); b.setAttribute('aria-pressed', k === allTab); seg.append(b); });
       app.append(seg);
     }
-    app.append(el('p', 'muted', w.sub + ' · ćwiczeń: ' + w.ex.length));
+    // roughly how long this workout takes with the levels and the rests chosen now, worked out from the plan (see plans.js)
+    const est = window.KALISTENIKA_ESTIMATE ? window.KALISTENIKA_ESTIMATE_TEXT(window.KALISTENIKA_ESTIMATE(D, w, { level: lvOf, longer: !GUIDED && restLen === 90 })) : '';
+    app.append(el('p', 'muted', [w.sub, 'ćwiczeń: ' + w.ex.length, est].filter(Boolean).join(' · ')));
     const xg = el('div', 'xgrid'); app.append(xg);
     w.ex.forEach((id, i) => {
       const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
