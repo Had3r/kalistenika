@@ -6,9 +6,11 @@
   The four generic sessions it replaced are retired, not removed.
 
   What this file uses on top of the common format (see "Adding a programme" in the README):
-    guided: true    - a timed hold starts by itself, and after it the app counts down a few seconds
-                      for the change of side or position and goes on. Nothing has to be tapped.
-                      Sets counted in repetitions wait for the button.
+    guided: true    - a plan of timed positions. By default every hold waits for a tap on "Start" and, when
+                      its time is up, the next position opens and waits again; nothing moves on by a timer.
+                      With the setting "Rozciąganie prowadzi się samo" a hold starts by itself and the app
+                      counts down a few seconds for the change of side or position and goes on.
+                      Sets counted in repetitions wait for the button in both ways.
     sides: true     - on an exercise: the sets alternate left and right, so "sets: 2" is one hold per side.
     time            - on an exercise: seconds one set takes.
     retired: true   - on a session: it can no longer be chosen, but its saved results stay in the history.
@@ -162,7 +164,7 @@
     title: "Rozciąganie",
     video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "46% 60%" },
     lead: "Trzy pełne sesje robisz po kolei, w dzień bez innych treningów. Aplikacja pokazuje tę, na którą przyszła kolej.",
-    pick: "Trzy pełne sesje rozciągania robione po kolei, w dzień bez innych treningów. Aplikacja odlicza pozycje i zmianę strony.",
+    pick: "Trzy pełne sesje rozciągania robione po kolei, w dzień bez innych treningów. Każdą pozycję zaczynasz stuknięciem, a aplikacja odlicza jej czas.",
     warn: "Mrowienie oznacza natychmiastowy stop. Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku.",
     notePh: "Np. przy jakim zakresie przeskakuje biodro, czy krzyż bolał następnego dnia",
     safety: {
@@ -185,7 +187,8 @@
       "Wymachy nóg należą do rozgrzewki przed treningiem walki. Długie przytrzymania rób po treningu albo w inne dni.",
       "Pierwszą zmianę, którą da się zmierzyć, widać zwykle po 4–8 tygodniach. Cztery tygodnie przerwy ją cofają.",
       "Potrzebujesz wałka o średnicy 10 cm, mini gumy oporowej, paska albo ręcznika, kija od szczotki, kawałka ściany i krzesła albo kanapy.",
-      "Pozycje na czas aplikacja odlicza sama i sama przechodzi dalej. Przy ćwiczeniach na powtórzenia czeka, aż stukniesz przycisk.",
+      "Pozycję na czas zaczynasz przyciskiem „Start”. Gdy czas minie, aplikacja pokazuje następną pozycję i czeka, aż znów stukniesz. Nic nie zmienia się samo, więc opis i film obejrzysz spokojnie. Przy ćwiczeniach na powtórzenia stukasz po zrobionej serii.",
+      "Wolisz nie dotykać telefonu? W ustawieniach włącz „Rozciąganie prowadzi się samo”. Pozycje zaczynają się wtedy same po krótkim odliczaniu.",
       "W pozycjach na stronę zaczynasz od lewej. Dłuższe ćwiczenia robisz najpierw w całości na jedną nogę, a potem na drugą.",
       "Co 2 tygodnie zmierz unoszenie prostej nogi na leżąco, zakres bez trzasku i to, czy krzyż bolał dzień po sesji. Zapisz to w uwagach przy ćwiczeniach.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
