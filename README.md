@@ -32,10 +32,14 @@ Live: https://had3r.github.io/kalistenika/
 
 | Window width | What you get |
 |---|---|
-| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. Programmes are tabs at the top of the home screen. |
+| under 700 px | One column. A bar at the bottom edge switches between Start, Ćwiczenia and Historia; in a workout it gives way to the main button. Programmes are chips in a row at the top of the home screen; the row scrolls sideways when they do not fit. |
 | 700 to 899 px | A wider column, two-column lists, a floating button bar in a workout. |
 | 900 to 1099 px | Two panes: the home screen is a dashboard, the exercise screen has the drawing and the films on the left and everything to read and press on the right. |
 | 1100 px and up | The same panes plus a sidebar with the programmes, the three places and the look switch. |
+
+The look: the device's own interface font (no web font is loaded), sentence case, sizes 28, 22, 17, 15 and 13 px in weights 700, 600 and 400. Cards have a 20 px radius and one soft shadow in the light look, controls 13 to 14 px, the main button is 54 px high. Backgrounds are neutral and the programme's colour is used only as an accent. The sidebar follows the light or dark look.
+
+The home screen opens with the main card: the film or photograph with the name of the next session on it, the start button and the exercise list with small drawings (beside the picture from 900 px up). Under it the other sessions are cover cards in a row, each with a drawing no other cover uses; they are rows of one card in the narrow zone of a wide window. The first screen shows one cover card per programme with its `still` picture, or its drawn figure when it has none.
 
 The screens are built once in `app.js`; the panes are plain wrappers that CSS turns into columns (`display: contents` below 900 px), so there is one markup for every width.
 
@@ -156,7 +160,7 @@ trimmed, softened with a low-pass filter and normalised. It plays twice, the sec
 
 ## Film on the home screen
 
-A programme may name a short film for the head of its home screen:
+A programme may name a short film for the top of the main card of its home screen:
 `video: { src, poster, still, at }` in the plan file (`at` is an optional CSS `object-position`
 that keeps the subject in view on narrow screens). It plays once per visit, without sound, and
 stays on its last frame; with reduced motion or data saving, and on every later return in the
