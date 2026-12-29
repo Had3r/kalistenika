@@ -37,14 +37,15 @@
   const STAGES = D.mode === 'stages';
   /* 'free': the sessions are neither a rotation nor stages, the user picks one each time. 'guided': timed holds run by themselves, one after another. */
   const FREE = D.mode === 'free', PICKS = STAGES || FREE, GUIDED = !!D.guided, LEAD = D.lead_in || 10;
-  try { document.title = D.title; } catch (e) {}
+  try { document.title = D.title + ' · Forma'; } catch (e) {}
   /* a programme may bring its own accent colour, one for the light look and one for the dark */
   try { if (D.color) { const st = document.documentElement.style; if (D.color.light) st.setProperty('--pl', D.color.light); if (D.color.dark) st.setProperty('--pd', D.color.dark); } } catch (e) {}
   const key = n => 'kalistenika-' + (isRoot(D) ? '' : D.id + '-') + n + '-v1';
   const EX = D.exercises;
   const W = {};
   D.workouts.forEach(w => { W[w.id] = w; });
-  const ORDER = D.workouts.map(w => w.id);
+  /* a retired workout can no longer be chosen, but stays known so that its saved results remain readable */
+  const ORDER = D.workouts.filter(w => !w.retired).map(w => w.id);
 
   /* storage: everything stays in this browser */
   const HKEY = key('historia'), SKEY = key('trening'), RKEY = key('przerwa'), LKEY = key('poziomy'), BKEY = key('kopia'), NKEY = key('uwagi'), EKEY = key('etap'), FKEY = 'kalistenika-ruch-v1', VKEY = 'kalistenika-podglad-v1';
@@ -65,7 +66,7 @@
   function ex(id, lv) {
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
     return {
-      n: l.what || x.name, tag: l.tag, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
+      n: l.what || x.name, tag: l.tag, time: x.time, sets: l.sets, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
       side: x.sides ? '' : l.side != null ? l.side : (x.side || ''), sides: !!x.sides, grp: x.group, opt: x.opt, rest: x.rest,
       videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
@@ -76,10 +77,10 @@
   /* rest after a set: the plan's value for the exercise, 30 s longer when the user asked for longer rests */
   const restOf = x => GUIDED ? (x.rest || LEAD) : (x.rest || 60) + (restLen === 90 ? 30 : 0);
   /* how long a guided session takes with the levels chosen now, in minutes */
-  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.hi * 3) + restOf(x)); }, 0) / 60));
+  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.time || x.hi * 3) + restOf(x)); }, 0) / 60));
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
-  const stageNow = () => { const e = lsGet(EKEY); return W[e] ? e : hist.length ? hist[0].t : ORDER[0]; };
+  const stageNow = () => { const e = lsGet(EKEY); return ORDER.includes(e) ? e : hist.length && ORDER.includes(hist[0].t) ? hist[0].t : ORDER[0]; };
   const nextT = () => PICKS ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
@@ -189,7 +190,12 @@
   /* the list of a workout: number, name, dose */
   function exList(ids) {
     const ul = el('ol', 'plain steps');
-    ids.forEach(id => { const x = ex(id), li = el('li'); li.append(el('span', '', x.n), el('span', '', dose(x))); ul.append(li); });
+    ids.forEach(id => {
+      const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
+      // a small still drawing of the position; the stylesheet shows it only in the wide main card
+      if (P) { const f = buildFig(P, x.n), box = el('i', 'fig sfig'); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); li.append(box); }
+      li.append(el('span', '', dose(x))); ul.append(li);
+    });
     return ul;
   }
   let tick = null, lastKey = '';
@@ -250,8 +256,8 @@
     navEl.hidden = !chosen;
     if (!chosen) return;
     const brand = el('div', 'brand'), mark = el('span', 'mark'); mark.append(sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }));
-    mark.firstChild.append(sv('path', { d: 'M3 12h3m12 0h3M6 7v10m12-10v10M9 12h6' }));
-    const bt = el('span', 'btxt'); bt.append(el('b', '', 'Trening'), el('small', '', 'w domu'));
+    mark.firstChild.append(sv('path', { d: 'M8 19V5h9M8 12h6' }));
+    const bt = el('span', 'btxt'); bt.append(el('b', '', 'Forma'), el('small', '', 'trening w domu'));
     brand.append(mark, bt); navEl.append(brand);
     const pl = el('div', 'navgroup progs'); pl.append(el('span', 'navlbl', 'Programy'));
     PLANS.forEach(p => {
@@ -372,6 +378,30 @@
     im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead'); });
     return im;
   }
+  /* a short film behind the programme's name: it plays once per visit, without sound, and stays on its last frame.
+     With reduced motion, data saving, or after it has played, the last frame is shown as a picture. */
+  function film() {
+    const v = D.video; if (!v || !v.src || !v.still) return null;
+    const key = 'kalistenika-film-' + D.id;
+    let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) {}
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
+    const still = () => {
+      const im = el('img', 'photo'); im.src = v.still; im.alt = ''; im.decoding = 'async'; if (v.at) im.style.objectPosition = v.at;
+      im.addEventListener('error', () => { const h = im.parentNode; im.remove(); if (h) h.classList.remove('photohead', 'kino'); });
+      return im;
+    };
+    // once the film has played in this visit, a phone shows a lower head, so the main card starts higher
+    film.low = seen;
+    if (seen || calm) return still();
+    const vid = document.createElement('video'); vid.className = 'photo';
+    vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.autoplay = true; vid.preload = 'auto';
+    vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
+    if (v.poster) vid.poster = v.poster; if (v.at) vid.style.objectPosition = v.at;
+    vid.addEventListener('playing', () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} });
+    vid.addEventListener('error', () => { if (vid.parentNode) vid.replaceWith(still()); });
+    vid.src = v.src;
+    return vid;
+  }
   /* only the part above the edge is drawn, and the paws hang over it, so the cat reads as sitting behind the card */
   function peek(card, side) {
     card.classList.add('haspeek');
@@ -458,18 +488,21 @@
       const tabs = el('nav', 'seg plans'); tabs.setAttribute('aria-label', 'Program ćwiczeń');
       let cur = null;
       PLANS.forEach(p => { const b = btn('', p.short || p.title, () => { if (p !== D) usePlan(p); }); b.setAttribute('aria-pressed', p === D); if (p === D) cur = b; tabs.append(b); });
-      if (CUSTOM) { const nb = btn('addtab', '+', () => go('new')); nb.setAttribute('aria-label', 'Nowy program'); nb.title = 'Nowy program'; tabs.append(nb); }
+      if (CUSTOM) { const nb = btn('addtab', '+ Nowy', () => go('new')); nb.setAttribute('aria-label', 'Nowy program'); nb.title = 'Nowy program'; tabs.append(nb); }
       app.append(tabs);
       // with many programmes the row scrolls sideways: the current one is brought into view
       if (cur) requestAnimationFrame(() => { tabs.scrollLeft = Math.max(0, cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2); });
     }
     const head = el('header', 'pagehead'), hx = el('div', 'headtxt'); hx.append(el('span', 'eyebrow', 'Program'), el('h1', '', D.title), el('p', 'lead', D.lead));
     head.append(hx);
-    const ph = photo(0); if (ph) { head.classList.add('photohead'); head.prepend(ph); }
+    const fm = film(), ph = fm || photo(0); if (ph) { head.classList.add('photohead'); if (fm) head.classList.add('kino'); if (fm && film.low) head.classList.add('low'); head.prepend(ph); }
     app.append(head);
     if (flash) { app.append(el('p', 'flash', flash)); flash = ''; }
     const L = cols('home');
     app.append(L.box);
+    // under the main card: a narrow column (regularity, links, settings) and a wide one with the texts; on a phone both are part of the one column
+    const zs = el('div', 'homeside'), zi = el('div', 'homeinfo'); L.side.append(zs, zi);
+    const wide = matchMedia('(min-width:900px)').matches;
     if (session) {
       const rc = el('section', 'card hero');
       rc.append(el('span', 'eyebrow', 'Trening w toku'), el('div', 'big', W[session.t].name), el('p', 'muted', 'Zatrzymany na: ' + stepLabel() + '.'));
@@ -481,39 +514,46 @@
       });
       rc.append(drop); L.put(L.main, 1, rc);
     } else if (PICKS) {
-      const card = el('section', 'card hero'), w = W[n];
-      card.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
+      // the head of the card is one block, so a wide window can set the exercise list beside it
+      const card = el('section', 'card hero'), w = W[n], hm = el('div', 'heromain');
+      hm.append(el('span', 'eyebrow', FREE ? 'Wybierz sesję' : 'Twój etap'));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
-      card.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
+      hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
       const hh = el('div', 'herohead'), ht = el('div', 'herotxt'); ht.append(el('div', 'big', w.sub));
       if (GUIDED) ht.append(el('span', 'pill', 'około ' + estMin(w) + ' minut'));
       hh.append(ht);
       const HP = D.figures[ex(w.ex[0]).fig];
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, w.name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
-      card.append(hh);
+      hm.append(hh);
       const facts = el('dl', 'facts');
       [['Kiedy', w.when], ['Jak często', w.freq]].forEach(f => { if (f[1]) facts.append(el('dt', '', f[0]), el('dd', '', f[1])); });
-      if (facts.childNodes.length) card.append(facts);
-      card.append(btn('primary', startLbl(w), () => startW(n)), exList(w.ex));
+      // the start button comes before the long description, so a phone shows it without scrolling
+      hm.append(btn('primary', startLbl(w), () => startW(n)));
+      if (facts.childNodes.length) hm.append(facts);
+      card.append(hm, exList(w.ex));
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); card.append(nx); }
       L.put(L.main, 1, card);
     } else {
       const card = el('section', 'card hero'), hh = el('div', 'herohead'), ht = el('div', 'herotxt');
       ht.append(el('div', 'big', W[n].name), el('p', 'muted', W[n].sub));
-      ht.append(el('span', 'pill', exCount(W[n].ex.length)));
+      ht.append(el('span', 'pill', exCount(W[n].ex.length) + (GUIDED ? ', około ' + estMin(W[n]) + ' minut' : '')));
       hh.append(ht);
       // the first exercise of the workout, drawn beside the title where there is room
       const HP = D.figures[ex(W[n].ex[0]).fig];
       if (HP) { const art = el('div', 'fig heroart'), hf = buildFig(HP, W[n].name); hf.draw(HP[1] ? 1 : 0); hf.svg.setAttribute('aria-hidden', 'true'); art.append(hf.svg); hh.append(art); }
-      card.append(el('span', 'eyebrow', 'Następny w kolejce'), hh);
-      card.append(btn('primary', startLbl(W[n]), () => startW(n)), exList(W[n].ex));
+      const hm = el('div', 'heromain');
+      hm.append(el('span', 'eyebrow', 'Teraz w kolejce'), hh, btn('primary', startLbl(W[n]), () => startW(n)));
+      const qf = el('dl', 'facts');
+      [['Kiedy', W[n].when], ['Jak często', W[n].freq]].forEach(f => { if (f[1]) qf.append(el('dt', '', f[0]), el('dd', '', f[1])); });
+      if (qf.childNodes.length) hm.append(qf);
+      card.append(hm, exList(W[n].ex));
       L.put(L.main, 1, card);
     }
     const more = el('nav', 'card list'); more.setAttribute('aria-label', 'Więcej');
-    if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow('Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
+    if (!session && !PICKS) ORDER.filter(k => k !== n).forEach(k => more.append(linkRow(W[k].start || 'Zacznij ' + W[k].name.charAt(0).toLowerCase() + W[k].name.slice(1), W[k].sub.charAt(0).toUpperCase() + W[k].sub.slice(1) + ', ' + exCount(W[k].ex.length), () => startW(k))));
     more.append(linkRow('Wszystkie ćwiczenia', 'Opisy, poziomy trudności i przerwy', () => { allTab = n; go('all'); }));
-    L.put(L.side, 2, more);
+    L.put(zs, 2, more);
     const hs = el('section', 'card');
     hs.append(el('h2', '', 'Twoja regularność'));
     if (!hist.length) { hs.append(calendar(1), el('p', 'muted', 'Po pierwszym treningu zobaczysz tu swój kalendarz. Data zapisuje się sama.')); }
@@ -526,10 +566,10 @@
     }
     const hl = linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i Twoje uwagi', () => go('hist')); hl.classList.add('inset');
     hs.append(hl);
-    L.put(L.side, 3, hs);
+    L.put(zs, 3, hs);
     if (D.cat) { const spots = [hs, more, L.main.querySelector('.card.hero')].filter(Boolean), d = dayNo(); peek(spots[d % spots.length], Math.floor(d / spots.length) % 2); }
-    if (D.safety) L.put(L.side, 4, fold(D.safety.title, D.safety.items, !hist.length, 'safety'));
-    L.put(L.main, 5, fold('Zasady', D.rules || [], false, ''));
+    if (D.safety) L.put(zi, 4, fold(D.safety.title, D.safety.items, wide || !hist.length, 'safety'));
+    if ((D.rules || []).length) L.put(zi, 5, fold('Zasady', D.rules, wide, ''));
     if (D.custom && CUSTOM) {
       const mc = el('section', 'card own'), inp = el('input', 'field'); inp.type = 'text'; inp.maxLength = 40; inp.value = D.title; inp.setAttribute('aria-label', 'Nazwa programu');
       const row = el('div', 'row');
@@ -541,11 +581,11 @@
       });
       row.append(del);
       mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row);
-      L.put(L.side, 5, mc);
+      L.put(zs, 5, mc);
     }
     // the look: follows the device unless one is picked here; on a wide window the same switch sits in the sidebar
     const look = el('section', 'card lookcard');
-    look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(L.side, 6, look);
+    look.append(el('h2', '', 'Wygląd'), lookSeg('Jak w telefonie')); L.put(zs, 6, look);
   }
   /* a card that opens and closes on a tap */
   function fold(title, items, open, cls) {
@@ -635,9 +675,9 @@
   }
 
   /* history */
-  function topNav(label) {
+  function topNav(label, back) {
     const top = el('div', 'wtop'), r = el('div', 'wrow');
-    r.append(btn('homebtn', '‹ Ekran główny', goHome), el('span', '', label));
+    r.append(btn('homebtn', back || '‹ Ekran główny', goHome), el('span', '', label));
     top.append(r); return top;
   }
   function renderHist() {
@@ -911,7 +951,7 @@
     return x.lo;
   }
   function topBar() {
-    const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel());
+    const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel(), '‹ Przerwij, wrócę później');
     const tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = Math.min(100, session.i / (n + 1) * 100) + '%'; tr.append(f);
     top.append(tr); return top;
   }
@@ -959,7 +999,7 @@
     // three parts: the heading, the drawing with the films, and everything to read and press. Side by side on a wide window, one column on a phone.
     const C = el('div', 'cols ex'), H = el('div', 'pane xhead'), M = el('div', 'pane xmedia'), Bd = el('div', 'pane xbody');
     if (x.grp) H.append(el('span', 'eyebrow', x.grp));
-    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
+    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
     H.append(el('div', 'exname', x.n), dz);
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     if (EX[id].levels.length > 1) {

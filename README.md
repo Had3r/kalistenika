@@ -1,4 +1,4 @@
-# Kalistenika w domu
+# Forma (trening w domu)
 
 A web app for training at home, built as a small product: it works on a phone, a tablet and a desktop window, and it holds any number of programmes. Three come with it:
 
@@ -83,15 +83,16 @@ Everything else is optional. A programme that cannot work (no `id`, a workout th
 | `rules`, `safety`, `warn`, `warmNote`, `notePh` | Texts: the rules fold, the safety fold, the warning on the warm-up, the note placeholder. |
 | `warmup` | `[[what, how much]]`, shown before the first exercise. A workout may bring its own. |
 | `figures`, `cover` | Drawings (see below) and the key of the one shown as the programme's picture. |
-| `cat`, `photos`, `sound` | The extras of the postpartum programme: cats, photographs `[{ src, at }]`, an own signal. |
+| `cat`, `sound` | The extras of the postpartum programme: drawn cats and an own signal. |
+| `photos` | Optional photographs `[{ src, at }]`, one per day, for a programme without a film. No built-in programme uses them. |
 
 ### Workout fields
 
-`id`, `name`, `ex` (exercise ids) are required. Optional: `sub` (one line), `mark` (the letter in the calendar; the last character of the name by default), `warmup`, `warmTitle`, `warmTime`, `stretch` (`[[name, how, time]]`, a list shown before the summary) with `stretchTime`, `when`, `freq`, `next` (texts of a stage), `start`, `done`, `saved` (own wording of the start button, the summary heading and the saved note).
+`id`, `name`, `ex` (exercise ids) are required. Optional: `retired` (`true`: the workout can no longer be chosen, but results saved with its id stay in the history, the calendar and backups; retire a workout instead of deleting it, because rows with an unknown workout id are dropped), `sub` (one line), `mark` (the letter in the calendar; the last character of the name by default), `warmup`, `warmTitle`, `warmTime`, `stretch` (`[[name, how, time]]`, a list shown before the summary) with `stretchTime`, `when`, `freq`, `next` (texts of a stage), `start`, `done`, `saved` (own wording of the start button, the summary heading and the saved note).
 
 ### Exercise fields
 
-`name` and `levels` are required. Optional: `unit` (`"p"` repetitions, the default, or `"s"` seconds), `rest` (seconds after a set, 60 by default), `std` (index of the default level, 0 by default), `group`, `side` (text such as `"na stronę"`), `sides` (`true`: the sets alternate left and right), `fig`, `videos` (`[[label, youtubeId]]`), `band`, `opt`, `word`.
+`name` and `levels` are required. Optional: `unit` (`"p"` repetitions, the default, or `"s"` seconds), `time` (seconds one set of a repetition exercise takes, used for the length of a guided session; 3 s per repetition by default), `rest` (seconds after a set, 60 by default), `std` (index of the default level, 0 by default), `group`, `side` (text such as `"na stronę"`), `sides` (`true`: the sets alternate left and right), `fig`, `videos` (`[[label, youtubeId]]`), `band`, `opt`, `word`.
 
 A level has `sets`, `lo`, `hi` and `note`, and optionally `tag` (its name on the switch), `what` (its own exercise name), `fig`, `videos`, `tempo` (`[move, hold, return, hold]` in seconds), `side`, `band`, `gear`.
 
@@ -146,23 +147,27 @@ The app shows every text through `textContent`, never as markup. The same cleani
 - **Add a figure:** add one or two poses to the figures table with `side()` or `front()`.
 - **Add a workout, a stage or a session:** add an entry to `workouts`.
 
-## Photographs
-
-The cat photographs in `foto/` (shown in the postpartum plan only) are real photographs released
-to the public domain under CC0. No attribution is required; the sources are kept here anyway.
-
-| File | Source |
-|---|---|
-| `kot-1.webp` | rawpixel, https://www.rawpixel.com/image/5906439/photo-image-background-public-domain-cat |
-| `kot-2.webp` | rawpixel, https://www.rawpixel.com/image/3297092/free-photo-image-cat-kitten-picture-animal |
-| `kot-3.webp` | rawpixel, https://www.rawpixel.com/image/3340977/free-photo-image-animal-cat-eating |
-| `kot-4.webp` | WordPress Photo Directory, 渡邉厚夫, https://wordpress.org/photos/photo/610654b432/ |
-| `kot-5.webp` | WordPress Photo Directory, Brandon Zhang, https://wordpress.org/photos/photo/220690c3a9/ |
-| `kot-6.webp` | rawpixel, https://www.rawpixel.com/image/3288737/free-photo-image-cat-teeth-animal |
-
 ## Sound
 
 `dzwiek/miau.mp3` is the signal of the postpartum plan (end of a rest, end of a timed hold); the
 strength plan keeps its beeps. It is a real recording in the public domain: one meow cut from
 "Meow of a pleading cat.oga" on Wikimedia Commons (category "Audio files of cats meowing"),
 trimmed, softened with a low-pass filter and normalised. It plays twice, the second time quieter.
+
+## Film on the home screen
+
+A programme may name a short film for the head of its home screen:
+`video: { src, poster, still, at }` in the plan file (`at` is an optional CSS `object-position`
+that keeps the subject in view on narrow screens). It plays once per visit, without sound, and
+stays on its last frame; with reduced motion or data saving, and on every later return in the
+same visit, the `still` picture is shown instead. The film is not kept for offline use (the
+`still` is, through the `assets` line in `plans.js`).
+
+All three films come from Mixkit under the Mixkit Stock Video Free License (free to use, no
+attribution required). Each is scaled to 1280x720 without sound.
+
+| File | Source |
+|---|---|
+| `wideo/pompki.mp4` | 8.5 s of "Doing push-ups against a dark background", https://mixkit.co/free-stock-video/doing-push-ups-against-a-dark-background-11765/ |
+| `wideo/porod.mp4` | the first 8.5 s of "Mother lulling her baby in her arms", https://mixkit.co/free-stock-video/mother-lulling-her-baby-in-her-arms-49971/ |
+| `wideo/rozciaganie.mp4` | 6.6 s of "Man stretching in the dark and smoke", played backwards so that it ends with the arms overhead, https://mixkit.co/free-stock-video/man-stretching-in-the-dark-and-smoke-948/ |

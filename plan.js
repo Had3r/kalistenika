@@ -104,6 +104,26 @@
     ],
     triceps: [side(FOREARM), side({ h: [97, 32], n: [86, 36], p: [52, 47], aN: [93, 50, 100, 64], lN: [33, 54, 14, 60, 11, 65] })],
     plank: [side(FOREARM)],
+    deadbug: [
+      side({ cap: "ręce w górze, kolana nad biodrami", h: [16, 59], n: [24, 60], p: [56, 60], aN: [26, 46, 27, 33], lN: [58, 42, 76, 43, 79, 38] }),
+      side({ cap: "ręka i przeciwna noga w dół, lędźwie na podłodze", h: [16, 59], n: [24, 60], p: [56, 60], aN: [26, 46, 27, 33], aF: [13, 53, 3, 55], lN: [58, 42, 76, 43, 79, 38], lF: [72, 50, 86, 58, 91, 55] })
+    ],
+    deadbug_prosta: [
+      side({ cap: "ręce w górze, kolana nad biodrami", h: [16, 59], n: [24, 60], p: [56, 60], aN: [26, 46, 27, 33], lN: [58, 42, 76, 43, 79, 38] }),
+      side({ cap: "noga prosta nisko nad podłogą", h: [16, 59], n: [24, 60], p: [56, 60], aN: [26, 46, 27, 33], aF: [13, 53, 3, 55], lN: [58, 42, 76, 43, 79, 38], lF: [76, 56, 96, 54, 100, 49] })
+    ],
+    bulgarski: [
+      side({ cap: "tylna stopa na krześle", h: [59, 8], n: [58, 15], p: [56, 37], aN: [57, 27, 58, 39], lN: [62, 51, 62, 63, 69, 65], lF: [47, 51, 30, 47, 26, 49], prop: [18, 66, 18, 50, 36, 50, 36, 66] }),
+      side({ cap: "w dół na przedniej nodze, plecy proste", h: [62, 20], n: [60, 27], p: [54, 47], aN: [59, 39, 60, 51], lN: [70, 49, 62, 63, 69, 65], lF: [44, 60, 30, 48, 26, 50], prop: [18, 66, 18, 50, 36, 50, 36, 66] })
+    ],
+    rdl: [
+      side(STAND),
+      side({ cap: "zgięcie w biodrze, plecy proste", h: [88, 27], n: [80, 29], p: [58, 36], aN: [80, 41, 80, 52], lN: [60, 50, 60, 63, 67, 65], lF: [42, 35, 25, 34, 21, 38] })
+    ],
+    podciaganie: [
+      front({ cap: "zwis na prostych rękach", h: [60, 16], sh: [51, 25, 69, 25], p: [60, 47], lg: [56, 57, 55, 66, 64, 57, 65, 66], aL: [47, 14, 45, 3], aR: [73, 14, 75, 3], band: [34, 3, 86, 3] }),
+      front({ cap: "broda nad drążkiem", h: [60, -1], sh: [51, 8, 69, 8], p: [60, 30], lg: [56, 41, 55, 51, 64, 41, 65, 51], aL: [41, 14, 45, 3], aR: [79, 14, 75, 3], band: [34, 3, 86, 3] })
+    ],
     przysiady: [
       side(STAND),
       side({ h: [62, 15], n: [58, 22], p: [47, 44], aN: [70, 25, 82, 25], lN: [66, 47, 60, 63, 67, 65] })
@@ -193,8 +213,10 @@
     tagline: "Siła całego ciała",
     color: { light: "#0b7a6f", dark: "#3cc4b3" },
     title: "Kalistenika w domu",
-    lead: "Podłoga i taśma, około 40–45 minut. Brzuch jest na końcu każdego treningu.",
-    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga i taśma, około 40–45 minut.",
+    lead: "Podłoga, taśma i hantle, około 40–45 minut. Brzuch jest na końcu każdego treningu.",
+    // a short film behind the name on the home screen: played once per visit, then its last frame stays
+    video: { src: "wideo/pompki.mp4", poster: "wideo/pompki-start.jpg", still: "wideo/pompki-koniec.jpg" },
+    pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga, taśma i hantle, około 40–45 minut.",
     rules: [
       "Treningi robisz po kolei: A, B, C i znów A.",
       "Między treningami zrób co najmniej dzień przerwy.",
@@ -202,8 +224,10 @@
       "W ćwiczeniach na stronę robisz obie strony po kolei i dopiero potem odpoczywasz.",
       "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na poziom „Trudniej”.",
       "Brzuch rób wolno. Lepiej dołożyć trzecią serię niż kolejne powtórzenia.",
+      "Większość ćwiczeń na brzuch trzyma kręgosłup nieruchomo (dead bug, deska, deska boczna). To oszczędza krzyż, a brzuch pracuje tak samo mocno.",
+      "Treningu B, czyli nóg, nie rób w dniu przed treningiem walki.",
       "Biodro lub krzyż przeskakuje: zmniejsz zakres ruchu.",
-      "Z treningu możesz wyjść przyciskiem „Ekran główny”. Trening poczeka, aż do niego wrócisz.",
+      "Z treningu możesz wyjść przyciskiem „Przerwij, wrócę później”. Trening poczeka, aż do niego wrócisz.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
     ],
 
@@ -217,7 +241,7 @@
 
     // Stretching after the workout: [name, how, time]. Shown as its own step before the summary.
     workouts: [
-      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "brzuszki", "rowerek", "kostki", "plank"],
+      { id: "a", name: "Trening A", sub: "góra i brzuch", ex: ["pompki", "pike", "wioslo", "sciaganie", "triceps", "deadbug", "boczna", "brzuszki", "plank"],
         stretchTime: "około 12 minut", stretch: [
           ["Klatka przy futrynie", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", "2 × 30 s na stronę"],
           ["Bark w poprzek klatki", "Prostą rękę przyciągnij drugą ręką do klatki. Bark trzymaj nisko.", "30 s na stronę"],
@@ -228,10 +252,10 @@
           ["Szyja na bok", "Ucho w stronę barku, przeciwna ręka ciągnie w dół. Bez dociskania głowy.", "20 s na stronę"],
           ["Zwis albo skłon z oparciem", "Dłonie na blacie albo oparciu krzesła, cofnij biodra i opuść klatkę między ręce.", "2 × 30 s"]
         ] },
-      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["przysiady", "wykroki", "bridge", "lydki", "superman", "boczna", "rowerek", "kolana", "kostki"],
+      { id: "b", name: "Trening B", sub: "nogi i brzuch", ex: ["bulgarski", "wykroki", "rdl", "bridge", "lydki", "superman", "boczna", "deadbug", "kolana"],
         stretchTime: "około 14 minut", stretch: [
           ["Zginacz biodra w klęku", "Jedno kolano na podłodze, druga stopa z przodu. Podwiń miednicę i przesuń biodra w przód.", "2 × 30 s na stronę"],
-          ["Tył uda w siadzie", "Jedna noga prosta, druga zgięta. Pochyl się od bioder nad prostą nogę, plecy długie.", "2 × 30 s na stronę"],
+          ["Tył uda leżąc z paskiem", "Leżąc na plecach, załóż pasek albo ręcznik na stopę i unieś prostą nogę. Druga noga leży na podłodze, lędźwie zostają na podłodze.", "2 × 30 s na stronę"],
           ["Przód uda leżąc bokiem", "Leżąc na boku, złap górną stopę i przyciągnij piętę do pośladka. Kolano cofnij za biodro.", "30 s na stronę"],
           ["Pośladek, czwórka leżąc", "Leżąc na plecach, kostkę połóż na przeciwnym kolanie i przyciągnij obie nogi do klatki.", "2 × 30 s na stronę"],
           ["Łydka przy ścianie", "Dłonie na ścianie, jedna noga z tyłu prosta, pięta dociśnięta do podłogi.", "30 s na stronę"],
@@ -239,7 +263,7 @@
           ["Skręt leżąc", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", "30 s na stronę"],
           ["Pozycja dziecka", "Usiądź na piętach i połóż tułów na udach. Oddychaj spokojnie.", "60 s"]
         ] },
-      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "brzuszki", "rowerek", "kolana", "plank"],
+      { id: "c", name: "Trening C", sub: "całe ciało i brzuch", ex: ["pompki", "przysiady", "wioslo2", "guma", "bridge2", "biceps", "deadbug", "boczna", "brzuszki", "plank"],
         stretchTime: "około 13 minut", stretch: [
           ["Klatka przy futrynie", "Przedramię oprzyj o futrynę, łokieć na wysokości barku. Zrób mały krok w przód i obróć tułów od ręki.", "2 × 30 s na stronę"],
           ["Biceps przy ścianie", "Prostą rękę oprzyj dłonią o ścianę za sobą, kciuk w górę. Obróć tułów od ręki.", "30 s na stronę"],
@@ -293,7 +317,8 @@
         levels: [
           { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
           { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
-          { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." }
+          { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." },
+          { tag: "Z drążkiem", what: "Podciąganie na drążku", fig: "podciaganie", sets: 4, lo: 3, hi: 8, tempo: [1.5, 0.5, 3, 0.5], gear: "drążek w futrynie", videos: [["Opuszczanie z krzesła (14 s)", "EkpJkHpJXmM"], ["Opuszczanie, dłuższy film (62 s)", "gbPURTSxQLY"]], note: "Wersja dla osób z drążkiem. Daje plecom i bicepsom dużo mocniejszy bodziec niż taśma. Chwyt nieco szerszy niż barki, ciągnij łokcie w dół, aż broda znajdzie się nad drążkiem, i opuszczaj się 3 sekundy. Bez bujania. Gdy nie robisz jeszcze 3 powtórzeń, rób samo opuszczanie: wejdź na krzesło, zacznij z brodą nad drążkiem i opuszczaj się 5 sekund. Po serii odpocznij dłużej, do 2 minut." }
         ]
       },
       biceps: {
@@ -418,6 +443,29 @@
         levels: [
           { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Kolana zgięte, łopatki nad podłogą. Sięgasz raz w lewo, raz w prawo, bez pośpiechu. Liczysz każde sięgnięcie." },
           { tag: "Trudniej", sets: 3, lo: 30, hi: 30, note: "Trzecia seria, to samo tempo." }
+        ]
+      },
+      deadbug: {
+        name: "Dead bug", unit: "p", side: "na stronę", group: "Brzuch", rest: 30, fig: "deadbug", std: 0, videos: [["Film (23 s)", "VVXZaz3u9iY"]],
+        levels: [
+          { tag: "Standard", what: "Dead bug ze zgiętym kolanem", sets: 2, lo: 8, hi: 8, tempo: [3.5, 0.5, 1.5, 0.5], note: "Leżysz na plecach, ręce w górze, kolana nad biodrami. Dociśnij lędźwie do podłogi i trzymaj je tam przez całą serię. Opuszczaj jedną rękę za głowę i przeciwną nogę w dół przez 3–4 sekundy, kolano zostaje zgięte, pięta tylko dotyka podłogi. Wróć i zmień stronę. Brzuch pracuje tu bez zginania kręgosłupa. Gdy biodro przeskakuje, skróć ruch." },
+          { tag: "Trudniej", what: "Dead bug z prostą nogą", fig: "deadbug_prosta", sets: 3, lo: 8, hi: 10, tempo: [3.5, 0.5, 1.5, 0.5], videos: [["Film (43 s)", "kt-gcgqucUw"]], note: "Nogę prostujesz nisko nad podłogą, lędźwie dalej dociśnięte. Gdy lędźwie odrywają się od podłogi albo biodro przeskakuje, wróć do zgiętego kolana." }
+        ]
+      },
+      bulgarski: {
+        name: "Przysiad bułgarski", unit: "p", side: "na nogę", rest: 90, fig: "bulgarski", std: 1, videos: [["Film (24 s)", "JXhNbz4QCMU"]],
+        levels: [
+          { tag: "Łatwiej", what: "Przysiad bułgarski bez obciążenia", sets: 4, lo: 8, hi: 12, note: "Stań dwa kroki przed krzesłem albo kanapą i połóż na nich tylną stopę. Schodź w dół na przedniej nodze, aż tylne kolano zbliży się do podłogi. Plecy proste, tułów lekko pochylony, pięta przedniej nogi na podłodze. Dla równowagi możesz trzymać się ściany." },
+          { tag: "Standard", what: "Przysiad bułgarski z hantlami", sets: 4, lo: 8, hi: 12, tempo: [3, 1, 1.2, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Tylna stopa na krześle albo kanapie, hantle w opuszczonych rękach. Schodź 3 sekundy, na dole zatrzymaj sekundę i wstań. Plecy proste, pięta przedniej nogi na podłodze. Jedna noga robi tu całą pracę, więc lekkie hantle wystarczą na długo." },
+          { tag: "Trudniej", what: "Przysiad bułgarski wolny", sets: 4, lo: 6, hi: 10, tempo: [4, 2, 1.2, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "To samo z hantlami, 4 sekundy w dół i 2 sekundy zatrzymania na dole." }
+        ]
+      },
+      rdl: {
+        name: "Martwy ciąg na jednej nodze", unit: "p", side: "na nogę", rest: 60, fig: "rdl", std: 1, videos: [["Film (19 s)", "pJewPISyHjw"]],
+        levels: [
+          { tag: "Łatwiej", what: "Martwy ciąg na jednej nodze z podporą", sets: 3, lo: 8, hi: 10, note: "Bez ciężaru, jedna dłoń na ścianie albo oparciu krzesła. Zginasz się tylko w biodrze, a wolna noga idzie w tył jako przedłużenie pleców. Plecy proste jak deska." },
+          { tag: "Standard", what: "Martwy ciąg na jednej nodze z hantlą", sets: 3, lo: 8, hi: 12, tempo: [3, 0.5, 1.5, 0.5], gear: "hantla, na przykład 6 kg", note: "Hantla w ręce po przeciwnej stronie niż noga, na której stoisz. Kolano lekko ugięte. Zginasz się w biodrze, 3 sekundy w dół, wolna noga idzie w tył. Schodź tylko tak nisko, jak długo plecy zostają proste, i wróć napinając pośladek. To ćwiczenie na tył uda i pośladek, bez zaokrąglania pleców." },
+          { tag: "Trudniej", what: "Martwy ciąg na jednej nodze z dwiema hantlami", sets: 3, lo: 8, hi: 12, tempo: [3, 1, 1.5, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantla w każdej ręce i sekunda zatrzymania na dole. Plecy proste." }
         ]
       }
     },

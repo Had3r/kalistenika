@@ -83,11 +83,8 @@
     cat: true,
     // The signal at the end of a rest or of a timed hold: a real recording of a cat (CC0, source in the README) instead of the beeps.
     sound: "dzwiek/miau.mp3",
-    // Real photographs, all released to the public domain (CC0); sources are listed in the README. One is shown per day.
-    photos: [
-      { src: "foto/kot-1.webp", at: "50% 40%" }, { src: "foto/kot-2.webp", at: "50% 55%" }, { src: "foto/kot-3.webp", at: "50% 50%" },
-      { src: "foto/kot-4.webp", at: "50% 35%" }, { src: "foto/kot-5.webp", at: "50% 45%" }, { src: "foto/kot-6.webp", at: "50% 50%" }
-    ],
+    // A short film behind the programme's name; the source is listed in the README.
+    video: { src: "wideo/porod.mp4", poster: "wideo/porod-start.jpg", still: "wideo/porod-koniec.jpg", at: "50% 30%" },
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
     pick: "Łagodny powrót do ćwiczeń po cesarskim cięciu. Trzy etapy: oddech i dno miednicy, łagodne wzmacnianie, powrót do siły.",
@@ -110,6 +107,7 @@
       "Codzienny spacer jest częścią planu. Wydłużaj go stopniowo.",
       "Przez pierwsze tygodnie nie dźwigaj nic cięższego od dziecka.",
       "Brzuszki, pełną deskę, bieganie i skoki wprowadza dopiero fizjoterapeuta, po sprawdzeniu brzucha.",
+      "Mobilizację blizny pokazuje fizjoterapeuta po zagojeniu rany. Nie jest częścią tego planu.",
       "Uwagi i pytania zapisuj przy ćwiczeniach. W historii skopiujesz je wszystkie i pokażesz fizjoterapeucie.",
       "Wyniki zapisują się tylko na tym telefonie. Kopię zrobisz w historii."
     ],
@@ -123,7 +121,7 @@
     workouts: [
       {
         id: "e1", name: "Etap 1", sub: "oddech i dno miednicy",
-        when: "Od pierwszych dni, gdy położna albo lekarz pozwoli się ruszać. Po cesarskim cięciu zwykle przez pierwsze 6–8 tygodni.",
+        when: "Od pierwszych dni, gdy położna albo lekarz pozwoli się ruszać. Po cesarskim cięciu zwykle przez pierwsze 6–8 tygodni. Oddech i dno miednicy możesz zacząć w pierwszych dniach, a przechylenia miednicy i wysuwanie pięty dołóż dopiero wtedy, gdy pozwala na to ból rany.",
         freq: "Codziennie, nawet dwa razy dziennie. Około 8 minut.",
         next: "Do etapu 2 przejdź po wizycie kontrolnej, gdy lekarz pozwoli ćwiczyć, blizna jest zagojona, a ćwiczenia z etapu 1 nie wywołują bólu.",
         warmTitle: "Przygotowanie", warmTime: "1 minuta",
@@ -249,7 +247,7 @@
         ]
       },
       pompki: {
-        name: "Pompki na kolanach", unit: "p", rest: 45, fig: "pompki_kolana", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
+        name: "Pompki na kolanach", unit: "p", rest: 45, fig: "pompki_kolana", std: 1, videos: [["Film (27 s)", "6DFAEphpiE0"], ["Dłuższy film z omówieniem (2 min 5 s)", "lFR1GWy1Dcs"]],
         opt: "Gdy brzuch uwypukla się pośrodku albo ciągnie blizna, zostań przy ścianie.",
         levels: [
           { tag: "Łatwiej", what: "Pompki przy ścianie", fig: "p_sciana", sets: 2, lo: 12, hi: 15, videos: [["Film (31 s)", "ZUuYbRgcHmg"]], note: "Dłonie na ścianie na wysokości barków, ciało proste. Odepchnij się na wydechu." },
@@ -274,7 +272,7 @@
         ]
       },
       bokdeska: {
-        name: "Deska boczna na kolanach", unit: "s", side: "na stronę", rest: 40, fig: "boczna_kolana", std: 0, videos: [["Film (42 s)", "G9PlIYrjGvk"]],
+        name: "Deska boczna na kolanach", unit: "s", side: "na stronę", rest: 40, fig: "boczna_kolana", std: 0, videos: [["Film (15 s)", "OFZOaz5cNBc"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 15, hi: 20, note: "Łokieć pod barkiem, kolana zgięte na podłodze, biodra wysoko. Oddychaj spokojnie. Film pokazuje wersję na prostych nogach." },
           { tag: "Trudniej", sets: 2, lo: 20, hi: 30, note: "Ta sama pozycja, dłuższy czas." },
