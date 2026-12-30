@@ -256,10 +256,10 @@
         ]
       },
       wioslo: {
-        name: "Wiosłowanie gumą siedząc", unit: "p", rest: 45, fig: "wioslo", std: 0, band: "lekka taśma, na przykład żółta albo czerwona", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
+        name: "Wiosłowanie gumą siedząc", unit: "p", rest: 45, fig: "wioslo", std: 0, band: "żółta guma (1/7), potem pomarańczowa (2/7)", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Siad prosty, kolana lekko ugięte, taśma przełożona przez środek stóp. Na wydechu ciągnij łokcie przy tułowiu i ściągnij łopatki. Tułów prosty, bez bujania." },
-          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, band: "zielona taśma", tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma i 2 sekundy zatrzymania przy tułowiu." }
+          { tag: "Trudniej", sets: 3, lo: 12, hi: 15, band: "zielona guma (3/7)", tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma i 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
       robak: {
