@@ -8,9 +8,9 @@
 */
 (function (g) {
   g.KALISTENIKA_REGISTRY = [
-    { file: "plan.js", assets: ["wideo/pompki-koniec.jpg"] },
-    { file: "plan-po-porodzie.js", assets: ["wideo/porod-koniec.jpg", "dzwiek/miau.mp3"] },
-    { file: "plan-rozciaganie.js", assets: ["wideo/rozciaganie-koniec.jpg"] }
+    { file: "plan.js", assets: ["wideo/pompki-koniec.jpg", "wideo/pompki-koniec-pion.jpg"] },
+    { file: "plan-po-porodzie.js", assets: ["wideo/porod-koniec.jpg", "wideo/porod-koniec-pion.jpg", "dzwiek/miau.mp3"] },
+    { file: "plan-rozciaganie.js", assets: ["wideo/rozciaganie-koniec.jpg", "wideo/rozciaganie-koniec-pion.jpg"] }
   ];
 
   /*

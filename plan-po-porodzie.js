@@ -84,7 +84,7 @@
     // The signal at the end of a rest or of a timed hold: a real recording of a cat (CC0, source in the README) instead of the beeps.
     sound: "dzwiek/miau.mp3",
     // A short film behind the programme's name; the source is listed in the README.
-    video: { src: "wideo/porod.mp4", poster: "wideo/porod-start.jpg", still: "wideo/porod-koniec.jpg", at: "50% 30%" },
+    video: { src: "wideo/porod.mp4", poster: "wideo/porod-start.jpg", still: "wideo/porod-koniec.jpg", at: "50% 30%", tall: { src: "wideo/porod-pion.mp4", poster: "wideo/porod-start-pion.jpg", still: "wideo/porod-koniec-pion.jpg" } },
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
     pick: "Łagodny powrót do ćwiczeń po cesarskim cięciu. Trzy etapy: oddech i dno miednicy, łagodne wzmacnianie, powrót do siły.",
