@@ -1091,7 +1091,13 @@
   function startW(t) {
     audioOn(); awake(true);
     session = { t: t, i: 0, s: 0, reps: {}, lv: {}, ts: Date.now(), val: null, rest: 0, sw: 0 };
-    openFilm = null; save(); go('work');
+    openFilm = null; save(); go('work'); curtain(W[t].name);
+  }
+  /* the programme's colour fills the screen with the name of the session and is drawn off; decoration only */
+  function curtain(txt) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = el('div', 'curtain'); c.setAttribute('aria-hidden', 'true'); c.append(el('b', '', txt));
+    document.body.append(c); setTimeout(() => c.remove(), 1100);
   }
   const curId = () => W[session.t].ex[session.i - 1];
   const curEx = () => ex(curId());
