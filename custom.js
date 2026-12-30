@@ -43,6 +43,31 @@
   }
 
   /* Returns { ok, spec, errors, notes }. errors stop the plan, notes say what was corrected. Both are Polish sentences for the user. */
+  /* an id written carelessly by a chat: other case, no "sila." prefix, or the Polish name instead of the id. Only an unambiguous match counts. */
+  var plain = function (v) { return String(v).toLowerCase().replace(/[\s_\-–.,:;„”"']+/g, " ").trim(); };
+  function resolve(id, L) {
+    if (typeof id !== "string") return null;
+    if (has(L, id)) return id;
+    var t = id.trim(), low = t.toLowerCase(), k;
+    if (has(L, low)) return low;
+    for (k = 0; k < SOURCES.length; k++) if (has(L, SOURCES[k] + "." + low)) return SOURCES[k] + "." + low;
+    var want = plain(t); if (!want) return null;
+    // the exercise's own name first, then the names of its levels
+    var by = function (names) {
+      var hit = null, n = 0;
+      Object.keys(L).forEach(function (key) { if (L[key].plan.id === SOURCES[0] && names(L[key].x).some(function (nm) { return nm && plain(nm) === want; })) { if (!hit) hit = key; n++; } });
+      return n === 1 ? hit : null;
+    };
+    return by(function (x) { return [x.name]; }) || by(function (x) { return x.levels.map(function (l) { return l.what; }); });
+  }
+  /* when the chat wrote the name of one level („Podciąganie na drążku”), that level is the one meant */
+  function levelNamed(id, x) {
+    var want = plain(id), at = -1;
+    if (plain(x.name) === want) return -1;
+    x.levels.forEach(function (l, k) { if (at < 0 && l.what && plain(l.what) === want) at = k; });
+    return at;
+  }
+
   function clean(raw) {
     var L = library(), errors = [], notes = [], spec = { name: "", note: "", workouts: [] };
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, errors: ["Plan musi być jednym obiektem JSON z polami „name” i „workouts”."], notes: notes, spec: null };
@@ -51,7 +76,7 @@
     var ws = raw.workouts;
     if (!Array.isArray(ws) || !ws.length) return { ok: false, errors: ["W planie brakuje listy treningów w polu „workouts”."], notes: notes, spec: null };
     if (ws.length > MAX_W) { notes.push("Plan miał " + ws.length + " treningów. Zostało pierwszych " + MAX_W + "."); ws = ws.slice(0, MAX_W); }
-    var unknown = [], fixed = 0;
+    var unknown = [], fixed = 0, twice = 0, guessed = 0;
     ws.forEach(function (w, wi) {
       var label = "Trening " + (wi + 1);
       if (!w || typeof w !== "object" || !Array.isArray(w.exercises)) { errors.push(label + " nie ma listy ćwiczeń w polu „exercises”."); return; }
@@ -61,12 +86,16 @@
       var seen = {};
       list.forEach(function (e) {
         var id = e && typeof e === "object" ? e.id : e;
-        if (typeof id !== "string" || !L[id]) { unknown.push(text(String(id), 40) || "puste id"); return; }
-        if (seen[id]) return; seen[id] = 1;
+        var known = resolve(id, L);
+        if (!known) { var shown = typeof id === "string" || typeof id === "number" ? text(String(id), 40) : ""; if (unknown.indexOf(shown || "puste id") < 0) unknown.push(shown || "puste id"); return; }
+        var named = known !== id ? levelNamed(id, L[known].x) : -1;
+        if (known !== id) guessed++; id = known;
+        if (seen[id]) { twice++; return; } seen[id] = 1;
         var x = L[id].x, o = { id: id }, secs = x.unit === "s";
         if (e && typeof e === "object") {
           var lv = int(e.level, 0, 99);
           if (lv != null) { if (lv < x.levels.length) o.level = lv; else fixed++; }
+          else if (named >= 0) o.level = named;
           var sets = int(e.sets, 1, 6); if (sets != null) { o.sets = sets; if (sets !== Number(e.sets)) fixed++; }
           var lo = int(e.from, secs ? 5 : 1, secs ? 300 : 100), hi = int(e.to, secs ? 5 : 1, secs ? 300 : 100);
           if (lo != null || hi != null) {
@@ -75,12 +104,15 @@
           }
           var rest = int(e.rest, 10, 300); if (rest != null) { o.rest = rest; if (rest !== Number(e.rest)) fixed++; }
         }
+        if (!(e && typeof e === "object") && named >= 0) o.level = named;
         out.exercises.push(o);
       });
       if (!out.exercises.length) errors.push(out.name + " nie ma żadnego ćwiczenia z listy.");
       else spec.workouts.push(out);
     });
-    if (unknown.length) errors.push("Nieznane ćwiczenia: " + unknown.slice(0, 8).join(", ") + (unknown.length > 8 ? " i " + (unknown.length - 8) + " kolejnych" : "") + ". Plan może używać tylko ćwiczeń z listy w poleceniu.");
+    if (unknown.length) errors.push("Nieznane ćwiczenia: " + unknown.slice(0, 8).join(", ") + (unknown.length > 8 ? " i " + (unknown.length - 8) + " kolejnych" : "") + ". Plan może używać tylko ćwiczeń z listy w poleceniu. Napisz w czacie, żeby zamienił je na ćwiczenia z listy, i wklej nową odpowiedź.");
+    if (guessed) notes.push("Niektóre ćwiczenia były wpisane inaczej niż na liście i zostały do niej dopasowane (" + guessed + "). Sprawdź je poniżej.");
+    if (twice) notes.push("Ćwiczenia powtórzone w tym samym treningu zostały pominięte (" + twice + ").");
     if (fixed) notes.push("Liczby spoza rozsądnego zakresu zostały poprawione (" + fixed + ").");
     return { ok: !errors.length && spec.workouts.length > 0, errors: errors, notes: notes, spec: errors.length ? null : spec };
   }
@@ -89,20 +121,37 @@
   function parse(textIn) {
     if (typeof textIn !== "string" || !textIn.trim()) return { ok: false, errors: ["Wklej odpowiedź z planem."], notes: [], spec: null };
     if (textIn.length > MAX_TEXT) return { ok: false, errors: ["Wklejony tekst jest za długi. Wklej samą odpowiedź z planem."], notes: [], spec: null };
-    var tries = [], re = /```(?:json|JSON)?\s*([\s\S]*?)```/g, m;
+    var tries = [], re = /```[a-zA-Z]*\s*([\s\S]*?)```/g, m;
     while ((m = re.exec(textIn))) tries.push(m[1]);
     var a = textIn.indexOf("{"), b = textIn.lastIndexOf("}");
     if (a >= 0 && b > a) tries.push(textIn.slice(a, b + 1));
-    for (var i = 0; i < tries.length; i++) {
-      var obj = null;
-      try { obj = JSON.parse(tries[i].replace(/[\u201c\u201d\u201e]/g, '"')); } catch (e) { continue; }
-      if (obj && typeof obj === "object" && !Array.isArray(obj) && has(obj, "plan") && obj.plan && typeof obj.plan === "object" && !has(obj, "workouts")) obj = obj.plan;
-      return clean(obj);
+    var a2 = textIn.indexOf("["), b2 = textIn.lastIndexOf("]");
+    if (a2 >= 0 && b2 > a2 && a2 < a) tries.push(textIn.slice(a2, b2 + 1));
+    // every balanced top-level object too: a chat sometimes shows an example first and the plan after it
+    var depth = 0, from = -1, str = false, esc = false, found = 0;
+    for (var p = 0; p < textIn.length && found < 12; p++) {
+      var ch = textIn[p];
+      if (str) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') str = false; continue; }
+      if (ch === '"') { if (depth) str = true; } else if (ch === "{") { if (!depth++) from = p; } else if (ch === "}" && depth && !--depth) { tries.push(textIn.slice(from, p + 1)); found++; }
     }
-    return { ok: false, errors: [a < 0 ? "W tekście nie ma planu w formacie JSON. Poproś o odpowiedź jednym blokiem JSON i wklej ją w całości." : "Nie udało się odczytać JSON. Blok jest ucięty albo ma błąd składni. Skopiuj go jeszcze raz w całości."], notes: [], spec: null };
+    var firstBad = null, read = 0;
+    for (var i = 0; i < tries.length; i++) {
+      var obj = null, src0 = tries[i].replace(/[\u201c\u201d\u201e]/g, '"');
+      // as it is, then without the commas a chat likes to leave before a closing bracket
+      try { obj = JSON.parse(src0); } catch (e) { try { obj = JSON.parse(src0.replace(/,(\s*[}\]])/g, "$1")); } catch (e2) { continue; } }
+      read++;
+      if (obj && typeof obj === "object" && !Array.isArray(obj) && has(obj, "plan") && obj.plan && typeof obj.plan === "object" && !has(obj, "workouts")) obj = obj.plan;
+      // a bare list of workouts is a plan without a name
+      if (Array.isArray(obj) && obj.length && obj.every(function (w) { return w && typeof w === "object" && Array.isArray(w.exercises); })) obj = { workouts: obj };
+      var res = clean(obj);
+      if (res.ok) return res;
+      if (!firstBad || (!has(firstBad.obj || {}, "workouts") && obj && has(obj, "workouts"))) firstBad = { res: res, obj: obj };
+    }
+    if (firstBad) return firstBad.res;
+    return { ok: false, errors: [a < 0 ? "W tekście nie ma planu w formacie JSON. Poproś czat o odpowiedź jednym blokiem JSON i wklej ją w całości." : "Nie udało się odczytać planu. Blok JSON jest ucięty albo ma błąd w zapisie. Skopiuj odpowiedź jeszcze raz w całości albo poproś czat, żeby wysłał plan ponownie."], notes: [], spec: null };
   }
 
-  var UPPER = ["pompki", "pike", "wioslo", "wioslo2", "sciaganie", "biceps", "yw", "guma", "triceps"], LEGS = ["przysiady", "wykroki", "bridge", "bridge2", "lydki"];
+  var UPPER = ["pompki", "pike", "wioslo", "wioslo2", "sciaganie", "biceps", "yw", "guma", "triceps"], LEGS = ["przysiady", "wykroki", "bridge", "bridge2", "lydki", "bulgarski", "rdl"];
 
   /* the full programme object the app runs, built from a stored spec */
   function build(st) {
@@ -122,6 +171,8 @@
           var std = e.level != null ? e.level : x.std, y = {};
           Object.keys(x).forEach(function (k) { if (k !== "levels") y[k] = x[k]; });
           y.fig = fig(it.plan, x.fig); y.std = std; if (e.rest != null) y.rest = e.rest;
+          // in an own programme every exercise is part of the plan, so nothing is marked optional and the time shown counts it all
+          if (/^opcjonaln/i.test(y.opt || "")) delete y.opt;
           y.levels = x.levels.map(function (l, k) {
             var n = {}; Object.keys(l).forEach(function (q) { n[q] = l[q]; });
             if (l.fig != null) n.fig = fig(it.plan, l.fig);
@@ -159,7 +210,9 @@
   /* saves a cleaned spec as a new programme and returns its id; with keepId a programme restored from a backup keeps its id, so its results fit */
   function add(spec, source, keepId) {
     var c = clean(spec); if (!c.ok) return null;
-    var list = read(), id = keepId && /^w[a-z0-9]{4,14}$/.test(keepId) ? keepId : "w" + Date.now().toString(36);
+    var list = read(), id = keepId && /^w[a-z0-9]{4,14}$/.test(keepId) ? keepId : "";
+    // a new id never equals one in use, also when two programmes are saved in the same millisecond
+    if (!id) { var stamp = Date.now(), taken = function (v) { return list.some(function (s) { return s.id === v; }); }; do { id = "w" + (stamp++).toString(36); } while (taken(id)); }
     list = list.filter(function (s) { return s.id !== id; });
     if (list.length >= MAX_PLANS) return null;
     list.push({ id: id, src: source === "import" ? "import" : "kreator", made: Date.now(), spec: c.spec });
@@ -175,57 +228,112 @@
   }
 
   /* ---- the wizard: fixed rules, no network ---- */
-  function lvBy(x, want) {
-    for (var k = 0; k < x.levels.length; k++) { var l = x.levels[k]; if (want === "gear" ? !!l.gear : l.tag === want) return k; }
-    return -1;
-  }
-  /* a: { goal: "sila" | "sprawnosc" | "plecy" | "porod", band, dumbbells, days: 2..4, time: 20|30|45|60, level: 0|1|2, back, knees, postpartum } */
+  /* a: { goal: "sila" | "sprawnosc" | "plecy" | "porod", band, dumbbells, days: 2..4, time: 20|30|45|60, level: 0|1|2, back, knees, postpartum }
+     Returns { route } or { spec, consult, hints }. Every session is fitted to the time asked with the app's own estimate. */
   function wizard(a) {
     if (a.goal === "porod" || a.postpartum) return { route: "porod" };
     var S = src("sila"); if (!S) return { route: null };
     var X = S.exercises, days = Math.min(4, Math.max(2, a.days | 0)), time = [20, 30, 45, 60].indexOf(a.time) >= 0 ? a.time : 30;
-    var back = !!a.back || a.goal === "plecy", knees = !!a.knees;
-    var nMain = { 20: 3, 30: 4, 45: 5, 60: 6 }[time], nCore = { 20: 2, 30: 2, 45: 3, 60: 4 }[time];
-    if (a.goal === "plecy") { nMain--; nCore++; }
-    var push = ["pompki", "pike", "triceps"];
-    var pull = a.band ? ["wioslo", "sciaganie", "wioslo2", "guma", "biceps", "yw"] : a.dumbbells ? ["wioslo2", "yw", "biceps"] : ["yw"];
-    var legs = knees ? ["bridge", "przysiady", "lydki", "bridge2"] : ["przysiady", "wykroki", "bridge", "lydki", "bridge2"];
-    var core = back ? ["plank", "superman", "boczna", "rowerek"] : ["plank", "rowerek", "brzuszki", "boczna", "kolana", "superman", "kostki"];
-    var pick = function (id) {
-      var x = X[id], o = { id: "sila." + id }, lv = x.std, k;
-      if (a.level === 0 && (k = lvBy(x, "Łatwiej")) >= 0) lv = k;
-      if (a.level === 2 && (k = lvBy(x, "Trudniej")) >= 0) lv = k;
-      if (a.dumbbells && a.level > 0 && (k = lvBy(x, "gear")) >= 0 && (LEGS.indexOf(id) >= 0 || id === "pike" || !a.band)) lv = k;
-      // pulling with dumbbells only: the band levels are of no use
-      if (!a.band && a.dumbbells && (id === "wioslo2" || id === "biceps") && (k = lvBy(x, "gear")) >= 0) lv = k;
-      if (back && id === "rowerek" && (k = lvBy(x, "Dla pleców")) >= 0) lv = k;
-      if (back && id === "superman" && (k = lvBy(x, "Łatwiej")) >= 0) lv = k;
-      if (knees && id === "przysiady" && (k = lvBy(x, "Łatwiej")) >= 0) lv = k;
-      if (knees && id === "bridge" && a.level === 0) lv = lvBy(x, "Łatwiej");
-      if (lv !== x.std) o.level = lv;
-      var core0 = x.group === "Brzuch" || ["superman", "boczna"].indexOf(id) >= 0;
-      if (!core0 && (time <= 30 || a.goal !== "sila")) o.sets = Math.min(3, x.levels[lv].sets);
-      if (a.goal === "sprawnosc" && x.rest > 60) o.rest = 60;
-      return o;
+    var back = !!a.back || a.goal === "plecy", knees = !!a.knees, level = a.level === 0 ? 0 : a.level === 2 ? 2 : 1;
+    var dumb = function (l) { return !!l.gear && /hantl/i.test(l.gear); };
+    /* a level the person can do with what they have: no dumbbells, bar or band they did not tick */
+    var usable = function (x, l) { return !(l.gear && !(dumb(l) && a.dumbbells)) && !((l.band || (x.band && !l.gear)) && !a.band); };
+    var tagAt = function (x, tag) { for (var k = 0; k < x.levels.length; k++) if (x.levels[k].tag === tag) return k; return -1; };
+    var level4 = function (id) {
+      var x = X[id], lv = x.std, k;
+      if (level === 0 && (k = tagAt(x, "Łatwiej")) >= 0) lv = k;
+      if (level === 2 && (k = tagAt(x, "Trudniej")) >= 0) lv = k;
+      // dumbbells go to the legs and the overhead press first; to pulling only when there is no band for it
+      if (a.dumbbells && level > 0 && (LEGS.indexOf(id) >= 0 || id === "pike" || !a.band)) { for (k = 0; k < x.levels.length; k++) if (dumb(x.levels[k]) && !(usable(x, x.levels[lv]) && dumb(x.levels[lv]))) { lv = k; break; } }
+      if (back && id === "rowerek" && (k = tagAt(x, "Dla pleców")) >= 0) lv = k;
+      if (back && id === "superman" && (k = tagAt(x, "Łatwiej")) >= 0) lv = k;
+      if (back && id === "deadbug") lv = 0;
+      if (knees && id === "przysiady" && (k = tagAt(x, "Łatwiej")) >= 0) lv = k;
+      if (knees && id === "bridge" && level === 0 && (k = tagAt(x, "Łatwiej")) >= 0) lv = k;
+      if (!usable(x, x.levels[lv])) {
+        var order = [x.std, tagAt(x, "Łatwiej")]; for (k = 0; k < x.levels.length; k++) order.push(k);
+        lv = -1; for (k = 0; k < order.length; k++) if (order[k] >= 0 && usable(x, x.levels[order[k]])) { lv = order[k]; break; }
+      }
+      return lv;
+    };
+    var can = function (id) { return !!X[id] && level4(id) >= 0; };
+    var push = ["pompki", "pike", "triceps"].filter(can);
+    var pull = (a.band ? ["wioslo", "sciaganie", "wioslo2", "guma", "biceps", "yw"] : a.dumbbells ? ["wioslo2", "yw", "biceps"] : ["yw"]).filter(can);
+    // one glute bridge a plan: the two-leg one for a start, the one-leg one otherwise
+    var bridge = level === 0 ? "bridge2" : "bridge";
+    var legs = (knees ? [bridge, "przysiady", "lydki", "rdl"] : level === 0 ? ["przysiady", "wykroki", bridge, "lydki"] : ["przysiady", "wykroki", bridge, "rdl", "lydki", "bulgarski"]).filter(can);
+    if (back) legs = legs.filter(function (id) { return id !== "rdl" && id !== "bulgarski"; });
+    var core = (back ? ["deadbug", "plank", "superman", "boczna", "rowerek"] : ["plank", "deadbug", "rowerek", "boczna", "brzuszki", "kolana", "superman", "kostki"]).filter(can);
+    var isCore = function (id) { return core.indexOf(id) >= 0; };
+    var E = window.KALISTENIKA_ESTIMATE;
+    /* seconds one exercise takes with these sets, by the same rules the app shows to the user */
+    var cost = function (id, sets) {
+      var x = X[id], lv = level4(id), l = x.levels[lv], rest = a.goal === "sprawnosc" && x.rest > 60 ? 60 : x.rest;
+      if (E) {
+        var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.std = 0; y.rest = rest; delete y.opt;
+        var n = {}; Object.keys(l).forEach(function (k) { n[k] = l[k]; }); n.sets = sets; y.levels = [n];
+        return E({ exercises: { q: y } }, { ex: ["q"] }).core;
+      }
+      return sets * ((x.unit === "s" ? (l.lo + l.hi) / 2 : (l.lo + l.hi) / 2 * 3) * (x.side ? 2 : 1) + (rest || 60));
+    };
+    var baseSets = function (id, cut) {
+      var l = X[id].levels[level4(id)];
+      if (isCore(id)) return l.sets;
+      return cut ? 2 : time <= 30 || a.goal !== "sila" ? Math.min(3, l.sets) : l.sets;
     };
     var kinds = days === 2 ? ["full", "full"] : days === 3 ? ["upper", "legs", "full"] : ["upper", "legs", "upper", "legs"];
     var names = { upper: "góra i brzuch", legs: "nogi i brzuch", full: "całe ciało i brzuch" };
-    var at = { push: 0, pull: 0, legs: 0, core: 0 }, pools = { push: push, pull: pull, legs: legs, core: core };
+    var used = { push: 0, pull: 0, legs: 0, core: 0, full: 0 }, pools = { push: push, pull: pull, legs: legs, core: core };
+    /* a pool turned by n: the next session of the week starts from another exercise, so the week covers more of the list */
+    var turn = function (list, n) { return list.length ? list.slice(n % list.length).concat(list.slice(0, n % list.length)) : []; };
+    var budget = time * 60 - 180, short = [];
     var workouts = kinds.map(function (kind, wi) {
-      var order = kind === "upper" ? ["push", "pull"] : kind === "legs" ? ["legs"] : ["push", "legs", "pull"], got = [], guard = 0, i = 0;
-      while (got.length < nMain && guard++ < 40) {
-        var pool = order[i++ % order.length], list = pools[pool], id = list[at[pool]++ % list.length];
-        if (got.indexOf(id) < 0) got.push(id); else if (list.every(function (q) { return got.indexOf(q) >= 0; }) && order.every(function (p) { return pools[p].every(function (q) { return got.indexOf(q) >= 0; }); })) break;
+      var order = kind === "upper" ? (a.goal === "plecy" ? ["pull", "push"] : ["push", "pull"]) : kind === "legs" ? ["legs"] : a.goal === "plecy" ? ["pull", "legs", "push"] : ["push", "legs", "pull"];
+      // a second whole-body session starts from another part of the body, so two short sessions still cover everything in a week
+      if (kind === "full") order = turn(order, used.full++);
+      // candidates in the order they would be added: the pools take turns, each turned by the number of sessions that used it before
+      var lists = order.map(function (pn) { return turn(pools[pn], used[pn]++); }), mains = [], guard = 0, i = 0;
+      while (mains.length < 7 && guard++ < 60 && lists.some(function (l) { return l.length; })) { var l0 = lists[i++ % lists.length]; if (l0.length) mains.push(l0.shift()); }
+      var cores = turn(core, used.core).slice(0, 4); used.core += 2;
+      // the order of adding: two main exercises and one for the trunk always, then by turns while the time allows
+      var seq = a.goal === "plecy" ? ["m", "m", "c", "c", "m", "c", "m", "c", "m", "m", "m"] : ["m", "m", "c", "m", "c", "m", "m", "c", "m", "c", "m"];
+      var fit = function (cut) {
+        var got = [], sum = 0, mi = 0, ci = 0, nm = 0;
+        seq.forEach(function (t, k) {
+          var id = t === "m" ? mains[mi++] : cores[ci++]; if (!id) return;
+          var sets = baseSets(id, cut), sec = cost(id, sets);
+          if (k < 3 || sum + sec <= budget * 1.06) { got.push({ id: id, sets: sets, main: t === "m" }); sum += sec; if (t === "m") nm++; }
+        });
+        return { got: got, sum: sum, mains: nm };
+      };
+      var f = fit(false); if (f.mains < 3 && mains.length >= 3) { var g = fit(true); if (g.mains > f.mains) f = g; }
+      // too long even at the minimum: fewer sets; clearly too short: one more set where it fits
+      guard = 0;
+      while (f.sum > budget * 1.12 && guard++ < 12) { var big = null; f.got.forEach(function (q) { if (q.sets > 2 && (!big || q.sets >= big.sets)) big = q; }); if (!big) break; f.sum -= cost(big.id, big.sets) - cost(big.id, big.sets - 1); big.sets--; }
+      guard = 0;
+      while (f.sum < budget * 0.9 && guard++ < 24) {
+        var grown = false;
+        f.got.forEach(function (q) { if (grown || q.sets >= (q.main ? 4 : 3)) return; var d = cost(q.id, q.sets + 1) - cost(q.id, q.sets); if (f.sum + d <= budget * 1.06) { q.sets++; f.sum += d; grown = true; } });
+        if (!grown) break;
       }
-      var cs = []; guard = 0;
-      while (cs.length < Math.min(nCore, core.length) && guard++ < 20) { var c = core[at.core++ % core.length]; if (cs.indexOf(c) < 0) cs.push(c); }
-      return { name: "Trening " + String.fromCharCode(65 + wi), note: names[kind], exercises: got.concat(cs).map(pick) };
+      if (f.sum < budget * 0.8) short.push(Math.max(10, Math.round((f.sum + 180) / 300) * 5));
+      var list = f.got.filter(function (q) { return q.main; }).concat(f.got.filter(function (q) { return !q.main; }));
+      return { name: "Trening " + String.fromCharCode(65 + wi), note: names[kind], exercises: list.map(function (q) {
+        var x = X[q.id], lv = level4(q.id), o = { id: "sila." + q.id };
+        if (lv !== x.std) o.level = lv;
+        if (q.sets !== x.levels[lv].sets) o.sets = q.sets;
+        if (a.goal === "sprawnosc" && x.rest > 60) o.rest = 60;
+        return o;
+      }) };
     });
     var goalName = { sila: "Sylwetka i siła", sprawnosc: "Ogólna sprawność", plecy: "Zdrowe plecy" }[a.goal] || "Mój plan";
     var gear = a.band && a.dumbbells ? "Taśma i hantle" : a.band ? "Podłoga i taśma" : a.dumbbells ? "Podłoga i hantle" : "Sama podłoga, bez sprzętu";
+    var hints = [];
+    if (!a.band && !a.dumbbells) hints.push("Bez taśmy i hantli plecy ćwiczy tu tylko jedno ćwiczenie w leżeniu przodem. Taśma oporowa pozwala dodać wiosłowanie i ściąganie.");
+    if (short.length) hints.push("Przy tym sprzęcie i poziomie nie wszystkie treningi wypełnią " + time + " minut. Najkrótszy zajmie około " + Math.min.apply(null, short) + " minut.");
     return {
       spec: { name: goalName + ", " + days + " dni", note: gear + ", około " + time + " minut, " + days + " razy w tygodniu.", workouts: workouts },
-      consult: back || knees
+      consult: back || knees, hints: hints
     };
   }
 
@@ -234,7 +342,7 @@
     var L = library(), lines = [];
     Object.keys(L).forEach(function (id) {
       var x = L[id].x;
-      lines.push(id + " | " + x.name + " | " + (x.unit === "s" ? "sekundy" : "powtórzenia") + " | poziomy: " + x.levels.map(function (l, k) { return k + " " + (l.what || l.tag) + (l.gear ? " (hantle)" : l.band || (x.band && !l.gear) ? " (taśma)" : ""); }).join("; "));
+      lines.push(id + " | " + x.name + " | " + (x.unit === "s" ? "sekundy" : "powtórzenia") + " | poziomy: " + x.levels.map(function (l, k) { return k + " " + (l.what || l.tag) + (l.gear ? (/hantl/i.test(l.gear) ? " (hantle)" : " (drążek)") : l.band || (x.band && !l.gear) ? " (taśma)" : ""); }).join("; "));
     });
     return [
       "Jesteś trenerem, który układa plan ćwiczeń w domu. Najpierw przeprowadź ze mną krótki wywiad, zadając po jednym pytaniu naraz: cel, doświadczenie, ile dni w tygodniu i ile minut na trening, jaki mam sprzęt (nic, taśma oporowa, hantle), dolegliwości i ograniczenia. Jeśli wspomnę o bólu, ciąży albo okresie po porodzie, przypomnij, że plan trzeba najpierw skonsultować z lekarzem albo fizjoterapeutą.",
@@ -247,7 +355,8 @@
       "- Używaj wyłącznie ćwiczeń z listy poniżej i wpisuj ich id dokładnie tak, jak w liście. Nie wymyślaj nowych ćwiczeń.",
       "- level to numer poziomu z listy. sets to liczba serii od 1 do 6. from i to to zakres powtórzeń albo sekund. rest to przerwa w sekundach od 10 do 300.",
       "- Najwyżej 7 treningów i najwyżej 14 ćwiczeń w treningu. Jedno ćwiczenie może wystąpić w treningu tylko raz.",
-      "- Poziomy z dopiskiem (hantle) albo (taśma) wybieraj tylko wtedy, gdy mam ten sprzęt.",
+      "- Poziomy z dopiskiem (hantle), (taśma) albo (drążek) wybieraj tylko wtedy, gdy mam ten sprzęt.",
+      "- Ułóż trening tak, żeby zmieścił się w czasie, który podam. Licz około 3 sekund na powtórzenie, przerwę po każdej serii i 3 minuty rozgrzewki.",
       "- Ćwiczenia z przedrostkiem porod. są łagodne i przeznaczone na powrót do ćwiczeń po porodzie.",
       "- Nie dodawaj linków, komentarzy ani pól spoza formatu.",
       "",

@@ -672,14 +672,19 @@
     if (D.custom && CUSTOM) {
       const mc = el('section', 'card own'), inp = el('input', 'field'); inp.type = 'text'; inp.maxLength = 40; inp.value = D.title; inp.setAttribute('aria-label', 'Nazwa programu');
       const row = el('div', 'row');
-      row.append(btn('ghost', 'Zmień nazwę', () => { if (inp.value.trim() && CUSTOM.rename(D.id, inp.value)) location.reload(); }));
+      const say = el('p', 'muted'); say.setAttribute('role', 'status');
+      row.append(btn('ghost', 'Zmień nazwę', () => {
+        if (!inp.value.replace(/[<>\s]/g, '')) { say.textContent = 'Wpisz nazwę programu, zanim ją zmienisz.'; inp.value = D.title; inp.focus(); return; }
+        if (inp.value.trim() === D.title) { say.textContent = 'Program ma już taką nazwę.'; return; }
+        if (CUSTOM.rename(D.id, inp.value)) location.reload(); else say.textContent = 'Nie udało się zapisać nazwy. Sprawdź, czy przeglądarka ma wolne miejsce na dane.';
+      }));
       let armed = false;
       const del = btn('ghost quiet', 'Usuń program', () => {
         if (!armed) { armed = true; del.textContent = 'Na pewno? Znikną też jego wyniki. Stuknij ponownie'; return; }
         CUSTOM.remove(D.id); lsSet(PKEY, (PLANS.find(isRoot) || PLANS[0]).id); location.reload();
       });
       row.append(del);
-      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row);
+      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row, say);
       L.put(zs, 5, mc);
     }
   }
@@ -931,6 +936,8 @@
           try { localStorage.setItem(pre + 'historia-v1', JSON.stringify(rows)); localStorage.setItem(pre + 'uwagi-v1', JSON.stringify(ns)); localStorage.setItem(pre + 'poziomy-v1', JSON.stringify(lvs)); } catch (e) {}
           lsSet(PKEY, nid); location.reload(); return;
         }
+        // a copy of a programme this device does not know, with no programme inside: its results must not land in the open one
+        if (d && typeof d.plan === 'string' && !from) { flash = 'Ta kopia należy do programu, którego nie ma na tym urządzeniu, i nie zawiera samego programu. Nic nie zostało wczytane.'; render(); return; }
         if (d && d.app === 'kalistenika' && from && from !== D) { flash = 'Ta kopia jest z planu „' + from.title + '”. Przełącz program u góry ekranu głównego i wczytaj ją tam.'; render(); return; }
         const rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
         const m = new Map(); hist.concat(rows).forEach(r => m.set(r.ts, r));
@@ -987,7 +994,10 @@
     app.append(topNav('Nowy program'));
     app.append(el('div', 'exname', 'Własny program'));
     app.append(el('p', 'lead', 'Własny program składasz z ćwiczeń, które aplikacja już zna, razem z rysunkami, filmami i poziomami trudności. Zapisany program pojawia się obok pozostałych i ma własną historię.'));
-    if (full()) { app.append(el('p', 'note opt', 'Masz już ' + CUSTOM.MAX_PLANS + ' własnych programów i to jest komplet. Usuń jeden z nich, żeby dodać nowy.')); return; }
+    if (full()) { app.append(el('p', 'note opt', 'Masz już ' + CUSTOM.MAX_PLANS + ' własnych programów i to jest komplet. Żeby dodać nowy, otwórz jeden z nich i usuń go przyciskiem „Usuń program” na dole ekranu głównego.'));
+      const own = el('section', 'card'); own.append(el('h2', '', 'Twoje programy'));
+      PLANS.filter(p => p.custom).forEach(p => own.append(btn('ghost', 'Otwórz „' + p.title + '”', () => usePlan(p))));
+      app.append(own); return; }
     const g = el('div', 'pickgrid two');
     const a = el('section', 'card choice'); a.append(el('span', 'eyebrow', 'Kilka pytań'), el('div', 'big', 'Kreator planu'), el('p', 'muted', 'Odpowiadasz na sześć pytań o cel, sprzęt, czas i ograniczenia. Aplikacja układa plan według stałych reguł, bez internetu i bez sztucznej inteligencji.'), btn('primary', 'Otwórz kreator', () => { wizRoute = false; sub('make'); }));
     const b = el('section', 'card choice'); b.append(el('span', 'eyebrow', 'Rozmowa z czatem'), el('div', 'big', 'Plan z ChatGPT'), el('p', 'muted', 'Kopiujesz gotowe polecenie do ChatGPT albo innego czatu. Czat przeprowadza z Tobą wywiad i oddaje plan, który tutaj wklejasz.'), btn('primary', 'Wczytaj plan z czatu', () => { pasteRes = null; sub('paste'); }));
@@ -1001,9 +1011,15 @@
     c.append(el('h2', '', title)); if (hint) c.append(el('p', 'muted', hint)); c.append(sg);
     return c;
   }
+  /* a name not used by another own programme: „Plan”, then „Plan 2”, „Plan 3” */
+  function freeName(name) {
+    const used = CUSTOM.read().map(p => p.spec && p.spec.name), base = String(name).slice(0, 36); let n = name, k = 2;
+    while (used.indexOf(n) >= 0 && k < 99) n = base + ' ' + k++;
+    return n;
+  }
   function renderMake() {
     app.append(topNav('Kreator planu'));
-    app.append(el('div', 'exname', 'Kreator planu'), el('p', 'lead', 'Sześć pytań. Plan zobaczysz przed zapisaniem i nic nie zapisuje się samo.'));
+    app.append(el('div', 'exname', 'Kreator planu'), el('p', 'lead', 'Sześć pytań z gotowymi odpowiedziami. Zmień te, które do Ciebie nie pasują. Plan zobaczysz przed zapisaniem i nic nie zapisuje się samo.'));
     const g = el('div', 'askgrid');
     g.append(ask('Jaki masz cel?', '', [['sila', 'Sylwetka i siła'], ['sprawnosc', 'Ogólna sprawność'], ['plecy', 'Zdrowe plecy'], ['porod', 'Powrót po porodzie']], v => wiz.goal === v, v => { wiz.goal = v; }));
     g.append(ask('Jaki masz sprzęt?', 'Zaznacz wszystko, co masz. Bez sprzętu plan też powstanie.', [['band', 'Taśma oporowa'], ['dumbbells', 'Hantle']], v => wiz[v], v => { wiz[v] = !wiz[v]; }));
@@ -1013,20 +1029,25 @@
     g.append(ask('Czy coś Cię ogranicza?', 'Zaznacz to, co Cię dotyczy. Możesz nie zaznaczać niczego.', [['back', 'Ból pleców'], ['knees', 'Kolana'], ['postpartum', 'Jestem po porodzie']], v => wiz[v], v => { wiz[v] = !wiz[v]; }));
     app.append(g);
     const end = el('section', 'card askend');
-    if (wizRoute) {
+    /* the postpartum answers lead to the ready programme at once, without a tap on a button that could not make a plan */
+    if (wizRoute || wiz.goal === 'porod' || wiz.postpartum) {
       const pp = PLANS.find(p => p.id === 'porod');
       end.append(el('h2', '', 'Po porodzie zacznij od gotowego programu'), el('p', 'note opt', 'Kreator nie układa treningu siłowego na okres po porodzie. O tym, kiedy wolno ćwiczyć, decyduje lekarz, a ćwiczenia dobiera fizjoterapeuta uroginekologiczny.'));
       if (pp) end.append(btn('primary', 'Otwórz program „Po porodzie”', () => usePlan(pp)));
     } else {
       if (wiz.back || wiz.knees || wiz.goal === 'plecy') end.append(el('p', 'note opt', 'Przy bólu pleców albo kolan najpierw skonsultuj plan z lekarzem albo fizjoterapeutą. Kreator dobiera łagodniejsze warianty, ale nie zastępuje ich zaleceń.'));
+      const gearTxt = wiz.band && wiz.dumbbells ? 'z taśmą i hantlami' : wiz.band ? 'z taśmą oporową' : wiz.dumbbells ? 'z hantlami' : 'bez sprzętu';
+      end.append(el('p', 'muted wizsum', 'Powstanie plan na ' + wiz.days + ' dni w tygodniu, po około ' + wiz.time + ' minut na trening, ' + gearTxt + '.'));
       end.append(btn('primary', 'Pokaż plan', () => {
         const r = CUSTOM.wizard(wiz);
         if (r.route === 'porod') { wizRoute = true; render(); return; }
         const c = r.spec && CUSTOM.clean(r.spec);
         if (!c || !c.ok) { flash = 'Nie udało się ułożyć planu.'; render(); return; }
-        pending = { spec: c.spec, src: 'kreator', notes: [], consult: !!r.consult, back: 'make' }; sub('preview');
+        c.spec.name = freeName(c.spec.name);
+        pending = { spec: c.spec, src: 'kreator', notes: r.hints || [], consult: !!r.consult, back: 'make' }; sub('preview');
       }));
     }
+    end.append(btn('ghost quiet', '‹ Wróć do wyboru', () => sub('new')));
     app.append(end);
   }
   function renderPaste() {
@@ -1042,13 +1063,15 @@
     one.append(el('span', 'eyebrow', 'Krok 1'), el('h2', '', 'Skopiuj polecenie i wklej je w czacie'), el('p', 'muted', 'Polecenie zawiera listę ćwiczeń i format odpowiedzi. Odpowiedz czatowi na pytania, a na końcu dostaniesz plan w jednym bloku.'), cp, fold0);
     const two = el('section', 'card'), ta = el('textarea', 'paste'); ta.rows = 8; ta.maxLength = 60000; ta.value = pasteText; ta.placeholder = 'Tutaj wklej odpowiedź czatu z planem'; ta.setAttribute('aria-label', 'Odpowiedź czatu z planem');
     ta.addEventListener('input', () => { pasteText = ta.value; });
+    ta.addEventListener('paste', () => { const old = two.querySelector('.errhead'), list = two.querySelector('.errs'); if (old) old.remove(); if (list) list.remove(); pasteRes = null; });
     two.append(el('span', 'eyebrow', 'Krok 2'), el('h2', '', 'Wklej odpowiedź z planem'), el('p', 'muted', 'Możesz wkleić całą odpowiedź, razem z tekstem dookoła. Aplikacja sama znajdzie plan i sprawdzi go przed pokazaniem.'), ta);
     if (pasteRes && !pasteRes.ok) { const er = el('ul', 'errs'); pasteRes.errors.forEach(t => er.append(el('li', '', t))); two.append(el('p', 'errhead', 'Tego planu nie da się wczytać.'), er); }
     two.append(btn('primary', 'Sprawdź plan', () => {
       pasteRes = CUSTOM.parse(ta.value);
       if (!pasteRes.ok) { render(); return; }
+      pasteRes.spec.name = freeName(pasteRes.spec.name);
       pending = { spec: pasteRes.spec, src: 'import', notes: pasteRes.notes, consult: false, back: 'paste' }; sub('preview');
-    }));
+    }), btn('ghost quiet', '‹ Wróć do wyboru', () => sub('new')));
     L.put(L.main, 1, one); L.put(L.side, 2, two);
   }
   function renderPreview() {
@@ -1064,6 +1087,10 @@
     if (pending.spec.note) head.append(el('p', 'muted', pending.spec.note));
     if (pending.consult) head.append(el('p', 'note opt', 'Zaznaczono dolegliwości. Zanim zaczniesz, skonsultuj plan z lekarzem albo fizjoterapeutą. Aplikacja nie zastępuje ich zaleceń.'));
     if (pending.src === 'import') head.append(el('p', 'muted', 'Plan pochodzi z czatu. Aplikacja nie ocenia, czy jest dla Ciebie odpowiedni. Przy dolegliwościach skonsultuj go z lekarzem albo fizjoterapeutą.'));
+    if (pending.src === 'import' && P) {
+      const need = []; P.workouts.forEach(w => w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], g = l.gear ? (/hantl/i.test(l.gear) ? 'hantli' : 'drążka') : l.band || x.band ? 'taśmy oporowej' : ''; if (g && need.indexOf(g) < 0) need.push(g); }));
+      head.append(el('p', 'muted', need.length ? 'Do tego planu potrzebujesz ' + (need.length > 1 ? need.slice(0, -1).join(', ') + ' i ' + need[need.length - 1] : need[0]) + '.' : 'Ten plan nie wymaga żadnego sprzętu.'));
+    }
     pending.notes.forEach(t => head.append(el('p', 'note opt', t)));
     head.append(btn('primary', 'Zapisz program', () => {
       const id = CUSTOM.add(pending.spec, pending.src);
@@ -1076,7 +1103,8 @@
     P.workouts.forEach((w, i) => {
       const c = el('section', 'card'), ul = el('ol', 'plain steps');
       w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], li = el('li'); li.append(el('span', '', l.what || x.name), el('span', '', l.sets + ' × ' + (l.lo === l.hi ? l.lo : l.lo + '–' + l.hi) + (x.unit === 's' ? ' s' : '') + ((l.side != null ? l.side : x.side) ? ' ' + (l.side != null ? l.side : x.side) : ''))); ul.append(li); });
-      c.append(el('h2', '', w.name)); if (w.sub) c.append(el('p', 'muted', w.sub.charAt(0).toUpperCase() + w.sub.slice(1) + ', ' + exCount(w.ex.length) + (w.stretch ? ', na końcu rozciąganie' : '') + '.')); else c.append(el('p', 'muted', exCount(w.ex.length).replace(/^./, ch => ch.toUpperCase()) + (w.stretch ? ', na końcu rozciąganie.' : '.')));
+      const took = window.KALISTENIKA_ESTIMATE ? ', ' + window.KALISTENIKA_ESTIMATE_TEXT(window.KALISTENIKA_ESTIMATE(P, w, {})).replace(' razem z rozciąganiem na końcu', '') : '';
+      c.append(el('h2', '', w.name)); if (w.sub) c.append(el('p', 'muted', w.sub.charAt(0).toUpperCase() + w.sub.slice(1) + ', ' + exCount(w.ex.length) + took + (w.stretch ? ', na końcu rozciąganie' : '') + '.')); else c.append(el('p', 'muted', exCount(w.ex.length).replace(/^./, ch => ch.toUpperCase()) + took + (w.stretch ? ', na końcu rozciąganie.' : '.')));
       c.append(ul); L.put(L.main, 2 + i, c);
     });
   }
