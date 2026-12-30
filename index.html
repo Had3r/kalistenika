@@ -377,7 +377,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 .modecard h2{margin:0}
 .modecard p{margin:0}
 /* The end of a countdown. Last five seconds: another colour, a larger number, a thicker ring or bar and one beat a second.
-   At zero: one sweep across the screen and a band that stays until the next tap. Nothing flashes faster than once a second. */
+   At zero: two rings spread from the timer and a band slides in and stays until the next tap. Nothing flashes faster than once a second. */
 .rest.last5 .arc{stroke:var(--warn);stroke-width:11}
 .rest.last5 .clock,.dock.last5 .num{color:var(--warn);display:inline-block;animation:beat 1s ease-out infinite}
 .dock.last5 .holdbar{height:12px}
@@ -386,15 +386,25 @@ textarea:focus{border-color:var(--accent);outline:none}
 @keyframes beat{0%{transform:scale(1.28)}60%,100%{transform:scale(1.08)}}
 .timeup{position:fixed;z-index:60;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:var(--accent);color:var(--accent-ink);text-align:center;font-size:clamp(22px,6vw,30px);font-weight:800;letter-spacing:-.01em;box-shadow:0 6px 24px rgba(0,0,0,.28)}
 .timeup::before{content:"✓ "}
-.sweep{position:fixed;z-index:59;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0,color-mix(in srgb,var(--accent) 62%,transparent) 50%,transparent 100%);background-size:60% 100%;background-repeat:no-repeat;animation:sweepx 1.2s ease-out 1 both}
-@keyframes sweepx{from{background-position:-150% 0}to{background-position:250% 0}}
+.pausechip{margin:0 0 4px;text-align:center;font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.pausechip.over{color:var(--accent)}
+.timeup.in{animation:banddown .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes banddown{from{transform:translateY(-100%)}}
+.sweep{position:fixed;z-index:59;pointer-events:none;width:0;height:0}
+.sweep::before,.sweep::after{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--accent);opacity:0;animation:ring 1.15s cubic-bezier(.2,.7,.3,1) both}
+.sweep::after{animation-delay:.3s}
+@keyframes ring{0%{transform:scale(.7);opacity:.8}100%{transform:scale(4);opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .rest.last5 .clock,.dock.last5 .num{transform:scale(1.18)}
-  .sweep{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+  .sweep{display:none}
+  .timeup.in{animation:none}
 }
 .films .video{scroll-margin-top:64px}
 .sidenow{align-self:flex-start;margin:2px 0 0;padding:5px 14px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700;line-height:1.3}
 @media (min-width:900px){.sidenow{display:none}}
+@media (min-width:900px){.sidenow.keep{display:inline-block}}
+.dose .sidenow,.dz .sidenow{align-self:center;margin:0;font-size:15px;padding:4px 12px;white-space:nowrap}
+.fig.mirror svg{transform:scaleX(-1)}
 @media (min-width:900px){.tempocopy{display:none}}
 @media (max-width:899px){
   .cols.ex.hasside .setwrap .setlbl{display:none}

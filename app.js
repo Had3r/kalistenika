@@ -70,10 +70,17 @@
   /* The end of a countdown is shown, not only heard: one sweep across the whole screen and a band that stays until the
      next tap. timeUp holds the band's text for the screen drawn right after the countdown ended. */
   let timeUp = '', timeUpShown = 0;
-  function sweep() { const o = el('div', 'sweep'); o.setAttribute('aria-hidden', 'true'); document.body.append(o); setTimeout(() => o.remove(), 1400); }
+  /* the end of a countdown: two rings spread from the timer, never across the whole screen */
+  function sweep() {
+    requestAnimationFrame(() => {
+      const t = document.querySelector('.dock .num, .rest .clock'), r = t && t.getBoundingClientRect(), o = el('div', 'sweep');
+      o.setAttribute('aria-hidden', 'true'); o.style.left = (r && r.width ? r.left + r.width / 2 : innerWidth / 2) + 'px'; o.style.top = (r && r.width ? r.top + r.height / 2 : innerHeight / 2) + 'px';
+      document.body.append(o); setTimeout(() => o.remove(), 1700);
+    });
+  }
   function timeBand() {
     if (!timeUp) return null;
-    const bnd = el('div', 'timeup', timeUp); bnd.setAttribute('role', 'status'); if (Date.now() - timeUpShown > 1500) { timeUpShown = Date.now(); sweep(); }
+    const bnd = el('div', 'timeup', timeUp); bnd.setAttribute('role', 'status'); if (Date.now() - timeUpShown > 1500) { timeUpShown = Date.now(); bnd.classList.add('in'); sweep(); }
     return bnd;
   }
   addEventListener('pointerdown', () => { if (timeUp && Date.now() - timeUpShown > 400) { timeUp = ''; const bnd = document.querySelector('.timeup'); if (bnd) bnd.remove(); } }, true);
@@ -414,9 +421,17 @@
     return { svg: svg, draw: draw, moves: moves };
   }
   PLANS.forEach(p => { p.buildFig = buildFig; });
-  function figure(key, label, tempo) {
+  function figure(key, label, tempo, mirror) {
     const P = D.figures[key]; if (!P) return null;
-    const A = P[0], B = P[1], box = el('div', 'fig'), f = buildFig(P, label);
+    const A = P[0], B = P[1], box = el('div', 'fig' + (mirror ? ' mirror' : '')), f = buildFig(P, label);
+    // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space
+    requestAnimationFrame(() => {
+      if (!f.svg.isConnected || !f.svg.getBBox) return;
+      let top = 99;
+      try { f.svg.querySelectorAll('.t,.head').forEach(n => { const b = n.getBBox(); if (b.width || b.height) top = Math.min(top, b.y); }); } catch (e) { return; }
+      top = Math.floor(Math.min(top - 9, 30));
+      if (top > 0) f.svg.setAttribute('viewBox', '0 ' + top + ' 120 ' + (73 - top));
+    });
     const cap = el('div', 'figcap', A.cap || '');
     box.append(f.svg, cap);
     if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
@@ -1134,11 +1149,14 @@
     if (x.grp) H.append(el('span', 'eyebrow', x.grp));
     const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)));
     if (!(TAP && x.u === 's')) dz.append(el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
-    H.append(el('div', 'exname', x.n), dz);
+    // an exercise that exists once per side ("…, lewa noga") shows the side as the same pill the per-side holds use
+    const split = !x.sides && /^(.+), ((?:lewa|prawa) noga(?: z tyłu)?|(?:lewy|prawy) bok)$/.exec(x.n);
+    H.append(el('div', 'exname', split ? split[1] : x.n), dz);
     // on a phone the side is named right under the dose, above the drawing, where it cannot be missed
     const sideNow = x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) : '';
     if (sideNow) { H.append(el('p', 'sidenow', sideNow)); C.classList.add('hasside'); }
-    const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
+    if (split) dz.append(el('span', 'sidenow keep', split[2].replace(/^./, c => c.toUpperCase())));
+    const fg = x.fig ? figure(x.fig, x.n, x.tempo, /^praw/i.test(split ? split[2] : sideNow)) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     // the film button stays in sight next to the drawing, in every programme
     if (x.videos.length) M.append(films(x));
     const sets = el('div', 'sets');
@@ -1147,7 +1165,7 @@
     Bd.append(sw0);
     if (x.pairs) Bd.append(el('p', 'sidehint', 'Każdą stronę odliczasz osobno: lewa, potem prawa. Dłuższa przerwa jest dopiero po obu stronach.'));
     if (x.opt) Bd.append(el('p', 'note opt', x.opt));
-    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(gp); }
+    if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + (x.u === 's' ? '.' : '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.')); Bd.append(gp); }
     if (x.band) { const bp = el('p', 'band'); bp.append(el('b', '', 'Sugerowana guma: '), x.band + '. Dobra, gdy ostatnie 2–3 powtórzenia są trudne.'); Bd.append(bp); }
     /* One control holds what a set does not need: the description, the levels, the film, earlier results and the notes.
        Its label names what is inside and shows the chosen level, so the level is never hidden knowledge. On a wide window
@@ -1203,7 +1221,7 @@
       const sw = btn('ghost acc', 'Start: odlicz ' + goalNow() + ' s', () => {
         audioOn(); reached = false;
         if (session.sw) { session.val = Math.max(1, Math.round((Date.now() - session.sw) / 1000)); session.sw = 0; }
-        else { session.goal = goalNow(); session.val = session.goal; session.sw = Date.now(); }
+        else { session.goal = goalNow(); session.val = session.goal; session.sw = Date.now(); session.pe = 0; }
         save(); render();
       });
       onVal = () => { if (!session.sw) sw.textContent = 'Start: odlicz ' + goalNow() + ' s'; };
@@ -1226,6 +1244,12 @@
     /* A tapped hold: the start button is the main one and the hold moves on by itself only when its own countdown ends.
        Until the tap nothing on this screen runs. */
     const tapHold = TAP && x.u === 's';
+    if (tapHold && !session.sw && session.pe) {
+      // the pause after the last hold, counted where the eyes already are; it never starts anything
+      const chip = el('p', 'pausechip'); chip.setAttribute('role', 'status'); st.before(chip);
+      const upc = () => { const left = Math.ceil((session.pe - Date.now()) / 1000); chip.textContent = left > 0 ? (session.pc ? 'Zmień stronę: ' : 'Przerwa: ') + left + ' s' : 'Przerwa minęła, zaczynaj'; chip.classList.toggle('over', left <= 0); if (left <= 0 && tick) { clearInterval(tick); tick = null; } };
+      upc(); if (session.pe > Date.now()) tick = setInterval(upc, 250);
+    }
     if (tapHold) { const swb = dock.querySelector('button.acc'); if (swb && !session.sw) { swb.className = 'primary'; swb.textContent = 'Start: odlicz ' + (session.val > 0 ? session.val : x.lo) + ' s'; } }
     // while a tapped hold waits, the start button is the only large one; "Pomiń pozycję" below covers leaving it out
     if (!(tapHold && !session.sw)) dock.append(btn(tapHold ? 'ghost' : 'primary', POS ? (x.u === 's' ? (session.sw ? 'Gotowe, dalej' : 'Zrobione, dalej') : 'Zrobione, dalej') : 'Seria zrobiona', doneSet));
@@ -1241,19 +1265,23 @@
     session.lv[id] = lvOf(id);
     session.s++; session.val = null;
     const n = W[session.t].ex.length;
-    if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
+    if (session.s >= x.sets) { session.i++; session.s = 0; }
+    // a film is open only while the person asked for it: it never comes back by itself with the next set
+    openFilm = null;
     // between the two sides of a per-side hold there is only a short pause to change sides; the rest comes after both
     session.chg = x.pairs && session.s % 2 === 1 ? 1 : 0;
     session.rb = session.chg ? CHANGE : GUIDED && session.s === 0 ? LEAD : x.rest || 60;
     const pauseLen = session.chg ? CHANGE : GUIDED ? (session.s === 0 ? LEAD : (x.rest || 10)) : restOf(x);
     session.pz = 0; session.rest = session.i > n ? 0 : Date.now() + pauseLen * 1000;
-    // a tapped hold has no pause screen after it: the next position opens and waits for the tap
-    if (TAP && x.u === 's') session.rest = 0;
+    // a tapped hold has no pause screen after it: the next position opens and waits for the tap,
+    // and the pause is counted on that screen, next to the start button
+    session.pe = 0;
+    if (TAP && x.u === 's') { session.rest = 0; if (session.i <= n) { session.pe = Date.now() + (session.chg ? CHANGE : (x.rest || 15)) * 1000; session.pc = session.chg; } }
     save(); render(); scrollTo(0, 0); catRun();
   }
-  function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = GUIDED && session.i <= W[session.t].ex.length ? Date.now() + LEAD * 1000 : 0; session.rb = LEAD; openFilm = null; save(); render(); scrollTo(0, 0); }
+  function skip() { reached = false; session.sw = 0; session.pe = 0; session.i++; session.s = 0; session.val = null; session.rest = GUIDED && session.i <= W[session.t].ex.length ? Date.now() + LEAD * 1000 : 0; session.rb = LEAD; openFilm = null; save(); render(); scrollTo(0, 0); }
   function back() {
-    reached = false; session.sw = 0; session.rest = 0; session.val = null; openFilm = null;
+    reached = false; session.sw = 0; session.rest = 0; session.val = null; openFilm = null; session.pe = 0;
     if (session.str && session.i > W[session.t].ex.length) { session.str = 0; save(); render(); scrollTo(0, 0); return; }
     if (session.s > 0) session.s--;
     else if (session.i > 0) {
@@ -1292,7 +1320,7 @@
     const row = el('div', 'row');
     const add = GUIDED ? 15 : 30;
     row.append(btn('ghost', '+' + add + ' s', () => { session.rest = Math.max(session.rest, Date.now()) + add * 1000; total = session.rest - Date.now(); rung = false; box.classList.remove('end'); lbl.textContent = restName; save(); up(); }));
-    if (!GUIDED && !session.chg) row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
+    if (!GUIDED && !session.chg && !POS) row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
     rd.append(btn('primary', GUIDED ? 'Start teraz' : 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; session.pz = 0; save(); render(); scrollTo(0, 0); }));
@@ -1349,7 +1377,7 @@
     c.append(ul);
     const mins = Math.max(1, Math.round((Date.now() - session.ts) / 60000));
     const tl = el('div', 'tiles');
-    [[mins, 'czas w minutach'], [nSets, 'zrobione serie'], [nPr, 'nowe rekordy']].forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
+    [[mins, 'czas w minutach'], [nSets, 'zrobione serie']].concat(POS ? [] : [[nPr, 'nowe rekordy']]).forEach(t => { const d = el('div', 'tile'); d.append(el('b', '', t[0]), el('span', '', t[1])); tl.append(d); });
     const dock = el('div', 'dock');
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', W[session.t].stretch ? 'Wstecz do rozciągania' : 'Wstecz do ostatniego ćwiczenia', back));
     if (D.cat) peek(c, 0);
