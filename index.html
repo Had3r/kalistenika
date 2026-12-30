@@ -1100,6 +1100,12 @@ dialog.sheet:focus{outline:0}
 @media (max-width:699px){.sheethead{touch-action:none}.sheethead::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}}
 /* the floating bar is solid: text of the page must not show through it */
 @media (max-width:1099px){#nav .places{background:#0f1116}}
+/* narrow phones: the session header and the quiet links under the main button stay on at most two tidy lines */
+@media (max-width:379px){
+  .wrow>span{font-size:12.5px;max-width:46%}
+  .wrow .homebtn{font-size:14.5px;white-space:nowrap}
+  .dock .ghost.quiet{font-size:13.5px;white-space:nowrap;padding-inline:2px}
+}
 </style>
 </head>
 <body>
