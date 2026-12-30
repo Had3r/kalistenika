@@ -44,6 +44,9 @@
   // the pause before a new position in the hands-free way: long enough to read the preview, and the user chooses it
   const leadSet = () => { const v = lsGet(PKEY2); return v === 10 || v === 30 ? v : 20; };
   let LEAD = POS ? leadSet() : (D.lead_in || 10);
+  /* an own programme has no film of its own: its home screen borrows the film of the built-in programme it resembles,
+     so a new person's first home screen looks like the rest of the app */
+  if (!D.video) { const like = PLANS.find(p => p.id === (POS ? 'rozciaganie' : 'sila')); if (like && like.video) D.video = like.video; }
   let GUIDED = POS && lsGet(GKEY) === true, TAP = POS && !GUIDED;
   try { document.title = D.title + ' · Forma'; } catch (e) {}
   /* a programme may bring its own accent colour, one for the light look and one for the dark */
