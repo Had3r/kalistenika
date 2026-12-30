@@ -250,7 +250,7 @@
     title: "Kalistenika w domu",
     lead: "Podłoga, taśma i hantle. Treningi A i C trwają około 50–55 minut, trening B około 75. Brzuch jest na końcu każdego treningu.",
     // a short film behind the name on the home screen: played once per visit, then its last frame stays
-    video: { src: "wideo/pompki.mp4", poster: "wideo/pompki-start.jpg", still: "wideo/pompki-koniec.jpg", at: "72% 50%" },
+    video: { src: "wideo/pompki.mp4", poster: "wideo/pompki-start.jpg", still: "wideo/pompki-koniec.jpg", at: "72% 50%", tall: { src: "wideo/pompki-pion.mp4", poster: "wideo/pompki-start-pion.jpg", still: "wideo/pompki-koniec-pion.jpg" } },
     pick: "Trzy treningi siłowe całego ciała, robione po kolei: A, B, C. Podłoga, taśma i hantle. Treningi A i C trwają około 50–55 minut, trening B około 75.",
     rules: [
       "Treningi robisz po kolei: A, B, C i znów A.",

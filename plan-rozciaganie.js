@@ -170,7 +170,7 @@
     color: { light: "#5546c2", dark: "#aaa0f7" },
     guided: true,
     title: "Rozciąganie",
-    video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "46% 60%" },
+    video: { src: "wideo/rozciaganie.mp4", poster: "wideo/rozciaganie-start.jpg", still: "wideo/rozciaganie-koniec.jpg", at: "46% 60%", tall: { src: "wideo/rozciaganie-pion.mp4", poster: "wideo/rozciaganie-start-pion.jpg", still: "wideo/rozciaganie-koniec-pion.jpg" } },
     lead: "Trzy pełne sesje robisz po kolei, w dowolny dzień. Aplikacja pokazuje tę, na którą przyszła kolej.",
     pick: "Trzy pełne sesje rozciągania robione po kolei, w dowolny dzień. Każdą pozycję zaczynasz stuknięciem, a aplikacja odlicza jej czas.",
     warn: "Mrowienie oznacza natychmiastowy stop. Ból oznacza, że odstawiasz to ćwiczenie. Ciągnięcie na 6–7 w skali do 10 jest w porządku.",

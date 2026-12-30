@@ -447,7 +447,7 @@
     };
     const tg = btn('figbtn', '', () => { figOn = !figOn; lsSet(FKEY, figOn); set(); });
     const set = () => {
-      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch';
+      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch'; tg.setAttribute('aria-pressed', figOn);
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       if (figOn) { t0 = performance.now(); raf = requestAnimationFrame(frame); } else show(1);
     };
@@ -473,7 +473,9 @@
   /* a short film behind the programme's name: it plays once per visit, without sound, and stays on its last frame.
      With reduced motion, data saving, or after it has played, the last frame is shown as a picture. */
   function film() {
-    const v = D.video; if (!v || !v.src || !v.still) return null;
+    const V = D.video; if (!V || !V.src || !V.still) return null;
+    // a phone held upright gets the cut made for it: the same shots, framed around the person
+    const v = V.tall && V.tall.src && V.tall.still && matchMedia('(max-width:699px) and (orientation:portrait)').matches ? Object.assign({}, V.tall, { at: V.tall.at || '50% 50%' }) : V;
     const key = 'kalistenika-film-' + D.id;
     let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) {}
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
@@ -597,7 +599,7 @@
     const card = el('section', 'card hero'), hm = el('div', 'heromain'), hs2 = el('div', 'heroside');
     const top = (eyebrow, title, lines, figOf, start) => {
       const t = el('div', 'herotop'), tx = el('div', 'headtxt');
-      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big', title));
+      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big' + (String(title).length > 11 ? ' long' : ''), title));
       const fl = lines.filter(Boolean); if (fl.length) tx.append(el('p', 'factline', fl.join(' · ')));
       const fm = film(), ph = fm || photo(0);
       if (ph) { t.classList.add('photohead'); if (fm) t.classList.add('kino'); t.append(ph); }
@@ -758,10 +760,12 @@
       const P = p.figures[p.cover], drawn = () => { if (!P) return; const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.prepend(box); if (f.moves) covers.push(f); f.draw(1); };
       if (p.video && p.video.still) {
         const t = el('div', 'herotop photohead'), im = el('img', 'photo'); im.src = p.video.still; im.alt = ''; im.decoding = 'async'; if (p.video.at) im.style.objectPosition = p.video.at;
-        im.addEventListener('error', () => { t.remove(); drawn(); });
-        t.append(im); c.append(t);
-      } else drawn();
-      c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
+        // the name stands on the picture; when the picture does not load, it goes back under the drawing
+        const name = el('div', 'big', p.title), tx = el('div', 'headtxt'); tx.append(name);
+        im.addEventListener('error', () => { t.remove(); c.prepend(name); drawn(); });
+        t.append(im, tx); c.append(t);
+      } else { drawn(); c.append(el('div', 'big', p.title)); }
+      c.append(el('p', 'muted', p.pick || p.lead || ''));
       if (p.safety) c.append(el('p', 'note opt', p.safety.items[0]));
       c.append(btn('primary', 'Wybieram: ' + (p.short || p.title).toLowerCase(), () => {
         if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); return; }
@@ -1113,7 +1117,13 @@
   function startW(t) {
     audioOn(); awake(true);
     session = { t: t, i: 0, s: 0, reps: {}, lv: {}, ts: Date.now(), val: null, rest: 0, sw: 0 };
-    openFilm = null; save(); go('work');
+    openFilm = null; save(); go('work'); curtain(W[t].name);
+  }
+  /* the programme's colour fills the screen with the name of the session and is drawn off; decoration only */
+  function curtain(txt) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = el('div', 'curtain'); c.setAttribute('aria-hidden', 'true'); c.append(el('b', '', txt));
+    document.body.append(c); setTimeout(() => c.remove(), 1100);
   }
   const curId = () => W[session.t].ex[session.i - 1];
   const curEx = () => ex(curId());

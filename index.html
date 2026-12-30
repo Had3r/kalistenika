@@ -11,8 +11,13 @@
 (function(){var K='kalistenika-wyglad-v1',mq=matchMedia('(prefers-color-scheme: dark)');
 function apply(){var v='auto';try{v=JSON.parse(localStorage.getItem(K))||'auto'}catch(e){}var d=v==='dark'||(v!=='light'&&mq.matches);
 document.documentElement.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#0d0e12':'#f3f2ee';}
-apply();if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);window.kalApplyTheme=apply;})();
+apply();
+/* the opening plays once per visit */
+try{if(!sessionStorage.getItem('kalistenika-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('kalistenika-intro','1');document.documentElement.classList.add('intro')}}catch(e){}
+if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);window.kalApplyTheme=apply;})();
 </script>
+<link rel="preload" href="font/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/archivo-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="icon-192.png">
@@ -794,6 +799,283 @@ button:active,.film:active{transform:scale(.97)}
 @keyframes settle{from{transform:scale(1.07)}to{transform:none}}
 /* the picture of the main card settles slowly when the screen opens */
 #app.enter .herotop .photo{animation:settle 1.8s cubic-bezier(.2,.7,.2,1) both}
+/* ===== the look =====
+   A display typeface for names and numbers, a picture that fills the first screen, depth from light instead of borders.
+   Everything below restyles what is defined above; no rule here changes what a screen contains. */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(font/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(font/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--display:"Archivo",var(--font);--r-card:24px;--r-ctl:14px;--line:#e3e0d8;
+  --shadow:0 1px 1px rgba(21,23,27,.03),0 18px 40px -26px rgba(21,23,27,.3);
+  --glow:color-mix(in srgb,var(--accent) 13%,transparent)}
+:root.dark{--bg:#0a0b0f;--surface:#14161c;--well:#1f222a;--line:#262a33;--shadow:0 0 0 1px rgba(255,255,255,.02),0 24px 48px -30px rgba(0,0,0,.9);--glow:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* the page takes a breath of the programme's colour from its top edge */
+body{background:radial-gradient(120% 420px at 78% -80px,var(--glow),transparent 70%) no-repeat,var(--bg)}
+
+/* names and numbers */
+h1,.big,.exname,.dose,.stepper .val,.rest .clock,.tile b,.next b,.btxt b,.sheethead h2,.chip,.hhead h2{font-family:var(--display);font-stretch:92%}
+h1{font-weight:750;letter-spacing:-.02em}
+.big{font-weight:750;letter-spacing:-.02em}
+.exname{font-weight:700;letter-spacing:-.015em}
+.doserow .dose,#app:is(.v-warm,.v-stretch)>.dose{font-weight:800;font-stretch:84%;letter-spacing:-.02em}
+.stepper .val{font-weight:800;font-stretch:84%;letter-spacing:-.02em}
+.stepper .val small{font-family:var(--font);font-stretch:100%}
+.rest .clock{font-weight:800;font-stretch:80%;letter-spacing:-.02em}
+.tile b{font-weight:800;font-stretch:84%}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+h2{font-weight:650}
+
+/* buttons: the main one is the brightest thing on a screen */
+.primary{min-height:56px;border-radius:16px;font-family:var(--display);font-stretch:96%;font-weight:700;font-size:18px;letter-spacing:-.005em;box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 14px 26px -14px color-mix(in srgb,var(--accent) 80%,transparent)}
+.ghost{border-radius:14px}
+.card{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.dark .card{border-color:rgba(255,255,255,.055)}
+.seg{border-radius:15px}
+.seg button{border-radius:12px}
+
+/* the picture: a fine grain over the film, a slow drift while it stands still, a deeper fade under the words */
+.herotop.photohead::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.photohead::after{background:linear-gradient(180deg,rgba(6,7,10,.34),rgba(6,7,10,0) 24%,rgba(6,7,10,.16) 46%,rgba(6,7,10,.74) 76%,color-mix(in srgb,var(--pl,#0b7a6f) 20%,rgba(6,7,10,.96)))}
+#app.enter .herotop .photo{animation:settle 9s cubic-bezier(.16,.6,.2,1) both}
+@keyframes settle{from{transform:scale(1.12)}to{transform:none}}
+.herotop .eyebrow{font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.86)}
+.herotop:not(.photohead) .eyebrow{color:var(--accent)}
+.herotop .big{font-size:clamp(44px,14.5vw,68px);font-weight:850;font-stretch:72%;line-height:.92;letter-spacing:-.005em;text-transform:uppercase}
+.herotop .big.long{font-size:clamp(30px,9.4vw,44px);font-stretch:80%;line-height:1;text-transform:none;letter-spacing:-.015em}
+.herotop .factline{font-size:15px;font-weight:500}
+.herotop.photohead .factline{color:rgba(255,255,255,.9)}
+.herotop .headtxt{gap:10px}
+.herotop .primary{min-height:60px;font-size:19px}
+.photohead .primary{box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 36px -14px color-mix(in srgb,var(--pd,#3cc4b3) 70%,transparent)}
+/* the words on the picture arrive one after another, once, when the screen opens */
+#app.enter .herotop .headtxt>*,#app.enter .herotop>.primary{animation:lift .7s cubic-bezier(.2,.7,.2,1) both}
+#app.enter .herotop .headtxt>:nth-child(1){animation-delay:.12s}
+#app.enter .herotop .headtxt>:nth-child(2){animation-delay:.2s}
+#app.enter .herotop .headtxt>:nth-child(3){animation-delay:.3s}
+#app.enter .herotop>.primary{animation-delay:.42s}
+@keyframes lift{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* A phone: the picture is the first screen. It runs from the top edge and from side to side, the programme switch and the
+   settings float on it as glass, and the next thing on the page shows under it, so it is clear that the page goes on. */
+@media (max-width:699px){
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)){padding-top:0}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash))>.topbar{position:relative;z-index:3;height:52px;margin:calc(10px + env(safe-area-inset-top,0px)) 0 0}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash))>.pagehead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .topbar :is(.progsw,.iconbtn){min-height:52px;border-color:rgba(255,255,255,.16);background:rgba(14,16,20,.44);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .topbar .iconbtn{width:52px}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .progsw .ptxt2 small{color:rgba(255,255,255,.72)}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .progsw .chev{border-color:rgba(255,255,255,.8)}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .progsw .pthumb.fig{width:48px;background:rgba(255,255,255,.92);--surface:#fff;color:#15171b}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .card.hero{margin:calc(-76px - env(safe-area-inset-top,0px)) calc(-1*var(--pad)) 0;border:0;border-radius:0 0 30px 30px;overflow:hidden}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .herotop.photohead{min-height:clamp(420px,calc(100vh - 150px),780px);min-height:clamp(420px,calc(100svh - 150px),780px);padding:calc(92px + env(safe-area-inset-top,0px)) 20px 22px;border-radius:0}
+  .heromain>:not(.herotop),.heroside>*{margin-inline:20px}
+  .heroside .steps{padding-inline:20px;scroll-padding-left:20px}
+}
+@media (max-width:699px) and (max-height:520px){#app.v-home:has(.herotop.photohead):not(:has(>.flash)) .herotop.photohead{min-height:300px}}
+
+/* the bar with the three places floats above the page as one rounded piece */
+@media (max-width:1099px){
+  #nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:5px 6px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:24px;box-shadow:0 18px 40px -18px rgba(8,9,12,.45)}
+  #nav .places{width:min(100%,520px)}
+  #nav{background:color-mix(in srgb,var(--surface) 92%,transparent)}
+  /* the page fades out under the bar, so no half line of text shows around it */
+  #nav::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:-22px;bottom:calc(-11px - env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,var(--bg) 58%);pointer-events:none}
+  .place{border-radius:18px}
+  body:is([data-view="home"],[data-view="all"],[data-view="hist"]) #app{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:700px) and (max-width:1099px){#nav{left:50%;right:auto;width:min(520px,calc(100% - 48px));transform:translateX(-50%)}}
+
+/* the drawing stands in a soft light of the programme's colour; stopping its motion is a small control in its corner */
+.xmedia .fig,.fig.cover{background:radial-gradient(120% 100% at 50% 0%,color-mix(in srgb,var(--accent) 20%,var(--surface)),var(--accent-soft) 62%)}
+.xmedia .fig .figbtn{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:0;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.xmedia .fig .figbtn::before{content:"";width:12px;height:14px;border-left:4px solid currentColor;border-right:4px solid currentColor;box-sizing:border-box}
+.xmedia .fig .figbtn[aria-pressed="false"]::before{width:0;height:0;border:0;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.sets i{height:6px}
+.sets i.on{box-shadow:0 0 12px -2px var(--accent)}
+.pill{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.film{border-radius:999px;border-color:color-mix(in srgb,var(--ink) 20%,var(--line))}
+.wtop .track{height:5px;border-radius:3px}
+.dock{border-top-color:color-mix(in srgb,var(--line) 60%,transparent)}
+.stepper button{background:var(--well);border-color:transparent}
+@media (max-width:899px){.xmedia .fig svg{max-height:min(220px,18vh)}}
+
+/* rest: the ring glows in the programme's colour */
+.rest{background:radial-gradient(90% 70% at 50% 22%,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface) 70%)}
+.ring .arc{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 70%,transparent))}
+.ring circle{stroke-width:5}
+.rest.end{background:var(--accent)}
+
+/* the summary: the finished workout stands on the programme's colour */
+.endhero.endhero{padding:22px 20px 20px;border:0;color:var(--accent-ink);background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--accent) 78%,#fff),transparent 60%),linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 72%,#05060a));box-shadow:0 26px 50px -28px var(--accent)}
+.endhero .exname{font-size:clamp(34px,10vw,48px);font-weight:850;font-stretch:74%;line-height:.96;text-transform:uppercase;letter-spacing:-.005em}
+.endhero .tick{background:var(--accent-ink);box-shadow:0 0 0 9px color-mix(in srgb,var(--accent-ink) 18%,transparent)}
+.endhero .tick::after{border-color:var(--accent)}
+.endhero .tile{background:color-mix(in srgb,var(--accent-ink) 13%,transparent)}
+.endhero .tile span{color:color-mix(in srgb,var(--accent-ink) 82%,transparent)}
+
+/* regularity, history, catalogue */
+.tile{border-radius:16px}
+.cal i.on{box-shadow:0 6px 14px -6px var(--accent)}
+.chip{border-radius:13px;font-weight:800}
+.tick{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 16%,transparent),0 14px 30px -10px var(--accent)}
+.progsw{border-radius:18px}
+.sesscard,.more>.link{border-radius:20px}
+dialog.sheet{border-radius:28px 28px 0 0}
+@media (min-width:700px){dialog.sheet{border-radius:28px}}
+dialog.sheet::backdrop{background:rgba(6,7,10,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* the first screen with the programmes: each one is a picture with its name on it */
+#app.v-pick>.exname{font-size:clamp(38px,11.5vw,64px);font-weight:850;font-stretch:72%;line-height:.94;letter-spacing:-.005em;text-transform:uppercase}
+#app.v-pick>.exname+.muted{max-width:52ch}
+.pickgrid .herotop.photohead{aspect-ratio:4/3;padding:16px 18px;justify-content:flex-end}
+.pickgrid .photohead::after{display:block;background:linear-gradient(180deg,rgba(6,7,10,0) 38%,rgba(6,7,10,.5) 68%,color-mix(in srgb,var(--pl,#0b7a6f) 34%,rgba(6,7,10,.9)))}
+.pickgrid .herotop .big{font-size:clamp(30px,8.6vw,38px);line-height:.95;font-stretch:74%}
+.pickgrid .card.hero>.herotop{margin-inline:0}
+.pickgrid .card.hero{overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+@media (hover:hover){.pickgrid .card.hero:hover{transform:translateY(-4px);box-shadow:0 30px 60px -34px rgba(8,9,12,.5)}}
+.pickgrid .big{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:30px;line-height:1.02;letter-spacing:-.01em}
+
+/* wide windows */
+@media (min-width:700px){
+  .herotop .primary{min-width:300px}
+  .herotop.photohead{min-height:clamp(420px,58vh,600px)}
+}
+@media (min-width:900px){
+  .cols.home .herotop.photohead{min-height:clamp(460px,66vh,740px)}
+  .cols.home .herotop{padding:44px 44px 40px}
+  .cols.home .herotop .headtxt{max-width:760px;gap:14px}
+  .cols.home .herotop .big{font-size:clamp(72px,8.4vw,132px);line-height:.88}
+  .cols.home .herotop .big.long{font-size:clamp(44px,4.6vw,68px);line-height:1}
+  .cols.home .herotop .eyebrow{font-size:13px}
+  .cols.home .herotop .primary{min-width:320px;min-height:64px;font-size:20px}
+  .cols.home .herotop.photohead::after{background:linear-gradient(90deg,color-mix(in srgb,var(--pl,#0b7a6f) 26%,rgba(6,7,10,.86)),rgba(6,7,10,.42) 44%,rgba(6,7,10,0) 74%),linear-gradient(180deg,rgba(6,7,10,.1) 40%,rgba(6,7,10,.62))}
+  .cols.home .card.hero{overflow:hidden;border:0}
+  .xmedia .fig{border-radius:28px}
+}
+@media (min-width:1100px){
+  #nav{background:color-mix(in srgb,var(--surface) 70%,var(--bg))}
+  .mark{border-radius:12px;box-shadow:0 10px 22px -10px var(--accent)}
+  .btxt b{font-size:24px;font-weight:850;font-stretch:76%;letter-spacing:.01em;text-transform:uppercase}
+  #shell:has(>#nav:not([hidden])){background:linear-gradient(90deg,color-mix(in srgb,var(--surface) 70%,var(--bg)) 0 271px,var(--line) 271px 272px,transparent 272px)}
+  h1{font-size:40px}
+}
+
+/* The opening: once per visit the name of the app stands on a dark field for a moment and the field lifts off the first
+   screen. It sits outside the app, takes no taps, and is left out when the system asks for less motion. */
+#intro{display:none}
+.intro #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;background:#07080b;color:#fff;animation:introlift 1.35s cubic-bezier(.7,0,.2,1) both}
+#intro b{display:block;font-family:var(--display);font-weight:850;font-stretch:70%;font-size:clamp(56px,17vw,128px);line-height:1;letter-spacing:.02em;text-transform:uppercase;animation:introword 1.35s cubic-bezier(.2,.7,.2,1) both}
+#intro i{display:block;height:4px;margin-top:14px;border-radius:2px;background:var(--pd,#3cc4b3);transform-origin:left center;animation:introline 1.35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes introlift{0%,62%{transform:none;opacity:1;visibility:visible}100%{transform:translateY(-100%);opacity:1;visibility:hidden}}
+@keyframes introword{0%{opacity:0;transform:translateY(22px)}30%,62%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes introline{0%,12%{transform:scaleX(0)}52%,100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.intro #intro{display:none}}
+
+/* ===== character =====
+   One mark runs through the app: the diagonal cut. It closes the picture, shapes the main button, the tiles, the drawing
+   and the set marks. Section names are tight capitals behind a slash in the programme's colour. The bar with the places
+   and the side panel are dark in both looks, so the page stands on something. */
+:root{--cut:14px;--r-card:18px;--r-ctl:10px}
+.card>h2,.card>summary>h2,.more>h2,h2.sect,.setsheet h3{font-family:var(--display);font-stretch:78%;font-weight:800;font-size:17px;line-height:1.15;letter-spacing:.055em;text-transform:uppercase}
+.card>h2::before,.card>summary>h2::before,.more>h2::before,h2.sect::before{content:"";display:inline-block;width:9px;height:13px;margin-right:9px;background:var(--accent);transform:skewX(-20deg)}
+.safety h2::before{background:var(--warn)}
+
+/* the name of a screen */
+#app:is(.v-all,.v-hist,.v-new,.v-make,.v-paste,.v-preview)>.exname,.pagehead h1{font-size:clamp(32px,9.4vw,50px);font-weight:850;font-stretch:74%;line-height:.96;letter-spacing:0;text-transform:uppercase}
+
+/* the main button: a block with a cut corner and capitals; in the picture and at the bottom edge it points forward */
+.primary{position:relative;border-radius:5px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);box-shadow:none;font-stretch:78%;font-weight:800;font-size:20px;letter-spacing:.05em;text-transform:uppercase}
+.photohead .primary{box-shadow:none}
+.primary:focus-visible{outline-offset:-6px;outline-color:var(--accent-ink)}
+.herotop>.primary,.dock>.primary{padding-inline:44px}
+.herotop>.primary::after,.dock>.primary::after{content:"";position:absolute;right:24px;top:50%;width:10px;height:10px;margin-top:-6px;border-top:3px solid currentColor;border-right:3px solid currentColor;transform:rotate(45deg);opacity:.8}
+.ghost{border-radius:8px}
+.film{border-radius:8px}
+.seg{border-radius:10px}
+.seg button{border-radius:7px}
+.pill{border-radius:5px;font-family:var(--display);font-stretch:84%;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.sidenow{border-radius:5px;font-family:var(--display);font-stretch:80%;font-weight:800;letter-spacing:.05em;text-transform:uppercase;transform:skewX(-8deg)}
+
+/* the picture ends on a slant */
+.card.hero>.heromain>.herotop.photohead,.pickgrid .herotop.photohead{clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),0 100%)}
+.pickgrid .herotop.photohead{padding-bottom:22px}
+@media (max-width:699px){
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .herotop.photohead{padding-bottom:46px}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .card.hero{border-radius:0 0 18px 18px}
+  #app.v-home:has(.herotop.photohead):not(:has(>.flash)) .topbar :is(.progsw,.iconbtn){border-radius:12px}
+}
+@media (min-width:700px){.card.hero>.heromain>.herotop.photohead{clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),0 100%);padding-bottom:52px}}
+@media (min-width:900px){.cols.home .card.hero>.heromain>.herotop.photohead{clip-path:polygon(0 0,100% 0,100% calc(100% - 70px),0 100%);padding-bottom:64px}}
+
+/* numbers that read from across the room */
+.doserow .dose{font-size:46px;font-stretch:76%;font-weight:850;line-height:.98;letter-spacing:0}
+#app:is(.v-warm,.v-stretch)>.dose{font-size:56px;font-stretch:76%;font-weight:850;line-height:.96;letter-spacing:0;text-transform:uppercase}
+.stepper .val{font-size:62px;font-stretch:74%;font-weight:850;letter-spacing:0}
+.stepper .val small{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
+.stepper button{border-radius:10px;font-weight:300}
+.rest .clock{font-size:36cqw;font-stretch:72%;font-weight:850;letter-spacing:0}
+.restlbl,.next small,.setlbl{font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:11.5px}
+.next b{font-stretch:80%;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.xhead .exname{font-stretch:84%;font-weight:750}
+@media (min-width:900px){.doserow .dose{font-size:64px}.stepper .val{font-size:72px}}
+
+/* marks of the sets and of the way through a workout: slanted bars */
+.sets{gap:5px;padding-inline:3px}
+.sets i{height:9px;border-radius:1px;transform:skewX(-24deg)}
+.wtop .track{height:6px;border-radius:0;margin-inline:2px;transform:skewX(-24deg)}
+.wtop .fill{border-radius:0}
+.holdbar{transform:skewX(-24deg);margin-inline:3px}
+
+/* a short phone shows the drawing as a thumbnail: the whole thumbnail is the control there, without the mark over the figure */
+@media (max-width:899px) and (max-height:760px){.cols.ex>.xmedia .fig .figbtn{inset:0;width:100%;height:100%}.cols.ex>.xmedia .fig .figbtn::before{opacity:0}}
+
+/* shaped pieces */
+.xmedia .fig{border-radius:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.tile{border-radius:4px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.tile b{font-size:34px;font-stretch:76%;font-weight:850;line-height:1}
+.tile.week b{font-size:34px}
+.tile span{font-family:var(--display);font-stretch:70%;font-weight:650;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+@media (max-width:379px){.endhero.endhero{padding-inline:14px}.endhero .tile{padding:10px 8px}.tile span{letter-spacing:.03em;font-size:11.5px}}
+.tile.week span{font-size:13px;letter-spacing:.06em}
+.cal i{border-radius:9px}
+.cal i.on{font-family:var(--display);font-weight:800}
+.chip{border-radius:4px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);background:var(--accent);color:var(--accent-ink)}
+.badge{display:inline-block;margin-left:8px;padding:1px 7px 2px;background:var(--warn);color:var(--surface);font-family:var(--display);font-stretch:76%;font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;transform:skewX(-10deg)}
+.endhero.endhero{border-radius:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.endhero .tick{border-radius:6px;transform:skewX(-8deg)}
+.rest{border-radius:var(--r-card)}
+.band{border-radius:4px;border-left:4px solid var(--accent)}
+.sesscard,.more>.link,.progsw{border-radius:12px}
+.fig.thumb,.fig.scover,.heroside .steps .fig.sfig{border-radius:8px}
+dialog.sheet{border-radius:20px 20px 0 0}
+@media (min-width:700px){dialog.sheet{border-radius:20px}}
+.sheethead h2{font-stretch:78%;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+
+/* the dark bar and side panel */
+#nav{--surface:#0f1116;--bg:#0f1116;--ink:#f2f1ec;--muted:#9a9fa8;--well:#1d2028;--line:#2a2e37;--seg-on:#3a3e4a;--accent:var(--pd,#3cc4b3);--accent-ink:#071418;--accent-soft:color-mix(in srgb,var(--accent) 24%,var(--surface));color:var(--ink)}
+@media (max-width:1099px){
+  /* the bar itself is the row of places; the element around it only carries the fade of the page under it */
+  #nav{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #nav .places{position:relative;width:min(100%,520px);padding:5px 6px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(15,17,22,.95);box-shadow:0 18px 40px -18px rgba(8,9,12,.6)}
+  #nav::before{background:linear-gradient(180deg,transparent,var(--page-bg) 58%)}
+  .place{border-radius:11px;letter-spacing:.02em}
+  .place[aria-current] .ico{background:var(--accent);color:var(--accent-ink);border-radius:7px;transform:skewX(-10deg)}
+}
+@media (min-width:1100px){
+  #nav{background:#0f1116;border-right:0}
+  #shell:has(>#nav:not([hidden])){background:linear-gradient(90deg,#0f1116 0 272px,transparent 272px)}
+  .prog,.place{border-radius:8px}
+  .place[aria-current]{background:var(--accent);color:var(--accent-ink)}
+  .navlbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  .mark{border-radius:5px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);box-shadow:none}
+}
+
+/* The start of a session: the screen fills with the programme's colour and the name of the session, then the colour is
+   drawn off sideways. It takes no taps and is left out when the system asks for less motion. */
+.curtain{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;padding:24px;background:var(--accent);color:var(--accent-ink);text-align:center;animation:curtain .95s cubic-bezier(.7,0,.2,1) both}
+.curtain b{font-family:var(--display);font-weight:850;font-stretch:70%;font-size:clamp(54px,17vw,150px);line-height:.9;text-transform:uppercase;animation:curtainword .95s cubic-bezier(.2,.7,.2,1) both}
+@keyframes curtain{0%,42%{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%)}100%{clip-path:polygon(130% 0,130% 0,100% 100%,100% 100%)}}
+@keyframes curtainword{0%{opacity:0;transform:scale(.86)}22%,46%{opacity:1;transform:none}80%,100%{opacity:0;transform:translateX(12vw)}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:359px){.big{font-size:23px}.herotop .big{font-size:30px}.doserow .dose{font-size:34px}.exname{font-size:25px}.primary{font-size:16px}.seg button{font-size:14px}.stepper{grid-template-columns:60px 1fr 60px}}
@@ -802,6 +1084,7 @@ button:active,.film:active{transform:scale(.97)}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div><b>Forma</b><i></i></div></div>
 <div id="shell"><nav id="nav" aria-label="Aplikacja"></nav><main id="app"></main></div>
 <script src="plans.js"></script>
 <script>
