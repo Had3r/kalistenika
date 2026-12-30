@@ -1090,8 +1090,8 @@
     if (pending.consult) head.append(el('p', 'note opt', 'Zaznaczono dolegliwości. Zanim zaczniesz, skonsultuj plan z lekarzem albo fizjoterapeutą. Aplikacja nie zastępuje ich zaleceń.'));
     if (pending.src === 'import') head.append(el('p', 'muted', 'Plan pochodzi z czatu. Aplikacja nie ocenia, czy jest dla Ciebie odpowiedni. Przy dolegliwościach skonsultuj go z lekarzem albo fizjoterapeutą.'));
     if (pending.src === 'import' && P) {
-      const need = []; P.workouts.forEach(w => w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], g = l.gear ? (/hantl/i.test(l.gear) ? 'hantle' : 'drążek') : l.band || x.band ? 'taśma oporowa' : ''; if (g && need.indexOf(g) < 0) need.push(g); }));
-      head.append(el('p', 'muted', need.length ? 'Sprzęt potrzebny w tym planie: ' + need.join(', ') + '.' : 'Ten plan nie wymaga żadnego sprzętu.'));
+      const need = []; P.workouts.forEach(w => w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], g = l.gear ? (/hantl/i.test(l.gear) ? 'hantli' : 'drążka') : l.band || x.band ? 'taśmy oporowej' : ''; if (g && need.indexOf(g) < 0) need.push(g); }));
+      head.append(el('p', 'muted', need.length ? 'Do tego planu potrzebujesz ' + (need.length > 1 ? need.slice(0, -1).join(', ') + ' i ' + need[need.length - 1] : need[0]) + '.' : 'Ten plan nie wymaga żadnego sprzętu.'));
     }
     pending.notes.forEach(t => head.append(el('p', 'note opt', t)));
     head.append(btn('primary', 'Zapisz program', () => {
