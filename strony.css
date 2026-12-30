@@ -1,0 +1,68 @@
+/* Styles of the static pages written by tools/build-pages.mjs. Edit them there, not here. */
+@font-face{font-family:"Archivo";src:url("font/archivo-latin-ext.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";src:url("font/archivo-latin.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#f3f2ee;--surface:#fff;--ink:#15171b;--muted:#5f636a;--line:#e3e0d8;--accent:#0b7a6f;--accent-ink:#fff;--soft:#e3efec;--warn:#a3470a;--display:"Archivo",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0b0f;--surface:#14161c;--ink:#f0f0ec;--muted:#a4a8b0;--line:#262a33;--accent:#3cc4b3;--accent-ink:#071418;--soft:#17302e;--warn:#f0a35e}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;background:#0b0c11;color:#fff}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-family:var(--display);font-stretch:74%;font-weight:850;font-size:26px;letter-spacing:.02em;text-transform:uppercase}
+.brand span{font-size:13px;color:rgba(255,255,255,.7)}
+.top nav{display:flex;align-items:center;gap:16px;font-size:15px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 16px;background:#45d6c3;color:#071418;font-family:var(--display);font-stretch:80%;font-weight:800;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.cta.big{min-height:56px;padding:8px 26px;font-size:19px;white-space:nowrap}
+main{max-width:820px;margin:0 auto;padding:18px 18px 40px}
+.crumb{margin:0 0 6px;font-size:14px;color:var(--muted)}
+h1{margin:0 0 10px;font-family:var(--display);font-stretch:72%;font-weight:850;font-size:clamp(40px,11vw,76px);line-height:.94;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+h2{margin:34px 0 10px;font-family:var(--display);font-stretch:78%;font-weight:800;font-size:21px;letter-spacing:.05em;text-transform:uppercase}
+h2::before{content:"";display:inline-block;width:10px;height:15px;margin-right:10px;background:var(--accent);transform:skewX(-20deg)}
+h2 a{text-decoration:none}
+h3{margin:0 0 4px;font-family:var(--display);font-stretch:80%;font-weight:800;font-size:16px;letter-spacing:.05em;text-transform:uppercase}
+h3 em{font-style:normal;font-weight:600;font-size:12px;color:var(--accent);margin-left:6px}
+p{margin:0 0 12px;text-wrap:pretty}
+.lead{font-size:18px;color:var(--muted)}
+.muted,.small{color:var(--muted);font-size:15px}
+.warn{color:var(--warn)}
+.figs{display:grid;gap:12px;margin:18px 0}
+.figs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;padding:10px 12px 8px;background:var(--soft);border-radius:14px;text-align:center}
+figcaption{font-size:13px;color:var(--muted)}
+svg{display:block;width:100%;height:auto;max-height:240px;fill:none;stroke-linecap:round;stroke-linejoin:round;--f:color-mix(in srgb,var(--ink) 64%,var(--accent))}
+.mat{fill:color-mix(in srgb,var(--accent) 20%,var(--soft));stroke:none}
+.shadow{fill:var(--f);opacity:.16;stroke:none}
+.u{display:none}
+.t.k-near{stroke:color-mix(in srgb,var(--f) 88%,var(--soft));stroke-width:5}
+.t.k-body{stroke:color-mix(in srgb,var(--f) 88%,var(--soft));stroke-width:6.4}
+.t.k-far{stroke:color-mix(in srgb,var(--f) 52%,var(--soft));stroke-width:4.8}
+.t.k-band{stroke:var(--accent);stroke-width:2.2}
+.t.k-prop{stroke:color-mix(in srgb,var(--ink) 30%,var(--soft));stroke-width:3}
+.hu{display:none}
+.head{fill:color-mix(in srgb,var(--f) 80%,var(--soft));stroke:none}
+.levels{display:grid;gap:10px}
+.levels section{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.levels p{margin:0 0 4px}
+.what{font-weight:650}
+.dose{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.list{margin:0;padding:0;list-style:none;counter-reset:n;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.list li{counter-increment:n;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li a::before{content:counter(n) ". ";color:var(--muted);font-variant-numeric:tabular-nums}
+.list li span{color:var(--muted);white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+.rules{margin:0;padding-left:20px;display:grid;gap:8px}
+.grid{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid a{display:flex;flex-direction:column;gap:2px;height:100%;padding:8px 10px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-decoration:none}
+.grid b{font-size:15px;line-height:1.25}
+.grid small{color:var(--muted);font-size:13px}
+.thumb{display:block;margin-bottom:4px;background:var(--soft);border-radius:8px;padding:2px 4px}
+.thumb svg{max-height:80px}
+.cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin:14px 0;border-radius:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 24px),0 100%)}
+.start{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:30px 0 6px;padding:20px;background:#0b0c11;color:#fff;border-radius:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.start div{display:flex;flex-direction:column;gap:4px;flex:1 1 260px}
+.start b{font-family:var(--display);font-stretch:78%;font-weight:800;font-size:22px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.start span{font-size:15px;color:rgba(255,255,255,.76)}
+.foot{max-width:820px;margin:0 auto;padding:20px 18px 40px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+.foot b{color:var(--ink)}
+@media (max-width:420px){.top nav a:not(.cta){display:none}.cta.big{width:100%}}

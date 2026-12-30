@@ -210,3 +210,6 @@ h2.sect{margin:10px 0 -4px}
 body[data-view="edit"] .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 @keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+/* on a phone the two panes dissolve into the page and their cards are placed by "order", so what closes the page comes last */
+#app.v-edit>.spacer,#app.v-edit>.dock{order:9}
