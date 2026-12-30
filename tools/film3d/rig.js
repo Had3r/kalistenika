@@ -53,7 +53,7 @@
       wrist: v(1.215, 0.052, 0.27),       // planted palms, a little wider than the shoulders (z mirrored for the other hand)
       elbowPole: [v(-0.6, 0.2, 0.75), v(-0.42, 0.86, 0.3)], // elbows go back and out, never straight to the sides
       shots: [
-        { from: 0, to: 3, eye: [v(2.75, 1.0, 2.3), v(2.45, 0.9, 2.55)], look: [v(0.7, 0.2, 0), v(0.7, 0.18, 0)], fov: 29, title: 'POMPKI' },
+        { from: 0, to: 3, eye: [v(2.75, 1.0, 2.3), v(2.45, 0.9, 2.55)], look: [v(0.76, 0.26, 0), v(0.76, 0.22, 0)], fov: 24.5, title: 'POMPKI' },
         { from: 3, to: 6, eye: [v(0.62, 0.3, 3.5), v(0.76, 0.3, 3.5)], look: [v(0.68, 0.2, 0), v(0.74, 0.2, 0)], fov: 27, cue: 'line', text: 'CIAŁO W JEDNEJ LINII' },
         { from: 6, to: 9, eye: [v(2.05, 0.2, 2.75), v(1.85, 0.16, 2.85)], look: [v(0.95, 0.2, 0), v(0.98, 0.18, 0)], fov: 22, cue: 'gap', text: 'KLATKA NISKO NAD PODŁOGĄ' }
       ]
