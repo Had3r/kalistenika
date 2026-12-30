@@ -36,7 +36,15 @@
   const D = PLANS.find(p => p.id === chosen) || PLANS[0];
   const STAGES = D.mode === 'stages';
   /* 'free': the sessions are neither a rotation nor stages, the user picks one each time. 'guided': timed holds run by themselves, one after another. */
-  const FREE = D.mode === 'free', PICKS = STAGES || FREE, GUIDED = !!D.guided, LEAD = D.lead_in || 10, CHANGE = 10;
+  const FREE = D.mode === 'free', PICKS = STAGES || FREE, CHANGE = 10;
+  /* A plan of timed positions (guided: true) runs in one of two ways. By default every hold waits for a tap and nothing
+     moves on by a timer (TAP). With the switch in the settings the holds start by themselves and the app goes on after
+     a short countdown (GUIDED), which is how the plan flag used to work for everyone. */
+  const GKEY = 'kalistenika-prowadzenie-v1', PKEY2 = 'kalistenika-odliczanie-v1', POS = !!D.guided;
+  // the pause before a new position in the hands-free way: long enough to read the preview, and the user chooses it
+  const leadSet = () => { const v = lsGet(PKEY2); return v === 10 || v === 30 ? v : 20; };
+  let LEAD = POS ? leadSet() : (D.lead_in || 10);
+  let GUIDED = POS && lsGet(GKEY) === true, TAP = POS && !GUIDED;
   try { document.title = D.title + ' · Forma'; } catch (e) {}
   /* a programme may bring its own accent colour, one for the light look and one for the dark */
   try { if (D.color) { const st = document.documentElement.style; if (D.color.light) st.setProperty('--pl', D.color.light); if (D.color.dark) st.setProperty('--pd', D.color.dark); } } catch (e) {}
@@ -59,6 +67,16 @@
   let moreFor = null;
   let restLen = lsGet(RKEY) === 90 ? 90 : 60;
   let session = null, openFilm = null, view = 'home', flash = '', reached = false, allTab = null;
+  /* The end of a countdown is shown, not only heard: one sweep across the whole screen and a band that stays until the
+     next tap. timeUp holds the band's text for the screen drawn right after the countdown ended. */
+  let timeUp = '', timeUpShown = 0;
+  function sweep() { const o = el('div', 'sweep'); o.setAttribute('aria-hidden', 'true'); document.body.append(o); setTimeout(() => o.remove(), 1400); }
+  function timeBand() {
+    if (!timeUp) return null;
+    const bnd = el('div', 'timeup', timeUp); bnd.setAttribute('role', 'status'); if (Date.now() - timeUpShown > 1500) { timeUpShown = Date.now(); sweep(); }
+    return bnd;
+  }
+  addEventListener('pointerdown', () => { if (timeUp && Date.now() - timeUpShown > 400) { timeUp = ''; const bnd = document.querySelector('.timeup'); if (bnd) bnd.remove(); } }, true);
 
   /* plan helpers */
   function lvOf(id) {
@@ -81,7 +99,7 @@
   /* rest after a set: the plan's value for the exercise, 30 s longer when the user asked for longer rests */
   const restOf = x => GUIDED ? (x.rest || LEAD) : (x.rest || 60) + (restLen === 90 ? 30 : 0);
   /* how long a guided session takes with the levels chosen now, in minutes */
-  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.time || x.hi * 3) + restOf(x)); }, 0) / 60));
+  const estMin = w => Math.max(1, Math.round(w.ex.reduce((a, id) => { const x = ex(id); return a + x.sets * ((x.u === 's' ? x.hi : x.time || x.hi * 3) + (x.rest || LEAD)); }, 0) / 60));
   const unit = x => (x.u === 's' ? 'sekund' : (x.word || 'powtórzeń')) + (x.side ? ' ' + x.side : '');
   /* a rotation moves on after every workout; with stages the user stays on the chosen one */
   const stageNow = () => { const e = lsGet(EKEY); return ORDER.includes(e) ? e : hist.length && ORDER.includes(hist[0].t) ? hist[0].t : ORDER[0]; };
@@ -588,7 +606,7 @@
       hs2.append(drop); card.classList.add('going');
     } else if (PICKS) {
       const w = W[n];
-      hm.append(top(FREE ? 'Wybierz sesję' : 'Twój etap', cap(w.sub), [GUIDED ? 'około ' + estMin(w) + ' minut' : '', exCount(w.ex.length)], w, btn('primary', startLbl(w), () => startW(n))));
+      hm.append(top(FREE ? 'Wybierz sesję' : 'Twój etap', cap(w.sub), [POS ? 'około ' + estMin(w) + ' minut' : '', exCount(w.ex.length)], w, btn('primary', startLbl(w), () => startW(n))));
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', FREE ? 'Sesja' : 'Etap');
       ORDER.forEach(k => { const b = btn('', W[k].name, () => { if (k === n) return; lsSet(EKEY, k); tap(); render(); }); b.setAttribute('aria-pressed', k === n); seg.append(b); });
       hm.append(seg, el('p', 'hint', FREE ? 'Stuknij sesję, żeby zobaczyć, co w niej jest. Za każdym razem możesz wybrać inną.' : 'Stuknij etap, żeby zobaczyć go i wybrać. Zostajesz przy jednym, aż przyjdzie pora na następny.'));
@@ -597,7 +615,7 @@
       if (w.next) { const nx = el('p', 'muted'); nx.append(el('b', '', 'Co dalej: '), w.next); hs2.append(nx); }
     } else {
       const w = W[n];
-      hm.append(top('Teraz w kolejce', w.name, [cap(w.sub), exCount(w.ex.length), GUIDED ? 'około ' + estMin(w) + ' minut' : ''], w, btn('primary', startLbl(w), () => startW(n))));
+      hm.append(top('Teraz w kolejce', w.name, [cap(w.sub), exCount(w.ex.length), POS ? 'około ' + estMin(w) + ' minut' : ''], w, btn('primary', startLbl(w), () => startW(n))));
       const facts = factsOf(w); if (facts) hm.append(facts);
       hs2.append(exList(w.ex, true));
     }
@@ -678,9 +696,22 @@
     });
   }
   /* the settings of the app: for now the look, which follows the device unless one is picked here */
+  function modeSeg(after) {
+    const gs = el('div', 'seg modeseg'); gs.setAttribute('role', 'group'); gs.setAttribute('aria-label', 'Sposób prowadzenia rozciągania');
+    [[false, 'Klikam sam'], [true, 'Prowadź mnie']].forEach(o => { const bt = btn('', o[1], () => { lsSet(GKEY, o[0]); GUIDED = POS && o[0]; TAP = POS && !GUIDED; render(); if (after) after(); }); bt.setAttribute('aria-pressed', (lsGet(GKEY) === true) === o[0]); gs.append(bt); });
+    return gs;
+  }
+  const MODE_TXT = '„Klikam sam”: każdą pozycję zaczynasz stuknięciem i nic nie zmienia się samo. „Prowadź mnie”: aplikacja sama odlicza przerwę na przygotowanie i zaczyna pozycję.';
+  function leadSeg(after) {
+    const gs = el('div', 'seg'); gs.setAttribute('role', 'group'); gs.setAttribute('aria-label', 'Czas na przygotowanie przed pozycją');
+    [10, 20, 30].forEach(v => { const bt = btn('', v + ' s', () => { lsSet(PKEY2, v); if (POS) LEAD = v; render(); if (after) after(); }); bt.setAttribute('aria-pressed', leadSet() === v); gs.append(bt); });
+    return gs;
+  }
   function openSettings() {
     sheet('Ustawienia', 'setsheet', body => {
       body.append(el('h3', '', 'Wygląd'), lookSeg('Jak w telefonie'), el('p', 'muted', 'Jasny albo ciemny wygląd aplikacji. Domyślnie taki sam jak w telefonie.'));
+      body.append(el('h3', '', 'Rozciąganie'), modeSeg(openSettings), el('p', 'muted', MODE_TXT));
+      if (lsGet(GKEY) === true) body.append(el('h3', '', 'Czas na przygotowanie'), leadSeg(openSettings), el('p', 'muted', 'Tyle sekund aplikacja czeka przed nową pozycją, gdy prowadzi Cię sama. W tym czasie widzisz opis i rysunek następnej pozycji.'));
       body.append(linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i plik z kopią', () => { const d = body.closest('dialog'); if (d) d.close(); go('hist'); }));
     });
   }
@@ -747,7 +778,7 @@
       app.append(seg);
     }
     // roughly how long this workout takes with the levels and the rests chosen now, worked out from the plan (see plans.js)
-    const est = window.KALISTENIKA_ESTIMATE ? window.KALISTENIKA_ESTIMATE_TEXT(window.KALISTENIKA_ESTIMATE(D, w, { level: lvOf, longer: !GUIDED && restLen === 90 })) : '';
+    const est = window.KALISTENIKA_ESTIMATE ? window.KALISTENIKA_ESTIMATE_TEXT(window.KALISTENIKA_ESTIMATE(D, w, { level: lvOf, longer: !POS && restLen === 90 })) : '';
     app.append(el('p', 'muted', [w.sub, 'ćwiczeń: ' + w.ex.length, est].filter(Boolean).join(' · ')));
     const xg = el('div', 'xgrid'); app.append(xg);
     w.ex.forEach((id, i) => {
@@ -1070,15 +1101,16 @@
     const c = el('section', 'card'), ul = el('ul', 'plain');
     (cw.warmup || D.warmup).forEach(w => { const li = el('li'); li.append(el('span', '', w[0]), el('span', '', w[1])); ul.append(li); });
     c.append(ul, el('p', D.warn ? 'note opt' : 'muted', D.warn || D.warmNote || 'Zaczynasz na zimno, więc nie pomijaj rozgrzewki.'));
+    if (POS) { const mc = el('section', 'card modecard'); mc.append(el('h2', '', 'Jak chcesz ćwiczyć?'), modeSeg(), el('p', 'muted', MODE_TXT)); if (GUIDED) mc.append(el('p', 'muted', 'Czas na przygotowanie przed nową pozycją: ' + LEAD + ' s. Zmienisz go w ustawieniach.')); app.append(c, mc); }
     const dock = el('div', 'dock');
     dock.append(btn('primary', title === 'Rozgrzewka' ? 'Rozgrzewka zrobiona' : 'Zaczynam', () => { audioOn(); tap(); session.i = 1; session.s = 0; session.val = null; if (GUIDED) { session.rb = LEAD; session.rest = Date.now() + LEAD * 1000; } save(); render(); scrollTo(0, 0); }));
-    app.append(c, el('div', 'spacer'), dock);
+    if (!c.parentNode) app.append(c); app.append(el('div', 'spacer'), dock);
   }
   function films(x) {
     const wrap = el('div', 'films'), row = el('div', 'row');
     x.videos.forEach(f => {
       const on = openFilm === f[1];
-      row.append(btn('film', on ? 'Zamknij film' : f[0], () => { openFilm = on ? null : f[1]; render(); }));
+      row.append(btn('film', on ? 'Zamknij film' : f[0], () => { openFilm = on ? null : f[1]; render(); const v = document.querySelector('.films .video'); if (v && openFilm) v.scrollIntoView({ block: 'start' }); }));
     });
     wrap.append(row);
     if (openFilm && x.videos.some(f => f[1] === openFilm)) {
@@ -1100,9 +1132,15 @@
     // three parts: the heading, the drawing with the films, and everything to read and press. Side by side on a wide window, one column on a phone.
     const C = el('div', 'cols ex'), H = el('div', 'pane xhead'), M = el('div', 'pane xmedia'), Bd = el('div', 'pane xbody');
     if (x.grp) H.append(el('span', 'eyebrow', x.grp));
-    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)), el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
+    const dz = el('div', 'doserow'); dz.append(el('div', 'dose', dose(x)));
+    if (!(TAP && x.u === 's')) dz.append(el('span', 'pill', (GUIDED && x.u === 's' ? 'zmiana ' : 'przerwa ') + restOf(x) + ' s'));
     H.append(el('div', 'exname', x.n), dz);
+    // on a phone the side is named right under the dose, above the drawing, where it cannot be missed
+    const sideNow = x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) : '';
+    if (sideNow) { H.append(el('p', 'sidenow', sideNow)); C.classList.add('hasside'); }
     const fg = x.fig ? figure(x.fig, x.n, x.tempo) : null; if (fg) M.append(fg); else C.classList.add('nofig');
+    // the film button stays in sight next to the drawing, in every programme
+    if (x.videos.length) M.append(films(x));
     const sets = el('div', 'sets');
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
     const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
@@ -1115,13 +1153,15 @@
        Its label names what is inside and shows the chosen level, so the level is never hidden knowledge. On a wide window
        there is room, so it starts open; on a phone it opens on a tap and stays open for this exercise. */
     const more = el('details', 'card fold xmore'), msum = el('summary'), mparts = ['Opis'];
-    if (EX[id].levels.length > 1) mparts.push('poziom'); if (x.videos.length) mparts.push('film'); mparts.push('uwagi');
+    if (EX[id].levels.length > 1) mparts.push('poziom'); mparts.push('uwagi');
     msum.append(el('span', 'xmorelbl', mparts.slice(0, -1).join(', ') + ' i ' + mparts[mparts.length - 1]));
     if (EX[id].levels.length > 1 && x.tag) { const tg = el('span', 'pill', x.tag); tg.setAttribute('aria-label', 'Wybrany poziom: ' + x.tag); msum.append(tg); }
     more.append(msum);
     more.open = moreFor === id || matchMedia('(min-width:900px)').matches || !!(openFilm && x.videos.some(f => f[1] === openFilm)) || (draft.id === id && draft.open);
     more.addEventListener('toggle', () => { moreFor = more.open ? id : (moreFor === id ? null : moreFor); });
-    more.append(el('p', 'how', x.note));
+    if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else more.append(el('p', 'how', x.note));
+    // on a phone the pace sentence leaves the drawing box and is kept with the description
+    const ft = fg && fg.querySelector('.figtempo'); if (ft) more.append(el('p', 'how tempocopy', ft.textContent));
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
@@ -1139,7 +1179,6 @@
       });
       more.append(seg, warn);
     }
-    if (x.videos.length) more.append(films(x));
     const past = pastFor(id, lv, 3);
     if (!past.length) more.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
     else {
@@ -1177,16 +1216,22 @@
         const up = () => {
           const e = (Date.now() - session.sw) / 1000;
           fill.style.transform = 'scaleX(' + Math.max(0, 1 - e / goal).toFixed(3) + ')';
-          if (e >= goal) { session.val = goal; session.sw = 0; save(); beep(3); if (GUIDED) { doneSet(); return; } reached = true; render(); return; }
+          if (e >= goal) { session.val = goal; session.sw = 0; save(); beep(3); timeUp = 'Czas minął'; if (GUIDED || TAP) { doneSet(); return; } reached = true; render(); return; }
           num.textContent = Math.ceil(goal - e);
+          dock.classList.toggle('last5', goal - e <= 5);
         };
         sw.textContent = 'Zatrzymaj wcześniej'; cap.textContent = 'sekund do końca'; tick = setInterval(up, 200); up();
       }
     }
-    dock.append(btn('primary', GUIDED ? (session.sw ? 'Gotowe, dalej' : 'Zrobione, dalej') : 'Seria zrobiona', doneSet));
+    /* A tapped hold: the start button is the main one and the hold moves on by itself only when its own countdown ends.
+       Until the tap nothing on this screen runs. */
+    const tapHold = TAP && x.u === 's';
+    if (tapHold) { const swb = dock.querySelector('button.acc'); if (swb && !session.sw) { swb.className = 'primary'; swb.textContent = 'Start: odlicz ' + (session.val > 0 ? session.val : x.lo) + ' s'; } }
+    // while a tapped hold waits, the start button is the only large one; "Pomiń pozycję" below covers leaving it out
+    if (!(tapHold && !session.sw)) dock.append(btn(tapHold ? 'ghost' : 'primary', POS ? (x.u === 's' ? (session.sw ? 'Gotowe, dalej' : 'Zrobione, dalej') : 'Zrobione, dalej') : 'Seria zrobiona', doneSet));
     const nav = el('div', 'row');
-    nav.append(btn('ghost quiet', GUIDED ? '‹ Wstecz' : '‹ Poprzednia seria', back), btn('ghost quiet', GUIDED ? 'Pomiń pozycję ›' : 'Pomiń ćwiczenie ›', skip));
-    dock.append(nav); Bd.append(dock); C.append(H, M, Bd); app.append(C);
+    nav.append(btn('ghost quiet', POS ? '‹ Wstecz' : '‹ Poprzednia seria', back), btn('ghost quiet', POS ? 'Pomiń pozycję ›' : 'Pomiń ćwiczenie ›', skip));
+    dock.append(nav); Bd.append(dock); C.append(H, M, Bd); const tb = timeBand(); if (tb) app.append(tb); app.append(C);
   }
   function doneSet() {
     audioOn(); tap(); reached = false;
@@ -1199,8 +1244,11 @@
     if (session.s >= x.sets) { session.i++; session.s = 0; openFilm = null; }
     // between the two sides of a per-side hold there is only a short pause to change sides; the rest comes after both
     session.chg = x.pairs && session.s % 2 === 1 ? 1 : 0;
-    session.rb = session.chg ? CHANGE : x.rest || 60;
-    session.rest = session.i > n ? 0 : Date.now() + (session.chg ? CHANGE : restOf(x)) * 1000;
+    session.rb = session.chg ? CHANGE : GUIDED && session.s === 0 ? LEAD : x.rest || 60;
+    const pauseLen = session.chg ? CHANGE : GUIDED ? (session.s === 0 ? LEAD : (x.rest || 10)) : restOf(x);
+    session.pz = 0; session.rest = session.i > n ? 0 : Date.now() + pauseLen * 1000;
+    // a tapped hold has no pause screen after it: the next position opens and waits for the tap
+    if (TAP && x.u === 's') session.rest = 0;
     save(); render(); scrollTo(0, 0); catRun();
   }
   function skip() { reached = false; session.sw = 0; session.i++; session.s = 0; session.val = null; session.rest = GUIDED && session.i <= W[session.t].ex.length ? Date.now() + LEAD * 1000 : 0; session.rb = LEAD; openFilm = null; save(); render(); scrollTo(0, 0); }
@@ -1219,7 +1267,7 @@
     const x = curEx();
     // a guided session uses this screen to change position: it counts down a few seconds and goes on by itself
     const restName = !GUIDED ? (session.chg ? 'Zmień stronę' : 'Przerwa') : session.s === 0 ? 'Przygotuj się' : x.sides ? 'Zmień stronę' : 'Chwila przerwy';
-    if (GUIDED && session.rest <= Date.now()) { session.rest = Date.now() + LEAD * 1000; save(); }
+    if (GUIDED && !session.pz && session.rest <= Date.now()) { session.rest = Date.now() + LEAD * 1000; save(); }
     const box = el('section', GUIDED ? 'rest guided' : 'rest'), clock = el('div', 'clock', '0:00'), lbl = el('p', 'restlbl', restName);
     // the ring empties as the rest runs out
     const R = 54, C = 2 * Math.PI * R, ring = el('div', 'ring'), rs = sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
@@ -1247,19 +1295,26 @@
     if (!GUIDED && !session.chg) row.append(btn('ghost', restLen === 60 ? 'Zawsze o 30\u00a0s dłużej' : 'Zwykłe przerwy', () => { restLen = restLen === 60 ? 90 : 60; lsSet(RKEY, restLen); session.rest = Date.now() + restOf({ rest: session.rb }) * 1000; save(); render(); }));
     box.append(row);
     const shown = Date.now(), rd = el('div', 'dock');
-    rd.append(btn('primary', GUIDED ? 'Zaczynam od razu' : 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; save(); render(); scrollTo(0, 0); }));
+    rd.append(btn('primary', GUIDED ? 'Start teraz' : 'Zaczynam serię', () => { if (Date.now() - shown < 700) return; audioOn(); tap(); session.rest = 0; session.pz = 0; save(); render(); scrollTo(0, 0); }));
+    // hands-free: the countdown can be held for as long as reading the preview takes
+    if (GUIDED) { const pzb = btn('ghost', session.pz ? 'Wznów odliczanie' : 'Poczekaj', () => { tap(); if (session.pz) { session.rest = Date.now() + session.pz; session.pz = 0; } else session.pz = Math.max(1000, session.rest - Date.now()); save(); render(); }); pzb.classList.add('pausebtn'); rd.append(pzb); }
     // a set marked by mistake can be taken back from here: it returns to that set with nothing lost
     const rn = el('div', 'row'); rn.append(btn('ghost quiet', GUIDED ? '‹ Wstecz' : '‹ Cofnij, seria nie była zrobiona', back)); rd.append(rn);
+    const tb = timeBand(); if (tb) app.append(tb);
     app.append(el('div', 'spacer'), box, el('div', 'spacer'), rd);
-    if (rung) { box.classList.add('end'); lbl.textContent = session.chg ? 'Druga strona' : 'Koniec przerwy'; }
+    if (session.pz) total = Math.max(total, session.pz);
+    if (rung && !session.pz) { box.classList.add('end'); lbl.textContent = session.chg ? 'Druga strona' : 'Koniec przerwy'; }
     function up() {
-      const ms = Math.max(0, session.rest - Date.now()), left = Math.ceil(ms / 1000);
+      const ms = session.pz ? session.pz : Math.max(0, session.rest - Date.now()), left = Math.ceil(ms / 1000);
       clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
       arc.style.strokeDashoffset = (C * Math.min(1, 1 - ms / total)).toFixed(1);
+      if (session.pz) { box.classList.add('held'); lbl.textContent = 'Odliczanie czeka'; return; }
+      // the last five seconds stand out: another colour, a thicker ring and one beat a second
+      box.classList.toggle('last5', left > 0 && left <= 5 && !rung);
       if (left === 0 && !rung) {
         rung = true;
-        if (GUIDED) { beep(1); session.rest = 0; save(); render(); scrollTo(0, 0); return; }
-        beep(3); box.classList.add('end'); lbl.textContent = session.chg ? 'Druga strona' : 'Koniec przerwy';
+        if (GUIDED) { beep(1); session.rest = 0; timeUp = 'Zaczynasz'; save(); render(); scrollTo(0, 0); return; }
+        beep(3); box.classList.remove('last5'); box.classList.add('end'); sweep(); lbl.textContent = session.chg ? 'Druga strona' : 'Koniec przerwy';
       }
     }
     up(); tick = setInterval(up, 250);
