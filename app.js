@@ -449,7 +449,7 @@
     };
     const tg = btn('figbtn', '', () => { figOn = !figOn; lsSet(FKEY, figOn); set(); });
     const set = () => {
-      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch';
+      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch'; tg.setAttribute('aria-pressed', figOn);
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       if (figOn) { t0 = performance.now(); raf = requestAnimationFrame(frame); } else show(1);
     };
@@ -475,7 +475,9 @@
   /* a short film behind the programme's name: it plays once per visit, without sound, and stays on its last frame.
      With reduced motion, data saving, or after it has played, the last frame is shown as a picture. */
   function film() {
-    const v = D.video; if (!v || !v.src || !v.still) return null;
+    const V = D.video; if (!V || !V.src || !V.still) return null;
+    // a phone held upright gets the cut made for it: the same shots, framed around the person
+    const v = V.tall && V.tall.src && V.tall.still && matchMedia('(max-width:699px) and (orientation:portrait)').matches ? Object.assign({}, V.tall, { at: V.tall.at || '50% 50%' }) : V;
     const key = 'kalistenika-film-' + D.id;
     let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) {}
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
@@ -599,7 +601,7 @@
     const card = el('section', 'card hero'), hm = el('div', 'heromain'), hs2 = el('div', 'heroside');
     const top = (eyebrow, title, lines, figOf, start) => {
       const t = el('div', 'herotop'), tx = el('div', 'headtxt');
-      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big', title));
+      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big' + (String(title).length > 11 ? ' long' : ''), title));
       const fl = lines.filter(Boolean); if (fl.length) tx.append(el('p', 'factline', fl.join(' · ')));
       const fm = film(), ph = fm || photo(0);
       if (ph) { t.classList.add('photohead'); if (fm) t.classList.add('kino'); t.append(ph); }
