@@ -286,7 +286,10 @@
   /* a programme change reloads the page: the new home must open at its top, not where the old page was scrolled */
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   /* the screens that make an own programme */
-  const OWN = ['new', 'make', 'paste', 'preview'], CUSTOM = window.KALISTENIKA_CUSTOM || null;
+  const CUSTOM = window.KALISTENIKA_CUSTOM || null;
+  /* EXT: the screens of ext-ui.js (first run, shared plan, plan editor, privacy). They hook in at the marked places. */
+  const EXT = window.KALISTENIKA_EXT || null;
+  const OWN = ['new', 'make', 'paste', 'preview'].concat(EXT ? Object.keys(EXT.views) : []);
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function save() { lsSet(SKEY, session); }
   function screenKey() {
@@ -312,6 +315,7 @@
     else if (view === 'make') renderMake();
     else if (view === 'paste') renderPaste();
     else if (view === 'preview') renderPreview();
+    else if (EXT && EXT.views[view]) EXT.views[view](API);
     else if (view === 'pick') renderPick();
     else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
@@ -337,7 +341,9 @@
     all: 'M4 6h16M4 12h16M4 18h10',
     hist: 'M5 20V10m7 10V4m7 16v-7',
     gear: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 4.5v5M9 14.5v5',
-    close: 'M6 6l12 12M18 6 6 18'
+    close: 'M6 6l12 12M18 6 6 18',
+    up: 'M6 14l6-6 6 6',
+    down: 'M6 10l6 6 6-6'
   };
   function icon(k) { const s = sv('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.append(sv('path', { d: ICON[k] })); return s; }
   function jump(v) {
@@ -389,7 +395,7 @@
   }
   function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
   function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
-  addEventListener('popstate', () => { view = 'home'; render(); scrollTo(0, 0); });
+  addEventListener('popstate', () => { view = (EXT && EXT.back && EXT.back(API)) || 'home'; render(); scrollTo(0, 0); });
   /* a workout may end with stretching: its own step between the last exercise and the summary */
   function stretchDue() { const w = W[session.t]; return !!(w.stretch && w.stretch.length && !session.str); }
   function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? (stretchDue() ? 'rozciąganie' : 'podsumowanie') : 'ćwiczenie ' + session.i + ' z ' + n; }
@@ -696,9 +702,11 @@
         CUSTOM.remove(D.id); lsSet(PKEY, (PLANS.find(isRoot) || PLANS[0]).id); location.reload();
       });
       row.append(del);
-      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row, say);
+      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : D.from === 'kopia' ? 'Twoja wersja gotowego programu.' : D.from === 'link' ? 'Własny program dodany z linku.' : D.from === 'edytor' ? 'Własny program ułożony ręcznie.' : 'Własny program ułożony w kreatorze.'), inp, row, say);
       L.put(zs, 5, mc);
+      if (EXT && EXT.ownCard) EXT.ownCard(API, mc, row);
     }
+    if (EXT && EXT.home) EXT.home(API, { L: L, side: zs, info: zi, regular: hs });
   }
   /* A sheet: a panel over the page, from the bottom on a phone. It closes on its button, on a tap outside and on Escape. */
   function sheet(title, cls, fill) {
@@ -754,6 +762,7 @@
       body.append(el('h3', '', 'Rozciąganie'), modeSeg(openSettings), el('p', 'muted', MODE_TXT));
       if (lsGet(GKEY) === true) body.append(el('h3', '', 'Czas na przygotowanie'), leadSeg(openSettings), el('p', 'muted', 'Tyle sekund aplikacja czeka przed nową pozycją, gdy prowadzi Cię sama. W tym czasie widzisz opis i rysunek następnej pozycji.'));
       body.append(linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i plik z kopią', () => { const d = body.closest('dialog'); if (d) d.close(); go('hist'); }));
+      if (EXT && EXT.settings) EXT.settings(API, body);
     });
   }
   /* a card that opens and closes on a tap */
@@ -800,6 +809,7 @@
       grid.append(c);
     }
     app.append(grid);
+    if (EXT && EXT.pick) EXT.pick(API, grid, covers);
     // one loop moves the figures of all cards
     if (covers.length && figOn) {
       const t0 = performance.now(), T = 3200;
@@ -1027,6 +1037,7 @@
     const a = el('section', 'card choice'); a.append(el('span', 'eyebrow', 'Kilka pytań'), el('div', 'big', 'Kreator planu'), el('p', 'muted', 'Odpowiadasz na sześć pytań o cel, sprzęt, czas i ograniczenia. Aplikacja układa plan według stałych reguł, bez internetu i bez sztucznej inteligencji.'), btn('primary', 'Otwórz kreator', () => { wizRoute = false; sub('make'); }));
     const b = el('section', 'card choice'); b.append(el('span', 'eyebrow', 'Rozmowa z czatem'), el('div', 'big', 'Plan z ChatGPT'), el('p', 'muted', 'Kopiujesz gotowe polecenie do ChatGPT albo innego czatu. Czat przeprowadza z Tobą wywiad i oddaje plan, który tutaj wklejasz.'), btn('primary', 'Wczytaj plan z czatu', () => { pasteRes = null; sub('paste'); }));
     g.append(a, b); app.append(g);
+    if (EXT && EXT.newScreen) EXT.newScreen(API, g);
   }
   /* one question: a heading and a row of answers; several answers may be allowed */
   function ask(title, hint, opts, isOn, pick) {
@@ -1123,7 +1134,8 @@
       pending = null; pasteText = ''; pasteRes = null; lsSet(PKEY, id);
       try { history.replaceState(null, ''); } catch (e) {}
       location.reload();
-    }), btn('ghost quiet', pending.back === 'paste' ? '‹ Wróć do wklejania' : '‹ Wróć do pytań', () => sub(pending.back)));
+    }), btn('ghost quiet', pending.backLabel || (pending.back === 'paste' ? '‹ Wróć do wklejania' : '‹ Wróć do pytań'), () => sub(pending.back)));
+    if (EXT && EXT.preview) EXT.preview(API, head);
     L.put(L.side, 1, head);
     P.workouts.forEach((w, i) => {
       const c = el('section', 'card'), ul = el('ol', 'plain steps');
@@ -1442,6 +1454,7 @@
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', W[session.t].stretch ? 'Wstecz do rozciągania' : 'Wstecz do ostatniego ćwiczenia', back));
     if (D.cat) peek(c, 0);
     const ban = el('section', 'card hero endhero'); ban.append(done0, tl); L.put(L.main, 2, ban);
+    if (EXT && EXT.end) EXT.end(API, ban, { mins: mins, sets: nSets, records: nPr, session: W[session.t].name, streak: stats().streak });
     L.put(L.side, 4, c); L.put(L.main, 5, el('p', 'muted', 'Data zapisze się sama.'));
     app.append(el('div', 'spacer'), dock);
   }
@@ -1455,6 +1468,7 @@
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     const st = stats();
     flash = 'Zapisano ' + (W[session.t].saved || lc(W[session.t].name)) + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
+    if (EXT && EXT.finished) { const more = EXT.finished(API); if (more) flash += ' ' + more; }
     session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
   }
 
@@ -1462,6 +1476,20 @@
   const s0 = lsGet(SKEY);
   if (s0 && W[s0.t] && typeof s0.i === 'number' && s0.reps && Date.now() - s0.ts < 6 * 3600 * 1000) { s0.lv = s0.lv || {}; session = s0; }
   try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
+  /* what ext-ui.js may use of the app: the builders of the page, the navigation and a few values */
+  const API = {
+    app: app, el: el, btn: btn, sv: sv, icon: icon, sheet: sheet, linkRow: linkRow, topNav: topNav, cols: cols, go: go, sub: sub, goHome: goHome, render: render,
+    usePlan: usePlan, buildFig: buildFig, tap: tap, lsGet: lsGet, lsSet: lsSet, exCount: exCount, freeName: freeName, lvOf: lvOf, stats: stats, longDay: longDay,
+    PLANS: PLANS, D: D, CUSTOM: CUSTOM, PKEY: PKEY, HKEY: HKEY, LKEY: LKEY, isRoot: isRoot,
+    get view() { return view; }, set view(v) { view = v; },
+    get flash() { return flash; }, set flash(v) { flash = v; },
+    get pending() { return pending; }, set pending(v) { pending = v; },
+    get chosen() { return chosen; },
+    get session() { return session; },
+    get hist() { return hist; },
+    choose: p => { if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); } else usePlan(p); }
+  };
+  if (EXT && EXT.boot) EXT.boot(API);
   render();
   /* updates: check when the app comes back to the front, reload only on the home screen */
   if ('serviceWorker' in navigator) {

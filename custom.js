@@ -10,6 +10,14 @@
         "exercises": [ { "id": "sila.pompki", "level": 1, "sets": 3, "from": 8, "to": 12, "rest": 90 } ] } ] }
   Only "id" is required in an exercise; everything else falls back to the library.
 
+  Optional fields written by the plan editor, all ignored by older versions of the app:
+    spec.style  "pozycje" for a programme of timed positions that runs like the stretching programme
+    spec.time   minutes one session was planned for (the editor compares its estimate with it)
+    spec.past   keys of exercises that were removed after they got results, so old history stays readable
+    workout.k   the stable id of a set ("a", "b", "c1"); results are saved under it, so sets can be reordered
+    workout.gone  true for a set that was removed after it got results; it is kept only for the history
+    exercise.k  the stable key of an exercise in the programme: its id, or id + "~" + the key of its set
+
   Everything that comes from outside (pasted text, a backup file, storage) goes through clean():
   it copies known fields only, accepts known exercise ids only, clamps every number and cuts every
   text. Nothing from a spec is ever evaluated or used as markup.
@@ -17,7 +25,8 @@
 (function () {
   "use strict";
   var KEY = "kalistenika-wlasne-v1", MAX_PLANS = 12, MAX_W = 7, MAX_EX = 14, MAX_TEXT = 60000;
-  var SOURCES = ["sila", "porod"];
+  var SOURCES = ["sila", "porod", "rozciaganie"], CHAT = ["sila", "porod"], ORIGINS = ["kreator", "import", "kopia", "link", "edytor"];
+  var WKEY = /^[a-z][a-z0-9]{0,2}$/, MAX_PAST = 60;
   var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
   var plans = function () { return window.KALISTENIKA_PLANS || []; };
   var src = function (id) { return plans().filter(function (p) { return p.id === id && !p.custom; })[0]; };
@@ -27,7 +36,10 @@
     var L = Object.create(null);
     SOURCES.forEach(function (pid) {
       var P = src(pid); if (!P) return;
-      Object.keys(P.exercises).forEach(function (id) { L[pid + "." + id] = { plan: P, id: id, x: P.exercises[id] }; });
+      // a programme with retired sessions gives only the exercises of the sessions still in use
+      var live = null;
+      if (P.workouts.some(function (w) { return w.retired; })) { live = {}; P.workouts.forEach(function (w) { if (!w.retired) w.ex.forEach(function (id) { live[id] = 1; }); }); }
+      Object.keys(P.exercises).forEach(function (id) { if (!live || live[id]) L[pid + "." + id] = { plan: P, id: id, x: P.exercises[id] }; });
     });
     return L;
   }
@@ -73,14 +85,23 @@
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, errors: ["Plan musi być jednym obiektem JSON z polami „name” i „workouts”."], notes: notes, spec: null };
     spec.name = text(raw.name, 40) || "Mój plan";
     spec.note = text(raw.note, 140);
+    if (raw.style === "pozycje") spec.style = "pozycje";
+    var mins = int(raw.time, 10, 120); if (mins != null) spec.time = mins;
     var ws = raw.workouts;
     if (!Array.isArray(ws) || !ws.length) return { ok: false, errors: ["W planie brakuje listy treningów w polu „workouts”."], notes: notes, spec: null };
+    // sets removed in the editor stay behind the live ones and do not count to the limit
+    var gone = ws.filter(function (w) { return w && typeof w === "object" && w.gone === true; }).slice(0, MAX_W);
+    ws = ws.filter(function (w) { return !(w && typeof w === "object" && w.gone === true); });
+    if (!ws.length) return { ok: false, errors: ["W planie brakuje listy treningów w polu „workouts”."], notes: notes, spec: null };
     if (ws.length > MAX_W) { notes.push("Plan miał " + ws.length + " treningów. Zostało pierwszych " + MAX_W + "."); ws = ws.slice(0, MAX_W); }
-    var unknown = [], fixed = 0, twice = 0, guessed = 0;
+    var live = ws.length; ws = ws.concat(gone);
+    var unknown = [], fixed = 0, twice = 0, guessed = 0, wkeys = {};
     ws.forEach(function (w, wi) {
       var label = "Trening " + (wi + 1);
       if (!w || typeof w !== "object" || !Array.isArray(w.exercises)) { errors.push(label + " nie ma listy ćwiczeń w polu „exercises”."); return; }
       var out = { name: text(w.name, 30) || "Trening " + String.fromCharCode(65 + wi), note: text(w.note, 80), exercises: [] };
+      if (typeof w.k === "string" && WKEY.test(w.k) && !wkeys[w.k]) { out.k = w.k; wkeys[w.k] = 1; }
+      if (wi >= live) out.gone = true;
       var list = w.exercises;
       if (list.length > MAX_EX) { notes.push(out.name + " miał " + list.length + " ćwiczeń. Zostało pierwszych " + MAX_EX + "."); list = list.slice(0, MAX_EX); }
       var seen = {};
@@ -93,6 +114,7 @@
         if (seen[id]) { twice++; return; } seen[id] = 1;
         var x = L[id].x, o = { id: id }, secs = x.unit === "s";
         if (e && typeof e === "object") {
+          if (typeof e.k === "string" && (e.k === id || (e.k.indexOf(id + "~") === 0 && WKEY.test(e.k.slice(id.length + 1))))) o.k = e.k;
           var lv = int(e.level, 0, 99);
           if (lv != null) { if (lv < x.levels.length) o.level = lv; else fixed++; }
           else if (named >= 0) o.level = named;
@@ -110,11 +132,21 @@
       if (!out.exercises.length) errors.push(out.name + " nie ma żadnego ćwiczenia z listy.");
       else spec.workouts.push(out);
     });
+    if (Array.isArray(raw.past)) {
+      var past = [];
+      raw.past.slice(0, MAX_PAST * 2).forEach(function (k) {
+        if (typeof k !== "string" || past.indexOf(k) >= 0 || past.length >= MAX_PAST) return;
+        var cut = k.indexOf("~"), pid = cut < 0 ? k : k.slice(0, cut);
+        if (has(L, pid) && (cut < 0 || WKEY.test(k.slice(cut + 1)))) past.push(k);
+      });
+      if (past.length) spec.past = past;
+    }
     if (unknown.length) errors.push("Nieznane ćwiczenia: " + unknown.slice(0, 8).join(", ") + (unknown.length > 8 ? " i " + (unknown.length - 8) + " kolejnych" : "") + ". Plan może używać tylko ćwiczeń z listy w poleceniu. Napisz w czacie, żeby zamienił je na ćwiczenia z listy, i wklej nową odpowiedź.");
     if (guessed) notes.push("Niektóre ćwiczenia były wpisane inaczej niż na liście i zostały do niej dopasowane (" + guessed + "). Sprawdź je poniżej.");
     if (twice) notes.push("Ćwiczenia powtórzone w tym samym treningu zostały pominięte (" + twice + ").");
     if (fixed) notes.push("Liczby spoza rozsądnego zakresu zostały poprawione (" + fixed + ").");
-    return { ok: !errors.length && spec.workouts.length > 0, errors: errors, notes: notes, spec: errors.length ? null : spec };
+    var ok = !errors.length && spec.workouts.some(function (w) { return !w.gone; });
+    return { ok: ok, errors: errors, notes: notes, spec: errors.length ? null : spec };
   }
 
   /* finds the JSON in a pasted answer: a fenced block, or the outermost braces */
@@ -153,56 +185,150 @@
 
   var UPPER = ["pompki", "pike", "wioslo", "wioslo2", "sciaganie", "biceps", "yw", "guma", "triceps"], LEGS = ["przysiady", "wykroki", "bridge", "bridge2", "lydki", "bulgarski", "rdl"];
 
+  /* Gives every set and every exercise of a clean spec its stable key. A spec that never went through the editor has
+     none: its sets are keyed by their letter and an exercise by its id, or by id + "~" + set when the same exercise has
+     other numbers in a later set. That is the rule the app always used, so results saved before stay attached. */
+  function keyed(spec) {
+    var used = {}, sigs = {};
+    spec.workouts.forEach(function (w) { if (w.k) used[w.k] = 1; });
+    spec.workouts.forEach(function (w, wi) {
+      if (w.k) return;
+      var k = String.fromCharCode(97 + (wi % 26)), n = 0;
+      while (used[k]) k = String.fromCharCode(97 + (n % 26)) + (n >= 26 ? Math.floor(n / 26) : ""), n++;
+      w.k = k; used[k] = 1;
+    });
+    var sig = function (e) { return JSON.stringify([e.level, e.sets, e.from, e.to, e.rest]); };
+    // keys given earlier come first, so a new entry never takes the key of one that may have results
+    spec.workouts.forEach(function (w) {
+      w.exercises.forEach(function (e) {
+        if (!e.k) return;
+        var s = sig(e);
+        if (sigs[e.k] == null) sigs[e.k] = s; else if (sigs[e.k] !== s) delete e.k;
+      });
+    });
+    spec.workouts.forEach(function (w) {
+      w.exercises.forEach(function (e) {
+        if (e.k) return;
+        var s = sig(e), key = e.id, q = 2;
+        if (sigs[key] != null && sigs[key] !== s) key = e.id + "~" + w.k;
+        while (sigs[key] != null && sigs[key] !== s) key = e.id + "~" + w.k.charAt(0) + q++;
+        e.k = key; sigs[key] = s;
+      });
+    });
+    return spec;
+  }
+
+  var TAGLINE = { "import": "Własny, z czatu", kreator: "Własny, z kreatora", kopia: "Własna wersja", link: "Własny, z linku", edytor: "Własny, ułożony ręcznie" };
+  /* The built-in programmes name bands by the colours of one particular set ("czarna guma (5/7)"). An own programme
+     is what a new person gets from the first run, and their set has other colours, so there the same text names the
+     resistance instead. A device with results in the built-in strength programme keeps the colours it already knows. */
+  var BANDS = ["", "bardzo lekk", "lekk", "średni", "mocn", "bardzo mocn"];
+  function knowsColours() {
+    try { var h = JSON.parse(localStorage.getItem("kalistenika-historia-v1") || "[]"); return Array.isArray(h) && h.length > 0; } catch (e) { return false; }
+  }
+  function plainBand(t) {
+    if (typeof t !== "string" || t.indexOf("/7)") < 0) return t;
+    return t.replace(/(żółt|pomarańczow|zielon|niebiesk|czarn)(a|ą|ej)(\s+gum[a-ząęy]+)?\s*\(([1-5])\/7\)/gi, function (m, c, end, noun, n) {
+      var w = BANDS[+n] + end; if (/^[ŻPZNC]/.test(c)) w = w.charAt(0).toUpperCase() + w.slice(1);
+      return w + (noun || "");
+    });
+  }
+  /* A level that keeps the name and the drawing of the standard one usually says only what changes ("Miększa taśma
+     albo szerszy chwyt."). In the built-in programmes people meet the standard level first. An own programme can
+     start on any level, so there such a note is followed by the description it builds on. */
+  function fullNote(x, l, k) {
+    var base = x.levels[x.std], note = l.note || "";
+    if (k === x.std || !base || l.what || l.fig != null || !base.note || base.note === note) return note;
+    if (!note) return base.note;
+    return note + "\nOpis ruchu z wersji „" + (base.tag || "Standard") + "”, na której opiera się ta wersja. " + base.note;
+  }
+  /* the pace of the drawing for levels whose text names a pause that the built-in plan leaves to the default pace */
+  var PACE = { "sila.yw": [[1.1, 2, 1.1, 0.4], [1.1, 4, 1.1, 0.4]] };
+
   /* the full programme object the app runs, built from a stored spec */
   function build(st) {
-    var L = library(), S = src("sila");
+    var L = library(), S = src("sila"), R = src("rozciaganie");
     if (!S || !st || !st.id || !st.spec) return null;
     var c = clean(st.spec); if (!c.ok) return null;
-    var spec = c.spec, EX = {}, FIG = {}, sig = {};
+    var spec = keyed(c.spec), EX = {}, FIG = {};
+    var pos = spec.style === "pozycje" && !!R;
     var fig = function (plan, k) { if (k == null || k === "") return k; var key = plan.id + "." + k; if (plan.figures[k]) FIG[key] = plan.figures[k]; return key; };
-    var workouts = spec.workouts.map(function (w, wi) {
-      var letter = String.fromCharCode(65 + wi), up = 0, lg = 0, soft = 0;
+    var make = function (key, e) {
+      if (EX[key]) return;
+      var it = L[e.id], x = it.x, std = e.level != null ? e.level : x.std, y = {};
+      Object.keys(x).forEach(function (k) { if (k !== "levels") y[k] = x[k]; });
+      y.fig = fig(it.plan, x.fig); y.std = std; if (e.rest != null) y.rest = e.rest;
+      var plain = !knowsColours(); if (plain && y.band) y.band = plainBand(y.band);
+      // in an own programme every exercise is part of the plan, so nothing is marked optional and the time shown counts it all
+      if (/^opcjonaln/i.test(y.opt || "")) delete y.opt;
+      y.levels = x.levels.map(function (l, k) {
+        var n = {}; Object.keys(l).forEach(function (q) { n[q] = l[q]; });
+        if (l.fig != null) n.fig = fig(it.plan, l.fig);
+        n.note = fullNote(x, l, k);
+        if (plain) { if (n.band) n.band = plainBand(n.band); n.note = plainBand(n.note); }
+        if (!n.tempo && !x.tempo && PACE[e.id] && PACE[e.id][k]) n.tempo = PACE[e.id][k];
+        if (e.sets != null) n.sets = e.sets;
+        if (k === std && e.from != null) { n.lo = e.from; n.hi = e.to; }
+        return n;
+      });
+      EX[key] = y;
+    };
+    var at = 0;
+    var workouts = spec.workouts.map(function (w) {
+      var letter = String.fromCharCode(65 + (w.gone ? 25 : at++)), up = 0, lg = 0, soft = 0;
       var ids = w.exercises.map(function (e) {
-        var it = L[e.id], x = it.x, s = JSON.stringify([e.level, e.sets, e.from, e.to, e.rest]);
-        var key = e.id; if (EX[key] && sig[key] !== s) key = e.id + "~" + letter.toLowerCase();
+        var it = L[e.id];
         if (it.plan.id !== "sila") soft++; else if (UPPER.indexOf(it.id) >= 0) up++; else if (LEGS.indexOf(it.id) >= 0) lg++;
-        if (!EX[key]) {
-          sig[key] = s;
-          var std = e.level != null ? e.level : x.std, y = {};
-          Object.keys(x).forEach(function (k) { if (k !== "levels") y[k] = x[k]; });
-          y.fig = fig(it.plan, x.fig); y.std = std; if (e.rest != null) y.rest = e.rest;
-          // in an own programme every exercise is part of the plan, so nothing is marked optional and the time shown counts it all
-          if (/^opcjonaln/i.test(y.opt || "")) delete y.opt;
-          y.levels = x.levels.map(function (l, k) {
-            var n = {}; Object.keys(l).forEach(function (q) { n[q] = l[q]; });
-            if (l.fig != null) n.fig = fig(it.plan, l.fig);
-            if (e.sets != null) n.sets = e.sets;
-            if (k === std && e.from != null) { n.lo = e.from; n.hi = e.to; }
-            return n;
-          });
-          EX[key] = y;
-        }
-        return key;
+        make(e.k, e);
+        return e.k;
       });
       var like = S.workouts[up > lg ? 0 : lg > up ? 1 : 2] || {};
-      var o = { id: letter.toLowerCase(), name: w.name, mark: letter, sub: w.note || "", ex: ids, start: "Zacznij trening", done: "Trening zrobiony", saved: "trening „" + w.name + "”" };
-      if (soft < ids.length && like.stretch) { o.stretch = like.stretch; o.stretchTime = like.stretchTime; }
+      var o = { id: w.k, name: w.name, mark: w.gone ? "–" : letter, sub: w.note || "", ex: ids, start: pos ? "Zacznij sesję" : "Zacznij trening", done: pos ? "Sesja zrobiona" : "Trening zrobiony", saved: (pos ? "sesję „" : "trening „") + w.name + "”" };
+      if (w.gone) o.retired = true;
+      if (pos) { var rw = R.workouts[0] || {}; if (rw.warmTime) o.warmTime = rw.warmTime; if (rw.warmTitle) o.warmTitle = rw.warmTitle; }
+      else if (soft < ids.length && like.stretch) { o.stretch = like.stretch; o.stretchTime = like.stretchTime; }
       return o;
     });
-    return {
+    // exercises that left the programme stay known, so the results saved with them can still be read
+    (spec.past || []).forEach(function (k) { var cut = k.indexOf("~"); make(k, { id: cut < 0 ? k : k.slice(0, cut) }); });
+    var first = workouts.filter(function (w) { return !w.retired; })[0];
+    var lead = spec.note || (pos ? "Własny program pozycji z biblioteki. Sesje robisz po kolei." : "Własny program złożony z ćwiczeń z biblioteki. Treningi robisz po kolei.");
+    var P = {
       id: st.id, custom: true, spec: spec, made: st.made, from: st.src,
-      cover: EX[workouts[0].ex[0]].fig, short: spec.name, tagline: st.src === "import" ? "Własny, z czatu" : "Własny, z kreatora",
+      cover: EX[first.ex[0]].fig, short: spec.name, tagline: TAGLINE[st.src] || TAGLINE.kreator,
       color: { light: "#9a5300", dark: "#f0b35e" },
-      title: spec.name, lead: spec.note || "Własny program złożony z ćwiczeń z biblioteki. Treningi robisz po kolei.",
-      pick: spec.note || "Własny program złożony z ćwiczeń z biblioteki.",
-      rules: [
+      title: spec.name, lead: lead, pick: spec.note || lead,
+      rules: pos ? (R.rules || []).slice(0, 6) : [
         "Treningi robisz po kolei i między nimi zostawiasz co najmniej dzień przerwy.",
         "Gdy we wszystkich seriach robisz górną granicę, przełącz ćwiczenie na trudniejszy poziom.",
         "Ból w stawie albo w plecach oznacza, że trzeba przerwać ćwiczenie. Przy dolegliwościach skonsultuj plan z lekarzem albo fizjoterapeutą.",
         "Wyniki zapisują się tylko na tym urządzeniu. Kopię zrobisz w historii."
       ],
-      warmup: S.warmup, workouts: workouts, exercises: EX, figures: FIG, draw: S.draw
+      warmup: pos ? R.warmup : S.warmup, workouts: workouts, exercises: EX, figures: FIG, draw: S.draw
     };
+    if (pos) { P.guided = true; if (R.lead_in) P.lead_in = R.lead_in; if (R.safety) P.safety = R.safety; if (R.warn) P.warn = R.warn; if (R.notePh) P.notePh = R.notePh; }
+    return P;
+  }
+
+  /* A built-in programme as a spec, the starting point of the user's own version of it. levelOf(id) gives the level
+     the user has chosen for an exercise; a programme in stages is not a rotation of sets and gives null. */
+  function fromPlan(P, levelOf) {
+    if (!P || P.custom || P.mode === "stages" || SOURCES.indexOf(P.id) < 0) return null;
+    var spec = { name: text((P.short || P.title) + ", moja wersja", 40), note: "", workouts: [] };
+    if (P.guided) spec.style = "pozycje";
+    P.workouts.forEach(function (w) {
+      if (w.retired) return;
+      var o = { name: text(w.name, 30), note: text(w.sub || "", 80), exercises: [] };
+      if (WKEY.test(w.id)) o.k = w.id;
+      w.ex.forEach(function (id) {
+        var x = P.exercises[id], e = { id: P.id + "." + id }, lv = levelOf ? levelOf(id) : null;
+        if (lv != null && lv !== x.std && lv >= 0 && lv < x.levels.length) e.level = lv;
+        o.exercises.push(e);
+      });
+      spec.workouts.push(o);
+    });
+    var c = clean(spec);
+    return c.ok ? c.spec : null;
   }
 
   function read() { try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v.filter(function (s) { return s && typeof s.id === "string" && /^w[a-z0-9]{4,14}$/.test(s.id) && s.spec; }).slice(0, MAX_PLANS) : []; } catch (e) { return []; } }
@@ -215,8 +341,15 @@
     if (!id) { var stamp = Date.now(), taken = function (v) { return list.some(function (s) { return s.id === v; }); }; do { id = "w" + (stamp++).toString(36); } while (taken(id)); }
     list = list.filter(function (s) { return s.id !== id; });
     if (list.length >= MAX_PLANS) return null;
-    list.push({ id: id, src: source === "import" ? "import" : "kreator", made: Date.now(), spec: c.spec });
+    list.push({ id: id, src: ORIGINS.indexOf(source) >= 0 ? source : "kreator", made: Date.now(), spec: c.spec });
     return write(list) ? id : null;
+  }
+  /* replaces the plan of a saved programme; its id, origin and results stay */
+  function update(id, spec) {
+    var c = clean(spec); if (!c.ok) return false;
+    var list = read(), hit = false;
+    list.forEach(function (s) { if (s.id === id) { s.spec = c.spec; hit = true; } });
+    return hit && write(list);
   }
   function rename(id, name) { var n = text(name, 40); if (!n) return false; var list = read(); list.forEach(function (s) { if (s.id === id) s.spec.name = n; }); return write(list); }
   /* removes the programme and everything saved under its keys */
@@ -272,6 +405,7 @@
       if (E) {
         var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.std = 0; y.rest = rest; delete y.opt;
         var n = {}; Object.keys(l).forEach(function (k) { n[k] = l[k]; }); n.sets = sets; y.levels = [n];
+        var pc = PACE["sila." + id]; if (!n.tempo && !x.tempo && pc && pc[lv]) n.tempo = pc[lv];
         return E({ exercises: { q: y } }, { ex: ["q"] }).core;
       }
       return sets * ((x.unit === "s" ? (l.lo + l.hi) / 2 : (l.lo + l.hi) / 2 * 3) * (x.side ? 2 : 1) + (rest || 60));
@@ -332,7 +466,7 @@
     if (!a.band && !a.dumbbells) hints.push("Bez taśmy i hantli plecy ćwiczy tu tylko jedno ćwiczenie w leżeniu przodem. Taśma oporowa pozwala dodać wiosłowanie i ściąganie.");
     if (short.length) hints.push("Przy tym sprzęcie i poziomie nie wszystkie treningi wypełnią " + time + " minut. Najkrótszy zajmie około " + Math.min.apply(null, short) + " minut.");
     return {
-      spec: { name: goalName + ", " + days + " dni", note: gear + ", około " + time + " minut, " + days + " razy w tygodniu.", workouts: workouts },
+      spec: { name: goalName + ", " + days + " dni", note: gear + ", około " + time + " minut, " + days + " razy w tygodniu.", time: time, workouts: workouts },
       consult: back || knees, hints: hints
     };
   }
@@ -342,6 +476,8 @@
     var L = library(), lines = [];
     Object.keys(L).forEach(function (id) {
       var x = L[id].x;
+      // the chat gets the strength and the gentle exercises; the positions of the stretching programme are for the editor
+      if (CHAT.indexOf(L[id].plan.id) < 0) return;
       lines.push(id + " | " + x.name + " | " + (x.unit === "s" ? "sekundy" : "powtórzenia") + " | poziomy: " + x.levels.map(function (l, k) { return k + " " + (l.what || l.tag) + (l.gear ? (/hantl/i.test(l.gear) ? " (hantle)" : " (drążek)") : l.band || (x.band && !l.gear) ? " (taśma)" : ""); }).join("; "));
     });
     return [
@@ -364,7 +500,7 @@
     ].concat(lines).join("\n");
   }
 
-  window.KALISTENIKA_CUSTOM = { KEY: KEY, MAX_PLANS: MAX_PLANS, library: library, clean: clean, parse: parse, build: build, read: read, add: add, rename: rename, remove: remove, wizard: wizard, prompt: prompt };
+  window.KALISTENIKA_CUSTOM = { KEY: KEY, MAX_PLANS: MAX_PLANS, library: library, clean: clean, parse: parse, build: build, read: read, add: add, update: update, rename: rename, remove: remove, wizard: wizard, prompt: prompt, keyed: keyed, fromPlan: fromPlan, MAX_W: MAX_W, MAX_EX: MAX_EX };
   /* the saved programmes join the registered ones */
   read().forEach(function (st) { var p = null; try { p = build(st); } catch (e) {} if (p) window.KALISTENIKA_PLANS.push(p); });
 })();
