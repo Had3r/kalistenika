@@ -1082,6 +1082,8 @@ dialog.sheet{border-radius:20px 20px 0 0}
 @media (max-height:640px){.exname{font-size:24px}.stepper .val{font-size:40px}.rest{gap:12px;padding:14px}}
 @media (max-height:600px){.rest{gap:8px;padding:12px}.nextmore{margin-top:-4px}}
 </style>
+<!-- the screens of ext-ui.js keep their styles in a file of their own -->
+<link rel="stylesheet" href="ext.css">
 </head>
 <body>
 <div id="intro" aria-hidden="true"><div><b>Forma</b><i></i></div></div>
@@ -1089,7 +1091,7 @@ dialog.sheet{border-radius:20px 20px 0 0}
 <script src="plans.js"></script>
 <script>
 /* the programme files from the registry, in order, then the app itself */
-(function(){var f=(window.KALISTENIKA_REGISTRY||[]).map(function(r){return r.file}).concat(['custom.js','app.js']);
+(function(){var f=(window.KALISTENIKA_REGISTRY||[]).map(function(r){return r.file}).concat(['custom.js','ext.js','ext-ui.js','app.js']);
 f.forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)})})();
 </script>
 </body>

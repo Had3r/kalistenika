@@ -3,7 +3,7 @@ const CACHE = "kalistenika-v44";
 // The programme files and their assets come from the registry, so a new programme needs no change here.
 importScripts("plans.js");
 const REG = self.KALISTENIKA_REGISTRY || [];
-const FILES = ["./", "index.html", "plans.js", "custom.js", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "font/archivo-latin.woff2", "font/archivo-latin-ext.woff2"]
+const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js", "ext.css", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "font/archivo-latin.woff2", "font/archivo-latin-ext.woff2"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

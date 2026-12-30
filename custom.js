@@ -197,11 +197,21 @@
       while (used[k]) k = String.fromCharCode(97 + (n % 26)) + (n >= 26 ? Math.floor(n / 26) : ""), n++;
       w.k = k; used[k] = 1;
     });
+    var sig = function (e) { return JSON.stringify([e.level, e.sets, e.from, e.to, e.rest]); };
+    // keys given earlier come first, so a new entry never takes the key of one that may have results
     spec.workouts.forEach(function (w) {
       w.exercises.forEach(function (e) {
-        var s = JSON.stringify([e.level, e.sets, e.from, e.to, e.rest]), key = e.k || e.id;
+        if (!e.k) return;
+        var s = sig(e);
+        if (sigs[e.k] == null) sigs[e.k] = s; else if (sigs[e.k] !== s) delete e.k;
+      });
+    });
+    spec.workouts.forEach(function (w) {
+      w.exercises.forEach(function (e) {
+        if (e.k) return;
+        var s = sig(e), key = e.id, q = 2;
         if (sigs[key] != null && sigs[key] !== s) key = e.id + "~" + w.k;
-        if (sigs[key] != null && sigs[key] !== s) { var q = 2; while (sigs[e.id + "~" + w.k.charAt(0) + q] != null) q++; key = e.id + "~" + w.k.charAt(0) + q; }
+        while (sigs[key] != null && sigs[key] !== s) key = e.id + "~" + w.k.charAt(0) + q++;
         e.k = key; sigs[key] = s;
       });
     });
