@@ -84,7 +84,11 @@
     ],
     k_opuszczanie: [
       onBack({ cap: "jedna noga w górze na gumie", aN: [34, 52, 41, 45], lN: [69, 43, 82, 26, 77, 23], lF: [68, 45, 80, 29, 75, 26], band: [81, 25, 41, 45] }),
-      onBack({ cap: "druga wolno w dół i z powrotem", aN: [34, 52, 41, 45], lN: [69, 43, 82, 26, 77, 23], lF: [76, 57, 98, 59, 102, 54], band: [81, 25, 41, 45] })
+      onBack({ cap: "druga, prosta, wolno w dół i z powrotem", aN: [34, 52, 41, 45], lN: [69, 43, 82, 26, 77, 23], lF: [76, 57, 98, 59, 102, 54], band: [81, 25, 41, 45] })
+    ],
+    k_opuszczanie_zgieta: [
+      onBack({ cap: "jedna noga w górze na gumie, druga zgięta", aN: [34, 52, 41, 45], lN: [69, 43, 82, 26, 77, 23], lF: [60, 41, 78, 40, 81, 35], band: [81, 25, 41, 45] }),
+      onBack({ cap: "zgięta noga wolno w dół i z powrotem", aN: [34, 52, 41, 45], lN: [69, 43, 82, 26, 77, 23], lF: [74, 50, 89, 61, 94, 57], band: [81, 25, 41, 45] })
     ],
     k_kon: [front({ cap: "stopy szeroko, plecy proste", h: [60, 12], sh: [51, 21, 69, 21], p: [60, 43], aL: [51, 32, 57, 31], aR: [69, 32, 63, 31], lg: [38, 49, 35, 64, 82, 49, 85, 64] })],
     k_wykrok: [front({ cap: "ciężar na jedną nogę, druga prosta", h: [50, 12], sh: [41, 21, 59, 21], p: [52, 43], aL: [42, 32, 48, 31], aR: [60, 32, 54, 31], lg: [35, 50, 36, 64, 72, 54, 92, 64] })],
@@ -92,7 +96,8 @@
       front({ cap: "ciężar na jedną nogę", h: [50, 12], sh: [41, 21, 59, 21], p: [52, 43], aL: [42, 32, 48, 31], aR: [60, 32, 54, 31], lg: [35, 50, 36, 64, 72, 54, 92, 64] }),
       front({ cap: "nisko, pięta na podłodze, plecy proste", h: [46, 23], sh: [37, 32, 55, 32], p: [48, 54], aL: [40, 43, 47, 42], aR: [58, 43, 51, 42], lg: [33, 50, 37, 64, 72, 59, 95, 62] })
     ],
-    k_kopenhaga: [side({ cap: "górne kolano na krześle, biodra w linii", h: [97, 34], n: [87, 40], p: [56, 45], aN: [88, 63, 101, 64], aF: [74, 37, 64, 42], lN: [36, 45, 20, 45, 16, 41], lF: [42, 54, 27, 58, 22, 55], prop: [22, 66, 22, 47, 42, 47, 42, 66] })],
+    k_kopenhaga: [side({ cap: "górne kolano na krześle, dolna noga wisi", h: [97, 40], n: [87, 45], p: [56, 45], aN: [88, 63, 101, 64], aF: [72, 39, 60, 43], lN: [36, 45, 20, 45, 16, 41], lF: [42, 54, 27, 58, 22, 55], prop: [22, 66, 22, 47, 42, 47, 42, 66] })],
+    k_kopenhaga_stopa: [side({ cap: "górne kolano na krześle, dolna stopa na podłodze", h: [97, 40], n: [87, 45], p: [56, 45], aN: [88, 63, 101, 64], aF: [72, 39, 60, 43], lN: [36, 45, 20, 45, 16, 41], lF: [44, 55, 47, 62, 53, 64], prop: [22, 66, 22, 47, 42, 47, 42, 66] })],
     s_klatka: [side({ cap: "przedramię na futrynie, krok w przód", h: [61, 6], n: [60, 13], p: [59, 35], aN: [72, 13, 72, 1], aF: [58, 25, 59, 36], lN: [64, 49, 66, 63, 73, 65], lF: [53, 49, 48, 63, 55, 65], prop: [76, 66, 76, -6] })],
     s_bark: [front({ cap: "prosta ręka w poprzek klatki", h: [60, 7], sh: [49, 17, 71, 17], p: [60, 39], aL: [61, 20, 75, 21], aR: [70, 29, 62, 20], lg: [55, 52, 54, 65, 65, 52, 66, 65] })],
     s_triceps: [front({ cap: "łokieć nad głową, druga ręka dociska", h: [60, 9], sh: [49, 19, 71, 19], p: [60, 41], aL: [47, 3, 56, 14], aR: [73, 5, 49, 0], lg: [55, 53, 54, 65, 65, 53, 66, 65] })],
@@ -244,9 +249,9 @@
       s_skret: hold("Skręt leżąc", "Plecy", "s_skret", "Leżąc na plecach, przenieś zgięte kolano na drugą stronę ciała. Oba barki zostają na podłodze.", { videos: [film("0:53", EN, "G28BnPX-tlA")], sides: true }),
 
       /* the own programme, in the order of a session */
-      r_walek: pos("Wałek pod przód uda i zginacze bioder", "Biodro", "r_walek", 60, 2, { sides: true, tempo: [6, 2, 6, 0.5], videos: [film("0:24", EN, "cPpXeolFdV8", "Film: jedno udo"), film("0:45", EN, "FxDCoeb79aE", "Jazda, oba uda"), film("0:50", EN, "HM8mOf8VNB8", "Postój, oba uda")],
+      r_walek: pos("Wałek pod przód uda i zginacze bioder", "Biodro", "r_walek", 60, 2, { sides: true, tempo: [6, 2, 6, 0.5], videos: [film("0:24", EN, "cPpXeolFdV8", "Film: jedno udo"), film("0:50", EN, "HM8mOf8VNB8", "Postój, oba uda")],
         opt: "Nie roluj boku uda ani kolana i nie dociskaj tak, żeby wstrzymywać oddech.",
-        note: "Potrzebny wałek. Leżysz przodem na łokciach, wałek pod jednym udem tuż nad kolanem. Drugą nogę zegnij i odstaw kolanem w bok na podłogę, poza wałek. Przez około 40 sekund przetaczaj się wolno w górę aż do pachwiny i z powrotem, jeden przejazd trwa 5–8 sekund. Na ostatnim dojeździe zostaw wałek pod pachwiną na około 20 sekund, zatrzymując go po 10–15 sekund na tkliwym punkcie. Im mocniej oprzesz się na odstawionym kolanie i łokciach, tym lżejszy docisk. Pierwszy film pokazuje jedno udo, tak jak tu. Na dwóch kolejnych oba uda leżą na wałku naraz, co jest lżejszą wersją. Biodra równo, twarzą do podłogi, bez obracania się na bok." }),
+        note: "Potrzebny wałek. Leżysz przodem na łokciach, wałek pod jednym udem tuż nad kolanem. Drugą nogę zegnij i odstaw kolanem w bok na podłogę, poza wałek. Przez około 40 sekund przetaczaj się wolno w górę aż do pachwiny i z powrotem, jeden przejazd trwa 5–8 sekund. Na ostatnim dojeździe zostaw wałek pod pachwiną na około 20 sekund, zatrzymując go po 10–15 sekund na tkliwym punkcie. Im mocniej oprzesz się na odstawionym kolanie i łokciach, tym lżejszy docisk. Pierwszy film pokazuje jedno udo, tak jak tu. Na drugim oba uda leżą na wałku naraz, co jest lżejszą wersją. Biodra równo, twarzą do podłogi, bez obracania się na bok." }),
       r_klek: pos("Zginacze bioder w klęku", "Biodro", "s_zginacz", 45, 2, { sides: true, videos: [film("0:21", EN, "KiTGo4L4Bgg")],
         opt: "Bez pogłębiania łuku w lędźwiach, bo wtedy rozciągasz krzyż, a nie zginacz.",
         note: "Lewa strona oznacza lewe kolano na podłodze. Najpierw podwiń miednicę i napnij pośladek, dopiero potem przesuń biodro w przód. Jedno przytrzymanie na stronę." }),
@@ -289,7 +294,7 @@
         { tag: "Trudniej", what: "Kolano w bok przy ścianie", fig: "k_komora", sets: 2, lo: 4, hi: 4, tempo: [1.5, 5, 1.5, 1], videos: [film("2:12", EN, "KTPula5K2-I", "Ćwiczenia przy ścianie")], note: "Wersja na później. Stań bokiem do ściany, z dłonią na ścianie. Unieś kolano w bok do wysokości biodra, tak jak przed kopnięciem, i przytrzymaj 5 sekund. W każdej serii 4 przytrzymania lewą nogą i 4 prawą. Stoisz wysoko na nodze podporowej. " + TALL }
       ], { side: "na stronę", time: 60, videos: [["Film (0:47)", "-rDiQXjeXO0"]] }),
       k_opuszczanie: steps("Opuszczanie nogi na leżąco", "Kopnięcia", "k_opuszczanie", "p", 20, 0, [
-        { tag: "Łatwiej", what: "Opuszczanie zgiętej nogi na leżąco", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "Potrzebna czarna guma (5/7), ta sama co przy tylnych udach. Może też być pasek albo ręcznik. Leżysz na plecach, jedną nogę trzymasz w górze na gumie. Drugą, z ugiętym kolanem, opuszczaj wolno w stronę podłogi i unoś z powrotem. W każdej serii 6 powtórzeń jedną nogą, potem zamień nogi. Żebra w dół, a krzyż nie zmienia położenia, gdy noga się rusza." },
+        { tag: "Łatwiej", what: "Opuszczanie zgiętej nogi na leżąco", fig: "k_opuszczanie_zgieta", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "Potrzebna czarna guma (5/7), ta sama co przy tylnych udach. Może też być pasek albo ręcznik. Leżysz na plecach, jedną nogę trzymasz w górze na gumie. Drugą, z ugiętym kolanem, opuszczaj wolno w stronę podłogi i unoś z powrotem. W każdej serii 6 powtórzeń jedną nogą, potem zamień nogi. Żebra w dół, a krzyż nie zmienia położenia, gdy noga się rusza." },
         { tag: "Standard", sets: 2, lo: 6, hi: 6, tempo: [3, 0.3, 2, 0.5], note: "To samo z prostą nogą. Przejdź na tę wersję dopiero wtedy, gdy zgięta noga schodzi bez trzasku i bez ruchu w krzyżu." }
       ], { side: "na stronę", time: 60, opt: NO_SNAP, videos: [["Film: z prostą nogą (0:34)", "zvJnEuVwTG0"]] }),
       k_kon: steps("Pozycja jeźdźca", "Kopnięcia", "k_kon", "s", 15, 1, [
@@ -298,7 +303,7 @@
         { tag: "Trudniej", what: "Przysiad kozacki", fig: "k_kozak", sets: 2, lo: 30, hi: 30, videos: [["Film (3:01)", "tpczTeSkHz0"]], note: "Wersja na później. Z szerokiego rozkroku schodź wolno na jedną nogę, druga zostaje prosta, z palcami w górę. Przechodź z nogi na nogę przez całą serię. Pięta ugiętej nogi zostaje na podłodze, plecy proste. Gdy plecy się zaokrąglają, wróć do pozycji jeźdźca." }
       ], { videos: [["Film (0:54)", "mjdMjaYXIcI"]] }),
       k_kopenhaga: steps("Deska kopenhaska na kolanie", "Kopnięcia", "k_kopenhaga", "s", 10, 0, [
-        { tag: "Łatwiej", what: "Deska kopenhaska z dolną stopą na podłodze", sets: 4, lo: 15, hi: 15, note: "Potrzebne krzesło albo kanapa. Połóż się bokiem, na przedramieniu, i oprzyj górne kolano na siedzisku. Dolna stopa stoi na podłodze i bierze część ciężaru. Unieś biodra do linii od barku do kolana. Lewa strona oznacza, że leżysz na lewym boku." },
+        { tag: "Łatwiej", what: "Deska kopenhaska z dolną stopą na podłodze", fig: "k_kopenhaga_stopa", sets: 4, lo: 15, hi: 15, note: "Potrzebne krzesło albo kanapa. Połóż się bokiem, na przedramieniu, i oprzyj górne kolano na siedzisku. Dolna stopa stoi na podłodze i bierze część ciężaru. Unieś biodra do linii od barku do kolana. Lewa strona oznacza, że leżysz na lewym boku." },
         { tag: "Standard", sets: 4, lo: 15, hi: 15, note: "To samo, ale dolna noga wisi pod siedziskiem i nie pomaga. Biodra nie opadają i nie skręcają się. Lewa strona oznacza, że leżysz na lewym boku." }
       ], { sides: true, videos: [["Film (0:30)", "bU8aazv5voo"], ["Dłuższe omówienie różnych wersji (7:19)", "YRRnnZsRs9U"]], opt: "Ma pracować wewnętrzna strona górnego uda. Ból w pachwinie oznacza koniec serii." }),
       k_kopniecia: steps("Wolne kopnięcia przy ścianie", "Kopnięcia", "k_kopniecie", "p", 20, 0, [
