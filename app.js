@@ -282,7 +282,7 @@
     });
     return ul;
   }
-  let tick = null, lastKey = '', lastDepth = 0, lastFill = null;
+  let tick = null, lastKey = '', lastDepth = 0, lastFill = null, enterT = 0;
   /* a programme change reloads the page: the new home must open at its top, not where the old page was scrolled */
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   /* the screens that make an own programme */
@@ -307,6 +307,8 @@
     const dp = screenDepth();
     app.className = (k !== lastKey ? 'enter ' + (dp < lastDepth ? 'back ' : 'fwd ') : '') + 'v-' + scr;
     lastDepth = dp;
+    /* the entry classes go once the entry has played, so a turn of the phone or a resize does not replay it */
+    clearTimeout(enterT); enterT = setTimeout(() => app.classList.remove('enter', 'fwd', 'back'), 1400);
     document.body.dataset.view = scr;
     lastKey = k;
     renderNav();
