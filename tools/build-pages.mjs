@@ -28,7 +28,10 @@ const run = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ct
 run('plans.js'); ctx.KALISTENIKA_REGISTRY.forEach(r => run(r.file))
 const PLANS = ctx.KALISTENIKA_PLANS.filter(p => PROGRAMMES.includes(p.id))
 
-const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+// the plans name bands by the colours of one set; a page for everybody names the resistance instead (same rule as custom.js)
+const BANDS = ['', 'bardzo lekk', 'lekk', 'średni', 'mocn', 'bardzo mocn']
+const plain = t => String(t == null ? '' : t).replace(/(żółt|pomarańczow|zielon|niebiesk|czarn)(a|ą|ej)(\s+gum[a-ząęy]+)?\s*\(([1-5])\/7\)/gi, (m, c, end, noun, n) => { let w = BANDS[+n] + end; if (/^[ŻPZNC]/.test(c)) w = w[0].toUpperCase() + w.slice(1); return w + (noun || '') })
+const esc = s => plain(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const MAP = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' }
 const slug = s => String(s).toLowerCase().replace(/[ąćęłńóśźż]/g, c => MAP[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const t = s.slice(0, n - 1); return t.slice(0, Math.max(t.lastIndexOf(' '), 40)) + '…' }

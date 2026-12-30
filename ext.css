@@ -213,3 +213,8 @@ body[data-view="edit"] .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px
 
 /* on a phone the two panes dissolve into the page and their cards are placed by "order", so what closes the page comes last */
 #app.v-edit>.spacer,#app.v-edit>.dock{order:9}
+
+/* a note of an own programme may hold two paragraphs: what this level changes, then the description it builds on */
+.how{white-space:pre-line}
+/* on a wide screen the editor's save bar sits under the summary column, so it never covers the list of exercises */
+@media (min-width:900px){#app.v-edit>.dock{align-self:flex-end;width:calc((100% - 20px)/2.2);margin:0}}

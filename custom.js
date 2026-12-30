@@ -219,6 +219,32 @@
   }
 
   var TAGLINE = { "import": "Własny, z czatu", kreator: "Własny, z kreatora", kopia: "Własna wersja", link: "Własny, z linku", edytor: "Własny, ułożony ręcznie" };
+  /* The built-in programmes name bands by the colours of one particular set ("czarna guma (5/7)"). An own programme
+     is what a new person gets from the first run, and their set has other colours, so there the same text names the
+     resistance instead. A device with results in the built-in strength programme keeps the colours it already knows. */
+  var BANDS = ["", "bardzo lekk", "lekk", "średni", "mocn", "bardzo mocn"];
+  function knowsColours() {
+    try { var h = JSON.parse(localStorage.getItem("kalistenika-historia-v1") || "[]"); return Array.isArray(h) && h.length > 0; } catch (e) { return false; }
+  }
+  function plainBand(t) {
+    if (typeof t !== "string" || t.indexOf("/7)") < 0) return t;
+    return t.replace(/(żółt|pomarańczow|zielon|niebiesk|czarn)(a|ą|ej)(\s+gum[a-ząęy]+)?\s*\(([1-5])\/7\)/gi, function (m, c, end, noun, n) {
+      var w = BANDS[+n] + end; if (/^[ŻPZNC]/.test(c)) w = w.charAt(0).toUpperCase() + w.slice(1);
+      return w + (noun || "");
+    });
+  }
+  /* A level that keeps the name and the drawing of the standard one usually says only what changes ("Miększa taśma
+     albo szerszy chwyt."). In the built-in programmes people meet the standard level first. An own programme can
+     start on any level, so there such a note is followed by the description it builds on. */
+  function fullNote(x, l, k) {
+    var base = x.levels[x.std], note = l.note || "";
+    if (k === x.std || !base || l.what || l.fig != null || !base.note || base.note === note) return note;
+    if (!note) return base.note;
+    return note + "\nOpis ruchu z wersji „" + (base.tag || "Standard") + "”, na której opiera się ta wersja. " + base.note;
+  }
+  /* the pace of the drawing for levels whose text names a pause that the built-in plan leaves to the default pace */
+  var PACE = { "sila.yw": [[1.1, 2, 1.1, 0.4], [1.1, 4, 1.1, 0.4]] };
+
   /* the full programme object the app runs, built from a stored spec */
   function build(st) {
     var L = library(), S = src("sila"), R = src("rozciaganie");
@@ -232,11 +258,15 @@
       var it = L[e.id], x = it.x, std = e.level != null ? e.level : x.std, y = {};
       Object.keys(x).forEach(function (k) { if (k !== "levels") y[k] = x[k]; });
       y.fig = fig(it.plan, x.fig); y.std = std; if (e.rest != null) y.rest = e.rest;
+      var plain = !knowsColours(); if (plain && y.band) y.band = plainBand(y.band);
       // in an own programme every exercise is part of the plan, so nothing is marked optional and the time shown counts it all
       if (/^opcjonaln/i.test(y.opt || "")) delete y.opt;
       y.levels = x.levels.map(function (l, k) {
         var n = {}; Object.keys(l).forEach(function (q) { n[q] = l[q]; });
         if (l.fig != null) n.fig = fig(it.plan, l.fig);
+        n.note = fullNote(x, l, k);
+        if (plain) { if (n.band) n.band = plainBand(n.band); n.note = plainBand(n.note); }
+        if (!n.tempo && !x.tempo && PACE[e.id] && PACE[e.id][k]) n.tempo = PACE[e.id][k];
         if (e.sets != null) n.sets = e.sets;
         if (k === std && e.from != null) { n.lo = e.from; n.hi = e.to; }
         return n;
@@ -375,6 +405,7 @@
       if (E) {
         var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.std = 0; y.rest = rest; delete y.opt;
         var n = {}; Object.keys(l).forEach(function (k) { n[k] = l[k]; }); n.sets = sets; y.levels = [n];
+        var pc = PACE["sila." + id]; if (!n.tempo && !x.tempo && pc && pc[lv]) n.tempo = pc[lv];
         return E({ exercises: { q: y } }, { ex: ["q"] }).core;
       }
       return sets * ((x.unit === "s" ? (l.lo + l.hi) / 2 : (l.lo + l.hi) / 2 * 3) * (x.side ? 2 : 1) + (rest || 60));
