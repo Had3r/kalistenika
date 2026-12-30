@@ -217,6 +217,12 @@ Fields the editor adds to a spec, all optional and ignored by older versions:
 | `workout.gone` | a set removed after it got results; kept only for the history |
 | `exercise.k` | the stable key of an exercise: its id, or `id~<set key>` when the same exercise has other numbers in another set |
 
+What an own programme changes in the texts of the library, without touching the plan files (`build()` in `custom.js`):
+
+- Bands are named by resistance ("mocna guma") instead of by the colours of one particular set ("niebieska guma (4/7)"). A device with results in the built-in strength programme keeps the colours.
+- A level that keeps the name and the drawing of the standard one and only says what changes ("Miększa taśma albo szerszy chwyt.") is followed by the standard description, because an own programme can start on any level.
+- `PACE` gives the drawing a pace where the text names a pause and the plan leaves the default pace (the "Y" to "W" exercise).
+
 A spec without these fields builds exactly as before: sets are keyed `a`, `b`, `c` by position. The library of exercises now also holds the positions of the live sessions of the stretching programme (`rozciaganie.…`); the instruction for a chat still lists the strength and the gentle exercises only.
 
 ## Pages for search engines
