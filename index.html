@@ -904,6 +904,14 @@ h2{font-weight:650}
 .ring circle{stroke-width:5}
 .rest.end{background:var(--accent)}
 
+/* the summary: the finished workout stands on the programme's colour */
+.endhero.endhero{padding:22px 20px 20px;border:0;color:var(--accent-ink);background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--accent) 78%,#fff),transparent 60%),linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 72%,#05060a));box-shadow:0 26px 50px -28px var(--accent)}
+.endhero .exname{font-size:clamp(34px,10vw,48px);font-weight:850;font-stretch:74%;line-height:.96;text-transform:uppercase;letter-spacing:-.005em}
+.endhero .tick{background:var(--accent-ink);box-shadow:0 0 0 9px color-mix(in srgb,var(--accent-ink) 18%,transparent)}
+.endhero .tick::after{border-color:var(--accent)}
+.endhero .tile{background:color-mix(in srgb,var(--accent-ink) 13%,transparent)}
+.endhero .tile span{color:color-mix(in srgb,var(--accent-ink) 82%,transparent)}
+
 /* regularity, history, catalogue */
 .tile{border-radius:16px}
 .cal i.on{box-shadow:0 6px 14px -6px var(--accent)}
@@ -915,8 +923,13 @@ dialog.sheet{border-radius:28px 28px 0 0}
 @media (min-width:700px){dialog.sheet{border-radius:28px}}
 dialog.sheet::backdrop{background:rgba(6,7,10,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
-/* the first screen with the programmes: each one is a tall picture with its name on it */
-.pickgrid .herotop.photohead{aspect-ratio:4/3}
+/* the first screen with the programmes: each one is a picture with its name on it */
+#app.v-pick>.exname{font-size:clamp(38px,11.5vw,64px);font-weight:850;font-stretch:72%;line-height:.94;letter-spacing:-.005em;text-transform:uppercase}
+#app.v-pick>.exname+.muted{max-width:52ch}
+.pickgrid .herotop.photohead{aspect-ratio:4/3;padding:16px 18px;justify-content:flex-end}
+.pickgrid .photohead::after{display:block;background:linear-gradient(180deg,rgba(6,7,10,0) 38%,rgba(6,7,10,.5) 68%,color-mix(in srgb,var(--pl,#0b7a6f) 34%,rgba(6,7,10,.9)))}
+.pickgrid .herotop .big{font-size:clamp(30px,8.6vw,38px);line-height:.95;font-stretch:74%}
+.pickgrid .card.hero>.herotop{margin-inline:0}
 .pickgrid .card.hero{overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
 @media (hover:hover){.pickgrid .card.hero:hover{transform:translateY(-4px);box-shadow:0 30px 60px -34px rgba(8,9,12,.5)}}
 .pickgrid .big{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:30px;line-height:1.02;letter-spacing:-.01em}

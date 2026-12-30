@@ -757,10 +757,12 @@
       const P = p.figures[p.cover], drawn = () => { if (!P) return; const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.prepend(box); if (f.moves) covers.push(f); f.draw(1); };
       if (p.video && p.video.still) {
         const t = el('div', 'herotop photohead'), im = el('img', 'photo'); im.src = p.video.still; im.alt = ''; im.decoding = 'async'; if (p.video.at) im.style.objectPosition = p.video.at;
-        im.addEventListener('error', () => { t.remove(); drawn(); });
-        t.append(im); c.append(t);
-      } else drawn();
-      c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
+        // the name stands on the picture; when the picture does not load, it goes back under the drawing
+        const name = el('div', 'big', p.title), tx = el('div', 'headtxt'); tx.append(name);
+        im.addEventListener('error', () => { t.remove(); c.prepend(name); drawn(); });
+        t.append(im, tx); c.append(t);
+      } else { drawn(); c.append(el('div', 'big', p.title)); }
+      c.append(el('p', 'muted', p.pick || p.lead || ''));
       if (p.safety) c.append(el('p', 'note opt', p.safety.items[0]));
       c.append(btn('primary', 'Wybieram: ' + (p.short || p.title).toLowerCase(), () => {
         if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); return; }

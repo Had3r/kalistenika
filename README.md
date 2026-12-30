@@ -173,17 +173,32 @@ trimmed, softened with a low-pass filter and normalised. It plays twice, the sec
 ## Film on the home screen
 
 A programme may name a short film for the top of the main card of its home screen:
-`video: { src, poster, still, at }` in the plan file (`at` is an optional CSS `object-position`
+`video: { src, poster, still, at, tall }` in the plan file (`at` is an optional CSS `object-position`
 that keeps the subject in view on narrow screens). It plays once per visit, without sound, and
 stays on its last frame; with reduced motion or data saving, and on every later return in the
 same visit, the `still` picture is shown instead. The film is not kept for offline use (the
 `still` is, through the `assets` line in `plans.js`).
 
-All three films come from Mixkit under the Mixkit Stock Video Free License (free to use, no
-attribution required). Each is scaled to 1280x720 without sound.
+Each film is a short montage of stock clips, cut and graded with ffmpeg (cross-fades, slightly
+lower saturation, a vignette), without sound. There are two cuts of each: `NAME.mp4` at 1280x720
+and `NAME-pion.mp4` at 720x1080, framed around the person for a phone held upright. A plan names
+the second one as `video.tall: { src, poster, still }`; the app uses it below 700 px in portrait.
+`NAME-start*.jpg` is the first frame (the poster) and `NAME-koniec*.jpg` the last one (the still).
 
-| File | Source |
+The clips come from Mixkit under the Mixkit Stock Video Free License and from Pexels under the
+Pexels License. Both allow free use, changes and redistribution as part of a larger work, with
+no attribution required.
+
+| File | Shots, in order |
 |---|---|
-| `wideo/pompki.mp4` | the first 4.7 s of "Man doing plank exercise in his living room", https://mixkit.co/free-stock-video/man-doing-plank-exercise-in-his-living-room-36813/ |
-| `wideo/porod.mp4` | the first 8.5 s of "Mother lulling her baby in her arms", https://mixkit.co/free-stock-video/mother-lulling-her-baby-in-her-arms-49971/ |
-| `wideo/rozciaganie.mp4` | the first 4.6 s of "Man stretching at a running track", https://mixkit.co/free-stock-video/man-stretching-at-a-running-track-16381/ |
+| `wideo/pompki.mp4`, `wideo/pompki-pion.mp4` (0.69 MB, 0.52 MB) | "Doing push-ups against a dark background", https://mixkit.co/free-stock-video/doing-push-ups-against-a-dark-background-11765/ (3.0-4.9 s, brightened); "Silhouette of a man doing push-ups", https://mixkit.co/free-stock-video/silhouette-of-a-man-doing-push-ups-24306/ (4.0-6.0 s); "Man doing push-ups", https://mixkit.co/free-stock-video/man-doing-push-ups-731/ (5.0-6.9 s); "Man doing plank exercise in his living room", https://mixkit.co/free-stock-video/man-doing-plank-exercise-in-his-living-room-36813/ (0.3-3.3 s) |
+| `wideo/porod.mp4`, `wideo/porod-pion.mp4` (0.72 MB, 0.53 MB) | Mixkit video 27551, a baby's hand in an adult's hand, https://mixkit.co/free-stock-video/27551/ (2.0-3.9 s); "Fit young woman enjoying a pilates workout at home", https://mixkit.co/free-stock-video/fit-young-woman-enjoying-a-pilated-workout-at-home-45761/ (3.0-5.1 s); Mixkit video 941, a woman stretching by a round window, https://mixkit.co/free-stock-video/941/ (5.0-7.0 s); "Mother lulling her baby in her arms", https://mixkit.co/free-stock-video/mother-lulling-her-baby-in-her-arms-49971/ (0.3-3.5 s) |
+| `wideo/rozciaganie.mp4`, `wideo/rozciaganie-pion.mp4` (0.51 MB, 0.37 MB) | Pexels video 8858126, a man exercising on a pier by the sea, https://www.pexels.com/video/8858126/ (5.0-7.5 s and 12.4-14.8 s); "Man stretching at a running track", https://mixkit.co/free-stock-video/man-stretching-at-a-running-track-16381/ (0.2-3.6 s) |
+
+## Typeface
+
+Names and numbers are set in Archivo (variable weight and width), by Omnibus-Type, under the
+SIL Open Font License 1.1: https://fonts.google.com/specimen/Archivo. The two subsets the app
+needs (`font/archivo-latin.woff2`, `font/archivo-latin-ext.woff2`, 176 KB together) are served
+from the repository, so nothing is fetched from another site. Running text stays in the device's
+own interface font.
