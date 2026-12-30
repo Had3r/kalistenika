@@ -13,7 +13,6 @@
   var KEYS = {
     START: "kalistenika-start-v1",        // true once the first-run page was passed
     GOAL: "kalistenika-cel-v1",           // { n: sessions a week, since: ts }
-    HINT: "kalistenika-cel-podpowiedz-v1", // day number on which the goal hint was closed
     DRAFT: "kalistenika-szkic-v1"         // the plan editor's unsaved work
   };
   var DAY = 86400000;

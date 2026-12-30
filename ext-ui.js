@@ -248,7 +248,6 @@
   }
 
   /* ---------- weekly goal ---------- */
-  var dayNo = function () { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); };
   function goalNow() { var g = F.readGoal(localStorage); return g ? F.goalStats(F.allSessions(localStorage), g.n, Date.now()) : null; }
   function goalBlock() {
     var st = goalNow();
@@ -258,7 +257,7 @@
     for (var i = 0; i < st.goal; i++) pips.append(A.el("i", i < st.week ? "on" : ""));
     b.append(top, pips);
     var today = new Date().toDateString(), trained = F.allSessions(localStorage).some(function (ts) { return new Date(ts).toDateString() === today; });
-    var hint = F.goalHint(st, trained), line = st.met ? hint : (st.streak > 0 ? "Seria: " + st.streak + " " + F.plural(st.streak, "tydzień", "tygodnie", "tygodni") + " z celem. " : "") + (get(K.HINT) === dayNo() ? "" : hint);
+    var hint = F.goalHint(st, trained), line = st.met ? hint : (st.streak > 0 ? "Seria: " + st.streak + " " + F.plural(st.streak, "tydzień", "tygodnie", "tygodni") + " z celem. " : "") + hint;
     if (line.trim()) b.append(A.el("small", st.met ? "met" : "", line.trim()));
     b.setAttribute("aria-label", "Cel tygodnia: " + st.week + " z " + st.goal + ". Zmień cel");
     return b;
@@ -284,7 +283,7 @@
           if (!file) { say.textContent = "Zaznacz co najmniej jeden dzień."; return; }
           saveBlob(file, "text/calendar", "forma-przypomnienia.ics"); say.textContent = "Plik pobrany. Otwórz go, a kalendarz zaproponuje dodanie przypomnienia.";
         }), say);
-        var armed = false, off = A.btn("ghost quiet", "Wyłącz cel tygodnia", function () { if (!armed) { armed = true; off.textContent = "Na pewno? Stuknij ponownie"; return; } del(K.GOAL); del(K.HINT); closeSheet(); A.render(); });
+        var armed = false, off = A.btn("ghost quiet", "Wyłącz cel tygodnia", function () { if (!armed) { armed = true; off.textContent = "Na pewno? Stuknij ponownie"; return; } del(K.GOAL); closeSheet(); A.render(); });
         body.append(off);
       }
     };

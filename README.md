@@ -24,7 +24,10 @@ Live: https://had3r.github.io/kalistenika/
 | `plan-po-porodzie.js` | The programme after childbirth |
 | `plan-rozciaganie.js` | The stretching programme |
 | `custom.js` | Own programmes: the spec format, its validation, the wizard rules and the prompt for a chat assistant |
+| `ext.js` | Logic of the first run, starter plans, plan links, weekly goal, session card and plan editor |
+| `ext-ui.js`, `ext.css` | The screens of those features and their styles |
 | `app.js` | The app logic, shared by all programmes |
+| `tools/build-pages.mjs` | Writes the static pages for search engines (`cwiczenia/`, `programy/`, `strony.css`, `sitemap.xml`) |
 | `index.html` | Markup and styles |
 | `sw.js` | Offline cache. Bump `CACHE` when you want installed copies to drop old files |
 
@@ -155,6 +158,74 @@ Pasted text is untrusted. `parse()` and `clean()` in `custom.js`:
 - keep at most 7 workouts of 14 exercises.
 
 The app shows every text through `textContent`, never as markup. The same cleaning runs again each time a stored programme is loaded, so a damaged storage entry or backup file cannot do more than a bad paste.
+
+## First run, starter plans, sharing, weekly goal, plan editor
+
+These features live in three files of their own: `ext.js` (logic as plain functions, no page access), `ext-ui.js` (the screens) and `ext.css` (their styles). `app.js` calls into `window.KALISTENIKA_EXT` at the places marked with `EXT` and hands over its page builders. Everything stays free, works without an account and keeps its data on the device.
+
+### Storage keys added
+
+| Key | Holds |
+| --- | --- |
+| `kalistenika-start-v1` | `true` once the first-run page was passed |
+| `kalistenika-cel-v1` | the weekly goal: `{ "n": 1..7, "since": timestamp }` |
+| `kalistenika-szkic-v1` | the plan editor's unsaved work: `{ target, src, spec, dirty, tab, at }` |
+
+No existing key changed its name or its format. A device that holds any `kalistenika-…` key except the look (`kalistenika-wyglad-v1`) counts as a returning user and never sees the first-run page.
+
+### First run
+
+A new device opens on the page "Twój plan ćwiczeń w domu" with one action, "Zacznij bez konta". Three questions follow (goal, gear, minutes), one per screen. The answers go to the wizard of `custom.js`; the result screen lets the user tune the days a week and the level, then saves the plan as an own programme or opens it in the editor. The goal "Większy zakres ruchu" leads to the stretching programme. "Po porodzie" is not offered here.
+
+Starter plans ("Start bez sprzętu", "Start z gumami", "Start z hantlami") are fixed answer sets for the same wizard, defined in `STARTERS` in `ext.js`. They are listed on the chooser and on "Nowy program" and open in the usual preview.
+
+### A plan in a link
+
+"Udostępnij plan" on an own programme makes an address that ends with `#plan=1d.<data>` (or `1u.` when the browser cannot compress). The data is a compact JSON of the plan, deflated and written as base64url. Only the plan travels: names, exercises and numbers. Keys, removed sets and results stay at home. The part after `#` is not sent to the server.
+
+Opening such an address shows a preview with "Dodaj do moich programów". A link is treated like any pasted text: a size limit before and after decompression, then the same `clean()` the import uses. A broken or hostile link ends on a message and changes nothing.
+
+The format number is the first character. A later format must use another number, so an older app can say "this link comes from a newer version".
+
+### Weekly goal and reminders
+
+The goal counts the sessions of all programmes from Monday. The home screen shows it under the calendar, with the number of weeks in a row in which it was met. One sentence appears only when the goal can still be met and the week is running out; it is silent on a day that already has a session.
+
+The app sends no notifications, because without a server a web app cannot schedule them reliably. "Pobierz plik do kalendarza" writes a calendar file (`.ics`) with one weekly repeating event on the chosen days, so the user's own calendar does the reminding.
+
+### The card of a session
+
+"Karta treningu" on the summary draws a 1080 × 1350 picture on a canvas (programme, session, minutes, sets, records, weeks in a row) and offers the system share sheet where the browser can share files, and a download everywhere.
+
+### The plan editor
+
+One editor serves every own programme: a copy of a built-in programme ("Dostosuj ten plan"), a plan from the wizard, from a chat, from a link ("Popraw plan") and a plan made from nothing ("Ułóż plan od zera"). A programme holds several sets done in turn. The sets are tabs; an exercise opens a sheet with its level, sets, repetitions or seconds and rest; the picker lists the whole library with drawings, a search and filters by body part and gear.
+
+- Work is kept as a draft after every change and survives leaving the screen and a reload. Removals can be undone.
+- The minutes of every set are shown live, by the same estimate the app uses elsewhere.
+- Remarks about balance (pushing without pulling, no legs, no trunk, a set far longer than the time the plan was made for) are hints. Only a plan that cannot run (an empty set, no name) stops the save.
+- "Po porodzie" has no "Dostosuj ten plan": it is a programme in stages, not a rotation of sets.
+
+Fields the editor adds to a spec, all optional and ignored by older versions:
+
+| Field | Meaning |
+| --- | --- |
+| `spec.style: "pozycje"` | the programme runs like the stretching programme (timed positions) |
+| `spec.time` | minutes one session was planned for |
+| `spec.past` | keys of exercises removed after they got results; they stay known so the history can show them |
+| `workout.k` | the stable id of a set; results are saved under it, so sets can be reordered and renamed |
+| `workout.gone` | a set removed after it got results; kept only for the history |
+| `exercise.k` | the stable key of an exercise: its id, or `id~<set key>` when the same exercise has other numbers in another set |
+
+A spec without these fields builds exactly as before: sets are keyed `a`, `b`, `c` by position. The library of exercises now also holds the positions of the live sessions of the stretching programme (`rozciaganie.…`); the instruction for a chat still lists the strength and the gentle exercises only.
+
+## Pages for search engines
+
+`node tools/build-pages.mjs` writes one page per programme (`programy/`), one per exercise (`cwiczenia/`), a list of all exercises, `strony.css` and `sitemap.xml`. The pages carry the drawings as inline SVG, the descriptions, the doses and a button into the app. Run it after every change of a plan and commit the result; `node tools/build-pages.mjs --check` fails when the pages on disk are stale.
+
+- Links between the pages are relative. Only the canonical links, the Open Graph addresses and the sitemap need the address of the site: `--base https://example.com/` (default: the GitHub Pages address).
+- "Po porodzie" is left out unless `--with-porod` is given.
+- A `robots.txt` only works at the root of a domain, so there is none while the app lives under `/kalistenika/`. With an own domain, add one that points at `sitemap.xml`, and make the `og:image` in `index.html` an absolute address.
 
 ## Changing a programme
 
