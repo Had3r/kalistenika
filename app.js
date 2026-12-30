@@ -282,7 +282,7 @@
     });
     return ul;
   }
-  let tick = null, lastKey = '';
+  let tick = null, lastKey = '', lastDepth = 0, lastFill = null;
   /* the screens that make an own programme */
   const OWN = ['new', 'make', 'paste', 'preview'], CUSTOM = window.KALISTENIKA_CUSTOM || null;
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
@@ -298,7 +298,10 @@
     if (!chosen && !OWN.includes(view)) view = 'pick';
     const k = screenKey();
     const scr = screenName();
-    app.className = (k !== lastKey ? 'enter ' : '') + 'v-' + scr;
+    /* direction of travel: deeper into the app or a session slides in from the right, a way back from the left */
+    const dp = screenDepth();
+    app.className = (k !== lastKey ? 'enter ' + (dp < lastDepth ? 'back ' : 'fwd ') : '') + 'v-' + scr;
+    lastDepth = dp;
     document.body.dataset.view = scr;
     lastKey = k;
     renderNav();
@@ -311,6 +314,11 @@
     else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
     else renderHome();
+  }
+  function screenDepth() {
+    if (view === 'pick') return 0;
+    if (session && view === 'work') return 10 + session.i;
+    return view === 'home' ? 1 : 2;
   }
   /* which screen is on: the layout and the navigation depend on it */
   function screenName() {
@@ -699,8 +707,19 @@
     const body = el('div', 'sheetbody'); fill(body, d); d.append(body);
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => d.remove());
+    /* on a phone the sheet follows the finger: pulled down from its head by a quarter of its height, it closes */
+    let y0 = null, dy = 0;
+    hd.addEventListener('touchstart', e => { if (e.touches.length === 1) { y0 = e.touches[0].clientY; dy = 0; d.style.transition = 'none'; } }, { passive: true });
+    hd.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); d.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    const drop = () => {
+      if (y0 === null) return; y0 = null; d.style.transition = 'transform .2s ease';
+      if (dy > Math.max(70, d.offsetHeight / 4)) { d.style.transform = 'translateY(100%)'; setTimeout(() => d.close(), 180); } else d.style.transform = '';
+    };
+    hd.addEventListener('touchend', drop); hd.addEventListener('touchcancel', drop);
     document.body.append(d);
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    /* the dialog itself takes focus, so no ring lands on the close button after a tap */
+    d.tabIndex = -1; try { d.focus({ preventScroll: true }); } catch (e) {}
     return d;
   }
   /* every programme with its picture and one line about it, then the way to a new one: two taps change the programme */
@@ -1135,7 +1154,10 @@
   }
   function topBar() {
     const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel(), '‹ Przerwij, wrócę później');
-    const tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = Math.min(100, session.i / (n + 1) * 100) + '%'; tr.append(f);
+    const tr = el('div', 'track'), f = el('div', 'fill'); const fw = Math.min(100, session.i / (n + 1) * 100) + '%';
+    /* the bar glides from where it stood on the previous screen */
+    if (lastFill !== null && lastFill !== fw) { f.style.width = lastFill; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = fw; })); } else f.style.width = fw;
+    lastFill = fw; tr.append(f);
     top.append(tr); return top;
   }
   function renderWorkout() {

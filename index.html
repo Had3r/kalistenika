@@ -1081,6 +1081,23 @@ dialog.sheet{border-radius:20px 20px 0 0}
 @media (max-width:359px){.big{font-size:23px}.herotop .big{font-size:30px}.doserow .dose{font-size:34px}.exname{font-size:25px}.primary{font-size:16px}.seg button{font-size:14px}.stepper{grid-template-columns:60px 1fr 60px}}
 @media (max-height:640px){.exname{font-size:24px}.stepper .val{font-size:40px}.rest{gap:12px;padding:14px}}
 @media (max-height:600px){.rest{gap:8px;padding:12px}.nextmore{margin-top:-4px}}
+
+/* ---- phone polish: direction of travel, gliding progress, record tags ---- */
+.track .fill{transition:width .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes infwd{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes inback{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@media (max-width:699px) and (prefers-reduced-motion:no-preference){
+  body{overflow-x:clip}
+  #app.enter.fwd:not(.v-home):not(.v-pick)>*:not(.wtop):not(.dock):not(.spacer),#app.enter.fwd:not(.v-home):not(.v-pick)>.cols>.pane>*:not(.dock):not(.spacer){animation:infwd .3s cubic-bezier(.2,.7,.2,1) both}
+  #app.enter.back:not(.v-home):not(.v-pick)>*:not(.wtop):not(.dock):not(.spacer),#app.enter.back:not(.v-home):not(.v-pick)>.cols>.pane>*:not(.dock):not(.spacer){animation:inback .3s cubic-bezier(.2,.7,.2,1) both}
+  #app.enter:not(.v-home):not(.v-pick)>.cols>.pane>*:nth-child(2):not(.dock){animation-delay:.04s}
+  #app.enter:not(.v-home):not(.v-pick)>.cols>.pane>*:nth-child(n+3):not(.dock){animation-delay:.08s}
+}
+/* a record tag always sits on its own line under the name, so rows read the same whatever the name's length */
+.v-end .plain li span:first-child .badge{display:block;width:fit-content;margin:4px 0 0}
+/* the sheet's head shows that it can be pulled down */
+dialog.sheet:focus{outline:0}
+@media (max-width:699px){.sheethead{touch-action:none}.sheethead::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}}
 </style>
 </head>
 <body>
