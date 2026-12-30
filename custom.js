@@ -60,6 +60,13 @@
     };
     return by(function (x) { return [x.name]; }) || by(function (x) { return x.levels.map(function (l) { return l.what; }); });
   }
+  /* when the chat wrote the name of one level („Podciąganie na drążku”), that level is the one meant */
+  function levelNamed(id, x) {
+    var want = plain(id), at = -1;
+    if (plain(x.name) === want) return -1;
+    x.levels.forEach(function (l, k) { if (at < 0 && l.what && plain(l.what) === want) at = k; });
+    return at;
+  }
 
   function clean(raw) {
     var L = library(), errors = [], notes = [], spec = { name: "", note: "", workouts: [] };
@@ -81,12 +88,14 @@
         var id = e && typeof e === "object" ? e.id : e;
         var known = resolve(id, L);
         if (!known) { var shown = typeof id === "string" || typeof id === "number" ? text(String(id), 40) : ""; if (unknown.indexOf(shown || "puste id") < 0) unknown.push(shown || "puste id"); return; }
+        var named = known !== id ? levelNamed(id, L[known].x) : -1;
         if (known !== id) guessed++; id = known;
         if (seen[id]) { twice++; return; } seen[id] = 1;
         var x = L[id].x, o = { id: id }, secs = x.unit === "s";
         if (e && typeof e === "object") {
           var lv = int(e.level, 0, 99);
           if (lv != null) { if (lv < x.levels.length) o.level = lv; else fixed++; }
+          else if (named >= 0) o.level = named;
           var sets = int(e.sets, 1, 6); if (sets != null) { o.sets = sets; if (sets !== Number(e.sets)) fixed++; }
           var lo = int(e.from, secs ? 5 : 1, secs ? 300 : 100), hi = int(e.to, secs ? 5 : 1, secs ? 300 : 100);
           if (lo != null || hi != null) {
@@ -95,6 +104,7 @@
           }
           var rest = int(e.rest, 10, 300); if (rest != null) { o.rest = rest; if (rest !== Number(e.rest)) fixed++; }
         }
+        if (!(e && typeof e === "object") && named >= 0) o.level = named;
         out.exercises.push(o);
       });
       if (!out.exercises.length) errors.push(out.name + " nie ma żadnego ćwiczenia z listy.");
