@@ -157,7 +157,7 @@
         ]
       },
       dno: {
-        name: "Dno miednicy: napięcie i rozluźnienie", unit: "p", group: "Dno miednicy", rest: 20, fig: "p_dno", std: 1, videos: [["Film po polsku (4 min 51 s)", "Jtfp5wMhuRg"], ["Krótszy film po polsku (1 min 55 s)", "Wroykz0s7sc"]],
+        name: "Dno miednicy: napięcie i rozluźnienie", unit: "p", group: "Dno miednicy", rest: 20, fig: "p_dno", std: 1, videos: [["Film (4 min 51 s)", "Jtfp5wMhuRg"], ["Krótszy film (1 min 55 s)", "Wroykz0s7sc"]],
         opt: "Po cesarskim cięciu dno miednicy bywa nadmiernie napięte. Jeśli fizjoterapeuta zaleci samo rozluźnianie, pomiń napięcia.",
         levels: [
           { tag: "Łatwiej", what: "Dno miednicy: krótkie napięcia", sets: 2, lo: 8, hi: 10, tempo: [1.5, 1, 1.5, 2], note: "Z wydechem zamknij i lekko unieś dno miednicy, jak przy zatrzymywaniu moczu i gazów. Przytrzymaj 1–2 sekundy i puść całkowicie. Odpocznij dwa razy dłużej, niż trwało napięcie." },
@@ -166,7 +166,7 @@
         ]
       },
       brzuch: {
-        name: "Aktywacja brzucha głębokiego", unit: "p", group: "Brzuch głęboki", rest: 20, fig: "p_brzuch", std: 0, videos: [["Film po polsku (2 min 48 s)", "l0z0acPSY2U"]],
+        name: "Aktywacja brzucha głębokiego", unit: "p", group: "Brzuch głęboki", rest: 20, fig: "p_brzuch", std: 0, videos: [["Film (2 min 48 s)", "l0z0acPSY2U"]],
         opt: "Ciągnięcie albo ból w okolicy blizny: zmniejsz napięcie albo przerwij.",
         levels: [
           { tag: "Standard", sets: 2, lo: 8, hi: 10, tempo: [2, 4, 2, 2], note: "Leżysz na plecach, kolana ugięte. Wdech nosem. Z wydechem delikatnie zbliż dolną część brzucha do kręgosłupa, jak przy zapinaniu ciasnych spodni. Napięcie jest lekkie, około jednej trzeciej siły. Przytrzymaj 3–5 sekund, oddychając, potem puść. Miednica i plecy się nie ruszają." },
