@@ -424,14 +424,12 @@
   function figure(key, label, tempo, mirror) {
     const P = D.figures[key]; if (!P) return null;
     const A = P[0], B = P[1], box = el('div', 'fig' + (mirror ? ' mirror' : '')), f = buildFig(P, label);
-    // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space
-    requestAnimationFrame(() => {
-      if (!f.svg.isConnected || !f.svg.getBBox) return;
-      let top = 99;
-      try { f.svg.querySelectorAll('.t,.head').forEach(n => { const b = n.getBBox(); if (b.width || b.height) top = Math.min(top, b.y); }); } catch (e) { return; }
-      top = Math.floor(Math.min(top - 9, 30));
-      if (top > 0) f.svg.setAttribute('viewBox', '0 ' + top + ' 120 ' + (73 - top));
-    });
+    // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space.
+    // The highest point is taken from every pose, so a limb that rises in the second pose is never cut.
+    let top = 99;
+    (f.moves ? [A, B] : [A]).forEach(F => { top = Math.min(top, F.h[1] - 6.2); F.l.forEach(l => { for (let j = 1; j < l.p.length; j += 2) top = Math.min(top, l.p[j]); }); });
+    top = Math.floor(Math.min(top - 9, 30));
+    if (top > 0) f.svg.setAttribute('viewBox', '0 ' + top + ' 120 ' + (73 - top));
     const cap = el('div', 'figcap', A.cap || '');
     box.append(f.svg, cap);
     if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
