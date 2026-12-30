@@ -254,7 +254,7 @@
           { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 4, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
           { tag: "Trudniej", what: "Pompki wolne", sets: 4, lo: 8, hi: 12, tempo: [3, 1, 0.8, 0.5], note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
-          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 4, lo: 8, hi: 12, band: "pomarańczowa pętla (2/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
+          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 4, lo: 8, hi: 12, band: "zielona guma (3/7), potem niebieska (4/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
       pike: {
@@ -267,15 +267,15 @@
         ]
       },
       wioslo: {
-        name: "Wiosłowanie gumą siedząc", unit: "p", rest: 60, fig: "wioslo", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
+        name: "Wiosłowanie gumą siedząc", unit: "p", rest: 60, fig: "wioslo", std: 1, band: "czarna guma (5/7), a gdy jest za lekko, złożona na pół", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
-          { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "niebieska albo czarna taśma, pojedynczo", note: "Miększa taśma albo chwyć ją bliżej końców." },
+          { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "niebieska guma (4/7)", note: "Miększa taśma albo chwyć ją bliżej końców." },
           { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Siad prosty, taśma przełożona przez środek stóp, końce owinięte wokół dłoni. Łokcie prowadź przy tułowiu, ściągnij łopatki. Kolana lekko ugnij, tułów prosty i lekko odchylony w tył. Nie bujaj się i nie zaokrąglaj krzyża." },
           { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo jedno owinięcie wokół dłoni więcej, 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
       wioslo2: {
-        name: "Wiosłowanie taśmą w opadzie", unit: "p", rest: 60, fig: "wioslo2", std: 1, band: "pomarańczowa pętla (2/7) albo czarna taśma złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
+        name: "Wiosłowanie taśmą w opadzie", unit: "p", rest: 60, fig: "wioslo2", std: 1, band: "czarna guma (5/7), a gdy jest za lekko, złożona na pół", videos: [["Film (34 s)", "YJiwzLHHKp8"]],
         levels: [
           { tag: "Łatwiej", what: "Wiosłowanie gumą siedząc", sets: 4, lo: 12, hi: 15, fig: "wioslo", videos: [["Film (11 s)", "Jy-WCFAofBY"]], note: "Siad prosty, taśma przełożona przez środek stóp. Wybierz to, gdy krzyż męczy się w opadzie." },
           { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Stań na środku taśmy, końce owiń wokół dłoni. Biodra w tył, plecy proste, tułów pochylony. Łokcie ciągnij do bioder." },
@@ -284,16 +284,16 @@
         ]
       },
       sciaganie: {
-        name: "Ściąganie taśmy znad głowy", unit: "p", rest: 60, fig: "sciaganie", std: 1, band: "niebieska taśma, potem czarna", videos: [["Film (84 s)", "cLK49tGKtfs"]],
+        name: "Ściąganie taśmy znad głowy", unit: "p", rest: 60, fig: "sciaganie", std: 1, band: "niebieska guma (4/7), potem czarna (5/7)", videos: [["Film (84 s)", "cLK49tGKtfs"]],
         levels: [
-          { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "zielona taśma", note: "Miększa taśma albo szerszy chwyt." },
+          { tag: "Łatwiej", sets: 4, lo: 12, hi: 15, band: "zielona guma (3/7)", note: "Miększa taśma albo szerszy chwyt." },
           { tag: "Standard", sets: 4, lo: 12, hi: 15, note: "Taśma nad głową, chwyt nieco szerszy niż barki, lekko napięta. Ściągnij łokcie w dół i na boki, aż taśma dotknie góry klatki. Wracaj wolno." },
           { tag: "Trudniej", sets: 4, lo: 10, hi: 12, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania na dole." },
           { tag: "Z drążkiem", what: "Podciąganie na drążku", fig: "podciaganie", sets: 4, lo: 3, hi: 8, tempo: [1.5, 0.5, 3, 0.5], gear: "drążek w futrynie", videos: [["Opuszczanie z krzesła (14 s)", "EkpJkHpJXmM"], ["Opuszczanie, dłuższy film (62 s)", "gbPURTSxQLY"]], note: "Wersja dla osób z drążkiem. Daje plecom i bicepsom dużo mocniejszy bodziec niż taśma. Chwyt nieco szerszy niż barki, ciągnij łokcie w dół, aż broda znajdzie się nad drążkiem, i opuszczaj się 3 sekundy. Bez bujania. Gdy nie robisz jeszcze 3 powtórzeń, rób samo opuszczanie: wejdź na krzesło, zacznij z brodą nad drążkiem i opuszczaj się 5 sekund. Po serii odpocznij dłużej, do 2 minut." }
         ]
       },
       biceps: {
-        name: "Uginanie rąk z taśmą", unit: "p", rest: 60, fig: "biceps", std: 0, band: "niebieska albo czarna taśma", opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
+        name: "Uginanie rąk z taśmą", unit: "p", rest: 60, fig: "biceps", std: 0, band: "niebieska guma (4/7), potem czarna (5/7)", opt: "Opcjonalnie, gdy zostaje siła.", videos: [["Film (23 s)", "JTw1T9NRl4g"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 12, hi: 15, note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
           { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Sztywniejsza taśma albo szerzej rozstawione stopy." },
@@ -308,7 +308,7 @@
         ]
       },
       guma: {
-        name: "Rozciąganie taśmy przed klatką", unit: "p", rest: 60, fig: "guma", std: 0, band: "zielona taśma, potem niebieska", videos: [["Film (12 s)", "MpyEGXCLS8M"]],
+        name: "Rozciąganie taśmy przed klatką", unit: "p", rest: 60, fig: "guma", std: 0, band: "zielona guma (3/7), potem niebieska (4/7)", videos: [["Film (12 s)", "MpyEGXCLS8M"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 15, hi: 15, note: "Chwyć taśmę na szerokość barków, ręce proste przed sobą. Rozchyl ją na boki, aż dotknie klatki, i ściągnij łopatki." },
           { tag: "Trudniej", sets: 3, lo: 12, hi: 15, tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma albo węższy chwyt, 2 sekundy zatrzymania." }
@@ -335,7 +335,7 @@
           { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 4, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 4, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 4, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 4, lo: 12, hi: 15, band: "pomarańczowa pętla (2/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
+          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
           { tag: "Z hantlami", what: "Przysiady z hantlami", sets: 4, lo: 12, hi: 15, tempo: [3, 1, 1.1, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle trzymaj przy barkach albo jedną oburącz przy klatce. Schodź 3 sekundy, na dole zatrzymaj 1 sekundę. Plecy proste, pięty na podłodze. Przy lekkich hantlach to wolne tempo robi robotę." }
         ]
       },
