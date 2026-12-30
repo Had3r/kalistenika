@@ -286,10 +286,10 @@
       pompki: {
         name: "Pompki", unit: "p", rest: 90, fig: "pompki", std: 1, videos: [["Film (14 s)", "WDIpL0pjun0"]],
         levels: [
-          { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", sets: 4, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
+          { tag: "Łatwiej", what: "Pompki na kolanach", fig: "pompki_kolana", videos: [["Film (27 s)", "6DFAEphpiE0"]], sets: 4, lo: 10, hi: 15, note: "Kolana na podłodze, ciało proste od kolan do głowy." },
           { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "Ciało w jednej linii, klatka nisko nad podłogą." },
           { tag: "Trudniej", what: "Pompki wolne", sets: 4, lo: 8, hi: 12, tempo: [3, 1, 0.8, 0.5], note: "3 sekundy w dół, 1 sekunda zatrzymania na dole, szybko w górę." },
-          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", sets: 4, lo: 8, hi: 12, band: "zielona guma (3/7), potem niebieska (4/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
+          { tag: "Z gumą", what: "Pompki z gumą na plecach", fig: "pompki_guma", videos: [["Film: wersja bez gumy (14 s)", "WDIpL0pjun0"]], sets: 4, lo: 8, hi: 12, band: "zielona guma (3/7), potem niebieska (4/7)", note: "Gumę przełóż przez plecy na wysokości łopatek, końce przyciśnij dłońmi do podłogi. Dopiero gdy 15 zwykłych pompek jest łatwe." }
         ]
       },
       pike: {
@@ -332,7 +332,7 @@
         levels: [
           { tag: "Standard", sets: 3, lo: 12, hi: 15, tempo: [1.1, 0.4, 2, 0.4], note: "Stań na środku taśmy, końce w dłoniach. Łokcie przy tułowiu, uginaj ręce do barków, wracaj wolno." },
           { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: [1.1, 0.4, 2, 0.4], note: "Sztywniejsza taśma albo szerzej rozstawione stopy." },
-          { tag: "Z hantlami", what: "Uginanie rąk z hantlami", fig: "biceps_hantle", sets: 3, lo: 10, hi: 15, tempo: [1.2, 1, 3, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Łokcie przy tułowiu, bez bujania. W górę normalnie, sekunda napięcia na górze, opuszczaj 3 sekundy." }
+          { tag: "Z hantlami", what: "Uginanie rąk z hantlami", fig: "biceps_hantle", videos: [["Film: wersja z taśmą (23 s)", "JTw1T9NRl4g"]], sets: 3, lo: 10, hi: 15, tempo: [1.2, 1, 3, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Łokcie przy tułowiu, bez bujania. W górę normalnie, sekunda napięcia na górze, opuszczaj 3 sekundy." }
         ]
       },
       yw: {
@@ -359,51 +359,51 @@
       plank: {
         name: "Plank", unit: "s", rest: 45, group: "Brzuch", fig: "plank", std: 1, videos: [["Film (54 s)", "6xWUlLvltvQ"]],
         levels: [
-          { tag: "Łatwiej", what: "Plank na kolanach", fig: "plank_kolana", sets: 2, lo: 30, hi: 40, note: "Na przedramionach, kolana na podłodze." },
+          { tag: "Łatwiej", what: "Plank na kolanach", fig: "plank_kolana", videos: [["Film: wersja na prostych nogach (54 s)", "6xWUlLvltvQ"]], sets: 2, lo: 30, hi: 40, note: "Na przedramionach, kolana na podłodze." },
           { tag: "Standard", sets: 2, lo: 40, hi: 60, note: "Na przedramionach, ciało w jednej linii." },
-          { tag: "Trudniej", what: "Plank z unoszeniem nogi", fig: "plank_noga", sets: 2, lo: 40, hi: 60, tempo: [1, 2, 1, 2], note: "Co kilka sekund unieś jedną stopę nad podłogę, biodra nieruchomo." }
+          { tag: "Trudniej", what: "Plank z unoszeniem nogi", fig: "plank_noga", videos: [["Film: wersja bez unoszenia nogi (54 s)", "6xWUlLvltvQ"]], sets: 2, lo: 40, hi: 60, tempo: [1, 2, 1, 2], note: "Co kilka sekund unieś jedną stopę nad podłogę, biodra nieruchomo." }
         ]
       },
       przysiady: {
         name: "Przysiady", unit: "p", rest: 90, fig: "przysiady", std: 1, videos: [["Film (13 s)", "ZLJBfYF_oO0"]],
         levels: [
-          { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", sets: 4, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
+          { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", videos: [["Film: pełny przysiad (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 4, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 4, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
-          { tag: "Z hantlami", what: "Przysiady z hantlami", fig: "przysiady_hantle", sets: 4, lo: 12, hi: 15, tempo: [3, 1, 1.1, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle trzymaj przy barkach albo jedną oburącz przy klatce. Schodź 3 sekundy, na dole zatrzymaj 1 sekundę. Plecy proste, pięty na podłodze. Przy lekkich hantlach to wolne tempo robi robotę." }
+          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", videos: [["Film: wersja bez gumy (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
+          { tag: "Z hantlami", what: "Przysiady z hantlami", fig: "przysiady_hantle", videos: [["Film: wersja bez hantli (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, tempo: [3, 1, 1.1, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle trzymaj przy barkach albo jedną oburącz przy klatce. Schodź 3 sekundy, na dole zatrzymaj 1 sekundę. Plecy proste, pięty na podłodze. Przy lekkich hantlach to wolne tempo robi robotę." }
         ]
       },
       wykroki: {
-        name: "Wykroki w tył", unit: "p", rest: 90, side: "na nogę", fig: "wykroki", std: 0, videos: [["Film (19 s)", "-HjB2x75haE"]],
+        name: "Wykroki w tył", unit: "p", rest: 90, side: "na nogę", fig: "wykroki", std: 0, videos: [["Film: wersja z hantlami (19 s)", "-HjB2x75haE"]],
         levels: [
           { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "W tył są łagodniejsze dla kolan niż w przód." },
           { tag: "Trudniej", sets: 4, lo: 8, hi: 12, tempo: [1.2, 2, 1.2, 0.4], note: "2 sekundy zatrzymania na dole, kolano tuż nad podłogą." },
-          { tag: "Z hantlami", what: "Wykroki w tył z hantlami", fig: "wykroki_hantle", sets: 4, lo: 8, hi: 12, tempo: [1.5, 1, 1.2, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle w opuszczonych rękach, tułów prosto. Krok w tył, kolano tuż nad podłogą, sekunda zatrzymania i powrót. Najpierw wszystkie powtórzenia na jedną nogę, potem na drugą." }
+          { tag: "Z hantlami", what: "Wykroki w tył z hantlami", fig: "wykroki_hantle", videos: [["Film (19 s)", "-HjB2x75haE"]], sets: 4, lo: 8, hi: 12, tempo: [1.5, 1, 1.2, 0.4], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle w opuszczonych rękach, tułów prosto. Krok w tył, kolano tuż nad podłogą, sekunda zatrzymania i powrót. Najpierw wszystkie powtórzenia na jedną nogę, potem na drugą." }
         ]
       },
       bridge: {
         name: "Glute bridge na jednej nodze", unit: "p", rest: 90, side: "na nogę", fig: "bridge", std: 1, videos: [["Film (38 s)", "3NXv0Nany-Q"]],
         levels: [
-          { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 4, lo: 20, hi: 25, side: "", fig: "bridge2", tempo: [1.1, 1, 1.1, 0.3], note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
+          { tag: "Łatwiej", what: "Glute bridge obunóż", sets: 4, lo: 20, hi: 25, side: "", fig: "bridge2", videos: [["Film (21 s)", "tqp5XQPpTxY"]], tempo: [1.1, 1, 1.1, 0.3], note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
           { tag: "Standard", sets: 4, lo: 10, hi: 15, note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
           { tag: "Trudniej", sets: 4, lo: 8, hi: 12, tempo: [1.1, 3, 1.1, 0.4], note: "3 sekundy zatrzymania na górze. Noga w górze zostaje wyprostowana w kolanie, a na dole pośladki tylko muskają podłogę." },
-          { tag: "Z hantlą", what: "Glute bridge na jednej nodze z hantlą", fig: "bridge_hantla", sets: 4, lo: 8, hi: 12, tempo: [1.1, 2, 1.1, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Hantlę połóż na biodrze nogi podporowej i przytrzymaj ręką. Na górze zatrzymaj 2 sekundy. Na dole pośladki tylko muskają podłogę." }
+          { tag: "Z hantlą", what: "Glute bridge na jednej nodze z hantlą", fig: "bridge_hantla", videos: [["Film: wersja bez hantli (38 s)", "3NXv0Nany-Q"]], sets: 4, lo: 8, hi: 12, tempo: [1.1, 2, 1.1, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Hantlę połóż na biodrze nogi podporowej i przytrzymaj ręką. Na górze zatrzymaj 2 sekundy. Na dole pośladki tylko muskają podłogę." }
         ]
       },
       bridge2: {
         name: "Glute bridge obunóż", unit: "p", rest: 60, fig: "bridge2", std: 0, videos: [["Film (21 s)", "tqp5XQPpTxY"], ["Wersja na jednej nodze (38 s)", "3NXv0Nany-Q"]],
         levels: [
           { tag: "Standard", sets: 3, lo: 20, hi: 25, tempo: [1.1, 1, 1.1, 0.3], note: "Stopy pod kolanami, na szerokość bioder. Na górze zatrzymaj 1 s i napnij pośladki. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." },
-          { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." }
+          { tag: "Trudniej", what: "Glute bridge na jednej nodze", sets: 3, lo: 10, hi: 15, side: "na nogę", fig: "bridge", videos: [["Film (38 s)", "3NXv0Nany-Q"]], note: "Jedną nogę unieś i wyprostuj w kolanie, tak żeby oba uda były równoległe. Unieś biodra, aż tułów i udo nogi podporowej utworzą linię, i trzymaj biodra równo. Na dole pośladki tylko muskają podłogę. Nie odkładaj ich i nie odpoczywaj między powtórzeniami." }
         ]
       },
       lydki: {
         name: "Wspięcia na palce", unit: "p", videos: [["Film (9 s)", "FMRSwhrTwg0"]], rest: 60, fig: "lydki", std: 0,
         levels: [
           { tag: "Standard", sets: 4, lo: 15, hi: 20, tempo: [1, 1, 2, 0.4], note: "Stań prosto, dłoń możesz oprzeć o ścianę. Wejdź wysoko na palce, zatrzymaj 1 s i wolno opuść pięty." },
-          { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." },
-          { tag: "Z hantlami", what: "Wspięcia na jednej nodze z hantlą", fig: "lydki_hantla", sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Hantla w ręce po stronie pracującej nogi, druga ręka na ścianie. Wejdź wysoko na palce, zatrzymaj sekundę, opuszczaj 2 sekundy. Najlepiej na stopniu, z piętą poniżej krawędzi." }
+          { tag: "Trudniej", what: "Wspięcia na palce na jednej nodze", videos: [["Film: wersja obunóż (9 s)", "FMRSwhrTwg0"]], sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], note: "Druga stopa nad podłogą, dłoń na ścianie dla równowagi. Ten sam pełny zakres i wolne opuszczanie." },
+          { tag: "Z hantlami", what: "Wspięcia na jednej nodze z hantlą", fig: "lydki_hantla", videos: [["Film: wersja obunóż, bez hantli (9 s)", "FMRSwhrTwg0"]], sets: 4, lo: 10, hi: 15, side: "na nogę", tempo: [1, 1, 2, 0.4], gear: "jedna hantla, na przykład 6 kg", note: "Hantla w ręce po stronie pracującej nogi, druga ręka na ścianie. Wejdź wysoko na palce, zatrzymaj sekundę, opuszczaj 2 sekundy. Najlepiej na stopniu, z piętą poniżej krawędzi." }
         ]
       },
       superman: {
@@ -418,7 +418,7 @@
         levels: [
           { tag: "Łatwiej", what: "Deska boczna na kolanach", fig: "boczna_kolana", videos: [["Film (42 s)", "UurF0EhHFLg"]], sets: 2, lo: 20, hi: 30, note: "Łokieć pod barkiem, kolana zgięte na podłodze. Unieś biodra do linii od barku do kolana, wolną dłoń oprzyj na biodrze." },
           { tag: "Standard", sets: 2, lo: 30, hi: 30, note: "Leżysz bokiem, oparty na przedramieniu, stopy jedna na drugiej. Łokieć pod barkiem, biodra wysoko, ciało w jednej linii. Wolną dłoń oprzyj na biodrze albo unieś rękę w górę." },
-          { tag: "Trudniej", sets: 2, lo: 30, hi: 45, fig: "boczna_noga", note: "Górna noga uniesiona albo dłuższy czas." }
+          { tag: "Trudniej", sets: 2, lo: 30, hi: 45, fig: "boczna_noga", videos: [["Film: wersja z nogami razem (42 s)", "G9PlIYrjGvk"]], note: "Górna noga uniesiona albo dłuższy czas." }
         ]
       },
       brzuszki: {
@@ -461,17 +461,17 @@
       bulgarski: {
         name: "Przysiad bułgarski", unit: "p", side: "na nogę", rest: 90, fig: "bulgarski", std: 1, videos: [["Film (24 s)", "JXhNbz4QCMU"]],
         levels: [
-          { tag: "Łatwiej", what: "Przysiad bułgarski bez obciążenia", sets: 4, lo: 8, hi: 12, tempo: [2, 0.4, 1.2, 0.5], note: "Stań dwa kroki przed krzesłem albo kanapą i połóż na nich tylną stopę. Schodź w dół na przedniej nodze, aż tylne kolano zbliży się do podłogi. Plecy proste, tułów lekko pochylony, pięta przedniej nogi na podłodze. Dla równowagi możesz trzymać się ściany." },
+          { tag: "Łatwiej", what: "Przysiad bułgarski bez obciążenia", videos: [["Film: wersja z hantlami (24 s)", "JXhNbz4QCMU"]], sets: 4, lo: 8, hi: 12, tempo: [2, 0.4, 1.2, 0.5], note: "Stań dwa kroki przed krzesłem albo kanapą i połóż na nich tylną stopę. Schodź w dół na przedniej nodze, aż tylne kolano zbliży się do podłogi. Plecy proste, tułów lekko pochylony, pięta przedniej nogi na podłodze. Dla równowagi możesz trzymać się ściany." },
           { tag: "Standard", what: "Przysiad bułgarski z hantlami", fig: "bulgarski_hantle", sets: 4, lo: 8, hi: 12, tempo: [3, 1, 1.2, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Tylna stopa na krześle albo kanapie, hantle w opuszczonych rękach. Schodź 3 sekundy, na dole zatrzymaj sekundę i wstań. Plecy proste, pięta przedniej nogi na podłodze. Jedna noga robi tu całą pracę, więc lekkie hantle wystarczą na długo." },
           { tag: "Trudniej", what: "Przysiad bułgarski wolny", fig: "bulgarski_hantle", sets: 4, lo: 6, hi: 10, tempo: [4, 2, 1.2, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "To samo z hantlami, 4 sekundy w dół i 2 sekundy zatrzymania na dole." }
         ]
       },
       rdl: {
-        name: "Martwy ciąg na jednej nodze", unit: "p", side: "na nogę", rest: 60, fig: "rdl", std: 1, videos: [["Film (19 s)", "pJewPISyHjw"]],
+        name: "Martwy ciąg na jednej nodze", unit: "p", side: "na nogę", rest: 60, fig: "rdl", std: 1, videos: [["Film: wersja z dwiema hantlami (19 s)", "pJewPISyHjw"]],
         levels: [
           { tag: "Łatwiej", what: "Martwy ciąg na jednej nodze z podporą", sets: 3, lo: 8, hi: 10, tempo: [2, 0.5, 1.5, 0.5], note: "Bez ciężaru, jedna dłoń na ścianie albo oparciu krzesła. Zginasz się tylko w biodrze, a wolna noga idzie w tył jako przedłużenie pleców. Plecy proste jak deska." },
           { tag: "Standard", what: "Martwy ciąg na jednej nodze z hantlą", fig: "rdl_hantla", sets: 3, lo: 8, hi: 12, tempo: [3, 0.5, 1.5, 0.5], gear: "hantla, na przykład 6 kg", note: "Hantla w ręce po przeciwnej stronie niż noga, na której stoisz. Kolano lekko ugięte. Zginasz się w biodrze, 3 sekundy w dół, wolna noga idzie w tył. Schodź tylko tak nisko, jak długo plecy zostają proste, i wróć napinając pośladek. To ćwiczenie na tył uda i pośladek, bez zaokrąglania pleców." },
-          { tag: "Trudniej", what: "Martwy ciąg na jednej nodze z dwiema hantlami", fig: "rdl_hantle", sets: 3, lo: 8, hi: 12, tempo: [3, 1, 1.5, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantla w każdej ręce i sekunda zatrzymania na dole. Plecy proste." }
+          { tag: "Trudniej", what: "Martwy ciąg na jednej nodze z dwiema hantlami", fig: "rdl_hantle", videos: [["Film (19 s)", "pJewPISyHjw"]], sets: 3, lo: 8, hi: 12, tempo: [3, 1, 1.5, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantla w każdej ręce i sekunda zatrzymania na dole. Plecy proste." }
         ]
       }
     },

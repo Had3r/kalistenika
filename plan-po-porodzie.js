@@ -194,7 +194,7 @@
       most: {
         name: "Unoszenie bioder", unit: "p", rest: 40, fig: "bridge2", std: 1, videos: [["Film (10 s)", "r5e-MeelgCo"]],
         levels: [
-          { tag: "Łatwiej", what: "Unoszenie bioder, mały zakres", fig: "p_most_maly", tempo: [1.2, 0.6, 1.2, 0.6], sets: 2, lo: 8, hi: 10, note: "Unieś biodra tylko kilka centymetrów nad podłogę, na wydechu. Wybierz to, gdy pełny ruch ciągnie bliznę." },
+          { tag: "Łatwiej", what: "Unoszenie bioder, mały zakres", fig: "p_most_maly", videos: [["Film: pełny zakres (10 s)", "r5e-MeelgCo"]], tempo: [1.2, 0.6, 1.2, 0.6], sets: 2, lo: 8, hi: 10, note: "Unieś biodra tylko kilka centymetrów nad podłogę, na wydechu. Wybierz to, gdy pełny ruch ciągnie bliznę." },
           { tag: "Standard", sets: 2, lo: 10, hi: 12, tempo: HOLD, note: "Stopy na szerokość bioder. Z wydechem unieś biodra, aż uda i tułów będą w jednej linii. Zatrzymaj 2 sekundy i napnij pośladki. Nie wypychaj żeber w górę." },
           { tag: "Trudniej", sets: 3, lo: 12, hi: 15, tempo: [1.2, 3, 1.2, 0.6], note: "Trzy serie, 3 sekundy zatrzymania na górze." },
           { tag: "Jedna noga", what: "Unoszenie bioder na jednej nodze", fig: "bridge", sets: 2, lo: 8, hi: 10, side: "na nogę", videos: [["Film (38 s)", "3NXv0Nany-Q"]], note: "Druga noga w górze, biodra równo. Dopiero w etapie 3, gdy 15 powtórzeń obunóż jest łatwe." }
@@ -217,7 +217,7 @@
       ptak: {
         name: "Bird-dog", unit: "p", side: "na stronę", rest: 40, fig: "birddog", std: 1, videos: [["Film (41 s)", "YzPBmDDMWvo"]],
         levels: [
-          { tag: "Łatwiej", what: "Bird-dog: tylko noga", fig: "p_ptak_noga", sets: 2, lo: 6, hi: 8, side: "na nogę", tempo: CALM, note: "Klęk podparty. Z wydechem wysuń jedną nogę w tył, obie dłonie zostają na podłodze. Plecy nieruchomo." },
+          { tag: "Łatwiej", what: "Bird-dog: tylko noga", fig: "p_ptak_noga", videos: [["Film: z ręką i nogą (41 s)", "YzPBmDDMWvo"]], sets: 2, lo: 6, hi: 8, side: "na nogę", tempo: CALM, note: "Klęk podparty. Z wydechem wysuń jedną nogę w tył, obie dłonie zostają na podłodze. Plecy nieruchomo." },
           { tag: "Standard", sets: 2, lo: 6, hi: 8, tempo: CALM, note: "Klęk podparty, dłonie pod barkami, kolana pod biodrami. Z wydechem wysuń rękę w przód i przeciwną nogę w tył. Plecy nieruchomo, brzuch nie opada w dół." },
           { tag: "Trudniej", sets: 2, lo: 8, hi: 10, tempo: [1.2, 3, 1.2, 0.6], note: "3 sekundy zatrzymania z wyprostowaną ręką i nogą." }
         ]
@@ -233,7 +233,7 @@
         name: "Przysiad do krzesła", unit: "p", rest: 40, fig: "p_krzeslo", std: 0, videos: [["Film (26 s)", "7SlRu9WtUOY"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 8, hi: 12, tempo: CALM, note: "Stań tyłem do krzesła, stopy na szerokość bioder. Biodra prowadź w tył, dotknij siedziska i wstań na wydechu. Kolana idą w stronę palców stóp, nie do środka." },
-          { tag: "Trudniej", what: "Półprzysiad bez krzesła", fig: "polprzysiad", sets: 2, lo: 10, hi: 12, tempo: CALM, note: "Ten sam ruch do połowy zakresu, bez dotykania krzesła. Wstajesz na wydechu." }
+          { tag: "Trudniej", what: "Półprzysiad bez krzesła", fig: "polprzysiad", videos: [["Film: wersja z krzesłem (26 s)", "7SlRu9WtUOY"]], sets: 2, lo: 10, hi: 12, tempo: CALM, note: "Ten sam ruch do połowy zakresu, bez dotykania krzesła. Wstajesz na wydechu." }
         ]
       },
       przysiad: {
@@ -245,10 +245,10 @@
         ]
       },
       wykrok: {
-        name: "Wykroki w tył", unit: "p", side: "na nogę", rest: 45, fig: "wykroki", std: 1, videos: [["Film (19 s)", "-HjB2x75haE"]],
+        name: "Wykroki w tył", unit: "p", side: "na nogę", rest: 45, fig: "wykroki", std: 1, videos: [["Film: wersja z hantlami (19 s)", "-HjB2x75haE"]],
         levels: [
           { tag: "Łatwiej", what: "Wykroki w tył z podparciem", sets: 2, lo: 6, hi: 8, tempo: CALM, note: "Jedną dłonią trzymaj się oparcia krzesła albo ściany. Zakres tylko taki, w którym miednica jest stabilna." },
-          { tag: "Standard", sets: 2, lo: 8, hi: 10, tempo: CALM, note: "Krok w tył, kolano schodzi nisko nad podłogę. Wstajesz na wydechu, tułów prosto." },
+          { tag: "Standard", sets: 2, lo: 8, hi: 10, tempo: CALM, note: "Krok w tył, kolano schodzi nisko nad podłogę. Wstajesz na wydechu, tułów prosto. Na filmie są hantle, tutaj ćwiczysz bez obciążenia." },
           { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: CALM, note: "Trzy serie, ta sama technika." }
         ]
       },
