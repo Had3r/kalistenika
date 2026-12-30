@@ -3,7 +3,9 @@ const CACHE = "kalistenika-v44";
 // The programme files and their assets come from the registry, so a new programme needs no change here.
 importScripts("plans.js");
 const REG = self.KALISTENIKA_REGISTRY || [];
-const FILES = ["./", "index.html", "plans.js", "custom.js", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "font/archivo-latin.woff2", "font/archivo-latin-ext.woff2"]
+const FILES = ["./", "index.html", "plans.js", "custom.js", "film3d.js", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "font/archivo-latin.woff2", "font/archivo-latin-ext.woff2",
+  // the rendered exercise films (film3d.js) are small and kept whole, so they play without a network
+  "wideo/3d/pompki-light.mp4", "wideo/3d/pompki-light.jpg", "wideo/3d/pompki-dark.mp4", "wideo/3d/pompki-dark.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -16,6 +18,19 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  // a rendered exercise film is answered from the cache, whole or in the part the player asks for
+  if (url.pathname.includes("/wideo/3d/") && url.pathname.endsWith(".mp4")) {
+    e.respondWith(caches.match(url.pathname, { ignoreSearch: true }).then((hit) => {
+      if (!hit) return fetch(e.request);
+      const range = /^bytes=(\d+)-(\d*)$/.exec(e.request.headers.get("range") || "");
+      if (!range) return hit;
+      return hit.arrayBuffer().then((buf) => {
+        const from = Math.min(+range[1], buf.byteLength - 1), to = range[2] ? Math.min(+range[2], buf.byteLength - 1) : buf.byteLength - 1;
+        return new Response(buf.slice(from, to + 1), { status: 206, statusText: "Partial Content", headers: { "Content-Type": "video/mp4", "Content-Range": "bytes " + from + "-" + to + "/" + buf.byteLength, "Content-Length": String(to - from + 1), "Accept-Ranges": "bytes" } });
+      });
+    }));
+    return;
+  }
   // films are streamed in parts, which the cache cannot store: they go straight to the network
   if (e.request.headers.has("range") || url.pathname.endsWith(".mp4")) return;
   e.respondWith(

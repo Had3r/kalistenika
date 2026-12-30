@@ -433,6 +433,9 @@
   PLANS.forEach(p => { p.buildFig = buildFig; });
   function figure(key, label, tempo, mirror) {
     const P = D.figures[key]; if (!P) return null;
+    /* an exercise with a rendered film (film3d.js) shows it in the drawing's place */
+    const F3 = window.FORMA_FILM3D && window.FORMA_FILM3D.build(key, tempo, { label: label, cap: P[0].cap || '', on: () => figOn, set: v => { figOn = v; lsSet(FKEY, figOn); } });
+    if (F3) return F3;
     const A = P[0], B = P[1], box = el('div', 'fig' + (mirror ? ' mirror' : '')), f = buildFig(P, label);
     // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space.
     // The highest point is taken from every pose, so a limb that rises in the second pose is never cut.

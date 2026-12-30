@@ -202,3 +202,24 @@ SIL Open Font License 1.1: https://fonts.google.com/specimen/Archivo. The two su
 needs (`font/archivo-latin.woff2`, `font/archivo-latin-ext.woff2`, 176 KB together) are served
 from the repository, so nothing is fetched from another site. Running text stays in the device's
 own interface font.
+
+## Exercise films (3D)
+
+An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The first one is the standard push-up.
+
+- `film3d.js` lists the exercises that have a film, by the figure key of the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched.
+- `wideo/3d/<exercise>-light.mp4`, `-dark.mp4` and their `.jpg` stills are the rendered films (960 × 480, 30 frames a second, 9 s, about 250 KB each). They are precached and the service worker answers range requests for them, so they play offline.
+- `tools/film3d/` is the renderer. It is not part of the app.
+  - `rig.js`: the skeleton in metres, two-bone inverse kinematics for planted limbs, the timing from the plan's four tempo numbers, the body as rounded cones, the shots and cues. An exercise is one entry in `EXERCISES`.
+  - `render.html`: the picture. The body is a signed distance field that is ray-marched with soft shadows, ambient occlusion, a floor reflection and motion blur from several moments per frame. Titles are drawn in Archivo.
+  - `make.mjs`: one command renders and encodes both versions. It needs the repository served locally, Chrome through Playwright and ffmpeg.
+  - `rig.test.cjs`: bone lengths, planted hands and feet, the body line, the tempo.
+
+```bash
+python3 -m http.server 3082 &          # in the repository root
+node tools/film3d/rig.test.cjs
+node tools/film3d/make.mjs pompki      # writes wideo/3d/pompki-{light,dark}.{mp4,jpg}
+node tools/film3d/make.mjs pompki --still 0.3,1.3 --out /tmp/stills   # single frames while posing
+```
+
+To add an exercise: describe it in `EXERCISES` (joint heights, planted points, tempo, shots, cues), extend `pose()` if the movement needs joints the push-up does not move, add checks to `rig.test.cjs`, render, list the four files in `sw.js` and the key in `film3d.js`.

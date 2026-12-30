@@ -1106,12 +1106,22 @@ dialog.sheet:focus{outline:0}
   .wrow .homebtn{font-size:14.5px;white-space:nowrap}
   .dock .ghost.quiet{font-size:13.5px;white-space:nowrap;padding-inline:2px}
 }
+/* ---- film3d: a rendered exercise film in the drawing's place (film3d.js) ---- */
+.fig.film3d{--film-bg:#e3ecea;background:var(--film-bg);overflow:hidden}
+.dark .fig.film3d{--film-bg:#0b1012}
+.fig.film3d video{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:inherit;cursor:pointer}
+.xmedia .fig.film3d{padding:0;gap:0}
+.fig.film3d .figcap,.fig.film3d .figtempo{padding:6px 12px 8px}
+@media (max-width:899px) and (max-height:760px){.cols.ex>.xmedia .fig.film3d{padding:0}.cols.ex>.xmedia .fig.film3d video{border-radius:10px}}
+@media (min-width:900px){.xmedia .fig.film3d video{max-height:min(48vh,440px)}}
+.dark .xmedia .fig.film3d .figbtn{color:rgba(242,241,236,.75)}
 </style>
 </head>
 <body>
 <div id="intro" aria-hidden="true"><div><b>Forma</b><i></i></div></div>
 <div id="shell"><nav id="nav" aria-label="Aplikacja"></nav><main id="app"></main></div>
 <script src="plans.js"></script>
+<script src="film3d.js"></script>
 <script>
 /* the programme files from the registry, in order, then the app itself */
 (function(){var f=(window.KALISTENIKA_REGISTRY||[]).map(function(r){return r.file}).concat(['custom.js','app.js']);

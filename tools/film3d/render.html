@@ -1,0 +1,207 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Forma film renderer</title>
+<!-- Offline renderer of the exercise films. It is not part of the app: make.mjs opens it in a headless browser,
+     asks for one frame after another and encodes them. The figure is a signed distance field built from the rig's
+     rounded cones and ray-marched with soft shadows, ambient occlusion, a floor reflection and motion blur. -->
+<style>
+@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(../../font/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(../../font/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+body{margin:0;background:#333}canvas{display:block;max-width:100%}
+</style>
+<canvas id="out"></canvas>
+<script src="rig.js"></script>
+<script>
+const MAXP = 40;
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 res; uniform vec2 jit;
+uniform vec3 eye, fwd, rgt, upv; uniform float tanf;
+uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform float PM[${MAXP}]; uniform int np;
+uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, rimCol, keyCol, skyCol;
+uniform float glossK, poolK;
+
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+float rcone(vec3 p, vec3 a, vec3 b, float r1, float r2){
+  vec3 ba = b - a; float l2 = dot(ba, ba), rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1. / l2;
+  vec3 pa = p - a; float y = dot(pa, ba), z = y - l2;
+  vec3 q = pa * l2 - ba * y; float x2 = dot(q, q), y2 = y * y * l2, z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}
+float rbox(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+/* the figure alone: distance and the material of the nearest part */
+vec2 fig(vec3 p){
+  float bd = length(p - vec3(.72, .32, 0.)) - 1.02;
+  if (bd > .25) return vec2(bd, 0.);
+  float d = 1e9, m = 0., best = 1e9;
+  for (int i = 0; i < ${MAXP}; i++){ if (i >= np) break;
+    float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
+    if (di < best){ best = di; m = PM[i]; }
+    d = smin(d, di, .034);
+  }
+  return vec2(d, m);
+}
+vec2 map(vec3 p){
+  vec2 f = fig(p);
+  float mt = rbox(p - vec3(.72, .003, 0.), vec3(1.0, .003, .4), .009);
+  float fl = p.y;
+  vec2 r = f;
+  if (mt < r.x) r = vec2(mt, 4.);
+  if (fl < r.x) r = vec2(fl, 3.);
+  return r;
+}
+vec3 nrm(vec3 p){ vec2 e = vec2(.0006, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
+float shadow(vec3 ro, vec3 rd, float k){
+  float res = 1., t = .012;
+  for (int i = 0; i < 64; i++){ float h = map(ro + rd * t).x; res = min(res, k * h / t); t += clamp(h, .006, .09); if (res < .002 || t > 3.2) break; }
+  res = clamp(res, 0., 1.); return res * res * (3. - 2. * res);
+}
+float ao(vec3 p, vec3 n){ float a = 0., s = 1.; for (int i = 1; i <= 6; i++){ float h = .012 + .045 * float(i); a += (h - map(p + n * h).x) * s; s *= .72; } return clamp(1. - 1.9 * a, 0., 1.); }
+vec3 bg(vec3 rd){ return mix(bgLow, bgTop, smoothstep(-.02, .55, rd.y)); }
+vec3 shade(vec3 p, vec3 n, vec3 rd, float m, out float spec){
+  vec3 L = normalize(vec3(.42, .86, .5)), R = normalize(vec3(-.62, .42, -.66)), F = normalize(vec3(.3, .25, -.9));
+  vec3 alb = m < .5 ? bodyCol : m < 1.5 ? shortsCol : m < 2.5 ? shoeCol : m < 3.5 ? floorCol : matCol;
+  float sh = shadow(p + n * .003, L, 9.), occ = ao(p, n);
+  float ndl = dot(n, L);
+  float wrap = m < 2.5 ? .28 : 0.;
+  float dif = clamp((ndl + wrap) / (1. + wrap), 0., 1.) * mix(sh, 1., wrap * .25);
+  float hemi = .5 + .5 * n.y;
+  vec3 c = alb * (keyCol * dif * 1.45 + skyCol * hemi * occ * .5 + skyCol * .05 * occ);
+  c += alb * keyCol * clamp(dot(n, F), 0., 1.) * .16 * occ;
+  /* light bounced up from the floor and the mat */
+  c += alb * mix(floorCol, matCol, .6) * clamp(-n.y, 0., 1.) * .3 * occ;
+  float fr = pow(clamp(1. + dot(n, rd), 0., 1.), 3.);
+  if (m < 2.5){
+    c += rimCol * pow(clamp(dot(n, R), 0., 1.), 1.5) * (.25 + .9 * fr) * occ;
+    vec3 h = normalize(L - rd); c += keyCol * pow(clamp(dot(n, h), 0., 1.), 48.) * .22 * sh;
+  }
+  spec = fr;
+  return c;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy + jit) / res * 2. - 1.;
+  vec3 rd = normalize(fwd + rgt * uv.x * tanf * res.x / res.y + upv * uv.y * tanf), ro = eye;
+  float t = 0.; vec2 h = vec2(0.); bool hit = false;
+  for (int i = 0; i < 200; i++){ h = map(ro + rd * t); if (h.x < .0004 * (1. + t)){ hit = true; break; } t += h.x * .9; if (t > 40.) break; }
+  vec3 col = bg(rd);
+  if (hit){
+    vec3 p = ro + rd * t, n = nrm(p); float fr;
+    vec3 c = shade(p, n, rd, h.y, fr);
+    if (h.y > 2.5){
+      /* the floor: a pool of light around the mat, and a faint mirror image of the figure */
+      float pool = exp(-dot(p.xz - vec2(.72, 0.), p.xz - vec2(.72, 0.)) * poolK);
+      c *= mix(.62, 1.08, pool);
+      vec3 r2 = reflect(rd, n); float t2 = .02; bool h2 = false; vec2 q = vec2(0.);
+      for (int i = 0; i < 70; i++){ q = fig(p + r2 * t2); if (q.x < .002){ h2 = true; break; } t2 += q.x; if (t2 > 2.2) break; }
+      if (h2){ vec3 p2 = p + r2 * t2, n2 = nrm(p2); float f2; vec3 rc = shade(p2, n2, r2, q.y, f2); c = mix(c, rc, glossK * (.35 + .65 * fr) * exp(-t2 * 2.2)); }
+    }
+    float fog = 1. - exp(-.0022 * t * t * t);
+    col = mix(c, bg(vec3(rd.x, 0., rd.z)), clamp(fog, 0., 1.));
+  }
+  /* filmic curve, then a soft vignette */
+  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+  vec2 v = gl_FragCoord.xy / res - .5; col *= 1. - .22 * dot(v, v) * 2.;
+  o = vec4(pow(clamp(col, 0., 1.), vec3(1. / 2.2)), 1.);
+}`;
+
+const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
+/* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
+const THEMES = {
+  dark: { bgTop: '#07090b', bgLow: '#131b1e', floorCol: '#3f4a4d', matCol: '#12695f', bodyCol: '#efe9dd', shortsCol: '#2bb3a3', shoeCol: '#262d31', rimCol: '#3cc4b3', keyCol: '#fff3e2', skyCol: '#6f8f96', glossK: .42, poolK: .7, ink: '#f2f1ec', accent: '#3cc4b3', shade: 'rgba(6,9,11,.0)' },
+  light: { bgTop: '#eef4f2', bgLow: '#dfeae7', floorCol: '#f1f3f0', matCol: '#7fc9bd', bodyCol: '#2c4446', shortsCol: '#0b7a6f', shoeCol: '#e9e6dd', rimCol: '#9fe3d8', keyCol: '#fff8ee', skyCol: '#dfeceb', glossK: .22, poolK: .3, ink: '#15171b', accent: '#0b7a6f', shade: 'rgba(255,255,255,0)' }
+};
+
+const out = document.getElementById('out'), gc = document.createElement('canvas');
+const gl = gc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+let prog, U = {};
+function init(w, h) {
+  out.width = gc.width = w; out.height = gc.height = h;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, w, h);
+  U = new Proxy({}, { get: (o, k) => o[k] || (o[k] = gl.getUniformLocation(prog, k)) });
+}
+function drawScene(ex, t, theme, jx, jy) {
+  const J = RIG.pose(ex, t), P = RIG.prims(J), cam = RIG.camera(ex, t), T = THEMES[theme];
+  const A = new Float32Array(MAXP * 4), Bv = new Float32Array(MAXP * 4), M = new Float32Array(MAXP);
+  P.forEach((q, i) => { const same = q[0] === q[3] && q[1] === q[4] && q[2] === q[5]; A.set([q[0], q[1], q[2], q[6]], i * 4); Bv.set([q[3], q[4] + (same ? 1e-4 : 0), q[5], q[7]], i * 4); M[i] = q[8]; });
+  const f = RIG.norm(RIG.sub(cam.look, cam.eye)), up0 = [0, 1, 0];
+  const r = RIG.norm([f[1] * up0[2] - f[2] * up0[1], f[2] * up0[0] - f[0] * up0[2], f[0] * up0[1] - f[1] * up0[0]]);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  gl.uniform2f(U.res, gc.width, gc.height); gl.uniform2f(U.jit, jx, jy);
+  gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.fwd, f); gl.uniform3fv(U.rgt, r); gl.uniform3fv(U.upv, u); gl.uniform1f(U.tanf, Math.tan(cam.fov * Math.PI / 360));
+  gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform1fv(U['PM[0]'], M); gl.uniform1i(U.np, P.length);
+  ['bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'shortsCol', 'shoeCol', 'rimCol', 'keyCol', 'skyCol'].forEach(k => gl.uniform3fv(U[k], hex(T[k])));
+  gl.uniform1f(U.glossK, T.glossK); gl.uniform1f(U.poolK, T.poolK);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+}
+
+/* titles and cues, drawn over the picture: Archivo capitals behind a slanted slash, like the section names of the app */
+const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+function label(c, text, x, y, size, T, a, align) {
+  c.save(); c.globalAlpha = a;
+  c.font = `800 condensed ${size}px Archivo`; c.textBaseline = 'alphabetic';
+  try { c.letterSpacing = (size * .04) + 'px'; } catch (e) {}
+  const w = c.measureText(text).width, sl = size * .34, gap = size * .32;
+  const x0 = align === 'right' ? x - w - sl - gap : x;
+  c.fillStyle = T.accent; c.beginPath(); c.moveTo(x0 + sl * .45, y - size * .74); c.lineTo(x0 + sl * 1.25, y - size * .74); c.lineTo(x0 + sl * .8, y + size * .02); c.lineTo(x0, y + size * .02); c.closePath(); c.fill();
+  c.fillStyle = T.ink; c.fillText(text, x0 + sl + gap, y);
+  c.restore();
+}
+function overlay(c, ex, t, theme, W, H) {
+  const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), k = cam.k, asp = W / H;
+  const P = p => { const q = RIG.project(cam, p, asp); return [q[0] * W, q[1] * H]; };
+  const inout = ease(k / .12) * ease((1 - k) / .14);
+  const S = H / 480;
+  if (s.title) {
+    label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, inout);
+  }
+  if (s.cue === 'line') {
+    /* the line of the body, from the heels through the hips to the head */
+    const a = P(RIG.add(J.ankleC, RIG.mul(J.axis, -0.06))), b = P(RIG.add(J.head, RIG.mul(J.axis, 0.14)));
+    const off = RIG.mul(J.back, 0.19), a2 = P(RIG.add(RIG.add(J.ankleC, RIG.mul(J.axis, -0.06)), off)), b2 = P(RIG.add(RIG.add(J.head, RIG.mul(J.axis, 0.14)), off));
+    const g = ease((k - .04) / .22);
+    c.save(); c.globalAlpha = inout; c.strokeStyle = T.accent; c.lineWidth = 3 * S; c.lineCap = 'round'; c.setLineDash([14 * S, 10 * S]);
+    c.beginPath(); c.moveTo(a2[0], a2[1]); c.lineTo(a2[0] + (b2[0] - a2[0]) * g, a2[1] + (b2[1] - a2[1]) * g); c.stroke(); c.setLineDash([]);
+    [[a, a2], [b, b2]].forEach((e, i) => { if (i && g < .98) return; c.beginPath(); c.moveTo(e[1][0], e[1][1] - 9 * S); c.lineTo(e[1][0], e[1][1] + 9 * S); c.stroke(); });
+    c.restore();
+    label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, inout);
+  }
+  if (s.cue === 'gap') {
+    /* the gap between the chest and the floor, marked while the body is low */
+    const low = ease((J.k - .55) / .35) * inout;
+    const base = [J.chest[0] - 0.2, 0.012, 0.13], top = [J.chest[0] - 0.2, J.chest[1] - 0.105, 0.13];
+    const a = P(base), b = P(top);
+    c.save(); c.globalAlpha = low; c.strokeStyle = T.accent; c.lineWidth = 3 * S; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(a[0] - 9 * S, a[1]); c.lineTo(a[0] + 9 * S, a[1]); c.moveTo(b[0] - 9 * S, b[1]); c.lineTo(b[0] + 9 * S, b[1]); c.stroke();
+    c.restore();
+    label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, inout);
+  }
+}
+
+/* one finished frame: several moments inside the shutter are averaged, each with its own sub-pixel shift (motion blur and smooth edges at once) */
+async function frame(exId, theme, t, w, h, samples, fps, noOverlay) {
+  if (out.width !== w || out.height !== h || !prog) init(w, h);
+  await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ');
+  const ex = RIG.EXERCISES[exId], c = out.getContext('2d');
+  for (let i = 0; i < samples; i++) {
+    const g = (i * .618034) % 1, jx = ((i + .5) / samples) - .5, jy = g - .5;
+    drawScene(ex, t + (i / samples) * (.5 / fps), theme, jx, jy);
+    c.globalAlpha = 1 / (i + 1); c.drawImage(gc, 0, 0);
+  }
+  c.globalAlpha = 1;
+  if (!noOverlay) overlay(c, ex, t, theme, w, h);
+  return out.toDataURL('image/png');
+}
+window.frame = frame; window.ready = true;
+</script>
