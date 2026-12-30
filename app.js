@@ -283,6 +283,8 @@
     return ul;
   }
   let tick = null, lastKey = '', lastDepth = 0, lastFill = null;
+  /* a programme change reloads the page: the new home must open at its top, not where the old page was scrolled */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
   /* the screens that make an own programme */
   const OWN = ['new', 'make', 'paste', 'preview'], CUSTOM = window.KALISTENIKA_CUSTOM || null;
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }

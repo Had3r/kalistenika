@@ -1098,6 +1098,8 @@ dialog.sheet{border-radius:20px 20px 0 0}
 /* the sheet's head shows that it can be pulled down */
 dialog.sheet:focus{outline:0}
 @media (max-width:699px){.sheethead{touch-action:none}.sheethead::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}}
+/* the floating bar is solid: text of the page must not show through it */
+@media (max-width:1099px){#nav .places{background:#0f1116}}
 </style>
 </head>
 <body>
