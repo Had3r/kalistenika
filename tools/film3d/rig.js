@@ -403,7 +403,7 @@
     root: { at: v(0.6, 0.0985, 0), pitch: 0 }, prone: true,
     poses: [
       { spine: { lumbar: -4, thoracic: -5, neck: 6, head: 0 }, arm: { flex: 179, out: -32, elbow: 8, palm: [0, -1, 0] }, leg: { flex: 3, knee: 0, point: 66 } },
-      { spine: { lumbar: -5, thoracic: -8, neck: 9, head: 0 }, arm: { flex: 186, out: -128, elbow: 118, spin: 90 }, leg: { flex: 3, knee: 0, point: 66 } }
+      { spine: { lumbar: -5, thoracic: -8, neck: 9, head: 0 }, arm: { flex: 194, out: -155, elbow: 118, spin: 90 }, leg: { flex: 3, knee: 0, point: 66 } }
     ],
     shots: [
       { from: 0, to: 4.6, eye: [v(2.9, 1.3, 2.0), v(2.5, 1.1, 2.4)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
