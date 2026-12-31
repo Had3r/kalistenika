@@ -567,6 +567,18 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(Math.abs(J.pelvis[0] - J.kneeL[0]) < 0.01 && Math.abs(J.shoulderL[0] - J.wristL[0]) < 0.06, id + ' starts on all fours, shoulders over the hands');
         if (top) { keyTop++; ok(J.pelvis[0] < J0.pelvis[0] - 0.08, id + ' hips go back: ' + (J.pelvis[0] - J0.pelvis[0])); ok(J.shoulderL[0] < J.wristL[0] - 0.07, id + ' the arms lean back over the turned hands: ' + (J.shoulderL[0] - J.wristL[0])); }
       }
+      if (ex.seatedHam) {
+        // seated hamstring stretch: sitting still; one leg straight in front on its heel with the toes up, the other bent with its sole against the straight leg's thigh and the knee out to the side;
+        // the trunk leans from the hips with a long back; the hands rest on the straight leg and slide down it
+        const St = ex.seatedHam, Bn = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, part = g => P.slice(P.groups[g].from, P.groups[g].to), gS = St === 'L' ? 3 : 4, gB = St === 'L' ? 4 : 3;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' sits still'); const lowB = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.008, id + ' sits on the floor: ' + lowB);
+        ok(A['knee' + St] < 10, id + ' one leg straight: ' + A['knee' + St]); ok(J['toe' + St][1] > J['heel' + St][1] + 0.15, id + ' its toes point up'); ok(A['knee' + Bn] > 110, id + ' the other leg bent'); ok(-sg * (J['knee' + Bn][2] - J['hip' + Bn][2]) > 0.25, id + ' its knee out to the side');
+        for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot on the floor: ' + f); } for (const k of ['ankleL', 'ankleR']) ok(d(J[k], J0[k]) < 1e-3, id + ' ' + k + ' stays');
+        const leg = body.filter(q => sg * q[2] > 0.03 && sg * q[5] > 0.03 && q[1] < 0.2 && q[4] < 0.2 && q[0] > J.pelvis[0] + 0.05), gapTo = g => Math.min(...part(g).map(q => Math.min(R.dist(leg, [q[0], q[1], q[2]]) - q[6], R.dist(leg, [q[3], q[4], q[5]]) - q[7])));
+        const sole = gapTo(gB); ok(sole > -0.003 && sole < 0.012, id + ' sole against the straight leg: ' + sole); for (const g of [1, 2]) { const h = gapTo(g); ok(h > -0.004 && h < 0.02, id + ' hand rests on the straight leg: ' + h); }
+        ok(Math.abs(A.lumbar) < 8 && Math.abs(A.thoracic) < 8, id + ' back long');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[0] > 0.4 && tr[1] > 0.8, id + ' leans forward from the hips: ' + tr[0]); ok(J.wristL[0] > J0.wristL[0] + 0.15, id + ' hands slide down the leg'); ok(J.wristL[0] > J['knee' + St][0] + 0.1, id + ' past the knee'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);

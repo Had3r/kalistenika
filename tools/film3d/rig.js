@@ -1629,6 +1629,33 @@
     ]
   };
 
+  /* Hamstring, seated (rozciaganie.s_tyl_uda): one leg straight in front, the other bent with its sole against the straight leg's thigh;
+     the trunk leans from the hips over the straight leg with a long back. The hands rest on the straight leg and slide down it. The left leg is the straight one. */
+  const TYL = { pitch: [84, 63], hand: [0.8, 1.0] };
+  E.s_tyl_uda = {
+    title: 'Tył uda w siadzie', kind: 'keyed', matX: 0.75, poster: 2.6, sides: true, seatedHam: 'L',
+    limits: { hip: [-20, 165], hipOut: [-55, 80] },   // the bent leg lies out to the side, as in the butterfly
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_tyl_uda', 1, 'L'),
+    thumb: { t: 2.6, eye: v(1.0, 0.8, 3.6), look: v(0.8, 0.35, 0), fov: 28 },
+    root: { at: v(NN.hip[0], NN.hip[1], 0), pitch: TYL.pitch },
+    after(D) { const k = D.k, hx = TYL.hand[0] + (TYL.hand[1] - TYL.hand[0]) * k;
+      /* a foot is set down exactly: whatever part of it is lowest touches the floor */
+      const setDown = (S, mk, y) => { for (let i = 0; i < 3; i++) { D.leg[S] = mk(y); const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[S === 'L' ? 3 : 4]; y += 0.0005 - Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); } D.leg[S] = mk(y); };
+      /* the straight leg rests on its heel, toes up; the bent leg lies on its outer edge with the sole against the other thigh */
+      setDown('L', y => ({ ankle: [NN.hip[0] + 0.857, y, B.hipW], pole: [0, 1, 0], foot: { set: { e1: [0, 1, 0], n: [1, 0, 0], toe: [0, 1, 0] } } }), 0.075);
+      setDown('R', y => ({ ankle: [NN.hip[0] + 0.36, y, -0.034], pole: [0.3, 0.35, -1], foot: { set: { e1: [1, 0, 0], n: [0, 0, 1], toe: [1, 0, 0] } } }), 0.05);
+      for (const S of ['L', 'R']) { const s = S === 'L' ? 1 : -1; D.arm[S] = Object.assign({}, D.arm[S], { wrist: [hx, 0.232 - 0.036 * k, B.hipW + s * 0.05], pole: [-0.2, 0.4, s], fwd: [1, -0.08, 0], palm: [0, -1, 0] }); } },
+    poses: [
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: { wrist: v(0.8, 0.178, 0.14), pole: v(-0.2, 0.4, 1), fwd: v(1, -0.08, 0), palm: v(0, -1, 0) },
+        leg: { L: { ankle: v(1.25, 0.075, 0.095), pole: v(0, 1, 0), foot: { flat: v(1, 0, 0) } }, R: { ankle: v(0.76, 0.05, 0.085), pole: v(0.3, 0.35, 1), foot: { flat: v(1, 0, 0) } } } },
+      { spine: { lumbar: 4, thoracic: 3, neck: -8, head: -2 }, arm: {}, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.9, 1.3, 2.8), v(2.5, 1.15, 3.1)], look: [v(0.8, 0.33, 0), v(0.8, 0.31, 0)], fov: 30, focus: v(0.8, 0.35, 0.1), lens: 0.006, title: 'TYŁ UDA W SIADZIE', muscles: true },
+      { from: 5, to: 10, eye: [v(0.5, 0.6, 4.0), v(1.0, 0.55, 3.95)], look: [v(0.78, 0.33, 0), v(0.82, 0.31, 0)], fov: 28, focus: v(0.8, 0.35, 0.1), lens: 0.004, cue: 'text', text: 'POCHYL SIĘ OD BIODER, PLECY DŁUGIE' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
