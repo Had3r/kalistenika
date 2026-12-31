@@ -614,6 +614,15 @@ for (const id of Object.keys(R.EXERCISES)) {
         near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk still'); for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); }
         if (top) { keyTop++; ok(sg * J['elbow' + St][2] < sg * J0['elbow' + St][2] - 0.03, id + ' the elbow is drawn toward the head'); ok(J['wrist' + St][1] < J0['wrist' + St][1] - 0.02, id + ' the hand slides down the back'); }
       }
+      if (ex.wallBiceps) {
+        // biceps at a wall: standing beside the wall; one arm reaches straight back at shoulder height, its palm flat on the wall with the fingers pointing back and the thumb up; the trunk turns away from that arm
+        const St = ex.wallBiceps, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, wall = ex.boxes[0], face = wall.c[2] - sg * wall.h[2], H = J['hand' + St];
+        near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the wall'); const hp = P.slice(P.groups[St === 'L' ? 1 : 2].from, P.groups[St === 'L' ? 1 : 2].to), gap = sg * face - Math.max(...hp.map(q => Math.max(sg * q[2] + q[6], sg * q[5] + q[7]))); ok(gap > -0.0005 && gap < 0.012, id + ' palm on the wall: ' + gap);
+        ok(H.fwd[0] < -0.95, id + ' fingers point back'); ok(sg * R.cross(H.fwd, H.palm)[1] > 0.95, id + ' thumb up'); ok(Math.abs(J['wrist' + St][1] - J['shoulder' + St][1]) < 0.08, id + ' at shoulder height'); ok(J['wrist' + St][0] < J.pelvis[0] - 0.35, id + ' behind the body');
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); } ok(sg * (face - J['shoulder' + St][2]) > 0.06, id + ' shoulder clear of the wall');
+        if (start) ok(Math.abs(J.shoulderL[0] - J.shoulderR[0]) < 1e-6, id + ' starts square');
+        if (top) { keyTop++; ok(J['shoulder' + St][0] > J['shoulder' + Ot][0] + 0.1, id + ' the trunk turns away from the arm: ' + (J['shoulder' + St][0] - J['shoulder' + Ot][0])); ok(A['elbow' + St] < 15, id + ' arm straight: ' + A['elbow' + St]); ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.99, id + ' stays tall'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);

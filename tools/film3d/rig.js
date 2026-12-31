@@ -1718,6 +1718,24 @@
     ]
   };
 
+  /* Biceps at a wall (rozciaganie.s_biceps): standing beside a wall; one straight arm reaches back at shoulder height with its palm on the wall, thumb up;
+     the trunk turns away from that arm. The left arm is the one stretched. */
+  const WALL_LEFT = { c: v(0.5, 1.0, 0.33), h: v(0.6, 1.0, 0.03), r: 0.012 };   // a wall along the figure's left side, its face at z = 0.3
+  E.s_biceps = {
+    title: 'Biceps przy ścianie', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sides: true, wallBiceps: 'L', boxes: [WALL_LEFT],
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_biceps', 1, 'L'),
+    thumb: { t: 2.6, eye: v(3.2, 1.6, -1.6), look: v(0.6, 1.3, 0.1), fov: 28 },
+    root: { at: v(0.75, 0.96, 0), pitch: 90 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { wrist: v(0.29, 1.43, 0.259), pole: v(0, -1, -0.2), fwd: v(-1, 0, 0), palm: v(0, 0, 1) }, R: { flex: 3, out: 7, elbow: 10 } }, leg: standFoot },
+      { spine: { lumbar: [1, 0, 8], thoracic: [2, 0, 18], neck: [-3, 0, 0], head: 0 }, arm: { L: {}, R: { flex: 3, out: 7, elbow: 10 } }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.9, 1.9, -1.9), v(2.6, 1.8, -2.2)], look: [v(0.6, 1.25, 0.1), v(0.6, 1.23, 0.1)], fov: 30, focus: v(0.6, 1.4, 0.1), lens: 0.006, title: 'BICEPS PRZY ŚCIANIE', muscles: true },
+      { from: 5, to: 10, eye: [v(0.6, 3.6, -0.9), v(0.75, 3.6, -0.6)], look: [v(0.6, 1.3, 0.05), v(0.62, 1.3, 0.05)], fov: 30, focus: v(0.6, 1.5, 0.1), lens: 0.004, cue: 'text', text: 'DŁOŃ NA ŚCIANIE ZA SOBĄ, TUŁÓW OD RĘKI' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
