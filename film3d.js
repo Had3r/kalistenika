@@ -22,7 +22,9 @@
     deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
     triceps: [{ base: 'wideo/3d/triceps', rep: 3 }],
     triceps_kolana: [{ base: 'wideo/3d/triceps_kolana', rep: 3 }],
-    brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }]
+    brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }],
+    rowerek: [{ base: 'wideo/3d/rowerek', rep: 2.3 }],
+    rowerek_lekki: [{ base: 'wideo/3d/rowerek_lekki', rep: 3.6, tempo: [1.4, 0.4, 1.4, 0.4] }]
   };
   const LEVELS = {
   };

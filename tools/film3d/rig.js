@@ -1404,9 +1404,9 @@
     root: { at: [v(0.75, 0.958, -0.02), v(0.75, 0.958, -0.07)], pitch: 90 },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 8, out: 14, elbow: 70, spin: 30 }, R: wallHand },
-        leg: { L: { flex: 8.75, out: 2, knee: 17.5, point: -9 }, R: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.2), foot: { flat: v(0.98, 0, 0.2) } } } },
+        leg: { L: { flex: 8.75, out: 2, knee: 17.5, point: -9, turn: 0 }, R: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.2), foot: { flat: v(0.98, 0, 0.2) } } } },
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 8, out: 14, elbow: 70, spin: 30 }, R: {} },
-        leg: { L: { flex: 10, out: 86, knee: 100, point: 10 }, R: {} } }
+        leg: { L: { flex: 10, out: 86, knee: 100, point: 10, turn: -45 }, R: {} } }
     ],
     shots: [
       { from: 0, to: 9, eye: [v(4.6, 1.3, 1.5), v(4.4, 1.2, 1.9)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 31, focus: v(0.8, 0.9, 0.1), lens: 0.006, title: 'KOLANO W BOK PRZY ŚCIANIE', muscles: true },
@@ -1417,7 +1417,7 @@
   /* Slow side kick at a wall (rozciaganie.k_kopniecia): side-on to a wall with the near hand on it. The knee comes up to the side, the hip and the standing foot
      turn, then the leg straightens slowly, stays out for 2 seconds and comes back the same way. The trunk stays upright. */
   const kickLeg = k => { const sm = x => x * x * (3 - 2 * x), u = sm(Math.min(1, k / 0.5)), w = sm(Math.max(0, (k - 0.5) / 0.5));   // first half: the knee comes up; second half: the leg straightens
-    return { flex: 8.75 + (10 - 8.75) * u - 4 * w, out: 2 + 84 * u - 8 * w, knee: 17.5 + 82.5 * u - 94 * w, point: -9 + 19 * u - 24 * w, turn: 24 * w }; };
+    return { flex: 8.75 + (10 - 8.75) * u - 4 * w, out: 2 + 84 * u - 8 * w, knee: 17.5 + 82.5 * u - 94 * w, point: -9 + 19 * u - 24 * w, turn: -40 * u + 64 * w }; };
   E.k_kopniecie = {
     title: 'Wolne kopnięcie w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 3.5, standing: true, sides: true, sideKick: 'L', boxes: [WALL_SIDE],
     limits: { hipOut: [-30, 90] },
