@@ -1523,6 +1523,23 @@
     ]
   };
 
+  /* Standing forward fold (rozciaganie.s_sklon): feet hip-width apart, knees a little bent; the trunk goes down and the head and the arms hang freely. */
+  const foldFoot = { ankle: v(0.75, 0.108, 0.11), pole: v(1, 0, 0.1), foot: { flat: v(1, 0, 0.1) } };
+  E.s_sklon = {
+    title: 'Skłon w staniu', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, fold: true,
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_sklon', 1),
+    thumb: { t: 2.6, eye: v(1.0, 0.9, 3.6), look: v(0.85, 0.6, 0), fov: 28 },
+    root: { at: [v(0.75, 0.955, 0), v(0.69, 0.945, 0)], pitch: [90, 0] },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 4, out: 6, elbow: 8 }, leg: foldFoot },
+      { spine: { lumbar: 24, thoracic: 20, neck: 22, head: 10 }, arm: { flex: 130, out: 3, elbow: 16 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.6, 1.2, 3.0), v(3.2, 1.05, 3.3)], look: [v(0.85, 0.6, 0), v(0.85, 0.58, 0)], fov: 30, focus: v(0.9, 0.6, 0.1), lens: 0.006, title: 'SKŁON W STANIU', muscles: true },
+      { from: 5, to: 10, eye: [v(0.5, 0.8, 4.2), v(1.0, 0.75, 4.15)], look: [v(0.82, 0.6, 0), v(0.86, 0.58, 0)], fov: 28, focus: v(0.9, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'KOLANA LEKKO UGIĘTE, GŁOWA I RĘCE WISZĄ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
