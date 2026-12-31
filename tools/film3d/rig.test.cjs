@@ -274,6 +274,19 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(A['elbow' + W] < 12 && Math.abs(J['wrist' + W][0] - J['shoulder' + W][0]) < 0.06 && J['wrist' + W][1] < J['shoulder' + W][1] - 0.5, id + ' arm hangs under the shoulder at the start');
         if (top) { keyTop++; const e = J['elbow' + W]; ok(A['elbow' + W] > 85, id + ' elbow bent at the top'); ok(e[1] > J['shoulder' + W][1] - 0.06 && e[0] < J['shoulder' + W][0] - 0.2 && e[0] > J['hip' + W][0], id + ' elbow drawn back along the trunk towards the hip'); ok(Math.abs(e[2]) < B.shW + 0.08, id + ' elbow close to the trunk'); ok(J['wrist' + W][1] > J0['wrist' + W][1] + 0.25, id + ' the weight comes up to the trunk'); }
       }
+      if (ex.pullUp) {
+        // a pull-up: both hands hold the bar a little wider than the shoulders and stay there, the body hangs free and does not swing; at the top the chin is over the bar and the elbows point down
+        const A0 = R.angles(J0), bar = ex.boxes[0], lowAll = Math.min(...P.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowAll > 0.2, id + ' hangs clear of the floor: ' + lowAll);
+        for (const Sd of ['L', 'R']) { const H = J['hand' + Sd], g = R.add(R.add(H.wrist, R.mul(H.fwd, 0.075)), R.mul(H.palm, R.HAND.wristY + 0.0135 + 0.004));
+          ok(Math.hypot(g[0] - bar.c[0], g[1] - bar.c[1]) < 0.004 && Math.abs(g[2]) < bar.h[2], id + ' hand on the bar'); near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands do not slide');
+          const wide = Math.abs(J['wrist' + Sd][2]) - B.shW; ok(wide > 0.05 && wide < 0.2, id + ' grip a little wider than the shoulders: ' + wide); ok(H.palm[0] > 0.9, id + ' overhand grip'); ok(Math.min(...H.fingers.map(f => f.pts[f.pts.length - 1][0])) > H.wrist[0] + 0.02 && Math.max(...H.fingers.map(f => f.pts[f.pts.length - 1][1])) < bar.c[1] + 0.03, id + ' fingers wrap the bar');
+          near(A['hip' + Sd], A0['hip' + Sd], 1e-6, id + ' legs do not swing'); near(A['knee' + Sd], A0['knee' + Sd], 1e-6, id + ' knees stay as they are'); ok(J['elbow' + Sd][1] < J['wrist' + Sd][1], id + ' elbows under the hands'); }
+        near(J.wristL[1], J.wristR[1], 1e-9, id + ' both arms together'); near(J.elbowL[2], -J.elbowR[2], 1e-9, id + ' elbows the same on both sides');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.985, id + ' trunk upright: ' + tr[1]); ok(Math.abs(J.shoulderC[0] - bar.c[0]) < 0.25, id + ' stays under the bar');
+        ok(Math.hypot(J.head[0] - bar.c[0], J.head[1] - bar.c[1]) > B.head + 0.03, id + ' head clear of the bar'); const lin = ex.boxes[3]; ok(Math.abs(J.head[0] - lin.c[0]) > lin.h[0] + B.head || J.head[1] + B.head < lin.c[1] - lin.h[1], id + ' head clear of the frame');
+        if (start) ok(A.elbowL < 18 && J.shoulderC[1] < bar.c[1] - 0.5, id + ' hangs on straight arms at the start');
+        if (top) { keyTop++; ok(J.head[1] - 0.105 > bar.c[1], id + ' chin over the bar: ' + (J.head[1] - 0.105 - bar.c[1])); ok(A.elbowL > 120, id + ' elbows bent at the top'); ok(J.elbowL[1] < J.shoulderL[1] - 0.15, id + ' elbows point down'); ok(J.shoulderC[1] - J0.shoulderC[1] > 0.45, id + ' the body comes up: ' + (J.shoulderC[1] - J0.shoulderC[1])); }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {

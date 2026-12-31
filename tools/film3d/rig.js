@@ -843,6 +843,26 @@
       { from: 5.5, to: 11, eye: [v(-1.7, 1.45, 2.5), v(-1.3, 1.35, 2.8)], look: [v(0.7, 0.75, 0), v(0.72, 0.73, 0)], fov: 28, focus: v(0.6, 0.9, 0.1), lens: 0.006, cue: 'text', text: 'PLECY PŁASKO, ŁOKIEĆ DO BIODRA' }
     ]
   };
+  /* Pull-up (sila.sciaganie level 3): a bar in a door frame, the grip a little wider than the shoulders; the elbows pull down until the chin is over the bar,
+     then three seconds down. No swinging: the legs stay as they are. */
+  const BAR_Y = 2.2, BAR_X = 0.75, BAR_R = 0.014;
+  const DOORBAR = [{ c: v(BAR_X, BAR_Y, 0), h: v(BAR_R, BAR_R, 0.6), r: BAR_R }, { c: v(BAR_X, 1.2, 0.62), h: v(0.045, 1.2, 0.03), r: 0.008 }, { c: v(BAR_X, 1.2, -0.62), h: v(0.045, 1.2, 0.03), r: 0.008 }, { c: v(BAR_X, 2.43, 0), h: v(0.045, 0.03, 0.65), r: 0.008 }];
+  const barHand = { wrist: v(BAR_X - (HAND.wristY + 0.0135 + 0.004), BAR_Y - 0.075, 0.31), fwd: v(0, 1, 0), palm: v(1, 0, 0), curl: 82 };
+  const hangLeg = { flex: -6, knee: 62, point: 28 };
+  E.podciaganie = {
+    title: 'Podciąganie na drążku', kind: 'keyed', matX: 0.75, poster: 1.8, pullUp: true, boxes: DOORBAR, bar: BAR_Y,
+    tempo: [1.5, 0.5, 3, 0.5], reps: 2, muscles: musclesOf('sila.sciaganie', 3),
+    thumb: { t: 1.8, eye: v(4.2, 1.5, 1.9), look: v(0.7, 1.35, 0), fov: 36 },
+    root: { at: [v(0.72, 1.078, 0), v(0.57, 1.64, 0)], pitch: [90, 96] },
+    poses: [
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: Object.assign({ pole: v(0.2, -0.3, 1) }, barHand), leg: hangLeg },
+      { spine: { lumbar: 3, thoracic: 3, neck: -8, head: -2 }, arm: { pole: v(0.15, -1, 0.55), curl: 82 }, leg: hangLeg }
+    ],
+    shots: [
+      { from: 0, to: 5.5, eye: [v(4.3, 1.55, 1.6), v(4.1, 1.5, 2.1)], look: [v(0.7, 1.28, 0), v(0.7, 1.26, 0)], fov: 38, focus: v(0.8, 1.5, 0.1), lens: 0.006, title: 'PODCIĄGANIE NA DRĄŻKU', muscles: true },
+      { from: 5.5, to: 11, eye: [v(-2.9, 1.7, 1.5), v(-2.7, 1.65, 2.0)], look: [v(0.7, 1.3, 0), v(0.7, 1.28, 0)], fov: 38, focus: v(0.6, 1.6, 0.1), lens: 0.006, cue: 'text', text: 'ŁOKCIE W DÓŁ, OPUSZCZAJ SIĘ 3 SEKUNDY' }
+    ]
+  };
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
