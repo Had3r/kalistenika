@@ -1566,6 +1566,29 @@
     ]
   };
 
+  /* Deep squat (rozciaganie.s_przysiad): the hips go low between the feet, the heels stay on the floor; the palms meet in front of the chest and the elbows
+     push the knees apart; the back stays long. */
+  const sqFoot = { ankle: v(0.75, 0.108, 0.26), pole: v(1, 0, 1.3), foot: { flat: v(0.7, 0, 0.71) } };
+  E.s_przysiad = {
+    title: 'Głęboki przysiad', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, deepSquat: true,
+    limits: { hip: [-20, 168], hipOut: [-60, 60] },   // the thighs fold up beside the trunk, knees wide: the general measure reads that as large angles
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_przysiad', 1),
+    thumb: { t: 2.6, eye: v(4.3, 0.9, 1.5), look: v(0.72, 0.5, 0), fov: 28 },
+    root: { at: [v(0.64, 0.5, 0), v(0.58, 0.3, 0)], pitch: [68, 66] },
+    after(D, J) { const F = J.frames.chest; for (const S of ['L', 'R']) { const s = S === 'L' ? 1 : -1;
+      /* the palms meet in front of the chest; each elbow goes to the inside of its knee */
+      const wrist = add(add(add(J.shoulderC, mul(F.ax, -0.17)), mul(F.bk, -0.25)), mul(F.lt, s * 0.042)), knee = J['knee' + S], inside = add(knee, [0.02, -0.02, -s * 0.14]);
+      D.arm[S] = Object.assign({}, D.arm[S], { wrist: wrist, pole: sub(inside, mix(J['shoulder' + S], wrist, 0.5)), fwd: add(mul(F.ax, 0.8), mul(F.bk, -0.6)), palm: mul(F.lt, -s) }); } },
+    poses: [
+      { spine: { lumbar: 4, thoracic: 4, neck: -12, head: -6 }, arm: { wrist: v(0.9, 0.7, 0.028), pole: v(0.2, -0.5, 1), fwd: v(0.6, 0.8, 0), palm: v(0, 0, -1) }, leg: sqFoot },
+      { spine: { lumbar: 6, thoracic: 4, neck: -14, head: -8 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(4.0, 1.2, 2.3), v(3.7, 1.05, 2.7)], look: [v(0.72, 0.48, 0), v(0.72, 0.46, 0)], fov: 30, focus: v(0.8, 0.5, 0.1), lens: 0.006, title: 'GŁĘBOKI PRZYSIAD', muscles: true },
+      { from: 5, to: 10, eye: [v(0.6, 0.7, 4.1), v(1.1, 0.65, 4.05)], look: [v(0.7, 0.46, 0), v(0.74, 0.44, 0)], fov: 28, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PIĘTY NA PODŁODZE, ŁOKCIE ROZPYCHAJĄ KOLANA' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },

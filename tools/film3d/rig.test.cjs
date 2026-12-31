@@ -538,6 +538,17 @@ for (const id of Object.keys(R.EXERCISES)) {
         near(J.kneeL[1], J.kneeR[1], 1e-6, id + ' both knees alike'); ok(J.kneeL[2] > 0.3 && J.kneeR[2] < -0.3, id + ' knees out to the sides');
         if (top) { keyTop++; ok(J.kneeL[1] < J0.kneeL[1] - 0.1, id + ' knees fall: ' + J.kneeL[1]); ok(J.kneeL[1] < 0.26 && J.kneeL[2] > 0.42, id + ' knees low and wide'); ok(R.under(body, J.kneeL[0], J.kneeL[2]) > 0.05, id + ' not forced down to the floor'); }
       }
+      if (ex.deepSquat) {
+        // deep squat: feet flat and still with the heels down, hips low between them, knees wide; palms together in front of the chest, each elbow against the inside of its knee; the back long
+        const seg = (p, a, b) => { const ab = R.sub(b, a), t = Math.max(0, Math.min(1, R.dot(R.sub(p, a), ab) / R.dot(ab, ab))); return R.len(R.sub(p, R.add(a, R.mul(ab, t)))); };
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat, heel down: ' + fl); }
+        near(J.wristL[2], -J.wristR[2], 1e-9, id + ' hands in the middle'); const hl = P.slice(P.groups[1].from, P.groups[1].to), hr = P.slice(P.groups[2].from, P.groups[2].to), gap = Math.min(...hl.map(q => Math.min(R.dist(hr, [q[0], q[1], q[2]]) - q[6], R.dist(hr, [q[3], q[4], q[5]]) - q[7]))); ok(gap > -0.003 && gap < 0.012, id + ' palms together: ' + gap);
+        ok(Math.abs(A.lumbar) < 10 && Math.abs(A.thoracic) < 8, id + ' back long');
+        for (const Sd of ['L', 'R']) for (const fr of [0, 0.25, 0.5]) { ok(seg(R.mix(J['elbow' + Sd], J['wrist' + Sd], fr), J['hip' + Sd], J['knee' + Sd]) > 0.085 && seg(R.mix(J['elbow' + Sd], J['shoulder' + Sd], fr), J['hip' + Sd], J['knee' + Sd]) > 0.085, id + ' arm does not pass through the thigh'); ok(seg(R.mix(J['elbow' + Sd], J['wrist' + Sd], fr), J['knee' + Sd], J['ankle' + Sd]) > 0.075, id + ' arm clear of the shin'); }
+        if (top) { keyTop++; ok(J.pelvis[1] < 0.34 && J.pelvis[1] < J.kneeL[1] - 0.1, id + ' hips low, below the knees: ' + J.pelvis[1]); ok(A.kneeL > 130, id + ' knees deep: ' + A.kneeL); ok(J.kneeL[2] > 0.33 && J.kneeR[2] < -0.33, id + ' knees wide');
+          for (const Sd of ['L', 'R']) { const sg = Sd === 'L' ? 1 : -1, e = seg(J['elbow' + Sd], J['hip' + Sd], J['knee' + Sd]); ok(e < 0.125 && sg * (J['knee' + Sd][2] - J['elbow' + Sd][2]) > 0.05, id + ' elbow against the inside of the knee: ' + e); }
+          ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.85, id + ' trunk tall'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
