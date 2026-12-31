@@ -1058,6 +1058,25 @@
     ]
   };
 
+  /* Hip flexors on the roller (rozciaganie.r_walek_lezac): on the back with the sacrum on the roller, the left knee held at the chest;
+     the right leg sinks freely, straight in front of its hip. The leg that sinks is the one stretched. */
+  const ROLLER = (x, z, half) => ({ c: v(x, 0.075, z || 0), h: v(0.075, 0.075, half || 0.22), r: 0.012, cyl: true });
+  const shinHold = { L: { wrist: v(0.8, 0.565, 0.21), pole: v(0, -1, 0.4), fwd: v(-0.1, 0.5, -0.86), palm: v(0, -0.86, -0.5), curl: 50 }, R: { wrist: v(0.71, 0.572, 0.0), pole: v(0, -1, 0.4), fwd: v(-0.1, 0.5, -0.86), palm: v(0, -0.86, -0.5), curl: 50 } };
+  E.r_walek_lezac = {
+    title: 'Zginacze bioder na wałku', kind: 'keyed', matX: 0.5, poster: 2.6, sides: true, rollerHip: 'L', boxes: [ROLLER(0.47)],
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.r_walek_lezac', 0, 'R'),
+    thumb: { t: 2.6, eye: v(0.2, 0.8, 3.6), look: v(0.4, 0.3, 0), fov: 27 },
+    root: { at: v(0.47, 0.254, 0), pitch: -17.9, roll: 180 },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: 14, head: 3 }, arm: shinHold, leg: { L: { flex: 125, knee: 138, point: 20 }, R: { flex: 0, knee: 25, point: 20 } } },
+      { spine: { lumbar: 0, thoracic: 0, neck: 14, head: 3 }, arm: { L: {}, R: {} }, leg: { L: { flex: 125, knee: 138, point: 20 }, R: { flex: -16, knee: 12, point: 20 } } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(-1.6, 1.25, 2.6), v(-1.2, 1.1, 2.9)], look: [v(0.4, 0.28, 0), v(0.4, 0.26, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'ZGINACZE BIODER NA WAŁKU', muscles: true },
+      { from: 5, to: 10, eye: [v(0.0, 0.42, 3.9), v(0.5, 0.38, 3.8)], look: [v(0.35, 0.3, 0), v(0.4, 0.28, 0)], fov: 26, focus: v(0.4, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'KOLANO PRZY KLATCE, DRUGA NOGA OPADA' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },

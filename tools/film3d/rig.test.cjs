@@ -316,6 +316,19 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(up > 55 && up < 75, id + ' leg raised at the start: ' + up);
         if (top) { keyTop++; const l0 = R.norm(R.sub(J0['ankle' + U], J0['hip' + U])), up0 = deg(Math.atan2(l0[1], -l0[0])); ok(up - up0 > 8 && up < 92, id + ' leg comes deeper: ' + up0 + ' -> ' + up); }
       }
+      if (ex.rollerHip) {
+        // hip flexors on the roller: on the back, the sacrum on the roller, the head and shoulders on the floor; one knee is held at the chest with both hands,
+        // the other leg hangs in front of its hip, straight-ish, without touching the floor, and sinks as the hip opens
+        const U = ex.rollerHip, Dn = U === 'L' ? 'R' : 'L', ro = ex.boxes[0], top0 = ro.c[1] + ro.h[1];
+        ok(ro.cyl && Math.abs(ro.c[1] - ro.h[1]) < 1e-9, id + ' roller lies on the floor'); near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' pelvis stays');
+        const trunk = P.slice(0, P.groups[0].to), sac = R.under(trunk, ro.c[0], 0); ok(Math.abs(sac - top0) < 0.008, id + ' sacrum rests on the roller: ' + (sac - top0)); ok(Math.abs(J.pelvis[0] - ro.c[0]) < 0.05, id + ' roller under the pelvis, not the lower back');
+        for (let x = ro.c[0] - 0.07; x <= ro.c[0] + 0.071; x += 0.01) { const u = R.under(trunk, x, 0), h = ro.c[1] + Math.sqrt(Math.max(0, ro.h[0] * ro.h[0] - (x - ro.c[0]) * (x - ro.c[0]))); ok(u > h - 0.006, id + ' body not inside the roller: ' + (u - h)); }
+        const lowB = Math.min(...trunk.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.006, id + ' shoulders and head on the floor: ' + lowB); ok(J.head[1] < 0.14 && J.shoulderC[1] < 0.14, id + ' head down');
+        ok(A['hip' + U] > 115 && A['knee' + U] > 110, id + ' one knee at the chest'); ok(J['knee' + U][0] > J.pelvis[0] + 0.25, id + ' that knee over the chest');
+        for (const Sd of ['L', 'R']) { const w = J['wrist' + Sd], kn = J['knee' + U], an = J['ankle' + U], u = R.dot(R.sub(w, kn), R.norm(R.sub(an, kn))); ok(u > -0.02 && u < 0.2 && d(w, R.add(kn, R.mul(R.norm(R.sub(an, kn)), u))) < 0.14, id + ' hands hold the shin below the knee'); near(d(w, J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); }
+        ok(lowOf(Dn === 'L' ? 3 : 4) > 0.03, id + ' the other foot hangs, it does not rest'); ok(A['knee' + Dn] < 30, id + ' the other leg nearly straight'); ok(Math.abs(J['ankle' + Dn][2] - J['hip' + Dn][2]) < 0.03 && Math.abs(J['knee' + Dn][2] - J['hip' + Dn][2]) < 0.03, id + ' it hangs straight in front of its hip');
+        if (top) { keyTop++; ok(A['hip' + Dn] < -10 && A['hip' + Dn] > -25, id + ' the hanging hip opens: ' + A['hip' + Dn]); ok(J['knee' + Dn][1] < J0['knee' + Dn][1] - 0.08, id + ' the leg sinks'); ok(J['knee' + Dn][1] < J['hip' + Dn][1] + 0.03, id + ' the thigh sinks to hip height or lower'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
