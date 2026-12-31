@@ -289,6 +289,33 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(A.elbowL < 18 && J.shoulderC[1] < bar.c[1] - 0.5, id + ' hangs on straight arms at the start');
         if (top) { keyTop++; ok(J.head[1] - 0.105 > bar.c[1], id + ' chin over the bar: ' + (J.head[1] - 0.105 - bar.c[1])); ok(A.elbowL > 120, id + ' elbows bent at the top'); ok(J.elbowL[1] < J.shoulderL[1] - 0.15, id + ' elbows point down'); ok(J.shoulderC[1] - J0.shoulderC[1] > 0.45, id + ' the body comes up: ' + (J.shoulderC[1] - J0.shoulderC[1])); }
       }
+      if (ex.wallCalf) {
+        // calf stretch at the wall: both palms on the wall, both feet flat and pointing at it, the back heel never leaves the floor; the back knee is straight (or, in the second hold of r_lydka, bent)
+        const Bk = ex.wallCalf, Fr = Bk === 'L' ? 'R' : 'L', wall = ex.boxes[0], face = wall.c[0] - wall.h[0];
+        for (const Sd of ['L', 'R']) { const H = J['hand' + Sd]; ok(Math.abs(H.wrist[0] + R.HAND.wristY - face) < 0.03 && H.palm[0] > 0.9, id + ' palm on the wall'); near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay');
+          ok(Math.max(...H.fingers.map(f => Math.max(...f.pts.map(q => q[0] + f.r)))) < face + 0.004, id + ' fingers not inside the wall');
+          const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat: ' + fl); ok(J['heel' + Sd][1] < 0.06, id + ' heel down'); ok(J['toe' + Sd][0] > J['heel' + Sd][0] + 0.15, id + ' foot points at the wall'); }
+        ok(J['ankle' + Bk][0] < J['ankle' + Fr][0] - 0.5, id + ' one leg well behind'); ok(R.dist(body, [face, J.head[1], 0]) > 0.05 && J.head[0] + B.head < face, id + ' head clear of the wall');
+        const shin = R.norm(R.sub(J['knee' + Bk], J['ankle' + Bk])), lean = deg(Math.atan2(shin[0], shin[1]));
+        if (!ex.bentSecond) { ok(A['knee' + Bk] < 8, id + ' back knee straight: ' + A['knee' + Bk]); const tr = R.norm(R.sub(J.shoulderC, J.pelvis)), lg = R.norm(R.sub(J['hip' + Bk], J['ankle' + Bk])); ok(R.dot(tr, lg) > 0.985, id + ' body in one line with the back leg'); if (top) { keyTop++; ok(lean > 22 && lean < 38, id + ' back shin leans over the foot: ' + lean); ok(J.pelvis[0] - J0.pelvis[0] > 0.08, id + ' leans in'); } }
+        else { if (start) ok(A['knee' + Bk] < 8 && lean > 22, id + ' first hold with a straight knee'); if (top) { keyTop++; ok(A['knee' + Bk] > 25 && A['knee' + Bk] < 50, id + ' second hold with a bent knee: ' + A['knee' + Bk]); ok(lean > 30 && lean < 48, id + ' shin further over the foot: ' + lean); } }
+      }
+      if (ex.hamBand) {
+        // hamstring stretch with a band, lying on the back: the band goes round the middle of the raised foot and its ends are in the hands;
+        // the other leg lies straight on the floor; the raised knee stays straight and only the hip moves; the pelvis and the back do not move
+        const U = ex.hamBand, Dn = U === 'L' ? 'R' : 'L', gU = U === 'L' ? 3 : 4, gD = U === 'L' ? 4 : 3;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' pelvis stays'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' back stays'); const lowB = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.004, id + ' lies on the mat: ' + lowB);
+        ok(A['knee' + U] < 3, id + ' raised knee straight: ' + A['knee' + U]); ok(A['knee' + Dn] < 3, id + ' other knee straight'); const heel = lowOf(gD); ok(heel > -0.0005 && heel < 0.006, id + ' other heel on the floor: ' + heel);
+        const kb = R.under(body, J['knee' + Dn][0], J['knee' + Dn][2]); ok(kb < 0.06, id + ' back of the other knee near the floor: ' + kb); ok(J['toe' + Dn][1] > J['heel' + Dn][1] + 0.1, id + ' other foot points up');
+        const lg = R.norm(R.sub(J['ankle' + U], J['hip' + U])), up = deg(Math.atan2(lg[1], -lg[0])); ok(lowOf(gU) > 0.6, id + ' raised foot high');
+        const bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, F = J['foot' + U], mid = R.mix(pts[2], pts[3], 0.5);
+        ok(band.every(q => q[8] === 8) && pts.length === 6, id + ' a band'); ok(d(pts[1], J.wristL) < 0.1 && d(pts[4], J.wristR) < 0.1 || d(pts[1], J.wristR) < 0.1 && d(pts[4], J.wristL) < 0.1, id + ' band ends in the hands');
+        const along = R.dot(R.sub(mid, J['heel' + U]), R.norm(R.sub(J['toe' + U], J['heel' + U]))), footLen = d(J['toe' + U], J['heel' + U]); ok(along > footLen * 0.3 && along < footLen * 0.7, id + ' band round the middle of the foot: ' + along / footLen);
+        ok(R.dot(R.sub(mid, J['ankle' + U]), F.n) > 0.05, id + ' band under the sole'); [band[1], band[3]].forEach(q => { for (const u of [0.15, 0.5, 0.8]) { const c = R.dist(body, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.004, id + ' band clear of the body: ' + c); } });
+        for (const Sd of ['L', 'R']) ok(J['wrist' + Sd][1] > 0.2 && J['elbow' + Sd][1] < J['wrist' + Sd][1], id + ' hands hold the band over the chest, elbows low');
+        if (start) ok(up > 55 && up < 75, id + ' leg raised at the start: ' + up);
+        if (top) { keyTop++; const l0 = R.norm(R.sub(J0['ankle' + U], J0['hip' + U])), up0 = deg(Math.atan2(l0[1], -l0[0])); ok(up - up0 > 8 && up < 92, id + ' leg comes deeper: ' + up0 + ' -> ' + up); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
@@ -508,6 +535,9 @@ for (const id of Object.keys(R.EXERCISES)) {
     ok(liftTop > 0.08 && liftTop < 0.25, id + ' the foot comes clearly off the floor, not high: ' + liftTop); near(rest(film, 2 * T), 0, 1e-9, id + ' the film shows both legs');
     ok(Jt.spec.leg.L.lift > 0 && !Jt.spec.leg.R.lift, id + ' one foot at a time'); near(rest(film, ex.breath), 0, 1e-9, id + ' whole breaths in the loop');
     console.log(id, 'lifted foot over the mat', liftTop.toFixed(3), 'elbow drift', maxElbowDrift.toFixed(4));
+  } else if (ex.cutOnHold) {
+    // a long cycle with a long hold at the start pose: a cut may fall anywhere in that hold, the figure is still there
+    ex.shots.forEach(s => { const J1 = R.pose(ex, s.from); ok(Math.abs(J1.k) < 1e-9 && d(J1.wristL, J0.wristL) < 1e-9 && d(J1.ankleL, J0.ankleL) < 1e-9, id + ' cuts fall on the start pose: ' + J1.k); });
   } else ex.shots.forEach(s => near(rest(s.from, T), 0, 1e-9, id + ' cuts fall on the start pose'));
   if (ex.kind === 'taps') {
     ok(tapClear > -0.012, id + ' the travelling hand never goes into the body: ' + tapClear); ok(tapReach < 0.13, id + ' the fingers reach the opposite shoulder: ' + tapReach);

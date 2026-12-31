@@ -1005,6 +1005,59 @@
     ]
   };
 
+  /* Calf at the wall (rozciaganie.s_lydka): both hands on the wall, the left leg behind and straight, its heel pressed into the floor; the body leans in as one line. */
+  const wallHands = { wrist: v(1.274, 1.38, 0.2), pole: v(-0.2, -1, 0.5), fwd: v(0, 1, -0.12), palm: v(1, 0, 0) };
+  const calfBack = { ankle: v(0.37, 0.108, 0.1), pole: v(1, 0.2, 0.02), foot: { flat: v(1, 0, 0.03) } }, calfFront = { ankle: v(0.9, 0.108, 0.1), pole: v(1, 0.2, 0.04), foot: { flat: v(1, 0, 0.05) } };
+  const calfSpine = { lumbar: 0, thoracic: 1, neck: -8, head: -2 };
+  E.s_lydka = {
+    title: 'Łydka przy ścianie', kind: 'keyed', matX: 0.72, poster: 2.6, sides: true, wallCalf: 'L', boxes: [WALL],
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_lydka', 1, 'L'),
+    thumb: { t: 2.6, eye: v(0.8, 1.0, 4.6), look: v(0.8, 0.8, 0), fov: 27 },
+    root: { at: [v(0.636, 0.925, 0), v(0.76, 0.8736, 0)], pitch: [78, 70], arc: 0.0026 },
+    poses: [
+      { spine: calfSpine, arm: wallHands, leg: { L: calfBack, R: calfFront } },
+      { spine: calfSpine, arm: {}, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(-1.7, 1.2, 3.5), v(-1.4, 1.1, 3.75)], look: [v(0.75, 0.8, 0), v(0.78, 0.78, 0)], fov: 29, focus: v(0.6, 0.6, 0.1), lens: 0.007, title: 'ŁYDKA PRZY ŚCIANIE', muscles: true },
+      { from: 5, to: 10, eye: [v(0.4, 0.75, 4.6), v(0.85, 0.7, 4.5)], look: [v(0.78, 0.74, 0), v(0.82, 0.72, 0)], fov: 26, focus: v(0.6, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'TYLNA NOGA PROSTA, PIĘTA W PODŁOGĘ' }
+    ]
+  };
+  /* The same as the sessions in use do it (rozciaganie.r_lydka_l, r_lydka_p): the first hold with the back knee straight, the second with it bent, the heel down both times. */
+  E.r_lydka = lvl(E.s_lydka, {
+    title: 'Łydka przy ścianie, kolano proste i ugięte', tempo: [1.2, 2.3, 1.2, 2.3], reps: 2, poster: 0.1, wallCalf: 'L', bentSecond: true, muscles: musclesSide('rozciaganie.r_lydka_l', 0, 'L'),
+    thumb: { t: 0.1, eye: v(0.8, 1.0, 4.6), look: v(0.8, 0.8, 0), fov: 27 },
+    root: { at: [v(0.76, 0.8736, 0), v(0.72, 0.862, 0)], pitch: [70, 72] },
+    shots: [
+      { from: 0, to: 7, eye: [v(-1.7, 1.2, 3.5), v(-1.3, 1.05, 3.8)], look: [v(0.75, 0.8, 0), v(0.78, 0.76, 0)], fov: 29, focus: v(0.6, 0.6, 0.1), lens: 0.007, title: 'ŁYDKA PRZY ŚCIANIE', muscles: true },
+      { from: 7, to: 14, eye: [v(0.4, 0.75, 4.6), v(0.95, 0.7, 4.45)], look: [v(0.78, 0.74, 0), v(0.82, 0.72, 0)], fov: 26, focus: v(0.6, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'NAJPIERW KOLANO PROSTE, POTEM UGIĘTE' }
+    ]
+  });
+
+  /* Hamstrings with a band, lying (rozciaganie.r_uda_l, r_uda_p): on the back, the band round the middle of the left foot, its ends in the hands.
+     The other leg lies straight on the floor, heel and the back of the knee pressed down. The raised knee stays straight; only the hip moves.
+     The plan's own tempo: seven seconds pressing the leg down against the band, then two seconds deeper and five held there. */
+  const SUPINE = { at: v(0.45, 0.1172, 0), pitch: -5, roll: 180 }, supSpine = { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 };
+  const footBand = S => J => { const F = J['foot' + S], a = J['ankle' + S], m = add(add(a, mul(F.e1, 0.035)), mul(F.n, 0.0645 + 0.042)), lt = norm(cross(F.e1, F.n)), o = S === 'L' ? 'R' : 'L';
+    const near = d(add(m, mul(lt, 0.05)), J['wrist' + S]) < d(add(m, mul(lt, -0.05)), J['wrist' + S]) ? 1 : -1;
+    return [tail(J, S, 0.05), grip(J, S), add(m, mul(lt, near * 0.05)), add(m, mul(lt, -near * 0.05)), grip(J, o), tail(J, o, 0.05)]; };
+  const d = (a, b) => len(sub(a, b));
+  const strapHand = (x, y) => ({ wrist: v(x, y, 0.12), pole: v(-0.2, -1, 0.9), fwd: v(-0.5, 0.86, 0), palm: v(0, 0, -1), curl: 82 });
+  E.r_uda = {
+    title: 'Tylne uda z gumą', kind: 'keyed', matX: 0.45, poster: 4, sides: true, hamBand: 'L', band: footBand('L'), cutOnHold: true,
+    tempo: [2, 5, 1, 7], reps: 1, effort: 0.8, muscles: musclesSide('rozciaganie.r_uda_l', 0, 'L'),
+    thumb: { t: 4, eye: v(0.2, 0.9, 3.6), look: v(0.35, 0.42, 0), fov: 28 },
+    root: SUPINE,
+    poses: [
+      { spine: supSpine, arm: strapHand(0.62, 0.36), leg: { L: { flex: 60, knee: 0, point: 0 }, R: { flex: -6.4, knee: 0, point: 10 } } },
+      { spine: supSpine, arm: strapHand(0.68, 0.33), leg: { L: { flex: 74, knee: 0, point: 0 }, R: { flex: -6.4, knee: 0, point: 10 } } }
+    ],
+    shots: [
+      { from: 0, to: 8, eye: [v(-1.5, 1.35, 2.7), v(-1.0, 1.15, 3.0)], look: [v(0.35, 0.4, 0), v(0.35, 0.38, 0)], fov: 30, focus: v(0.4, 0.4, 0.1), lens: 0.007, title: 'TYLNE UDA Z GUMĄ', muscles: true },
+      { from: 8, to: 15, eye: [v(0.0, 0.5, 3.9), v(0.6, 0.45, 3.8)], look: [v(0.3, 0.42, 0), v(0.36, 0.4, 0)], fov: 27, focus: v(0.4, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'NAPNIJ NOGĘ W DÓŁ PRZECIW GUMIE, POTEM GŁĘBIEJ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
