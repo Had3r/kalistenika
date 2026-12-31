@@ -214,6 +214,17 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (ex.curl) { for (const Sd of ['L', 'R']) ok(d(J['elbow' + Sd], J0['elbow' + Sd]) < 0.05, id + ' elbows stay at the trunk: ' + d(J['elbow' + Sd], J0['elbow' + Sd]));
           if (start) ok(A.elbowL < 15, id + ' arms down at the start'); if (top) { keyTop++; ok(A.elbowL > 125 && J.wristL[1] > J.elbowL[1] + 0.15, id + ' hands up at the shoulders'); } }
       }
+      if (ex.apart || ex.pulldown) {
+        // a band between the hands: standing still, both arms together; the band ends at the chest
+        const bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, mid = R.mix(pts[1], pts[2], 0.5), clear = R.dist(body, mid) - band[0][6];
+        ok(band.every(q => q[8] === 8), id + ' a band'); for (const Sd of ['L', 'R']) { const low = lowOf(Sd === 'L' ? 3 : 4); ok(low > -0.0005 && low < 0.004, id + ' feet flat: ' + low); ok(d(pts[Sd === 'L' ? 1 : 2], J['wrist' + Sd]) < 0.1, id + ' band in the hand'); }
+        near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk does not sway'); near(J.wristL[1], J.wristR[1], 1e-9, id + ' both arms together'); near(J.wristL[2], -J.wristR[2], 1e-9, id + ' both arms alike');
+        ok(clear > -0.004, id + ' band not inside the body: ' + clear); band.forEach(q => { for (const u of [0.25, 0.5, 0.75]) { const c = R.dist(body, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.012, id + ' band clear of the body along its length: ' + c); } });
+        if (ex.apart) { ok(A.elbowL < 10, id + ' arms straight'); ok(Math.abs(J.wristL[1] - J.shoulderL[1]) < 0.08, id + ' hands at shoulder height');
+          if (start) ok(Math.abs(Math.abs(J.wristL[2]) - B.shW) < 0.06 && J.wristL[0] > J.shoulderL[0] + 0.45, id + ' hands shoulder width apart in front'); if (top) { keyTop++; ok(clear < 0.03, id + ' band touches the chest: ' + clear); ok(Math.abs(J.wristL[2]) > 0.6, id + ' arms open to the sides'); } }
+        if (ex.pulldown) { if (start) ok(A.elbowL < 12 && J.wristL[1] > J.head[1] + 0.2 && Math.abs(J.wristL[2]) > B.shW + 0.03, id + ' band over the head, grip wider than the shoulders');
+          if (top) { keyTop++; ok(clear < 0.03 && mid[1] > J.shoulderC[1] - 0.12 && mid[1] < J.shoulderC[1] + 0.1, id + ' band touches the top of the chest: ' + clear + ' at ' + (mid[1] - J.shoulderC[1])); ok(J.elbowL[1] < J.shoulderL[1] && Math.abs(J.elbowL[2]) > B.shW + 0.08, id + ' elbows down and out'); } }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {

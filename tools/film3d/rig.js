@@ -668,6 +668,62 @@
       { from: 5.6, to: 11.2, eye: [v(0.6, 1.1, 4.6), v(1.2, 1.05, 4.5)], look: [v(0.8, 1.12, 0), v(0.84, 1.1, 0)], fov: 24, focus: v(0.8, 1.1, 0.1), lens: 0.004, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, 3 SEKUNDY W DÓŁ' }
     ]
   };
+  /* the middle of a closed hand, where it holds a band, and a short loose end past it */
+  const grip = (J, S) => { const H = J['hand' + S]; return add(add(H.wrist, mul(H.fwd, 0.075)), mul(H.palm, HAND.wristY + 0.012)); };
+  const tail = (J, S, l) => add(grip(J, S), mul(J['hand' + S].out, l == null ? 0.07 : l));
+  /* Band pull-apart (sila.guma level 0): the band held shoulder width apart on straight arms in front; open it to the sides until it touches the chest. */
+  E.guma = {
+    title: 'Rozciąganie taśmy przed klatką', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, apart: true,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.guma', 0),
+    thumb: { t: 1.45, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 88, yaw: 0, elbow: 4, palm: v(0, -1, 0), curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 88, yaw: 81, elbow: 4, palm: v(0, -1, 0), curl: 82 }, leg: {} }
+    ],
+    band: J => [tail(J, 'L'), grip(J, 'L'), grip(J, 'R'), tail(J, 'R')],
+    shots: [
+      { from: 0, to: 3, eye: [v(4.2, 1.6, 2.4), v(3.9, 1.5, 2.8)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY', muscles: true },
+      { from: 3, to: 6, eye: [v(2.6, 4.3, 0.25), v(2.6, 4.3, -0.25)], look: [v(0.95, 1.2, 0), v(0.95, 1.2, 0)], fov: 30, focus: v(0.9, 1.4, 0), lens: 0.004, cue: 'text', text: 'RĘCE PROSTE, TAŚMA DO KLATKI' },
+      { from: 6, to: 9, eye: [v(-2.6, 1.5, 2.2), v(-2.4, 1.45, 2.5)], look: [v(0.75, 1.25, 0), v(0.75, 1.23, 0)], fov: 28, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'ŚCIĄGNIJ ŁOPATKI' }
+    ]
+  };
+  /* The same with two seconds held at the chest (sila.guma level 1). */
+  E['guma-t11-20-11-04'] = lvl(E.guma, {
+    title: 'Rozciąganie taśmy, 2 sekundy zatrzymania', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.guma', 1),
+    thumb: { t: 2, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(4.2, 1.6, 2.4), v(3.8, 1.45, 2.9)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-2.6, 1.5, 2.2), v(-2.3, 1.45, 2.6)], look: [v(0.75, 1.25, 0), v(0.75, 1.23, 0)], fov: 28, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'PRZY KLATCE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* Band pulldown from overhead (sila.sciaganie levels 0 and 1): the band over the head, the grip a little wider than the shoulders;
+     elbows down and out until the band touches the top of the chest, slowly back. */
+  E.sciaganie = {
+    title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true,
+    tempo: [1.1, 0.4, 2, 0.4], reps: 2, muscles: musclesOf('sila.sciaganie', 1),
+    thumb: { t: 1.3, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 176, out: -16, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 160, out: -150, elbow: 125, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+    ],
+    band: J => [tail(J, 'L'), grip(J, 'L'), grip(J, 'R'), tail(J, 'R')],
+    shots: [
+      { from: 0, to: 3.9, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY', muscles: true },
+      { from: 3.9, to: 7.8, eye: [v(-2.9, 1.6, 2.0), v(-2.7, 1.55, 2.3)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE W DÓŁ I NA BOKI' },
+      { from: 7.8, to: 11.7, eye: [v(4.9, 1.3, -0.4), v(4.9, 1.25, 0.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 27, focus: v(0.8, 1.4, 0), lens: 0.005, cue: 'text', text: 'TAŚMA DO GÓRY KLATKI, WRACAJ WOLNO' }
+    ]
+  };
+  /* The same with two seconds held at the chest (sila.sciaganie level 2). */
+  E['sciaganie-t11-20-11-04'] = lvl(E.sciaganie, {
+    title: 'Ściąganie taśmy, 2 sekundy na dole', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.sciaganie', 2),
+    thumb: { t: 2, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(4.3, 1.5, 2.6), v(3.9, 1.35, 3.1)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-2.9, 1.6, 2.0), v(-2.6, 1.55, 2.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
@@ -997,7 +1053,7 @@
     ['lumbar', 'thoracic', 'neck', 'head'].forEach(n => { const a = b3((P0.spine || {})[n]), b = b3((P1.spine || {})[n]); sp[n] = [lerp(a[0], b[0], k), lerp(a[1], b[1] * m.s, k), lerp(a[2], b[2] * m.s * (ex.twistSign || 1), k)]; });
     const D = { k: k, root: { at: rootAt, f: f }, spine: sp, arm: {}, leg: {} };
     const pick = (o, S, arm) => !o ? {} : o.in ? (S === (arm && o.opp ? m.o : m.S) ? o.in : o.out) : o[S] || o;
-    const NUM = ['flex', 'out', 'elbow', 'spin', 'knee', 'point'];
+    const NUM = ['flex', 'out', 'yaw', 'elbow', 'spin', 'knee', 'point'];
     ['L', 'R'].forEach(S => {
       const s = S === 'L' ? 1 : -1, z = zl * s, mir = q => [q[0], q[1], z * q[2]];
       [['arm', 'wrist'], ['leg', 'ankle']].forEach(([kind, end]) => {
@@ -1068,6 +1124,8 @@
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
     const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || [];
+    /* a rubber band runs through points taken from the finished pose (ex.band(J) gives them) */
+    if (ex.band) J.props = J.props.concat([{ type: 'band', pts: ex.band(J), r: ex.bandR || 0.011 }]);
     return J;
   }
 
@@ -1134,6 +1192,8 @@
       else {
         let ud = turn(mul(f2.ax, -1), f2.lt, ar.flex || 0), hinge = f2.lt;
         if (ar.out) { ud = turn(ud, f2.bk, s * ar.out); hinge = turn(hinge, f2.bk, s * ar.out); }
+        /* yaw swings the lifted arm round the long axis of the trunk: an arm held out in front opens to the side */
+        if (ar.yaw) { ud = turn(ud, f2.ax, -s * ar.yaw); hinge = turn(hinge, f2.ax, -s * ar.yaw); }
         /* the elbow folds the forearm to the front of the body; spin rolls that fold about the upper arm (positive: inward) */
         if (ar.spin) hinge = turn(hinge, ud, -s * ar.spin);
         el = add(sh, mul(ud, B.upper)); const fd = turn(ud, hinge, ar.elbow || 0); wr = add(el, mul(fd, B.fore)); aback = mul(cross(hinge, ud), -1);
@@ -1300,10 +1360,13 @@
       });
     });
     /* things the figure holds or leans on (J.props), each a group of its own:
-       dumbbell { at: the middle of the handle, axis: along it }, a handle with a weight at each end */
+       dumbbell { at: the middle of the handle, axis: along it }, a handle with a weight at each end;
+       band { pts, r }: a rubber band as a chain of round pieces through the points */
     (J.props || []).forEach(pr => {
       if (pr.type === 'dumbbell') { const u = norm(pr.axis), at = k => add(pr.at, mul(u, k)), r = pr.r || 0.043;
         group(pr.at, 0.17, () => { c(at(-0.075), at(0.075), 0.0135, 0.0135, 6, 0.001); [-1, 1].forEach(e => c(at(e * 0.078), at(e * 0.112), r, r, 7, 0.001)); }); }
+      if (pr.type === 'band') { const mid = mul(pr.pts.reduce((a, q) => add(a, q), [0, 0, 0]), 1 / pr.pts.length), rad = Math.max(...pr.pts.map(q => len(sub(q, mid)))) + pr.r + 0.01;
+        group(mid, rad, () => { for (let i = 1; i < pr.pts.length; i++) c(pr.pts[i - 1], pr.pts[i], pr.r, pr.r, 8, 0.001); }); }
     });
     P.groups = groups;
     return P;
