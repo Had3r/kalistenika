@@ -33,9 +33,39 @@ for (const id of Object.keys(R.EXERCISES)) {
     // one line: the hips and knees lie on the line from ankles to shoulders
     const ax = R.norm(R.sub(J.shoulderC, J.ankleC));
     for (const p of [J.kneeC, J.pelvis, J.chest, J.neck]) { const r = R.sub(p, J.ankleC), off = R.len(R.sub(r, R.mul(ax, R.dot(r, ax)))); near(off, 0, 1e-9, id + ' body line'); }
-    const chest = J.chest[1] - 0.132; minChest = Math.min(minChest, chest); maxChest = Math.max(maxChest, chest);
-    for (const q of R.prims(J)) ok(q.every(Number.isFinite) && Math.min(q[1] - q[6], q[4] - q[7]) > -0.012, id + ' nothing sinks into the floor at ' + t);
+    const P = R.prims(J), trunk = P.slice(0, P.groups[0].to);
+    // the real gap under the chest: the lowest point of the trunk's surface between the hands, measured on the same surface the renderer draws
+    if (i % 5 === 0) { let chest = 9; for (let x = J.chest[0] - 0.1; x <= J.chest[0] + 0.14; x += 0.04) for (const z of [0, 0.07]) chest = Math.min(chest, R.under(trunk, x, z)); minChest = Math.min(minChest, chest); maxChest = Math.max(maxChest, chest); }
+    // the top of the mat is y = 0 and no part of the figure goes below it
+    for (const q of P) ok(q.every(Number.isFinite) && Math.min(q[1] - q[6], q[4] - q[7]) > -0.0005, id + ' nothing sinks into the mat at ' + t);
+    for (const S of ['L', 'R']) {
+      const s = S === 'L' ? 1 : -1, H = J['hand' + S], H0 = J0['hand' + S], el = J['elbow' + S], w = J['wrist' + S];
+      // the forearm stands over the wrist and never leans forward over the fingers (that would over-bend the wrist)
+      const fa = R.norm(R.sub(el, w)), tilt = Math.acos(fa[1]) * 180 / Math.PI, bend = Math.acos(R.dot(fa, H.fwd)) * 180 / Math.PI;
+      ok(tilt < 35, id + ' forearm near upright: ' + tilt.toFixed(1)); ok(bend > 80 && bend < 125, id + ' wrist angle sane: ' + bend.toFixed(1));
+      near(H.fwd[1], 0, 1e-12, id + ' palm lies in the plane of the floor'); ok(H.fwd[0] > 0.97, id + ' fingers point forward'); ok(s * H.fwd[2] >= 0, id + ' hand turned out, not in');
+      H.fingers.concat([H.thumb]).forEach((F, fi) => {
+        const F0 = fi < 4 ? H0.fingers[fi] : H0.thumb, def = fi < 4 ? R.HAND.fingers[fi] : R.HAND.thumb;
+        F.pts.forEach((q, j) => {
+          near(d(q, F0.pts[j]), 0, 1e-12, id + ' fingers stay planted');
+          ok(q[1] > 0.004 && q[1] < 0.022, id + ' finger joint lies on the mat, not in it and not lifted: ' + q[1]);
+          if (j) { near(d(q, F.pts[j - 1]), def.bones[j - 1], 1e-9, id + ' finger bone length'); ok(R.dot(R.sub(q, F.pts[j - 1]), H.fwd) > 0, id + ' finger runs forward'); }
+        });
+      });
+      // four fingers side by side from the thumb side outward, apart at the tips; the thumb on the inner side
+      for (let f = 1; f < 4; f++) { const a = H.fingers[f - 1], b = H.fingers[f]; ok(R.dot(R.sub(b.pts[0], a.pts[0]), H.out) > 0.015, id + ' knuckles in order'); ok(d(a.pts[3], b.pts[3]) > a.r + b.r, id + ' fingertips apart'); ok(d(a.pts[1], b.pts[1]) > (a.r + b.r) * 0.95, id + ' fingers do not run into each other'); }
+      ok(R.dot(R.sub(H.thumb.pts[3], H.fingers[0].pts[0]), H.out) < -0.02, id + ' thumb on the inner side'); ok(d(H.thumb.pts[3], H.fingers[0].pts[1]) > 0.03, id + ' thumb clear of the index finger');
+      // the hands of the lower surface: palm heel, knuckles and fingertips all rest on the mat
+      const hand = P.slice(P.groups[S === 'L' ? 1 : 2].from, P.groups[S === 'L' ? 1 : 2].to);
+      [H.heel[0], H.fingers[1].pts[0], H.fingers[1].pts[3], H.fingers[3].pts[3], H.thumb.pts[3]].forEach(q => { const u = R.under(hand, q[0], q[2]); ok(u < 0.0045, id + ' palm flat on the mat: ' + u); });
+      // the shoe: toes forward of the ball on the mat, the heel up and behind, sole to the back
+      const ball = J['ball' + S], toe = J['toe' + S], heel = J['heel' + S];
+      ok(toe[0] > ball[0] + 0.05 && heel[1] > ball[1] + 0.1 && heel[0] < ball[0], id + ' foot on its toes');
+      near(d(heel, ball), 0.128, 0.004, id + ' foot length');
+    }
   }
+  // the palms are under the shoulders at the top
+  for (const S of ['L', 'R']) { const dx = J0['shoulder' + S][0] - (J0['wrist' + S][0] + 0.05); ok(Math.abs(dx) < 0.03, id + ' palms under the shoulders at the top: ' + dx); }
   ok(minChest > 0.02 && minChest < 0.1, id + ' chest low over the floor: ' + minChest); ok(maxChest > 0.3, id + ' top position: ' + maxChest);
   // at the bottom the elbow is about 45 degrees from the trunk, seen from above
   const Jb = R.pose(ex, ex.tempo[0]), u = R.sub(Jb.elbowL, Jb.shoulderL), ang = Math.atan2(Math.abs(u[2]), Math.abs(u[0])) * 180 / Math.PI;

@@ -3,7 +3,8 @@
 <title>Forma film renderer</title>
 <!-- Offline renderer of the exercise films. It is not part of the app: make.mjs opens it in a headless browser,
      asks for one frame after another and encodes them. The figure is a signed distance field built from the rig's
-     rounded cones and ray-marched with soft shadows, ambient occlusion, a floor reflection and motion blur. -->
+     rounded cones and ray-marched with key, fill and rim light, soft shadows, ambient occlusion, a floor reflection,
+     a shallow depth of field and motion blur. A soft glow and the titles are added on a 2D canvas. -->
 <style>
 @font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(../../font/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(../../font/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -12,17 +13,19 @@ body{margin:0;background:#333}canvas{display:block;max-width:100%}
 <canvas id="out"></canvas>
 <script src="rig.js"></script>
 <script>
-const MAXP = 40;
+const MAXP = 112, MAXG = 4;
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
 precision highp float;
 out vec4 o;
-uniform vec2 res; uniform vec2 jit;
+uniform vec2 res; uniform vec2 jit; uniform vec2 lens; uniform float focus;
 uniform vec3 eye, fwd, rgt, upv; uniform float tanf;
-uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform float PM[${MAXP}]; uniform int np;
-uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, rimCol, keyCol, skyCol;
-uniform float glossK, poolK;
+uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform vec2 PM[${MAXP}]; uniform int nb;
+uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
+uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
+uniform float glossK, poolK, slashK, sheenK;
+const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
 
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
 float rcone(vec3 p, vec3 a, vec3 b, float r1, float r2){
@@ -34,52 +37,104 @@ float rcone(vec3 p, vec3 a, vec3 b, float r1, float r2){
   if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
   return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
 }
-float rbox(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
-/* the figure alone: distance and the material of the nearest part */
+/* the figure alone: distance and the material of the nearest part. Hands and feet are only looked at near their spheres. */
 vec2 fig(vec3 p){
-  float bd = length(p - vec3(.72, .32, 0.)) - 1.02;
+  float bd = length(p - vec3(.72, .32, 0.)) - 1.06;
   if (bd > .25) return vec2(bd, 0.);
   float d = 1e9, m = 0., best = 1e9;
-  for (int i = 0; i < ${MAXP}; i++){ if (i >= np) break;
+  for (int i = 0; i < ${MAXP}; i++){ if (i >= nb) break;
     float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
-    if (di < best){ best = di; m = PM[i]; }
-    d = smin(d, di, .034);
+    if (di < best){ best = di; m = PM[i].x; }
+    d = smin(d, di, PM[i].y);
+  }
+  for (int g = 0; g < ${MAXG}; g++){
+    float gd = length(p - GS[g].xyz) - GS[g].w;
+    if (gd > .22){ d = min(d, gd); continue; }
+    for (int i = GR[g].x; i < GR[g].y; i++){
+      float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
+      if (di < best){ best = di; m = PM[i].x; }
+      d = smin(d, di, PM[i].y);
+    }
   }
   return vec2(d, m);
 }
+float matd(vec3 p){
+  vec2 q = abs(p.xz - vec2(.72, 0.)) - vec2(1.02, .42) + .05;
+  float d2 = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .05;
+  vec2 w = vec2(d2, abs(p.y + .006) - .0035);
+  return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - .0025;
+}
 vec2 map(vec3 p){
-  vec2 f = fig(p);
-  float mt = rbox(p - vec3(.72, .003, 0.), vec3(1.0, .003, .4), .009);
-  float fl = p.y;
-  vec2 r = f;
+  vec2 r = fig(p);
+  float mt = matd(p), fl = p.y - FLOOR;
   if (mt < r.x) r = vec2(mt, 4.);
   if (fl < r.x) r = vec2(fl, 3.);
   return r;
 }
-vec3 nrm(vec3 p){ vec2 e = vec2(.0006, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
+vec3 nrm(vec3 p){ vec2 e = vec2(.0005, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
 float shadow(vec3 ro, vec3 rd, float k){
-  float res = 1., t = .012;
-  for (int i = 0; i < 64; i++){ float h = map(ro + rd * t).x; res = min(res, k * h / t); t += clamp(h, .006, .09); if (res < .002 || t > 3.2) break; }
+  float res = 1., t = .005;
+  for (int i = 0; i < 90; i++){ float h = map(ro + rd * t).x; res = min(res, k * h / t); t += clamp(h, .003, .08); if (res < .002 || t > 3.2) break; }
   res = clamp(res, 0., 1.); return res * res * (3. - 2. * res);
 }
-float ao(vec3 p, vec3 n){ float a = 0., s = 1.; for (int i = 1; i <= 6; i++){ float h = .012 + .045 * float(i); a += (h - map(p + n * h).x) * s; s *= .72; } return clamp(1. - 1.9 * a, 0., 1.); }
-vec3 bg(vec3 rd){ return mix(bgLow, bgTop, smoothstep(-.02, .55, rd.y)); }
-vec3 shade(vec3 p, vec3 n, vec3 rd, float m, out float spec){
-  vec3 L = normalize(vec3(.42, .86, .5)), R = normalize(vec3(-.62, .42, -.66)), F = normalize(vec3(.3, .25, -.9));
-  vec3 alb = m < .5 ? bodyCol : m < 1.5 ? shortsCol : m < 2.5 ? shoeCol : m < 3.5 ? floorCol : matCol;
-  float sh = shadow(p + n * .003, L, 9.), occ = ao(p, n);
+/* how open the point is: a wide look for the room, a close one for the places where the body touches the floor */
+float ao(vec3 p, vec3 n){
+  float a = 0., s = 1.; for (int i = 1; i <= 6; i++){ float h = .012 + .045 * float(i); a += (h - map(p + n * h).x) * s; s *= .72; }
+  float c = 0., q = 1.; for (int i = 1; i <= 4; i++){ float h = .0045 * float(i); c += (h - map(p + n * h).x) * q; q *= .8; }
+  return clamp(1. - 1.9 * a, 0., 1.) * clamp(1. - 16. * c, .35, 1.);
+}
+/* the room behind: a gradient with one slanted band of light on the far wall, which moves against the figure as the camera moves */
+vec3 bg(vec3 ro, vec3 rd){
+  vec3 c = mix(bgLow, bgTop, smoothstep(-.02, .5, rd.y));
+  if (rd.z < -.02){
+    float t = (-3.4 - ro.z) / rd.z; vec3 w = ro + rd * t;
+    float u = (w.x - 1.1) - (w.y - .2) * .58;
+    float band = smoothstep(.8, .15, abs(u)) * smoothstep(-.1, .5, w.y) * smoothstep(4.6, 1.2, w.y);
+    c += slashCol * band * slashK;
+  }
+  return c;
+}
+vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
+  vec3 L = normalize(vec3(.5, .82, .46)), R = normalize(vec3(-.66, .36, -.66)), F = normalize(vec3(-.25, .28, .93));
+  vec3 alb = m < .5 ? bodyCol : m < 1.5 ? shortsCol : m < 2.5 ? shoeCol : m < 3.5 ? floorCol : m < 4.5 ? matCol : m < 5.5 ? soleCol : jointCol;
+  float fine = clamp(1.7 - dist * .32, 0., 1.);
+  if (m > 3.5 && m < 4.5){
+    /* the mat: fine ribs across it and a pressed line near the edge */
+    float rib = sin(p.x * 224.4);
+    n = normalize(n + vec3(.22 * cos(p.x * 224.4) * fine, 0., 0.) * step(.5, n.y));
+    alb *= 1. - .06 * fine * smoothstep(-.2, .9, rib);
+    vec2 q = abs(p.xz - vec2(.72, 0.)) - vec2(1.02, .42);
+    float e = max(q.x, q.y); alb *= 1. + .16 * smoothstep(.008, .0, abs(e + .035) - .004) * step(.5, n.y);
+  }
+  if (m > 2.5 && m < 3.5){
+    /* the floor: long boards, their seams fade with distance */
+    float s = abs(fract(p.z / .9 + .5) - .5) * .9; alb *= 1. - .1 * fine * smoothstep(.006, .001, s);
+  }
+  if (m > .5 && m < 1.5){
+    /* the shorts: a hem at the legs and a waistband, a shade lighter */
+    alb *= 1.;
+  }
+  float sh = shadow(p + n * .0025, L, 11.), occ = ao(p, n);
   float ndl = dot(n, L);
-  float wrap = m < 2.5 ? .28 : 0.;
-  float dif = clamp((ndl + wrap) / (1. + wrap), 0., 1.) * mix(sh, 1., wrap * .25);
+  bool body = m < 2.5 || m > 4.5;
+  float wrap = body ? .3 : 0.;
+  float dif = clamp((ndl + wrap) / (1. + wrap), 0., 1.) * mix(sh, 1., wrap * .2);
   float hemi = .5 + .5 * n.y;
-  vec3 c = alb * (keyCol * dif * 1.45 + skyCol * hemi * occ * .5 + skyCol * .05 * occ);
-  c += alb * keyCol * clamp(dot(n, F), 0., 1.) * .16 * occ;
-  /* light bounced up from the floor and the mat */
-  c += alb * mix(floorCol, matCol, .6) * clamp(-n.y, 0., 1.) * .3 * occ;
+  vec3 c = alb * (keyCol * dif * 1.4 + skyCol * hemi * occ * .42 + skyCol * .05 * occ);
+  /* fill from the camera side, cooler and without a shadow of its own */
+  c += alb * fillCol * clamp(dot(n, F) * .6 + .4, 0., 1.) * .3 * occ;
+  /* light bounced up from the mat */
+  c += alb * mix(floorCol, matCol, .7) * clamp(-n.y, 0., 1.) * .34 * occ;
   float fr = pow(clamp(1. + dot(n, rd), 0., 1.), 3.);
-  if (m < 2.5){
-    c += rimCol * pow(clamp(dot(n, R), 0., 1.), 1.5) * (.25 + .9 * fr) * occ;
-    vec3 h = normalize(L - rd); c += keyCol * pow(clamp(dot(n, h), 0., 1.), 48.) * .22 * sh;
+  if (body){
+    /* rim light from behind in the programme's colour, widest at grazing angles */
+    c += rimCol * pow(clamp(dot(n, R), 0., 1.), 1.4) * (.3 + 1.1 * fr) * occ;
+    vec3 h = normalize(L - rd);
+    float glossy = m > 1.5 && m < 2.5 ? 1. : m > 5.5 ? .8 : m < .5 ? .45 : .0;
+    /* a broad soft sheen for the matte body, a tighter highlight on shoes and joints */
+    c += keyCol * pow(clamp(dot(n, h), 0., 1.), 18.) * sheenK * .5 * sh * (m < 1.5 ? 1. : .6);
+    c += keyCol * pow(clamp(dot(n, h), 0., 1.), 70.) * .5 * glossy * sh;
+    if (m > .5 && m < 1.5) c += alb * fr * .5 * occ;            /* cloth catches light at its edges */
   }
   spec = fr;
   return c;
@@ -87,41 +142,50 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, out float spec){
 void main(){
   vec2 uv = (gl_FragCoord.xy + jit) / res * 2. - 1.;
   vec3 rd = normalize(fwd + rgt * uv.x * tanf * res.x / res.y + upv * uv.y * tanf), ro = eye;
+  /* depth of field: the ray starts somewhere on the lens and still passes through its point on the plane of focus */
+  vec3 pf = eye + rd * (focus / dot(rd, fwd)); ro = eye + rgt * lens.x + upv * lens.y; rd = normalize(pf - ro);
   float t = 0.; vec2 h = vec2(0.); bool hit = false;
-  for (int i = 0; i < 200; i++){ h = map(ro + rd * t); if (h.x < .0004 * (1. + t)){ hit = true; break; } t += h.x * .9; if (t > 40.) break; }
-  vec3 col = bg(rd);
+  for (int i = 0; i < 220; i++){ h = map(ro + rd * t); if (h.x < .0003 * (1. + t)){ hit = true; break; } t += h.x * .9; if (t > 40.) break; }
+  vec3 col = bg(ro, rd);
   if (hit){
     vec3 p = ro + rd * t, n = nrm(p); float fr;
-    vec3 c = shade(p, n, rd, h.y, fr);
-    if (h.y > 2.5){
-      /* the floor: a pool of light around the mat, and a faint mirror image of the figure */
+    vec3 c = shade(p, n, rd, h.y, t, fr);
+    if (h.y > 2.5 && h.y < 4.5){
+      /* a pool of light around the mat, and a faint mirror image of the figure in the floor and, weaker, in the mat */
       float pool = exp(-dot(p.xz - vec2(.72, 0.), p.xz - vec2(.72, 0.)) * poolK);
-      c *= mix(.62, 1.08, pool);
+      if (h.y < 3.5) c *= mix(.58, 1.08, pool);
       vec3 r2 = reflect(rd, n); float t2 = .02; bool h2 = false; vec2 q = vec2(0.);
       for (int i = 0; i < 70; i++){ q = fig(p + r2 * t2); if (q.x < .002){ h2 = true; break; } t2 += q.x; if (t2 > 2.2) break; }
-      if (h2){ vec3 p2 = p + r2 * t2, n2 = nrm(p2); float f2; vec3 rc = shade(p2, n2, r2, q.y, f2); c = mix(c, rc, glossK * (.35 + .65 * fr) * exp(-t2 * 2.2)); }
+      float g = glossK * (h.y < 3.5 ? 1. : .45);
+      if (h2){ vec3 p2 = p + r2 * t2, n2 = nrm(p2); float f2; vec3 rc = shade(p2, n2, r2, q.y, t + t2, f2); c = mix(c, rc, g * (.3 + .7 * fr) * exp(-t2 * 2.4)); }
+      else c = mix(c, bg(p, r2), g * .5 * fr);
     }
     float fog = 1. - exp(-.0022 * t * t * t);
-    col = mix(c, bg(vec3(rd.x, 0., rd.z)), clamp(fog, 0., 1.));
+    col = mix(c, bg(ro, vec3(rd.x, 0., rd.z)), clamp(fog, 0., 1.));
   }
-  /* filmic curve, then a soft vignette */
+  /* filmic curve, a restrained grade (shadows lean to the programme's colour) and a soft vignette */
   col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
-  vec2 v = gl_FragCoord.xy / res - .5; col *= 1. - .22 * dot(v, v) * 2.;
+  float lum = dot(col, vec3(.2126, .7152, .0722));
+  col += tintLow * (1. - smoothstep(0., .45, lum)) * .5;
+  col = mix(vec3(lum), col, 1.06);
+  vec2 v = gl_FragCoord.xy / res - .5; col *= 1. - .26 * dot(v, v) * 2.;
   o = vec4(pow(clamp(col, 0., 1.), vec3(1. / 2.2)), 1.);
 }`;
 
 const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
 /* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
 const THEMES = {
-  dark: { bgTop: '#07090b', bgLow: '#131b1e', floorCol: '#3f4a4d', matCol: '#12695f', bodyCol: '#efe9dd', shortsCol: '#2bb3a3', shoeCol: '#262d31', rimCol: '#3cc4b3', keyCol: '#fff3e2', skyCol: '#6f8f96', glossK: .42, poolK: .7, ink: '#f2f1ec', accent: '#3cc4b3', shade: 'rgba(6,9,11,.0)' },
-  light: { bgTop: '#eef4f2', bgLow: '#dfeae7', floorCol: '#f1f3f0', matCol: '#7fc9bd', bodyCol: '#2c4446', shortsCol: '#0b7a6f', shoeCol: '#e9e6dd', rimCol: '#9fe3d8', keyCol: '#fff8ee', skyCol: '#dfeceb', glossK: .22, poolK: .3, ink: '#15171b', accent: '#0b7a6f', shade: 'rgba(255,255,255,0)' }
+  dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d8d1c3', shortsCol: '#177a70', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bbb4a6', rimCol: '#3cc4b3', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
+    glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, ink: '#f2f1ec', accent: '#3cc4b3', veil: 'rgba(5,8,10,' },
+  light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#2b4345', shortsCol: '#0b7a6f', shoeCol: '#f4f2ec', soleCol: '#0b7a6f', jointCol: '#3b595b', rimCol: '#a6e6dc', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
+    glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, ink: '#15171b', accent: '#0b7a6f', veil: 'rgba(240,245,243,' }
 };
 
-const out = document.getElementById('out'), gc = document.createElement('canvas');
+const out = document.getElementById('out'), gc = document.createElement('canvas'), tmp = document.createElement('canvas');
 const gl = gc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
 let prog, U = {};
 function init(w, h) {
-  out.width = gc.width = w; out.height = gc.height = h;
+  out.width = gc.width = tmp.width = w; out.height = gc.height = tmp.height = h;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
@@ -131,76 +195,118 @@ function init(w, h) {
   gl.viewport(0, 0, w, h);
   U = new Proxy({}, { get: (o, k) => o[k] || (o[k] = gl.getUniformLocation(prog, k)) });
 }
-function drawScene(ex, t, theme, jx, jy) {
-  const J = RIG.pose(ex, t), P = RIG.prims(J), cam = RIG.camera(ex, t), T = THEMES[theme];
-  const A = new Float32Array(MAXP * 4), Bv = new Float32Array(MAXP * 4), M = new Float32Array(MAXP);
-  P.forEach((q, i) => { const same = q[0] === q[3] && q[1] === q[4] && q[2] === q[5]; A.set([q[0], q[1], q[2], q[6]], i * 4); Bv.set([q[3], q[4] + (same ? 1e-4 : 0), q[5], q[7]], i * 4); M[i] = q[8]; });
+const COLS = ['bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'shortsCol', 'shoeCol', 'soleCol', 'jointCol', 'rimCol', 'keyCol', 'fillCol', 'skyCol', 'slashCol', 'tintLow'];
+function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
+  const J = RIG.pose(ex, t), P = RIG.prims(J), cam = view || RIG.camera(ex, t), T = THEMES[theme];
+  if (P.length > MAXP || P.groups.length - 1 > MAXG) throw new Error('too many parts for the shader');
+  const A = new Float32Array(MAXP * 4), Bv = new Float32Array(MAXP * 4), M = new Float32Array(MAXP * 2);
+  P.forEach((q, i) => { A.set([q[0], q[1], q[2], q[6]], i * 4); Bv.set([q[3], q[4], q[5], q[7]], i * 4); M.set([q[8], q[9]], i * 2); });
+  const GS = new Float32Array(MAXG * 4), GR = new Int32Array(MAXG * 2);
+  P.groups.slice(1).forEach((g, i) => { GS.set([g.centre[0], g.centre[1], g.centre[2], g.radius], i * 4); GR.set([g.from, g.to], i * 2); });
   const f = RIG.norm(RIG.sub(cam.look, cam.eye)), up0 = [0, 1, 0];
   const r = RIG.norm([f[1] * up0[2] - f[2] * up0[1], f[2] * up0[0] - f[0] * up0[2], f[0] * up0[1] - f[1] * up0[0]]);
   const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
   gl.uniform2f(U.res, gc.width, gc.height); gl.uniform2f(U.jit, jx, jy);
+  gl.uniform2f(U.lens, lx * cam.lens, ly * cam.lens); gl.uniform1f(U.focus, cam.focus);
   gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.fwd, f); gl.uniform3fv(U.rgt, r); gl.uniform3fv(U.upv, u); gl.uniform1f(U.tanf, Math.tan(cam.fov * Math.PI / 360));
-  gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform1fv(U['PM[0]'], M); gl.uniform1i(U.np, P.length);
-  ['bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'shortsCol', 'shoeCol', 'rimCol', 'keyCol', 'skyCol'].forEach(k => gl.uniform3fv(U[k], hex(T[k])));
-  gl.uniform1f(U.glossK, T.glossK); gl.uniform1f(U.poolK, T.poolK);
+  gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform2fv(U['PM[0]'], M); gl.uniform1i(U.nb, P.groups[0].to);
+  gl.uniform4fv(U['GS[0]'], GS); gl.uniform2iv(U['GR[0]'], GR);
+  COLS.forEach(k => gl.uniform3fv(U[k], hex(T[k])));
+  ['glossK', 'poolK', 'slashK', 'sheenK'].forEach(k => gl.uniform1f(U[k], T[k]));
   gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
 }
 
-/* titles and cues, drawn over the picture: Archivo capitals behind a slanted slash, like the section names of the app */
-const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-function label(c, text, x, y, size, T, a, align) {
-  c.save(); c.globalAlpha = a;
+/* Titles and cues, drawn over the picture: Archivo capitals behind a slanted slash, like the section names of the app.
+   They come in with the cut and leave before the next one: the slash grows along its slant, the words are wiped in behind it. */
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const outCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+function label(c, text, x, y, size, T, tin, tout) {
+  /* tin: seconds since the shot began, tout: seconds until it ends */
+  const a = outCubic(tin / .34), b = outCubic((tin - .08) / .42), z = ease(tout / .3);
+  if (z <= 0) return;
+  c.save();
   c.font = `800 condensed ${size}px Archivo`; c.textBaseline = 'alphabetic';
   try { c.letterSpacing = (size * .04) + 'px'; } catch (e) {}
-  const w = c.measureText(text).width, sl = size * .34, gap = size * .32;
-  const x0 = align === 'right' ? x - w - sl - gap : x;
-  c.fillStyle = T.accent; c.beginPath(); c.moveTo(x0 + sl * .45, y - size * .74); c.lineTo(x0 + sl * 1.25, y - size * .74); c.lineTo(x0 + sl * .8, y + size * .02); c.lineTo(x0, y + size * .02); c.closePath(); c.fill();
-  c.fillStyle = T.ink; c.fillText(text, x0 + sl + gap, y);
+  const w = c.measureText(text).width, sl = size * .34, gap = size * .32, top = y - size * .74, bot = y + size * .02, hgt = bot - top, lean = sl * .45 / hgt;
+  /* the slash rises from the baseline; on the way out it sinks back */
+  const g = a * z, yt = bot - hgt * g;
+  c.globalAlpha = Math.min(1, g * 1.5); c.fillStyle = T.accent;
+  c.beginPath(); c.moveTo(x + (bot - yt) * lean, yt); c.lineTo(x + (bot - yt) * lean + sl * .8, yt); c.lineTo(x + sl * .8, bot); c.lineTo(x, bot); c.closePath(); c.fill();
+  /* the words: wiped in from the slash by an edge that leans the same way, sliding the last few pixels into place */
+  const x1 = x + sl + gap, edge = x1 - size * .2 + (w + size * .6) * b * z;
+  c.beginPath(); c.moveTo(x1 - size * .4, bot + size * .3); c.lineTo(x1 - size * .4, top - size * .3); c.lineTo(edge + (size * 1.3) * lean, top - size * .3); c.lineTo(edge - size * .3 * lean, bot + size * .3); c.closePath(); c.clip();
+  c.globalAlpha = Math.min(1, b * 1.4) * z; c.fillStyle = T.ink; c.fillText(text, x1 - (1 - b) * size * .3, y);
+  c.restore();
+}
+/* three slanted marks in the corner say which of the shots is on */
+function marks(c, cam, T, W, H, S, tin, tout) {
+  const z = ease(tin / .3) * ease(tout / .3), w = 15 * S, h = 13 * S, lean = 6 * S, gap = 8 * S;
+  c.save();
+  for (let i = 0; i < cam.count; i++) {
+    const x = W - 40 * S - (cam.count - i) * (w + gap) + gap, y = H - 40 * S, on = i === cam.index;
+    c.globalAlpha = (on ? 1 : .32) * (on ? z * .999 + .001 : 1) * (on ? 1 : .9); c.fillStyle = on ? T.accent : T.ink;
+    if (!on) c.globalAlpha = .3;
+    c.beginPath(); c.moveTo(x + lean, y - h); c.lineTo(x + lean + w, y - h); c.lineTo(x + w, y); c.lineTo(x, y); c.closePath(); c.fill();
+  }
   c.restore();
 }
 function overlay(c, ex, t, theme, W, H) {
-  const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), k = cam.k, asp = W / H;
+  const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), asp = W / H;
   const P = p => { const q = RIG.project(cam, p, asp); return [q[0] * W, q[1] * H]; };
-  const inout = ease(k / .12) * ease((1 - k) / .14);
+  const tin = cam.u - s.from, tout = s.to - cam.u, inout = ease(tin / .3) * ease(tout / .3);
   const S = H / 480;
-  if (s.title) {
-    label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, inout);
-  }
+  /* a veil under the words keeps them readable over the floor */
+  const gr = c.createLinearGradient(0, H - 150 * S, 0, H); gr.addColorStop(0, T.veil + '0)'); gr.addColorStop(1, T.veil + (theme === 'dark' ? '.5)' : '.55)'));
+  c.fillStyle = gr; c.fillRect(0, H - 150 * S, W, 150 * S);
+  marks(c, cam, T, W, H, S, tin, tout);
+  if (s.title) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, tout);
   if (s.cue === 'line') {
-    /* the line of the body, from the heels through the hips to the head */
-    const a = P(RIG.add(J.ankleC, RIG.mul(J.axis, -0.06))), b = P(RIG.add(J.head, RIG.mul(J.axis, 0.14)));
-    const off = RIG.mul(J.back, 0.19), a2 = P(RIG.add(RIG.add(J.ankleC, RIG.mul(J.axis, -0.06)), off)), b2 = P(RIG.add(RIG.add(J.head, RIG.mul(J.axis, 0.14)), off));
-    const g = ease((k - .04) / .22);
+    /* the line of the body, drawn from the heels through the hips to the head */
+    const a0 = RIG.add(J.ankleC, RIG.mul(J.axis, -0.1)), b0 = RIG.add(J.head, RIG.mul(J.axis, 0.14)), off = RIG.mul(J.back, 0.17);
+    const a2 = P(RIG.add(a0, off)), b2 = P(RIG.add(b0, off));
+    const g = outCubic((tin - .15) / .75);
     c.save(); c.globalAlpha = inout; c.strokeStyle = T.accent; c.lineWidth = 3 * S; c.lineCap = 'round'; c.setLineDash([14 * S, 10 * S]);
     c.beginPath(); c.moveTo(a2[0], a2[1]); c.lineTo(a2[0] + (b2[0] - a2[0]) * g, a2[1] + (b2[1] - a2[1]) * g); c.stroke(); c.setLineDash([]);
-    [[a, a2], [b, b2]].forEach((e, i) => { if (i && g < .98) return; c.beginPath(); c.moveTo(e[1][0], e[1][1] - 9 * S); c.lineTo(e[1][0], e[1][1] + 9 * S); c.stroke(); });
+    [a2, b2].forEach((e, i) => { const q = i ? ease((g - .9) / .1) : ease(tin / .2); if (q <= 0) return; c.beginPath(); c.moveTo(e[0], e[1] - 9 * S * q); c.lineTo(e[0], e[1] + 9 * S * q); c.stroke(); });
     c.restore();
-    label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, inout);
+    label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, tout);
   }
   if (s.cue === 'gap') {
     /* the gap between the chest and the floor, marked while the body is low */
-    const low = ease((J.k - .55) / .35) * inout;
-    const base = [J.chest[0] - 0.2, 0.012, 0.13], top = [J.chest[0] - 0.2, J.chest[1] - 0.105, 0.13];
+    const low = ease((J.k - .5) / .35) * inout;
+    const g = s.gapAt || [0.1, 0.1], gx = J.chest[0] + g[0];
+    const base = [gx, 0.003, g[1]], top = [gx, RIG.under(RIG.prims(J).slice(0, 12), gx, g[1]), g[1]];
     const a = P(base), b = P(top);
     c.save(); c.globalAlpha = low; c.strokeStyle = T.accent; c.lineWidth = 3 * S; c.lineCap = 'round';
     c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(a[0] - 9 * S, a[1]); c.lineTo(a[0] + 9 * S, a[1]); c.moveTo(b[0] - 9 * S, b[1]); c.lineTo(b[0] + 9 * S, b[1]); c.stroke();
     c.restore();
-    label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, inout);
+    label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, tout);
   }
 }
 
-/* one finished frame: several moments inside the shutter are averaged, each with its own sub-pixel shift (motion blur and smooth edges at once) */
-async function frame(exId, theme, t, w, h, samples, fps, noOverlay) {
+/* One finished frame. Several moments inside the shutter are averaged, each with its own sub-pixel shift and its own point on the lens:
+   motion blur, smooth edges and depth of field at once. view replaces the film's camera (for close looks at a part of the figure). */
+async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view) {
   if (out.width !== w || out.height !== h || !prog) init(w, h);
   await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ');
-  const ex = RIG.EXERCISES[exId], c = out.getContext('2d');
+  const ex = RIG.EXERCISES[exId], c = out.getContext('2d'), T = THEMES[theme];
+  if (view) { const f = RIG.norm(RIG.sub(view.look, view.eye)); view = Object.assign({ lens: 0, fov: 30 }, view); view.focus = RIG.dot(RIG.sub(view.focusAt || view.look, view.eye), f); }
+  c.globalCompositeOperation = 'source-over'; c.filter = 'none';
   for (let i = 0; i < samples; i++) {
     const g = (i * .618034) % 1, jx = ((i + .5) / samples) - .5, jy = g - .5;
-    drawScene(ex, t + (i / samples) * (.5 / fps), theme, jx, jy);
+    /* points on the lens: a sunflower spiral, even over the disc */
+    const lr = Math.sqrt((i + .5) / samples), la = i * 2.399963;
+    drawScene(ex, t + (i / samples) * (.5 / fps), theme, jx, jy, lr * Math.cos(la), lr * Math.sin(la), view);
     c.globalAlpha = 1 / (i + 1); c.drawImage(gc, 0, 0);
   }
   c.globalAlpha = 1;
-  if (!noOverlay) overlay(c, ex, t, theme, w, h);
+  /* a soft glow: the bright parts of the picture, blurred and laid back over it */
+  if (T.glow) {
+    const x = tmp.getContext('2d'); x.filter = `blur(${Math.round(h / 60)}px) brightness(.72) contrast(2.3)`; x.drawImage(out, 0, 0); x.filter = 'none';
+    c.globalCompositeOperation = 'screen'; c.globalAlpha = T.glow; c.drawImage(tmp, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  }
+  if (!noOverlay && !view) overlay(c, ex, t, theme, w, h);
   return out.toDataURL('image/png');
 }
 window.frame = frame; window.ready = true;

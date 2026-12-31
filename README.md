@@ -285,18 +285,19 @@ own interface font.
 An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The first one is the standard push-up.
 
 - `film3d.js` lists the exercises that have a film, by the figure key of the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched.
-- `wideo/3d/<exercise>-light.mp4`, `-dark.mp4` and their `.jpg` stills are the rendered films (960 × 480, 30 frames a second, 9 s, about 250 KB each). They are precached and the service worker answers range requests for them, so they play offline.
+- `wideo/3d/<exercise>-light.mp4`, `-dark.mp4` and their `.jpg` stills are the rendered films (960 × 480, 30 frames a second, 9 s, under 450 KB each). They are precached and the service worker answers range requests for them, so they play offline.
 - `tools/film3d/` is the renderer. It is not part of the app.
-  - `rig.js`: the skeleton in metres, two-bone inverse kinematics for planted limbs, the timing from the plan's four tempo numbers, the body as rounded cones, the shots and cues. An exercise is one entry in `EXERCISES`.
-  - `render.html`: the picture. The body is a signed distance field that is ray-marched with soft shadows, ambient occlusion, a floor reflection and motion blur from several moments per frame. Titles are drawn in Archivo.
+  - `rig.js`: the skeleton in metres, two-bone inverse kinematics for planted limbs, the timing from the plan's four tempo numbers, the body as rounded cones (trunk, head with jaw and ears, ball joints at elbows and knees, hands with four three-bone fingers and a thumb, shoes with a sole), the shots and cues. An exercise is one entry in `EXERCISES`; the hand is described in `HAND`. The top of the mat is y = 0.
+  - `render.html`: the picture. The body is a signed distance field that is ray-marched with key, fill and rim light, soft shadows, ambient occlusion, a floor reflection, a shallow depth of field and motion blur (twelve moments and lens points per frame). A soft glow and the animated titles in Archivo are added on a 2D canvas.
   - `make.mjs`: one command renders and encodes both versions. It needs the repository served locally, Chrome through Playwright and ffmpeg.
-  - `rig.test.cjs`: bone lengths, planted hands and feet, the body line, the tempo.
+  - `rig.test.cjs`: bone lengths, planted hands and feet, flat palms and fingers, the wrist angle, the body line, the gap under the chest, the tempo.
 
 ```bash
 python3 -m http.server 3082 &          # in the repository root
 node tools/film3d/rig.test.cjs
 node tools/film3d/make.mjs pompki      # writes wideo/3d/pompki-{light,dark}.{mp4,jpg}
 node tools/film3d/make.mjs pompki --still 0.3,1.3 --out /tmp/stills   # single frames while posing
+node tools/film3d/make.mjs pompki --still 1.3 --eye 1.6,0.32,0.62 --look 1.33,0.02,0.28 --tag hand --out /tmp/stills   # a close look from any point
 ```
 
 To add an exercise: describe it in `EXERCISES` (joint heights, planted points, tempo, shots, cues), extend `pose()` if the movement needs joints the push-up does not move, add checks to `rig.test.cjs`, render, list the four files in `sw.js` and the key in `film3d.js`.
