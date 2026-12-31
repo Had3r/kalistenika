@@ -1605,6 +1605,30 @@
     ]
   };
 
+  /* Forearms and wrists (rozciaganie.s_przedramie): on all fours with the hands turned round, fingers pointing to the knees; the hips go slowly back
+     while the palms stay flat on the floor. The arms stay long, so the shoulders follow the hips. */
+  const FARM = { knee: v(0.5, 0.0605, 0.1), back: [0, 15], wrist: v(0.99, HAND.wristY, 0.19), arm: 0.5635 };
+  const farmRoot = k => { const a = (FARM.back[0] + (FARM.back[1] - FARM.back[0]) * k) * Math.PI / 180; return v(FARM.knee[0] - B.thigh * Math.sin(a), FARM.knee[1] + B.thigh * Math.cos(a), 0); };
+  const farmPitch = at => { let lo = -30, hi = 30; for (let i = 0; i < 40; i++) { const p = (lo + hi) / 2, a = p * Math.PI / 180, sx = at[0] + B.spine * Math.cos(a), sy = at[1] + B.spine * Math.sin(a);
+      /* a steeper trunk carries the shoulder higher and further back, away from the hand */
+      if (Math.hypot(sx - FARM.wrist[0], sy - FARM.wrist[1]) < FARM.arm) lo = p; else hi = p; } return (lo + hi) / 2; };
+  E.s_przedramie = {
+    title: 'Przedramiona i nadgarstki', kind: 'keyed', matX: 0.6, poster: 2.6, wristsBack: true,
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_przedramie', 1),
+    thumb: { t: 2.6, eye: v(2.4, 0.8, 2.6), look: v(0.8, 0.25, 0), fov: 28 },
+    root: { at: [farmRoot(0), farmRoot(1)], pitch: [farmPitch(farmRoot(0)), farmPitch(farmRoot(1))] },
+    after(D) { D.root.at = farmRoot(D.k); D.root.f = frame(farmPitch(D.root.at), 0, 0);
+      for (const S of ['L', 'R']) { const z = S === 'L' ? 1 : -1; D.leg[S].pole = sub([FARM.knee[0], FARM.knee[1], z * FARM.knee[2]], add(D.root.at, [0, 0, z * B.hipW])); } },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: -9, head: -4 }, arm: { wrist: FARM.wrist, pole: v(-1, 0.2, 0), fwd: v(-1, 0, 0), palm: v(0, -1, 0) }, leg: { ankle: v(FARM.knee[0] - 0.4195, 0.04, 0.1), pole: v(1, -0.6, 0), foot: instep } },
+      { spine: { lumbar: 0, thoracic: 0, neck: -9, head: -4 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.9, 1.0, 2.2), v(2.6, 0.85, 2.5)], look: [v(0.8, 0.25, 0.1), v(0.8, 0.23, 0.1)], fov: 28, focus: v(1.0, 0.1, 0.2), lens: 0.006, title: 'PRZEDRAMIONA I NADGARSTKI', muscles: true },
+      { from: 5, to: 10, eye: [v(1.9, 0.55, 1.9), v(1.6, 0.5, 2.1)], look: [v(0.9, 0.12, 0.15), v(0.9, 0.1, 0.15)], fov: 26, focus: v(0.95, 0.05, 0.2), lens: 0.006, cue: 'text', text: 'PALCE DO KOLAN, BIODRA POWOLI W TYŁ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
