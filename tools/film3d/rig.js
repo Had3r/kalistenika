@@ -1295,6 +1295,60 @@
     ]
   };
 
+  /* Shallow side lunge with support (rozciaganie.k_kon level 0): a wide stance, one hand on the back of a chair in front; the weight goes onto the left leg,
+     which bends a little with its heel down, while the right leg stays straight. The back stays straight. */
+  const CHAIR_FRONT = (xb, top) => [   /* a chair in front of the figure, its back toward it at x = xb */
+    { c: v(xb + 0.2, top - 0.02, 0), h: v(0.215, 0.02, 0.215), r: 0.012 }, { c: v(xb, top + 0.235, 0), h: v(0.015, 0.215, 0.2), r: 0.012 },
+    { c: v(xb + 0.01, (top - 0.04) / 2, -0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(xb + 0.01, (top - 0.04) / 2, 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 },
+    { c: v(xb + 0.39, (top - 0.04) / 2, -0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(xb + 0.39, (top - 0.04) / 2, 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }
+  ];
+  const lungeFoot = { ankle: v(0.75, 0.108, 0.36), pole: v(0.8, 0, 1), foot: { flat: v(0.97, 0, 0.24) } };
+  E.k_wykrok = {
+    title: 'Płytki wykrok w bok z podporą', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sideLunge: 'L', boxes: CHAIR_FRONT(1.04, 0.48), railTop: 0.93,
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kon', 0),
+    thumb: { t: 2.6, eye: v(4.4, 1.1, 1.6), look: v(0.8, 0.75, 0), fov: 28 },
+    root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.87, 0.12)], pitch: [90, 86] },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: { wrist: v(1.0, 0.972, 0.04), pole: v(-0.3, -1, 0.6), fwd: v(1, 0, 0), palm: v(0, -1, 0) } }, leg: lungeFoot },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: {} }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.3, 1.5, 3.7), v(1.9, 1.35, 3.9)], look: [v(0.8, 0.78, 0), v(0.8, 0.76, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.006, title: 'PŁYTKI WYKROK W BOK Z PODPORĄ', muscles: true },
+      { from: 5, to: 10, eye: [v(-3.6, 1.2, 0.5), v(-3.6, 1.1, -0.1)], look: [v(0.8, 0.76, 0.05), v(0.8, 0.74, 0.05)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA UGIĘTA PŁYTKO, DRUGA PROSTA' }
+    ]
+  };
+
+  /* Cossack squat (rozciaganie.k_kon level 2): from a very wide stance the body goes slowly down onto one leg, heel on the floor; the other leg stays straight
+     and turns on its heel until the toes point up. Then the same to the other side. The back stays straight. */
+  const KOZ = { z: 0.55, top: v(0.75, 0.835, 0), low: v(0.52, 0.47, 0.26), heelY: 0.11, pitch: [90, 64] };
+  const kozFoot = { ankle: v(0.75, 0.108, KOZ.z), pole: v(1.6, 0, 1), foot: { flat: v(0.94, 0, 0.34) } };
+  E.k_kozak = {
+    title: 'Przysiad kozacki', kind: 'keyed', matX: 0.72, poster: 2.8, standing: true, alternate: true, cossack: true,
+    limits: { hipOut: [-30, 69], hip: [-20, 135] },   // the straight leg lies far out to the side; the hip of the bent leg folds as far as a deep squat needs
+    tempo: [2.5, 1.5, 2, 0.5], reps: 2, muscles: musclesOf('rozciaganie.k_kon', 2),
+    thumb: { t: 2.8, eye: v(4.6, 1.0, 0.8), look: v(0.7, 0.5, 0), fov: 28 },
+    root: { at: [KOZ.top, KOZ.low], pitch: KOZ.pitch },
+    after(D, J) { const s = D.moving === 'L' ? 1 : -1, O = D.moving === 'L' ? 'R' : 'L', k = D.k, e = k * k * (3 - 2 * k), reach = 0.853;
+      /* the straight leg: its heel stays where it was, the sole ends square to the leg and the toes point up */
+      const a0 = [0.75, 0.108, -s * KOZ.z], a1 = [0.75 - 0.03, KOZ.heelY, -s * (KOZ.z + 0.035)]; let an = mix(a0, a1, e);
+      /* the hips go down as far as that leg, kept straight, lets them */
+      const place = () => { const x = KOZ.top[0] + (KOZ.low[0] - KOZ.top[0]) * k, z = s * KOZ.low[2] * k, dx = x - an[0], dz = z - s * B.hipW - an[2]; D.root.at = [x, an[1] + Math.sqrt(reach * reach - dx * dx - dz * dz), z]; };
+      place(); const hip = add(D.root.at, [0, 0, -s * B.hipW]), ax = norm(sub(an, hip));
+      const f0 = [0.94, 0, -s * 0.34], up = [0, 1, 0], e1 = norm(mix(f0, norm(sub(up, mul(ax, dot(up, ax)))), e)), n0 = norm(mix([0, -1, 0], ax, e)), n = norm(sub(n0, mul(e1, dot(n0, e1))));
+      /* the turned foot is set down exactly: whatever part of the heel is lowest touches the floor */
+      for (let i = 0; i < 3; i++) { D.leg[O] = { ankle: an, pole: mix([1.6, 0, -s], [0.3, 1, 0], e), foot: { set: { e1: e1, n: n, toe: e1 } } }; const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[O === 'L' ? 3 : 4], low = Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7])));
+        an = add(an, [0, 0.0005 - low, 0]); place(); }
+      D.leg[O].ankle = an; },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 8, out: 9, elbow: 10 }, leg: kozFoot },
+      { spine: { lumbar: 2, thoracic: 2, neck: -20, head: -6 }, arm: { flex: 100, out: 4, elbow: 12 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 6.5, eye: [v(4.4, 1.3, 2.2), v(4.1, 1.15, 2.6)], look: [v(0.7, 0.5, 0), v(0.7, 0.48, 0)], fov: 31, focus: v(0.8, 0.6, 0.1), lens: 0.006, title: 'PRZYSIAD KOZACKI', muscles: true },
+      { from: 6.5, to: 13, eye: [v(5.0, 0.7, 0.3), v(5.0, 0.65, -0.3)], look: [v(0.7, 0.48, 0), v(0.7, 0.46, 0)], fov: 28, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PIĘTA NA PODŁODZE, DRUGA NOGA PROSTA, PALCE W GÓRĘ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },

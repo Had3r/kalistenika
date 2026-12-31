@@ -430,6 +430,28 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(A.kneeL < 15, id + ' starts standing wide: ' + A.kneeL);
         if (top) { keyTop++; ok(A.kneeL > 80 && A.kneeL < 105, id + ' sinks low: ' + A.kneeL); ok(J.hipL[1] - J.kneeL[1] < 0.1, id + ' thighs near level'); for (const Sd of ['L', 'R']) { ok(Math.abs(J['knee' + Sd][2] - J['ankle' + Sd][2]) < 0.05, id + ' knee out over the foot: ' + (J['knee' + Sd][2] - J['ankle' + Sd][2])); ok(J['knee' + Sd][0] < J['toe' + Sd][0] + 0.01 && J['knee' + Sd][0] > J['heel' + Sd][0], id + ' knee not past the toes'); } }
       }
+      if (ex.sideLunge) {
+        // shallow side lunge with support: wide stance, both feet flat and still; the weight goes onto one leg, which bends a little with its heel down, the other leg stays straight;
+        // the back stays straight and one hand rests on the chair's back
+        const Bn = ex.sideLunge, St = Bn === 'L' ? 'R' : 'L', sg = Bn === 'L' ? 1 : -1, back = ex.boxes[1];
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat, heel down: ' + fl); ok(Math.abs(J['ankle' + Sd][2]) > 0.3, id + ' wide stance'); }
+        near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the chair'); const H = J['hand' + St], pm = R.add(H.wrist, R.mul(H.fwd, 0.06)); ok(Math.abs(pm[0] - back.c[0]) < 0.06 && Math.abs(pm[2] - back.c[2]) < back.h[2] && Math.abs(lowOf(St === 'L' ? 1 : 2) - ex.railTop) < 0.012, id + ' palm on the top of the chair back: ' + (lowOf(St === 'L' ? 1 : 2) - ex.railTop));
+        ok(A['knee' + St] < 18, id + ' the other leg stays straight: ' + A['knee' + St]); const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' back upright'); ok(Math.abs(A.lumbar) < 4, id + ' back straight');
+        ok(R.dist(P.slice(0, P.groups[4].to), [back.c[0] - back.h[0], 0.6, 0]) > 0.05, id + ' clear of the chair');
+        if (start) ok(Math.abs(J.pelvis[2]) < 1e-9 && A['knee' + Bn] < 15, id + ' starts in the middle on straight legs');
+        if (top) { keyTop++; ok(sg * J.pelvis[2] > 0.08, id + ' weight goes onto the bending leg'); ok(A['knee' + Bn] > 35 && A['knee' + Bn] < 60, id + ' a shallow bend: ' + A['knee' + Bn]); ok(J['knee' + Bn][0] < J['toe' + Bn][0] + 0.01, id + ' knee not past the toes'); }
+      }
+      if (ex.cossack) {
+        // cossack squat: a very wide stance; the body goes down onto one leg whose foot stays flat with the heel down, the other leg stays straight and turns on its heel until the toes point up;
+        // then the other side; the back stays straight
+        const Bn = J.spec.moving, St = Bn === 'L' ? 'R' : 'L', sg = Bn === 'L' ? 1 : -1, gB = Bn === 'L' ? 3 : 4, gS = Bn === 'L' ? 4 : 3;
+        near(d(J['ankle' + Bn], J0['ankle' + Bn]), 0, 1e-3, id + ' the foot under the body stays'); const fb = lowOf(gB); ok(fb > -0.0005 && fb < 0.004 && J['heel' + Bn][1] < 0.06, id + ' flat, heel on the floor: ' + fb);
+        const fs = lowOf(gS); ok(fs > -0.0005 && fs < 0.004, id + ' the other foot touches the floor: ' + fs); ok(d(J['ankle' + St], J0['ankle' + St]) < 0.06, id + ' and stays in its place');
+        ok(A['knee' + St] < 16, id + ' the other leg stays straight: ' + A['knee' + St]); ok(Math.abs(A.lumbar) < 5 && Math.abs(A.thoracic) < 5, id + ' back straight'); ok(Math.abs(J0.ankleL[2]) > 0.5, id + ' very wide stance');
+        if (start) { ok(Math.abs(J.pelvis[2]) < 1e-9, id + ' starts in the middle'); ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.99, id + ' upright'); }
+        if (top) { keyTop++; keySide[Bn] = sg; ok(sg * J.pelvis[2] > 0.2, id + ' over the bent leg'); ok(A['knee' + Bn] > 100 && A['knee' + Bn] < 135, id + ' deep: ' + A['knee' + Bn]); ok(J.pelvis[1] < 0.56, id + ' hips low: ' + J.pelvis[1]);
+          ok(J['toe' + St][1] > J['heel' + St][1] + 0.1, id + ' toes of the straight leg point up'); ok(J['heel' + St][1] < 0.08, id + ' on its heel'); ok(J['knee' + Bn][0] < J['toe' + Bn][0] + 0.06, id + ' knee over the foot: ' + (J['knee' + Bn][0] - J['toe' + Bn][0])); ok(Math.abs(J['knee' + Bn][2] - J['ankle' + Bn][2]) < 0.1, id + ' knee in line with the foot'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
