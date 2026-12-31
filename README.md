@@ -282,15 +282,15 @@ own interface font.
 
 ## Exercise films (3D)
 
-An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The first one is the standard push-up.
+An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. Three have one so far: the standard push-up, the standard pike push-up and the standard plank. Only the level a film shows gets it; the other levels of the same exercise keep their drawings.
 
-- `film3d.js` lists the exercises that have a film, by the figure key of the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched.
+- `film3d.js` lists the exercises that have a film, by the figure key of the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched. An entry says how long one repetition lasts (`rep`), or that the position is held (`hold`), and the four tempo numbers the film was rendered at when its level sets its own (`tempo`). A level at any other pace keeps the drawing.
 - `wideo/3d/<exercise>-light.mp4`, `-dark.mp4` and their `.jpg` stills are the rendered films (960 × 480, 30 frames a second, 9 s, under 450 KB each). They are precached and the service worker answers range requests for them, so they play offline.
 - `tools/film3d/` is the renderer. It is not part of the app.
-  - `rig.js`: the skeleton in metres, two-bone inverse kinematics for planted limbs, the timing from the plan's four tempo numbers, the body as rounded cones (trunk, head with jaw and ears, ball joints at elbows and knees, hands with four three-bone fingers and a thumb, shoes with a sole), the shots and cues. An exercise is one entry in `EXERCISES`; the hand is described in `HAND`. The top of the mat is y = 0.
+  - `rig.js`: the skeleton in metres, two-bone inverse kinematics for planted limbs, the timing from the plan's four tempo numbers, the body as rounded cones (trunk, head with jaw and ears, ball joints at elbows and knees, hands with four three-bone fingers and a thumb, shoes with a sole), the shots and cues. An exercise is one entry in `EXERCISES`; the hand is described in `HAND`. The top of the mat is y = 0. The surface carries named muscle regions (`REGIONS`, the same keys as the muscle data of the app). An exercise names its main and helping muscles, and the shot marked `muscles: true` lights them in the accent colour, the main ones fully and the helping ones faintly, with a caption that names the main ones. A held position (`hold`) breathes and gets a ring in the corner that fills once per loop.
   - `render.html`: the picture. The body is a signed distance field that is ray-marched with key, fill and rim light, soft shadows, ambient occlusion, a floor reflection, a shallow depth of field and motion blur (twelve moments and lens points per frame). A soft glow and the animated titles in Archivo are added on a 2D canvas.
   - `make.mjs`: one command renders and encodes both versions. It needs the repository served locally, Chrome through Playwright and ffmpeg.
-  - `rig.test.cjs`: bone lengths, planted hands and feet, flat palms and fingers, the wrist angle, the body line, the gap under the chest, the tempo.
+  - `rig.test.cjs`: for every exercise bone lengths, planted hands and feet, flat palms and fingers, nothing below the mat, the tempo, a loop that closes, the muscle keys and their shot; and per exercise what its text stresses (the body line and the gap under the chest for the push-up, forearms on the mat and elbows under the shoulders for the plank, hips over the shoulders and the head between the hands for the pike).
 
 ```bash
 python3 -m http.server 3082 &          # in the repository root

@@ -14,7 +14,7 @@ const p = await b.newPage({ viewport: { width: 1000, height: 600 } }); p.on('pag
 await p.goto(URL0); await p.waitForFunction('window.ready');
 /* --eye x,y,z --look x,y,z [--fov n] look at the figure from anywhere, for checking a part of it up close */
 const xyz = k => arg(k) ? arg(k).split(',').map(Number) : null;
-const view = xyz('eye') ? { eye: xyz('eye'), look: xyz('look'), fov: +(arg('fov') || 30) } : null;
+const view = xyz('eye') ? { eye: xyz('eye'), look: xyz('look'), fov: +(arg('fov') || 30), glow: arg('glow') ? arg('glow').split(',') : [] } : null;
 const shot = async (theme, t, file, plain) => { const d = await p.evaluate(([e, th, t, w, h, s, f, pl, v]) => window.frame(e, th, t, w, h, s, f, pl, v), [exId, theme, t, W * SS, H * SS, SAMPLES, FPS, !!plain, view]); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); };
 if (arg('still')) {
   const out = arg('out') || path.join(root, 'tools/film3d/out'); fs.mkdirSync(out, { recursive: true });
@@ -28,7 +28,7 @@ for (const theme of themes) {
   const mp4 = path.join(outDir, `${exId}-${theme}.mp4`), jpg = path.join(outDir, `${exId}-${theme}.jpg`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(tmp, '%04d.png'), '-vf', `scale=${W}:${H}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', arg('crf') || '25', '-profile:v', 'high', '-movflags', '+faststart', '-an', mp4]);
   /* the poster is the bottom of the first repetition without titles: the still people see with reduced motion */
-  const pt = ex.tempo[0] + ex.tempo[1] / 2; await shot(theme, pt, path.join(tmp, 'poster.png'), true);
+  const pt = ex.poster != null ? ex.poster : ex.tempo[0] + ex.tempo[1] / 2; await shot(theme, pt, path.join(tmp, 'poster.png'), true);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'poster.png'), '-vf', `scale=${W}:${H}:flags=lanczos`, '-q:v', '4', jpg]);
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(mp4, fs.statSync(mp4).size, 'bytes;', jpg, fs.statSync(jpg).size, 'bytes');
