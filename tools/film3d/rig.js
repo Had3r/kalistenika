@@ -1506,6 +1506,23 @@
     ]
   };
 
+  /* Cobra (rozciaganie.s_kobra): lying face down with the hands under the shoulders; the arms push the chest up while the hips stay on the floor,
+     the shoulders stay far from the ears. */
+  E.s_kobra = {
+    title: 'Kobra', kind: 'keyed', matX: 0.72, poster: 2.6, cobra: true,
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_kobra', 1),
+    thumb: { t: 2.6, eye: v(1.0, 0.6, 3.2), look: v(0.75, 0.22, 0), fov: 27 },
+    root: { at: [v(0.6, 0.1002, 0), v(0.6, 0.0932, 0)], pitch: [0, 12] },
+    poses: [
+      { spine: { lumbar: -3, thoracic: -4, neck: 2, head: 0 }, arm: { wrist: v(0.93, HAND.wristY, 0.26), pole: v(-1, 1, 0), fwd: v(1, 0, 0), palm: v(0, -1, 0) }, leg: { flex: 3, knee: 0, point: 66 } },
+      { spine: { lumbar: -22, thoracic: -17, neck: -8, head: -4 }, arm: {}, leg: { flex: -9, knee: 0, point: 66 } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.8, 1.1, 2.4), v(2.4, 0.95, 2.7)], look: [v(0.8, 0.22, 0), v(0.8, 0.2, 0)], fov: 28, focus: v(0.9, 0.25, 0.1), lens: 0.006, title: 'KOBRA', muscles: true },
+      { from: 5, to: 10, eye: [v(0.45, 0.4, 3.8), v(0.95, 0.36, 3.75)], look: [v(0.7, 0.22, 0), v(0.75, 0.2, 0)], fov: 26, focus: v(0.8, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA NA PODŁODZE, BARKI DALEKO OD USZU' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
