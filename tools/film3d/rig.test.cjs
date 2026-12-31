@@ -151,6 +151,10 @@ for (const id of Object.keys(R.EXERCISES)) {
       const body = P.slice(0, P.groups[0].to), S = J.spec.moving || 'L', o = S === 'L' ? 'R' : 'L', top = J.k > 1 - 1e-6, start = J.k < 1e-6;
       const lowOf = g => Math.min(...P.slice(P.groups[g].from, P.groups[g].to).map(q => Math.min(q[1] - q[6], q[4] - q[7])));
       if (!Array.isArray(ex.root.at[0]) && !ex.root.onBall) near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' hips stay');
+      const weightsHeld = () => ex.holds.forEach((h, n) => { const g = P.groups[5 + n], hd = P[g.from], Sd = h.hand, mid = R.mix(hd.slice(0, 3), hd.slice(3, 6), 0.5);
+        ok(P[g.from][8] === 6 && g.to - g.from === 3, id + ' a dumbbell'); ok(d(mid, J['wrist' + Sd]) < 0.11, id + ' dumbbell in the hand');
+        J['hand' + Sd].fingers.forEach(Fg => { const q = Fg.pts[3], ax = R.norm(R.sub(hd.slice(3, 6), hd.slice(0, 3))), r = R.sub(q, mid), off = R.len(R.sub(r, R.mul(ax, R.dot(r, ax)))); ok(off < 0.04, id + ' fingers closed on the handle: ' + off); });
+        P.slice(g.from + 1, g.to).forEach(q => { const c = R.dist(body, q.slice(0, 3)) - q[6]; ok(c > -0.004, id + ' weight clear of the body: ' + c); ok(Math.min(q[1], q[4]) - q[6] > 0.02, id + ' weight off the floor'); }); });
       if (ex.standing && ex.depth) {
         // a squat: both feet flat and still, heels down, knees over the toes, the back straight, down to the depth the level names
         for (const Sd of ['L', 'R']) { const g = Sd === 'L' ? 3 : 4, s = Sd === 'L' ? 1 : -1; near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const low = lowOf(g); ok(low > -0.0005 && low < 0.004, id + ' whole foot on the floor: ' + low);
@@ -159,13 +163,10 @@ for (const id of Object.keys(R.EXERCISES)) {
         const drop = J.hipL[1] - J.kneeL[1];
         if (start) ok(A.kneeL < 20 && J.frames.pelvis.ax[1] > 0.99, id + ' stands upright at the top');
         if (top) { keyTop++; if (ex.depth === 'level') ok(Math.abs(drop) < 0.06, id + ' thighs level at the bottom: ' + drop); else ok(drop > 0.14 && drop < 0.3, id + ' half way down: ' + drop); }
+        if (ex.holds) { weightsHeld(); if (ex.rack) ex.holds.forEach((h, n) => { const hd = P[P.groups[5 + n].from], mid = R.mix(hd.slice(0, 3), hd.slice(3, 6), 0.5); ok(d(mid, J['shoulder' + h.hand]) < 0.24 && mid[1] > J['shoulder' + h.hand][1] - 0.16, id + ' dumbbell at the shoulder: ' + d(mid, J['shoulder' + h.hand])); }); }
         /* a rough centre of mass: trunk, thighs and the arms held out in front */
         const cx = J.shoulderC[0] * 0.35 + J.pelvis[0] * 0.3 + J.kneeL[0] * 0.25 + J.wristL[0] * 0.1; ok(cx > J.heelL[0] - 0.02 && cx < J.toeL[0] + 0.02, id + ' weight over the feet: ' + cx);
       }
-      const weightsHeld = () => ex.holds.forEach((h, n) => { const g = P.groups[5 + n], hd = P[g.from], Sd = h.hand, mid = R.mix(hd.slice(0, 3), hd.slice(3, 6), 0.5);
-        ok(P[g.from][8] === 6 && g.to - g.from === 3, id + ' a dumbbell'); ok(d(mid, J['wrist' + Sd]) < 0.11, id + ' dumbbell in the hand');
-        J['hand' + Sd].fingers.forEach(Fg => { const q = Fg.pts[3], ax = R.norm(R.sub(hd.slice(3, 6), hd.slice(0, 3))), r = R.sub(q, mid), off = R.len(R.sub(r, R.mul(ax, R.dot(r, ax)))); ok(off < 0.04, id + ' fingers closed on the handle: ' + off); });
-        P.slice(g.from + 1, g.to).forEach(q => { const c = R.dist(body, q.slice(0, 3)) - q[6]; ok(c > -0.004, id + ' weight clear of the body: ' + c); ok(Math.min(q[1], q[4]) - q[6] > 0.02, id + ' weight off the floor'); }); });
       if (ex.lunge) {
         // a reverse lunge: the front foot stays flat, the other steps back onto its toes, down until the back knee is just over the floor, trunk upright
         const Fr = ex.lunge, Bk = Fr === 'L' ? 'R' : 'L', gF = Fr === 'L' ? 3 : 4, gB = Fr === 'L' ? 4 : 3;

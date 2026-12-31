@@ -472,6 +472,20 @@
       { from: 6.6, to: 13.2, eye: [v(0.5, 0.85, 5.0), v(1.1, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.78, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: '3 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ 2 SEKUNDY' }
     ]
   });
+  /* Squat with dumbbells held at the shoulders (sila.przysiady level 4): three seconds down, a second held at the bottom. */
+  const rackArm = { flex: 27, out: 26, elbow: 147, curl: 82 };
+  E.przysiady_hantle = lvl(E.przysiady, {
+    title: 'Przysiady z hantlami', tempo: [3, 1, 1.1, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('sila.przysiady', 4), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }], rack: true,
+    thumb: { t: 3.5, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    poses: [
+      { spine: E.przysiady.poses[0].spine, arm: rackArm, leg: E.przysiady.poses[0].leg },
+      { spine: { lumbar: 3, thoracic: 2, neck: -22, head: -6 }, arm: rackArm, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5.6, eye: [v(3.6, 1.5, 3.1), v(3.1, 1.25, 3.6)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z HANTLAMI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(0.5, 0.85, 5.0), v(1.1, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.78, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'HANTLE PRZY BARKACH, NA DOLE ZATRZYMAJ SEKUNDĘ' }
+    ]
+  });
   /* Half squat (sila.przysiady level 0): down to half the range, the back straight. */
   E.polprzysiad = lvl(E.przysiady, {
     title: 'Półprzysiady', muscles: musclesOf('sila.przysiady', 0), depth: 'half', poster: 1.45,
