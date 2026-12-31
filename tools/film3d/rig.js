@@ -58,10 +58,10 @@
 
   /* Muscle regions of the figure, by the keys the app uses for them (miesnie.js). A film lights its exercise's regions in one shot. */
   const REGIONS = ['klatka', 'barki_przod', 'barki_bok', 'barki_tyl', 'triceps', 'biceps', 'przedramiona', 'grzbiet_gora', 'najszerszy', 'ledzwie',
-    'brzuch', 'skosne', 'posladki', 'zginacze_bioder', 'czworoglowe', 'dwuglowe', 'przywodziciele', 'lydki'];
+    'brzuch', 'skosne', 'posladki', 'zginacze_bioder', 'czworoglowe', 'dwuglowe', 'przywodziciele', 'lydki', 'szyja'];
   const REGION_NAMES = { klatka: 'KLATKA', barki_przod: 'BARKI', barki_bok: 'BARKI', barki_tyl: 'BARKI', triceps: 'TRICEPS', biceps: 'BICEPS', przedramiona: 'PRZEDRAMIONA',
     grzbiet_gora: 'GÓRA PLECÓW', najszerszy: 'NAJSZERSZY GRZBIETU', ledzwie: 'LĘDŹWIE', brzuch: 'BRZUCH', skosne: 'SKOŚNE BRZUCHA', posladki: 'POŚLADKI',
-    zginacze_bioder: 'ZGINACZE BIODER', czworoglowe: 'CZWOROGŁOWE UDA', dwuglowe: 'DWUGŁOWE UDA', przywodziciele: 'PRZYWODZICIELE', lydki: 'ŁYDKI' };
+    zginacze_bioder: 'ZGINACZE BIODER', czworoglowe: 'CZWOROGŁOWE UDA', dwuglowe: 'DWUGŁOWE UDA', przywodziciele: 'PRZYWODZICIELE', lydki: 'ŁYDKI', szyja: 'SZYJA' };
   const RG = {}; REGIONS.forEach((k, i) => { RG[k] = i + 1; });
 
   /* Which muscles an exercise works comes from the app's own data (miesnie.js), for the programme, exercise and level the film shows,
@@ -1656,6 +1656,24 @@
     ]
   };
 
+  /* Neck to the side (rozciaganie.s_szyja): standing tall; the ear goes toward one shoulder while the opposite arm reaches straight down. Nothing presses on the head.
+     The left side of the neck is the one stretched: the head tilts to the right, the left arm reaches down. */
+  const standFoot = { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.1), foot: { flat: v(1, 0, 0.12) } };
+  E.s_szyja = {
+    title: 'Szyja na bok', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sides: true, neckSide: 'L',
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_szyja', 1, 'L'),
+    thumb: { t: 2.6, eye: v(3.4, 1.5, 0.5), look: v(0.75, 1.4, 0), fov: 24 },
+    root: { at: v(0.75, 0.96, 0), pitch: 90 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: [-3, 0, 0], head: [0, 0, 0] }, arm: { L: { flex: 3, out: 7, elbow: 10 }, R: { flex: 3, out: 7, elbow: 10 } }, leg: standFoot },
+      { spine: { lumbar: 1, thoracic: 2, neck: [-3, -22, 0], head: [0, -15, 0] }, arm: { L: { flex: 0, out: 16, elbow: 1 }, R: { flex: 3, out: 7, elbow: 10 } }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.5, 1.45, 0.9), v(3.4, 1.4, 0.4)], look: [v(0.75, 1.3, 0.02), v(0.75, 1.3, 0.02)], fov: 24, focus: v(0.8, 1.45, 0), lens: 0.006, title: 'SZYJA NA BOK', muscles: true },
+      { from: 5, to: 10, eye: [v(3.9, 1.2, 1.9), v(3.7, 1.15, 2.3)], look: [v(0.75, 1.05, 0.05), v(0.75, 1.03, 0.05)], fov: 30, focus: v(0.8, 1.3, 0.1), lens: 0.004, cue: 'text', text: 'UCHO DO BARKU, PRZECIWNA RĘKA W DÓŁ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
@@ -2130,6 +2148,8 @@
     /* neck and head: skull, a face that narrows to the chin, ears */
     const hd = J.head;
     c(off(J.shoulderC, 0.0, 0.016), off(hd, -0.05, 0.024), 0.05, 0.043, 0, 0.02);
+    /* the side of the neck: from the top of the shoulder girdle up to the base of the skull, so it lengthens when the head tilts away */
+    both(s => c(off(J.shoulderC, 0.012, 0.02, s * 0.07), off(hd, -0.05, 0.022, s * 0.03), 0.03, 0.027, 0, 0.02, 'szyja'));
     c(off(hd, 0.02, 0.022), off(hd, 0.034, 0.004), 0.08, 0.078, 0, 0.02);
     c(off(hd, 0.014, -0.026), off(hd, -0.082, -0.05), 0.066, 0.034, 0, 0.018);
     both(s => c(off(hd, -0.03, -0.004, s * 0.066), off(hd, 0.006, 0.004, s * 0.069), 0.012, 0.017, 0, 0.012));

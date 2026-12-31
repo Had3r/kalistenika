@@ -579,6 +579,15 @@ for (const id of Object.keys(R.EXERCISES)) {
         ok(Math.abs(A.lumbar) < 8 && Math.abs(A.thoracic) < 8, id + ' back long');
         if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[0] > 0.4 && tr[1] > 0.8, id + ' leans forward from the hips: ' + tr[0]); ok(J.wristL[0] > J0.wristL[0] + 0.15, id + ' hands slide down the leg'); ok(J.wristL[0] > J['knee' + St][0] + 0.1, id + ' past the knee'); }
       }
+      if (ex.neckSide) {
+        // neck to the side: standing tall and still; the head tilts away from the stretched side, ear toward the shoulder, and the arm of the stretched side reaches straight down; no hand on the head
+        const St = ex.neckSide, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); near(d(J.shoulderL, J0.shoulderL), 0, 1e-9, id + ' shoulders stay level'); near(d(J.shoulderR, J0.shoulderR), 0, 1e-9, id + ' shoulders stay level');
+        for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); } for (const g of [1, 2]) ok(lowOf(g) < 1.0, id + ' no hand near the head');
+        if (start) ok(Math.abs(J.head[2]) < 1e-6, id + ' starts with the head in the middle');
+        if (top) { keyTop++; ok(-sg * J.head[2] > 0.07, id + ' head tilts away from the stretched side: ' + J.head[2]); ok(Math.abs(J.head[0] - J0.head[0]) < 0.02, id + ' straight to the side, not forward'); ok(J.head[1] > J.shoulderC[1] + 0.12, id + ' not pressed down');
+          ok(A['elbow' + St] < 5 && sg * (J['wrist' + St][2] - J['shoulder' + St][2]) > 0.1, id + ' the arm of the stretched side reaches down and a little out'); ok(d(J['wrist' + Ot], J0['wrist' + Ot]) < 1e-9, id + ' the other arm hangs'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
