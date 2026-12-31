@@ -552,6 +552,28 @@
       { from: 8.2, to: 12.3, eye: [v(3.0, 0.5, 2.3), v(2.8, 0.42, 2.55)], look: [v(0.5, 0.5, 0), v(0.5, 0.48, 0)], fov: 34, focus: v(0.8, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'PIĘTA PRZEDNIEJ NOGI NA PODŁODZE' }
     ]
   };
+  /* With dumbbells in the lowered hands (sila.bulgarski level 1): three seconds down, a second held at the bottom. */
+  E.bulgarski_hantle = lvl(E.bulgarski, {
+    title: 'Przysiad bułgarski z hantlami', tempo: [3, 1, 1.2, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('sila.bulgarski', 1), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 3.5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
+    poses: [
+      { spine: E.bulgarski.poses[0].spine, arm: hangArm, leg: splitLeg },
+      { spine: E.bulgarski.poses[1].spine, arm: { flex: 14, out: 9, elbow: 6, curl: 82 }, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5.7, eye: [v(3.5, 1.4, 3.5), v(3.0, 1.15, 4.0)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'BUŁGARSKI Z HANTLAMI', muscles: true },
+      { from: 5.7, to: 11.4, eye: [v(0.1, 0.8, 5.2), v(0.8, 0.75, 5.1)], look: [v(0.33, 0.82, 0), v(0.4, 0.8, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: '3 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ SEKUNDĘ' }
+    ]
+  });
+  /* The slow one (sila.bulgarski level 2): four seconds down, two seconds held at the bottom. */
+  E['bulgarski_hantle-t40-20-12-05'] = lvl(E.bulgarski_hantle, {
+    title: 'Przysiad bułgarski wolny', tempo: [4, 2, 1.2, 0.5], reps: 2, poster: 5, muscles: musclesOf('sila.bulgarski', 2),
+    thumb: { t: 5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 7.7, eye: [v(3.5, 1.4, 3.5), v(2.9, 1.1, 4.1)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'BUŁGARSKI WOLNY', muscles: true },
+      { from: 7.7, to: 15.4, eye: [v(0.1, 0.8, 5.2), v(0.9, 0.75, 5.1)], look: [v(0.33, 0.82, 0), v(0.42, 0.8, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: '4 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
