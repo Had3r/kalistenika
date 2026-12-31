@@ -18,7 +18,7 @@ const view = xyz('eye') ? { eye: xyz('eye'), look: xyz('look'), fov: +(arg('fov'
 const shot = async (theme, t, file, plain) => { const d = await p.evaluate(([e, th, t, w, h, s, f, pl, v]) => window.frame(e, th, t, w, h, s, f, pl, v), [exId, theme, t, W * SS, H * SS, SAMPLES, FPS, !!plain, view]); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); };
 /* --thumb: the small still for lists and previews, from the exercise's own thumb camera, lit like the film at that moment */
 if (process.argv.includes('--thumb')) {
-  const outDir = path.join(root, 'wideo/3d'), th = ex.thumb, tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-'));
+  const outDir = (process.env.FILM3D_OUT || path.join(root, 'wideo/3d')), th = ex.thumb, tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-'));
   for (const theme of themes) {
     const png = path.join(tmp, theme + '.png'), jpg = path.join(outDir, `${exId}-${theme}-s.jpg`);
     const d = await p.evaluate(([e, t, tm, w, h, s, f, v]) => window.frame(e, tm, t, w, h, s, f, true, v), [exId, th.t, theme, W * SS, H * SS, SAMPLES, FPS, { eye: th.eye, look: th.look, fov: th.fov, glow: 'film' }]);
@@ -34,7 +34,7 @@ if (arg('still')) {
   for (const theme of themes) for (const t of arg('still').split(',')) { const f = path.join(out, `${exId}-${theme}-${t}${arg('tag') ? '-' + arg('tag') : ''}.png`); const t0 = Date.now(); await shot(theme, +t, f, process.argv.includes('--plain')); console.log(f, Date.now() - t0, 'ms'); }
   await b.close(); process.exit(0);
 }
-const outDir = path.join(root, 'wideo/3d'); fs.mkdirSync(outDir, { recursive: true });
+const outDir = (process.env.FILM3D_OUT || path.join(root, 'wideo/3d')); fs.mkdirSync(outDir, { recursive: true });
 for (const theme of themes) {
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-')), n = Math.round(dur * FPS), t0 = Date.now();
   for (let i = 0; i < n; i++) { await shot(theme, i / FPS, path.join(tmp, String(i).padStart(4, '0') + '.png')); if (i % 30 === 0) console.log(theme, 'frame', i, '/', n, Math.round((Date.now() - t0) / 1000) + ' s'); }

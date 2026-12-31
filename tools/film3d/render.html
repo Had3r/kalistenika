@@ -14,9 +14,9 @@ body{margin:0;background:#333}canvas{display:block;max-width:100%}
 <script src="../../miesnie.js"></script>
 <script src="rig.js"></script>
 <script>
-const MAXP = 160, MAXG = 4, NREG = 19, MAXF = 48;
+const MAXP = 176, MAXG = 6, MAXB = 6, NREG = 19, MAXF = 48;
 /* how far past its parts a muscle region reaches over the surface (metres); the belly wraps round to the flanks */
-const REACH = { brzuch: .042, klatka: .032, barki_przod: .026, barki_bok: .022, barki_tyl: .026 };
+const REACH = { brzuch: .042, skosne: .036, klatka: .032, barki_przod: .026, barki_bok: .022, barki_tyl: .026 };
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
@@ -26,7 +26,8 @@ uniform vec2 res; uniform vec2 jit; uniform vec2 lens; uniform float focus;
 uniform vec3 eye, fwd, rgt, upv; uniform float tanf;
 uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform vec4 PM[${MAXP}]; uniform vec4 FU[${MAXF}]; uniform vec4 FV[${MAXF}]; uniform vec4 FW[${MAXF}]; uniform int nb; uniform float RGW[${NREG}]; uniform float RGR[${NREG}]; uniform vec3 glowCol, helpCol; uniform float glowOn;
 uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
-uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
+uniform vec4 BXC[${MAXB}]; uniform vec4 BXH[${MAXB}]; uniform int nbx;   /* furniture: boxes with rounded edges (centre and material, half size and edge radius) */
+uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, propCol, bandCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
 uniform float glossK, poolK, slashK, sheenK, matX, helpK, helpS; uniform vec4 BS;
 const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
 
@@ -71,6 +72,11 @@ vec2 map(vec3 p){
   vec2 r = fig(p);
   float mt = matd(p), fl = p.y - FLOOR;
   if (mt < r.x) r = vec2(mt, 4.);
+  for (int i = 0; i < ${MAXB}; i++){ if (i >= nbx) break;
+    vec3 q = abs(p - BXC[i].xyz) - BXH[i].xyz + BXH[i].w;
+    float bx = length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - BXH[i].w;
+    if (bx < r.x) r = vec2(bx, BXC[i].w);
+  }
   if (fl < r.x) r = vec2(fl, 3.);
   return r;
 }
@@ -119,7 +125,7 @@ vec3 bg(vec3 ro, vec3 rd){
 }
 vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
   vec3 L = normalize(vec3(.5, .82, .46)), R = normalize(vec3(-.66, .36, -.66)), F = normalize(vec3(-.25, .28, .93));
-  vec3 alb = m < .5 ? bodyCol : m < 1.5 ? shortsCol : m < 2.5 ? shoeCol : m < 3.5 ? floorCol : m < 4.5 ? matCol : m < 5.5 ? soleCol : jointCol;
+  vec3 alb = m < .5 ? bodyCol : m < 1.5 ? shortsCol : m < 2.5 ? shoeCol : m < 3.5 ? floorCol : m < 4.5 ? matCol : m < 5.5 ? soleCol : m < 6.5 ? jointCol : m < 7.5 ? propCol : bandCol;   /* 7: a weight or a piece of furniture, 8: a rubber band */
   float fine = clamp(1.7 - dist * .32, 0., 1.);
   if (m > 3.5 && m < 4.5){
     /* the mat: fine ribs across it and a pressed line near the edge */
@@ -184,7 +190,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
     /* rim light from behind in the programme's colour, widest at grazing angles */
     c += rimCol * pow(clamp(dot(n, R), 0., 1.), 1.4) * (.3 + 1.1 * fr) * occ;
     vec3 h = normalize(L - rd);
-    float glossy = m > 1.5 && m < 2.5 ? 1. : m > 5.5 ? .8 : m < .5 ? .45 : .0;
+    float glossy = m > 1.5 && m < 2.5 ? 1. : m > 7.5 ? .3 : m > 5.5 ? .8 : m < .5 ? .45 : .0;
     /* a broad soft sheen for the matte body, a tighter highlight on shoes and joints */
     c += keyCol * pow(clamp(dot(n, h), 0., 1.), 18.) * sheenK * .5 * sh * (m < 1.5 ? 1. : .6);
     c += keyCol * pow(clamp(dot(n, h), 0., 1.), 70.) * .5 * glossy * sh;
@@ -231,9 +237,9 @@ void main(){
 const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
 /* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
 const THEMES = {
-  dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
+  dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', propCol: '#586870', bandCol: '#8f7fd6', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
     glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,' },
-  light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
+  light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', propCol: '#3d484e', bandCol: '#6a58c4', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
     glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, ink: '#15171b', accent: '#0b7a6f', warm: '#c94f00', veil: 'rgba(240,245,243,' }
 };
 
@@ -251,14 +257,14 @@ function init(w, h) {
   gl.viewport(0, 0, w, h);
   U = new Proxy({}, { get: (o, k) => o[k] || (o[k] = gl.getUniformLocation(prog, k)) });
 }
-const COLS = ['glowCol', 'helpCol', 'bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'shortsCol', 'shoeCol', 'soleCol', 'jointCol', 'rimCol', 'keyCol', 'fillCol', 'skyCol', 'slashCol', 'tintLow'];
+const COLS = ['glowCol', 'helpCol', 'bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'shortsCol', 'shoeCol', 'soleCol', 'jointCol', 'propCol', 'bandCol', 'rimCol', 'keyCol', 'fillCol', 'skyCol', 'slashCol', 'tintLow'];
 function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
   const J = RIG.pose(ex, t), P = RIG.prims(J), cam = view || RIG.camera(ex, t), T = THEMES[theme];
   if (P.length > MAXP || P.groups.length - 1 > MAXG) throw new Error('too many parts for the shader');
   const A = new Float32Array(MAXP * 4), Bv = new Float32Array(MAXP * 4), M = new Float32Array(MAXP * 4), FUa = new Float32Array(MAXF * 4), FVa = new Float32Array(MAXF * 4), FWa = new Float32Array(MAXF * 4);
   (P.fib || []).forEach((f, i) => { FUa.set(f.slice(0, 4), i * 4); FVa.set(f.slice(4, 8), i * 4); FWa.set(f.slice(8, 12), i * 4); });
   P.forEach((q, i) => { A.set([q[0], q[1], q[2], q[6]], i * 4); Bv.set([q[3], q[4], q[5], q[7]], i * 4); M.set([q[8], q[9], q[10], q[11] + 1], i * 4); });
-  const GS = new Float32Array(MAXG * 4), GR = new Int32Array(MAXG * 2);
+  const GS = new Float32Array(MAXG * 4), GR = new Int32Array(MAXG * 2); for (let i = 0; i < MAXG; i++) GS.set([0, -1000, 0, 0], i * 4);   // a group that is not used lies far away
   P.groups.slice(1).forEach((g, i) => { GS.set([g.centre[0], g.centre[1], g.centre[2], g.radius], i * 4); GR.set([g.from, g.to], i * 2); });
   const f = RIG.norm(RIG.sub(cam.look, cam.eye)), up0 = [0, 1, 0];
   const r = RIG.norm([f[1] * up0[2] - f[2] * up0[1], f[2] * up0[0] - f[0] * up0[2], f[0] * up0[1] - f[1] * up0[0]]);
@@ -269,6 +275,9 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
   gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform4fv(U['PM[0]'], M); gl.uniform4fv(U['FU[0]'], FUa); gl.uniform4fv(U['FV[0]'], FVa); gl.uniform4fv(U['FW[0]'], FWa);
   const gw = view && view.glow !== 'film' ? new Array(NREG).fill(0).map((x, i) => (view.glow || []).indexOf(RIG.REGIONS[i - 1]) >= 0 ? 1 : 0) : RIG.glow(ex, t); gl.uniform1fv(U['RGW[0]'], new Float32Array(gw)); gl.uniform1fv(U['RGR[0]'], new Float32Array(new Array(NREG).fill(0).map((x, i) => REACH[RIG.REGIONS[i - 1]] || .017))); gl.uniform1f(U.glowOn, Math.max.apply(null, gw)); gl.uniform1i(U.nb, P.groups[0].to);
   gl.uniform4fv(U['GS[0]'], GS); gl.uniform2iv(U['GR[0]'], GR);
+  { const bx = ex.boxes || [], C = new Float32Array(MAXB * 4), Hh = new Float32Array(MAXB * 4); if (bx.length > MAXB) throw new Error('too many boxes for the shader');
+    bx.forEach((b, i) => { C.set([b.c[0], b.c[1], b.c[2], b.m == null ? 7 : b.m], i * 4); Hh.set([b.h[0], b.h[1], b.h[2], b.r == null ? .006 : b.r], i * 4); });
+    gl.uniform4fv(U['BXC[0]'], C); gl.uniform4fv(U['BXH[0]'], Hh); gl.uniform1i(U.nbx, bx.length); }
   COLS.forEach(k => gl.uniform3fv(U[k], hex(T[k])));
   ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX);
   /* a sphere round the whole figure: rays far from it skip the body */
@@ -287,8 +296,10 @@ function label(c, text, x, y, size, T, tin, tout) {
   const a = outCubic(tin / .34), b = outCubic((tin - .08) / .42), z = ease(tout / .3);
   if (z <= 0) return;
   c.save();
-  c.font = `800 condensed ${size}px Archivo`; c.textBaseline = 'alphabetic';
-  try { c.letterSpacing = (size * .04) + 'px'; } catch (e) {}
+  const face = () => { c.font = `800 condensed ${size}px Archivo`; c.textBaseline = 'alphabetic'; try { c.letterSpacing = (size * .04) + 'px'; } catch (e) {} };
+  face();
+  /* a line too long for the picture is set smaller, so it ends clear of the shot marks in the corner */
+  { const room = c.canvas.width * .84 - x - size * .66, w0 = c.measureText(text).width; if (w0 > room) { size *= room / w0; face(); } }
   const w = c.measureText(text).width, sl = size * .34, gap = size * .32, top = y - size * .74, bot = y + size * .02, hgt = bot - top, lean = sl * .45 / hgt;
   /* the slash rises from the baseline; on the way out it sinks back */
   const g = a * z, yt = bot - hgt * g;
