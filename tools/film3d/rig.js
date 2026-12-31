@@ -637,6 +637,37 @@
       { from: 6, to: 12, eye: [v(0.3, 0.9, 5.4), v(1.0, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.62, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'NA DOLE ZATRZYMAJ SEKUNDĘ, PLECY PROSTE' }
     ]
   });
+  /* Dumbbell press overhead (sila.pike level 3): standing, dumbbells at the shoulders, up to straight arms, three seconds down. */
+  const standLeg = { ankle: v(0.75, 0.108, 0.13), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, standSpine = { lumbar: 1, thoracic: 2, neck: -3, head: 0 };
+  E.wyciskanie = {
+    title: 'Wyciskanie hantli nad głowę', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, press: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.pike', 3),
+    thumb: { t: 1.7, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 186, out: -128, elbow: 118, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 180, out: -10, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5.6, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'WYCISKANIE HANTLI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(4.9, 1.3, -0.5), v(4.9, 1.25, 0.5)], look: [v(0.75, 1.25, 0), v(0.75, 1.22, 0)], fov: 27, focus: v(0.8, 1.4, 0), lens: 0.005, cue: 'text', text: 'DO PROSTYCH RĄK, 3 SEKUNDY W DÓŁ' }
+    ]
+  };
+  /* Curls with dumbbells (sila.biceps level 2): elbows at the trunk, up at a normal pace, a second of tension at the top, three seconds down. */
+  E.biceps_hantle = {
+    title: 'Uginanie rąk z hantlami', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, curl: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.biceps', 2),
+    thumb: { t: 1.7, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 2, out: 9, elbow: 8, curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 6, out: 9, elbow: 138, curl: 82 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5.6, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'Z HANTLAMI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(0.6, 1.1, 4.6), v(1.2, 1.05, 4.5)], look: [v(0.8, 1.12, 0), v(0.84, 1.1, 0)], fov: 24, focus: v(0.8, 1.1, 0.1), lens: 0.004, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, 3 SEKUNDY W DÓŁ' }
+    ]
+  };
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {

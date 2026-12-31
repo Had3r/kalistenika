@@ -205,6 +205,15 @@ for (const id of Object.keys(R.EXERCISES)) {
           body.forEach((q, n) => ex.boxes.forEach(Bx => { for (const u of [0, 0.5, 1]) { const c = R.mix(q.slice(0, 3), q.slice(3, 6), u), r = q[6] + (q[7] - q[6]) * u; ok(!(Math.abs(c[0] - Bx.c[0]) < Bx.h[0] + r - 0.012 && Math.abs(c[1] - Bx.c[1]) < Bx.h[1] + r - 0.012 && Math.abs(c[2] - Bx.c[2]) < Bx.h[2] + r - 0.012), id + ' the body does not pass through the chair (part ' + n + ')'); } })); }
         if (ex.holds) { weightsHeld(); ex.holds.forEach((h, n) => { const hd = P[P.groups[5 + n].from]; ok(Math.abs(J['wrist' + h.hand][0] - J['shoulder' + h.hand][0]) < 0.09, id + ' the weight hangs under the shoulder'); }); }
       }
+      if (ex.press || ex.curl) {
+        // standing still: feet flat, the trunk upright and unmoved, only the arms work, both together
+        for (const Sd of ['L', 'R']) { const low = lowOf(Sd === 'L' ? 3 : 4); ok(low > -0.0005 && low < 0.004, id + ' feet flat: ' + low); ok(A['knee' + Sd] < 12, id + ' legs straight'); }
+        near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk does not sway'); ok(J.frames.chest.ax[1] > 0.99, id + ' trunk upright, no leaning back'); near(J.wristL[1], J.wristR[1], 1e-9, id + ' both arms together'); weightsHeld();
+        if (ex.press) { if (start) ok(Math.abs(J.wristL[1] - J.shoulderL[1]) < 0.16 && J.elbowL[1] < J.shoulderL[1], id + ' dumbbells at the shoulders at the start: ' + (J.wristL[1] - J.shoulderL[1]));
+          if (top) { keyTop++; ok(A.elbowL < 12 && J.wristL[1] > J.head[1] + 0.25 && Math.abs(J.wristL[0] - J.shoulderL[0]) < 0.1, id + ' straight arms over the head'); } ok(J.wristL[1] > J.elbowL[1], id + ' forearms point up'); }
+        if (ex.curl) { for (const Sd of ['L', 'R']) ok(d(J['elbow' + Sd], J0['elbow' + Sd]) < 0.05, id + ' elbows stay at the trunk: ' + d(J['elbow' + Sd], J0['elbow' + Sd]));
+          if (start) ok(A.elbowL < 15, id + ' arms down at the start'); if (top) { keyTop++; ok(A.elbowL > 125 && J.wristL[1] > J.elbowL[1] + 0.15, id + ' hands up at the shoulders'); } }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {
