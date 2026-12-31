@@ -745,7 +745,7 @@
   });
   /* Squat with a band (sila.przysiady level 3): standing on the band, the other end of the loop in the hands at the shoulders, elbows down. */
   E.przysiady_guma = lvl(E.przysiady_hantle, {
-    title: 'Przysiady z gumą', tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, poster: 1.45, muscles: musclesOf('sila.przysiady', 3), holds: null, rack: false, band: outsideKnees, stoodOn: true,
+    title: 'Przysiady z gumą', tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, poster: 1.45, muscles: musclesOf('sila.przysiady', 3), holds: null, rack: false, band: outsideKnees, blackBand: true, stoodOn: true,
     thumb: { t: 1.45, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
     shots: [
       { from: 0, to: 3, eye: [v(3.6, 1.5, 3.1), v(3.3, 1.35, 3.4)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z GUMĄ', muscles: true },
@@ -756,7 +756,7 @@
   /* Bent-over row with a band (sila.wioslo2 level 1): standing on the middle of the band, hips back, back straight, trunk leaning; elbows pull to the hips. */
   const bentSpine = { lumbar: 1, thoracic: 1, neck: -22, head: -8 };
   E.wioslo2 = {
-    title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: underFeet, stoodOn: true,
+    title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: underFeet, blackBand: true, stoodOn: true,
     tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo2', 1),
     thumb: { t: 1.45, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
     root: { at: v(0.62, 0.9, 0), pitch: 42 },
@@ -800,7 +800,8 @@
     ]
   };
   /* The same with two seconds held at the trunk (sila.wioslo level 2). */
-  E['wioslo-t11-20-11-04'] = lvl(E.wioslo, {
+  /* blackBand: the only level with this film names the black band; the standard film is shared by a level with a blue one, so it keeps the neutral colour */
+  E['wioslo-t11-20-11-04'] = lvl(E.wioslo, { blackBand: true,
     title: 'Wiosłowanie siedząc, 2 sekundy przy tułowiu', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo', 2),
     thumb: { t: 2, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
     shots: [
