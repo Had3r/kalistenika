@@ -1589,6 +1589,22 @@
     ]
   };
 
+  /* Fold with support (rozciaganie.s_oparcie): hands on the back of a chair; the hips go back and the chest sinks between the arms. Feet and hands stay where they are. */
+  E.s_oparcie = {
+    title: 'Skłon z oparciem', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, chairFold: true, boxes: CHAIR_FRONT(1.51, 0.48), railTop: 0.93,
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_oparcie', 1),
+    thumb: { t: 2.6, eye: v(1.0, 1.0, 3.9), look: v(1.0, 0.75, 0), fov: 28 },
+    root: { at: [v(0.6, 0.957, 0), v(0.44, 0.95, 0)], pitch: [36, -9] },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: -6, head: 0 }, arm: { wrist: v(1.49, 0.972, 0.15), pole: v(0, -1, 0.5), fwd: v(1, 0, 0), palm: v(0, -1, 0) }, leg: { ankle: v(0.56, 0.108, 0.11), pole: v(1, 0, 0.1), foot: { flat: v(1, 0, 0.1) } } },
+      { spine: { lumbar: -5, thoracic: -9, neck: 4, head: 0 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.4, 1.4, 3.3), v(3.0, 1.25, 3.6)], look: [v(1.0, 0.75, 0), v(1.0, 0.73, 0)], fov: 31, focus: v(1.0, 0.9, 0.1), lens: 0.006, title: 'SKŁON Z OPARCIEM', muscles: true },
+      { from: 5, to: 10, eye: [v(0.7, 0.95, 4.4), v(1.2, 0.9, 4.35)], look: [v(0.98, 0.75, 0), v(1.02, 0.73, 0)], fov: 29, focus: v(1.0, 0.9, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W TYŁ, KLATKA MIĘDZY RĘCE' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },

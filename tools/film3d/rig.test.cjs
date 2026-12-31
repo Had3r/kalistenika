@@ -549,6 +549,15 @@ for (const id of Object.keys(R.EXERCISES)) {
           for (const Sd of ['L', 'R']) { const sg = Sd === 'L' ? 1 : -1, e = seg(J['elbow' + Sd], J['hip' + Sd], J['knee' + Sd]); ok(e < 0.125 && sg * (J['knee' + Sd][2] - J['elbow' + Sd][2]) > 0.05, id + ' elbow against the inside of the knee: ' + e); }
           ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.85, id + ' trunk tall'); }
       }
+      if (ex.chairFold) {
+        // fold with support: feet flat and hands on the chair back stay put; the hips go back, the trunk comes level and the chest sinks between long arms
+        const back = ex.boxes[1];
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat: ' + fl);
+          near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); const H = J['hand' + Sd], pm = R.add(H.wrist, R.mul(H.fwd, 0.06)); ok(Math.abs(pm[0] - back.c[0]) < 0.06 && Math.abs(pm[2] - back.c[2]) < back.h[2] && Math.abs(lowOf(Sd === 'L' ? 1 : 2) - ex.railTop) < 0.012, id + ' palm on the top of the chair back: ' + (lowOf(Sd === 'L' ? 1 : 2) - ex.railTop)); }
+        ok(R.dist(P.slice(0, P.groups[0].to).filter(q => q[1] < 1.5), [back.c[0] - back.h[0], 0.6, 0]) > 0.05, id + ' clear of the chair');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(Math.abs(tr[1]) < 0.2, id + ' trunk level: ' + tr[1]); ok(J.pelvis[0] < J.ankleL[0] - 0.08, id + ' hips behind the heels'); ok(A.kneeL < 20, id + ' legs long: ' + A.kneeL); ok(A.elbowL < 25, id + ' arms long: ' + A.elbowL);
+          ok(J.shoulderL[1] < J.wristL[1] - 0.03, id + ' chest sinks below the hands: ' + (J.shoulderL[1] - J.wristL[1])); ok(A.thoracic < -5, id + ' upper back opens'); ok(Math.abs(J.head[1] - J.shoulderC[1]) < 0.12, id + ' head between the arms'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
