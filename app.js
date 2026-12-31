@@ -103,6 +103,10 @@
       videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
     };
   }
+  /* muscles (miesnie.js): what the exercise works at a level. An own programme keeps the library id, a built-in one adds its programme. */
+  const MZ = window.KALISTENIKA_MUSCLE_UI || null;
+  const muscles = (id, lv) => MZ ? MZ.of(D.custom ? id : D.id + '.' + id, lv == null ? lvOf(id) : lv) : null;
+  const muscleBlock = (id, lv, cls) => { const m = muscles(id, lv); return m && m.main.length ? MZ.block(m, { cls: cls }) : null; };
   /* an exercise with 'sides' alternates left and right set by set, so its dose is counted per side */
   const dose = x => (x.sides ? (x.sets > 2 ? x.sets / 2 + ' × ' : '') : x.sets + ' × ') + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.sides ? ' na stronę' : x.side ? ' ' + x.side : '');
   const sideOf = (x, s) => x.sides ? (s % 2 ? 'prawa strona' : 'lewa strona') : '';
@@ -851,6 +855,7 @@
       if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
       sm.append(txt); d.append(sm);
       if (x.note) d.append(el('p', 'xnote', x.note));
+      const mzb = muscleBlock(id, cur); if (mzb) d.append(mzb);
       if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
       if (x.gear) { const b = el('p', 'band'); b.append(el('b', '', 'Sprzęt: '), x.gear); d.append(b); }
       d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
@@ -1260,6 +1265,7 @@
     if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else more.append(el('p', 'how', x.note));
     // on a phone the pace sentence leaves the drawing box and is kept with the description
     const ft = fg && fg.querySelector('.figtempo'); if (ft) more.append(el('p', 'how tempocopy', ft.textContent));
+    const mzb = muscleBlock(id, lv); if (mzb) more.append(mzb);
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
@@ -1463,7 +1469,13 @@
     if (D.cat) peek(c, 0);
     const ban = el('section', 'card hero endhero'); ban.append(done0, tl); L.put(L.main, 2, ban);
     if (EXT && EXT.end) EXT.end(API, ban, { mins: mins, sets: nSets, records: nPr, session: W[session.t].name, streak: stats().streak });
-    L.put(L.side, 4, c); L.put(L.main, 5, el('p', 'muted', 'Data zapisze się sama.'));
+    L.put(L.side, 4, c);
+    // one body for the whole session: every region that led in an exercise that was done (strength programmes only)
+    if (MZ && !POS) {
+      const u = MZ.union(W[session.t].ex.filter(id => nums(session.reps[id]).length).map(id => muscles(id)));
+      if (u.main.length) { const mc = el('section', 'card mzend'), t = document.createElement('template'); t.innerHTML = MZ.html(u).replace('<b>Pracują</b>', '<b>W tej sesji pracowały</b>'); mc.append(t.content.firstChild); L.put(L.side, 4, mc); }
+    }
+    L.put(L.main, 5, el('p', 'muted', 'Data zapisze się sama.'));
     app.append(el('div', 'spacer'), dock);
   }
   function finish() {

@@ -463,6 +463,8 @@
             if (!swap) setTimeout(function () { var rows = document.querySelectorAll(".edrow"); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }, 60);
           }), t = A.el("span", "ptxt2");
           t.append(A.el("b", "", it.name), A.el("small", "", (F.GROUPS.filter(function (g) { return g[0] === it.group; })[0] || ["", ""])[1] + " · " + it.gearText + (it.soft ? " · łagodne" : "")));
+          var mz = window.KALISTENIKA_MUSCLE_UI, ml = mz && mz.brief(mz.of(it.id, it.plan.exercises[it.id.split(".")[1]].std));
+          if (ml) t.append(A.el("small", "pmz", ml));
           b.append(thumb(it.id, null, "pthumb"), t);
           if (taken) { b.disabled = true; b.append(A.el("span", "pill", "W zestawie")); }
           if (cur && cur.id === it.id) { b.disabled = true; b.append(A.el("span", "pill", "Teraz")); }

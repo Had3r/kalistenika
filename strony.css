@@ -44,6 +44,26 @@ svg{display:block;width:100%;height:auto;max-height:240px;fill:none;stroke-linec
 .levels{display:grid;gap:10px}
 .levels section{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .levels p{margin:0 0 4px}
+.levels .mzline{margin-top:6px;color:var(--muted);font-size:15px}
+.mz{display:flex;align-items:center;gap:14px;margin:12px 0}
+.mzpic{flex:0 0 124px;max-width:36%}
+.mzsvg{display:block;width:100%;height:auto;max-height:none;overflow:visible;--mzb:color-mix(in srgb,var(--ink) 15%,var(--surface));--mz2:color-mix(in srgb,var(--accent) 48%,var(--surface))}
+.mzsvg rect,.mzsvg circle,.mzsvg ellipse{stroke:none}
+.mzsvg path{stroke-width:2.6;stroke-linejoin:round}
+.mzsvg .mzb{fill:var(--mzb);stroke:var(--mzb)}
+.mzsvg .mz2{fill:var(--mz2);stroke:var(--mz2)}
+.mzsvg .mz1{fill:var(--accent);stroke:var(--accent)}
+.mzsvg line{fill:none}
+.mzsvg path.mz1,.mzsvg path.mz2{stroke-width:1.2}
+.mzcap{display:flex;justify-content:space-around;margin-top:2px;font-size:11px;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mztxt{flex:1;min-width:0}
+.mztxt p{margin:0;font-size:15px;line-height:1.35;text-wrap:pretty}
+.mztxt p+p{margin-top:5px}
+.mztxt b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mztxt .mzmain b{color:var(--accent)}
+.mztxt .mzmore{color:var(--muted);font-size:14px}
+.mz{margin:6px 0 4px}
+.mzpic{flex-basis:132px}
 .what{font-weight:650}
 .dose{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .list{margin:0;padding:0;list-style:none;counter-reset:n;background:var(--surface);border:1px solid var(--line);border-radius:12px}

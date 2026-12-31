@@ -1121,6 +1121,30 @@ dialog.sheet:focus{outline:0}
 @media (max-width:899px) and (max-height:760px){.cols.ex>.xmedia .fig.film3d{padding:0}.cols.ex>.xmedia .fig.film3d video{border-radius:10px}}
 @media (min-width:900px){.xmedia .fig.film3d video{max-height:min(48vh,440px)}}
 .dark .xmedia .fig.film3d .figbtn{color:rgba(242,241,236,.75)}
+/* ---- muscles: the small front-and-back body and the names of what works (miesnie.js) ---- */
+.mz{display:flex;align-items:center;gap:14px;margin:12px 0}
+.mzpic{flex:0 0 124px;max-width:36%}
+.mzsvg{display:block;width:100%;height:auto;max-height:none;overflow:visible;--mzb:color-mix(in srgb,var(--ink) 15%,var(--surface));--mz2:color-mix(in srgb,var(--accent) 48%,var(--surface))}
+.mzsvg rect,.mzsvg circle,.mzsvg ellipse{stroke:none}
+.mzsvg path{stroke-width:2.6;stroke-linejoin:round}
+.mzsvg .mzb{fill:var(--mzb);stroke:var(--mzb)}
+.mzsvg .mz2{fill:var(--mz2);stroke:var(--mz2)}
+.mzsvg .mz1{fill:var(--accent);stroke:var(--accent)}
+.mzsvg line{fill:none}
+.mzsvg path.mz1,.mzsvg path.mz2{stroke-width:1.2}
+.mzcap{display:flex;justify-content:space-around;margin-top:2px;font-size:11px;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mztxt{flex:1;min-width:0}
+.mztxt p{margin:0;font-size:15px;line-height:1.35;text-wrap:pretty}
+.mztxt p+p{margin-top:5px}
+.mztxt b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mztxt .mzmain b{color:var(--accent)}
+.mztxt .mzmore{color:var(--muted);font-size:14px}
+.xrow .mz{margin:10px 0 12px}
+.xmore .mz{margin:4px 0 14px}
+.mzend h2{margin:0 0 2px}
+.mzend .mz{margin:8px 0 0}
+@media (max-width:359px){.mz{gap:11px}.mzpic{flex-basis:104px}.mztxt p{font-size:14.5px}}
+@media (min-width:900px){.xmore .mzpic{flex-basis:140px}}
 </style>
 <!-- the screens of ext-ui.js keep their styles in a file of their own -->
 <link rel="stylesheet" href="ext.css">
@@ -1131,6 +1155,7 @@ dialog.sheet:focus{outline:0}
 <div id="shell"><nav id="nav" aria-label="Aplikacja"></nav><main id="app"></main></div>
 <script src="plans.js"></script>
 <script src="film3d.js"></script>
+<script src="miesnie.js"></script>
 <script>
 /* the programme files from the registry, in order, then the app itself */
 (function(){var f=(window.KALISTENIKA_REGISTRY||[]).map(function(r){return r.file}).concat(['custom.js','ext.js','ext-ui.js','app.js']);

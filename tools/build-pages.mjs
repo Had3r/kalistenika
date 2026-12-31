@@ -25,7 +25,8 @@ const PROGRAMMES = ['sila', 'rozciaganie'].concat(flag('--with-porod') ? ['porod
 /* the plans, loaded the way the page loads them */
 const ctx = { console }; ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx)
 const run = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f })
-run('plans.js'); ctx.KALISTENIKA_REGISTRY.forEach(r => run(r.file))
+run('plans.js'); ctx.KALISTENIKA_REGISTRY.forEach(r => run(r.file)); run('miesnie.js')
+const MZ = ctx.KALISTENIKA_MUSCLE_UI
 const PLANS = ctx.KALISTENIKA_PLANS.filter(p => PROGRAMMES.includes(p.id))
 
 // the plans name bands by the colours of one set; a page for everybody names the resistance instead (same rule as custom.js)
@@ -97,6 +98,9 @@ const seen = new Map(); exPages.forEach(e => { seen.set(e.slug, (seen.get(e.slug
 for (const e of exPages) {
   const { P, x, std } = e, where = P.workouts.filter(w => !w.retired && w.ex.includes(e.id)).map(w => w.name)
   const unit = x.unit === 's' ? 'sekundy' : 'powtórzenia'
+  // the muscles of the plan's own version; a version that works something else says so in its own box
+  const mz = MZ.of(P.id + '.' + e.id, x.std), mzText = m => m && m.main.length ? MZ.text(m) : ''
+  const mzDiff = k => { const t = mzText(MZ.of(P.id + '.' + e.id, k)); return k !== x.std && t && t !== mzText(mz) ? `<p class="mzline">${esc(t)}.</p>` : '' }
   const title = x.name + ': jak robić, wersje i dawki · Forma'
   const desc = cut(x.name + '. ' + (std.note || '') + ' Dawka: ' + dose(x, std) + '.', 158)
   let h = head({ title, desc, path: 'cwiczenia/' + e.slug + '.html', up: '../' })
@@ -107,8 +111,10 @@ ${figure(P, std.fig != null ? std.fig : x.fig, x.name)}
 <h2>Jak wykonać</h2>
 <p>${esc(std.note || 'Opis tego ćwiczenia znajdziesz w aplikacji.')}</p>
 ${x.opt && !/^opcjonaln/i.test(x.opt) ? `<p class="warn">${esc(x.opt)}</p>` : ''}
+${mz ? `<h2>${mz.mode ? 'Co rozciągasz' : 'Które mięśnie pracują'}</h2>
+${MZ.html(mz)}` : ''}
 ${x.levels.length > 1 ? `<h2>Wersje ćwiczenia</h2>
-<div class="levels">${x.levels.map((l, k) => `<section><h3>${esc(l.tag)}${k === x.std ? ' <em>w planie</em>' : ''}</h3><p class="what">${esc(l.what || x.name)}</p><p class="dose">${esc(dose(x, l))} · ${esc(gear(x, l))}</p>${k === x.std ? '' : `<p>${esc(l.note || '')}</p>`}</section>`).join('')}</div>` : ''}
+<div class="levels">${x.levels.map((l, k) => `<section><h3>${esc(l.tag)}${k === x.std ? ' <em>w planie</em>' : ''}</h3><p class="what">${esc(l.what || x.name)}</p><p class="dose">${esc(dose(x, l))} · ${esc(gear(x, l))}</p>${k === x.std ? '' : `<p>${esc(l.note || '')}</p>`}${mzDiff(k)}</section>`).join('')}</div>` : ''}
 <h2>W planie</h2>
 <p>To ćwiczenie jest częścią programu <a href="../programy/${e.pslug}.html">${esc(P.title)}</a>${where.length ? ' (' + esc(where.join(', ')) + ')' : ''}. Dawkę liczysz jako ${unit}, a po każdej serii aplikacja odlicza ${x.rest || 60} sekund przerwy.</p>
 ${startBox('../', 'Zrób to ćwiczenie z aplikacją')}
@@ -196,6 +202,26 @@ svg{display:block;width:100%;height:auto;max-height:240px;fill:none;stroke-linec
 .levels{display:grid;gap:10px}
 .levels section{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .levels p{margin:0 0 4px}
+.levels .mzline{margin-top:6px;color:var(--muted);font-size:15px}
+.mz{display:flex;align-items:center;gap:14px;margin:12px 0}
+.mzpic{flex:0 0 124px;max-width:36%}
+.mzsvg{display:block;width:100%;height:auto;max-height:none;overflow:visible;--mzb:color-mix(in srgb,var(--ink) 15%,var(--surface));--mz2:color-mix(in srgb,var(--accent) 48%,var(--surface))}
+.mzsvg rect,.mzsvg circle,.mzsvg ellipse{stroke:none}
+.mzsvg path{stroke-width:2.6;stroke-linejoin:round}
+.mzsvg .mzb{fill:var(--mzb);stroke:var(--mzb)}
+.mzsvg .mz2{fill:var(--mz2);stroke:var(--mz2)}
+.mzsvg .mz1{fill:var(--accent);stroke:var(--accent)}
+.mzsvg line{fill:none}
+.mzsvg path.mz1,.mzsvg path.mz2{stroke-width:1.2}
+.mzcap{display:flex;justify-content:space-around;margin-top:2px;font-size:11px;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mztxt{flex:1;min-width:0}
+.mztxt p{margin:0;font-size:15px;line-height:1.35;text-wrap:pretty}
+.mztxt p+p{margin-top:5px}
+.mztxt b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mztxt .mzmain b{color:var(--accent)}
+.mztxt .mzmore{color:var(--muted);font-size:14px}
+.mz{margin:6px 0 4px}
+.mzpic{flex-basis:132px}
 .what{font-weight:650}
 .dose{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .list{margin:0;padding:0;list-style:none;counter-reset:n;background:var(--surface);border:1px solid var(--line);border-radius:12px}

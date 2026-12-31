@@ -3,7 +3,7 @@ const CACHE = "kalistenika-v47";
 // The programme files and their assets come from the registry, so a new programme needs no change here.
 importScripts("plans.js");
 const REG = self.KALISTENIKA_REGISTRY || [];
-const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js", "ext.css", "film3d.js", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "font/archivo-latin.woff2", "font/archivo-latin-ext.woff2",
+const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js", "ext.css", "film3d.js", "miesnie.js", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "font/archivo-latin.woff2", "font/archivo-latin-ext.woff2",
   // the rendered exercise films (film3d.js) are small and kept whole, so they play without a network
   "wideo/3d/pompki-light.mp4", "wideo/3d/pompki-light.jpg", "wideo/3d/pompki-dark.mp4", "wideo/3d/pompki-dark.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
