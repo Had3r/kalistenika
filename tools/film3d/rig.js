@@ -392,7 +392,7 @@
      the hands stay over the floor all the time, the forehead stays low. */
   E.yw = {
     title: 'Z „Y” do „W”', kind: 'keyed', matX: 0.72, poster: 2.0,
-    tempo: [1.2, 2, 1.2, 0.4], reps: 2, muscles: musclesOf('sila.yw', 0),
+    tempo: [1.1, 2, 1.1, 0.4], reps: 2, muscles: musclesOf('sila.yw', 0),
     thumb: { t: 2.0, eye: v(0.9, 1.5, 2.6), look: v(0.85, 0.1, 0), fov: 28 },
     root: { at: v(0.6, 0.0985, 0), pitch: 0 }, prone: true,
     poses: [
@@ -400,18 +400,18 @@
       { spine: { lumbar: -5, thoracic: -8, neck: 9, head: 0 }, arm: { flex: 186, out: -128, elbow: 118, spin: 90 }, leg: { flex: 3, knee: 0, point: 66 } }
     ],
     shots: [
-      { from: 0, to: 4.8, eye: [v(2.9, 1.3, 2.0), v(2.5, 1.1, 2.4)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
-      { from: 4.8, to: 9.6, eye: [v(0.9, 3.4, 0.9), v(1.0, 3.4, 0.8)], look: [v(0.9, 0.1, 0), v(0.95, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: 'ŁOKCIE DO ŻEBER, RĘCE NAD PODŁOGĄ' },
-      { from: 9.6, to: 14.4, eye: [v(0.6, 0.3, 3.6), v(1.0, 0.26, 3.5)], look: [v(0.85, 0.14, 0), v(0.9, 0.13, 0)], fov: 23, focus: v(0.9, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'CZOŁO NISKO' }
+      { from: 0, to: 4.6, eye: [v(2.9, 1.3, 2.0), v(2.5, 1.1, 2.4)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(0.9, 3.4, 0.9), v(1.0, 3.4, 0.8)], look: [v(0.9, 0.1, 0), v(0.95, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: 'ŁOKCIE DO ŻEBER, RĘCE NAD PODŁOGĄ' },
+      { from: 9.2, to: 13.8, eye: [v(0.6, 0.3, 3.6), v(1.0, 0.26, 3.5)], look: [v(0.85, 0.14, 0), v(0.9, 0.13, 0)], fov: 23, focus: v(0.9, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'CZOŁO NISKO' }
     ]
   };
   /* The same with four seconds held in the W (sila.yw level 1). The plan gives this level no tempo of its own, so the app picks this film by the level (film3d.js). */
-  E['yw-t12-40-12-04'] = lvl(E.yw, {
-    title: 'Z „Y” do „W”, 4 sekundy w „W”', tempo: [1.2, 4, 1.2, 0.4], reps: 2, poster: 3.0, muscles: musclesOf('sila.yw', 1),
+  E['yw-t11-40-11-04'] = lvl(E.yw, {
+    title: 'Z „Y” do „W”, 4 sekundy w „W”', tempo: [1.1, 4, 1.1, 0.4], reps: 2, poster: 3.0, muscles: musclesOf('sila.yw', 1),
     thumb: { t: 3.0, eye: v(0.9, 1.5, 2.6), look: v(0.85, 0.1, 0), fov: 28 },
     shots: [
-      { from: 0, to: 6.8, eye: [v(2.9, 1.3, 2.0), v(2.4, 1.05, 2.5)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
-      { from: 6.8, to: 13.6, eye: [v(0.9, 3.4, 0.9), v(1.05, 3.4, 0.75)], look: [v(0.9, 0.1, 0), v(0.97, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: '4 SEKUNDY W „W”, RĘCE NAD PODŁOGĄ' }
+      { from: 0, to: 6.6, eye: [v(2.9, 1.3, 2.0), v(2.4, 1.05, 2.5)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
+      { from: 6.6, to: 13.2, eye: [v(0.9, 3.4, 0.9), v(1.05, 3.4, 0.75)], look: [v(0.9, 0.1, 0), v(0.97, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: '4 SEKUNDY W „W”, RĘCE NAD PODŁOGĄ' }
     ]
   });
   /* Superman twists (sila.superman level 1): lying face down, hands at the head; the chest comes up and the trunk turns to one side, two seconds there,
