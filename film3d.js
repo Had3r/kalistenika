@@ -1,23 +1,32 @@
-/* Exercise films rendered from the app's own 3D figure (tools/film3d). An exercise listed here shows its film in the drawing's place:
-   muted, inline, looping, in the look that matches the theme. Every other exercise keeps its drawing.
-   The key is the figure key of the plans, so the plans themselves stay untouched. A film is rendered at one pace: `tempo` when the
-   level it shows sets its own four numbers, none when it moves at the standard pace. A level at another pace keeps the drawing.
+/* Exercise films rendered from the app's own 3D figure (tools/film3d). A level listed here shows its film in the drawing's place:
+   muted, inline, looping, in the look that matches the theme. Every other level keeps its drawing.
+   The key is the figure key of the level in the plans, so the plans themselves stay untouched, and the film follows the level the user is on:
+   another level has another figure key or another tempo, and so another film or none.
+   A film is rendered at one pace: `tempo` when the level it shows sets its own four numbers, none when it moves at the standard pace.
+   A level at a pace no film has keeps the drawing. A key may have several films, one per pace; the first film of a key is named after the key,
+   a later one adds its tempo in tenths of a second (pompki-t30-10-08-05).
    `rep` is the length of one repetition in seconds; `hold` marks a position that is held still. */
 (function () {
   'use strict';
   const FILMS = {
-    pompki: { base: 'wideo/3d/pompki', rep: 3, w: 960, h: 480 },
-    pike: { base: 'wideo/3d/pike', rep: 3, w: 960, h: 480 },
-    plank: { base: 'wideo/3d/plank', hold: true, w: 960, h: 480 },
-    deadbug: { base: 'wideo/3d/deadbug', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5], w: 960, h: 480 }
+    pompki: [{ base: 'wideo/3d/pompki', rep: 3 }, { base: 'wideo/3d/pompki-t30-10-08-05', rep: 5.3, tempo: [3, 1, 0.8, 0.5] }],
+    pompki_kolana: [{ base: 'wideo/3d/pompki_kolana', rep: 3 }, { base: 'wideo/3d/pompki_kolana-t18-04-18-05', rep: 4.5, tempo: [1.8, 0.4, 1.8, 0.5] }],
+    pike: [{ base: 'wideo/3d/pike', rep: 3 }, { base: 'wideo/3d/pike-t30-04-10-05', rep: 4.9, tempo: [3, 0.4, 1, 0.5] }],
+    klep: [{ base: 'wideo/3d/klep', rep: 3 }],
+    plank: [{ base: 'wideo/3d/plank', hold: true }],
+    plank_kolana: [{ base: 'wideo/3d/plank_kolana', hold: true }],
+    plank_noga: [{ base: 'wideo/3d/plank_noga', rep: 6, tempo: [1, 2, 1, 2] }],
+    deadbug: [{ base: 'wideo/3d/deadbug', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
+    deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }]
   };
+  const W = 960, H = 480;
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* api: { label, cap, on(): is the motion switched on, set(v): remember the choice } */
   /* the film of a figure key at the pace of a level, or nothing */
   function match(key, tempo) {
-    const F = FILMS[key]; if (!F) return null;
+    const L = FILMS[key]; if (!L) return null;
     const own = tempo && tempo.length === 4 ? tempo : null;
-    return (own ? !(F.tempo && F.tempo.every((x, i) => x === own[i])) : !!F.tempo) ? null : F;
+    return L.find(F => own ? !!F.tempo && F.tempo.every((x, i) => x === own[i]) : !F.tempo) || null;
   }
   const look = F => F.base + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
   /* A small still of the film for lists and previews (360 x 240, shown at 84 x 56 and up), so an exercise looks the same wherever it stands.
@@ -35,12 +44,12 @@
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = still ? 'none' : 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
     v.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback'); v.setAttribute('aria-label', 'Film: ' + api.label);
-    v.width = F.w; v.height = F.h; v.poster = src + '.jpg'; v.src = src + '.mp4';
+    v.width = W; v.height = H; v.poster = src + '.jpg'; v.src = src + '.mp4';
     box.append(v, cap); if (!api.cap) cap.hidden = true;
     /* a level with its own tempo has it written out, in the words the drawings use */
     const sec = x => String(Math.max(1, Math.round(x * 2) / 2)).replace('.', ',') + '\u00a0s';
     const parts = own ? ['Ruch ' + sec(own[0])].concat(own[1] >= 0.8 ? ['zatrzymanie ' + sec(own[1])] : [], ['powr\u00f3t ' + sec(own[2])], own[3] >= 0.8 ? ['zatrzymanie ' + sec(own[3])] : []).join(', ') + '. ' : '';
-    const pace = el('p', 'figtempo', F.hold ? 'Pozycj\u0119 trzymasz nieruchomo. Film pokazuje u\u0142o\u017cenie cia\u0142a.' : 'Jedno powt\u00f3rzenie trwa oko\u0142o ' + F.rep + '\u00a0s. ' + parts + 'Film pokazuje to tempo.');
+    const pace = el('p', 'figtempo', F.hold ? 'Pozycj\u0119 trzymasz nieruchomo. Film pokazuje u\u0142o\u017cenie cia\u0142a.' : 'Jedno powt\u00f3rzenie trwa oko\u0142o ' + sec(F.rep) + '. ' + parts + 'Film pokazuje to tempo.');
     /* with reduced motion the still stays and nothing plays */
     if (still) { box.append(pace); return box; }
     const tg = el('button', 'figbtn'); tg.type = 'button';
@@ -57,5 +66,6 @@
     box.append(tg, pace); set();
     return box;
   }
-  window.FORMA_FILM3D = { build: build, still: still, films: FILMS };
+  /* files: every base path, for the checks that compare this list with what the service worker keeps */
+  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k].map(F => F.base)), []) };
 })();
