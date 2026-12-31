@@ -323,7 +323,7 @@
   });
   /* Glute bridge on one leg with a dumbbell (sila.bridge level 3): the dumbbell lies on the hip of the supporting leg, held by the hand; two seconds at the top. */
   E.bridge_hantla = lvl(E.bridge, {
-    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: musclesOf('sila.bridge', 3),
+    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: faintly(musclesOf('sila.bridge', 3), ['brzuch']),
     weight: { along: 0.085, up: 0.128, side: 0.0, turn: 0.15, grip: 0.075, gap: 0.004, curl: 38 },
     thumb: { t: 2.0, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
     shots: [
