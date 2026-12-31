@@ -148,6 +148,108 @@
     }
   };
 
+  /* ---- the other levels of the same exercises ----
+     One film per level whose movement differs. The id is the figure key of the level; a second film of the same key at another pace
+     adds the tempo in tenths of a second (pompki-t30-10-08-05), so the ids of the first films never change.
+     Each level lights the muscles the app names for that level and carries the cue lines of that level's own note. */
+  const E = EXERCISES, lvl = (base, over) => Object.assign({}, base, over);
+  /* Push-up, slow (sila.pompki level 2): three seconds down, a second held at the bottom, fast up. */
+  E['pompki-t30-10-08-05'] = lvl(E.pompki, {
+    title: 'Pompki wolne', tempo: [3, 1, 0.8, 0.5], reps: 3, muscles: musclesOf('sila.pompki', 2),
+    thumb: { t: 3.5, eye: v(1.75, 0.5, 3.0), look: v(0.87, 0.17, 0), fov: 23 },
+    shots: [
+      { from: 0, to: 5.3, eye: [v(2.95, 1.12, 2.15), v(2.4, 0.76, 2.65)], look: [v(0.8, 0.24, 0), v(0.8, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI WOLNE' },
+      { from: 5.3, to: 10.6, eye: [v(0.45, 0.36, 3.5), v(1.0, 0.27, 3.4)], look: [v(0.7, 0.17, 0), v(0.78, 0.15, 0)], fov: 23, follow: 0.3, focus: v(0.75, 0.2, 0.1), lens: 0.004, cue: 'text', text: '3 SEKUNDY W DÓŁ' },
+      { from: 10.6, to: 15.9, eye: [v(2.36, 0.22, 1.3), v(2.02, 0.13, 1.56)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'gap', text: 'SEKUNDA ZATRZYMANIA NA DOLE', muscles: true }
+    ]
+  });
+  /* Push-up on the knees (sila.pompki level 0): knees on the floor, the body straight from the knees to the head. */
+  E.pompki_kolana = {
+    title: 'Pompki na kolanach', kind: 'kneeline',
+    tempo: [1.15, 0.35, 1.15, 0.35], reps: 3,
+    muscles: musclesOf('sila.pompki', 0),
+    thumb: { t: 1.3, eye: v(1.6, 0.5, 3.0), look: v(0.8, 0.17, 0), fov: 23 },
+    knee: v(0.412, 0.0605, 0),            // the knees rest on the mat; the body turns about them
+    shoulderY: [0.59, 0.172],
+    wrist: v(1.16, HAND.wristY, 0.295),
+    elbowPole: [v(-0.6, 0.2, 0.75), v(-0.5, 0.78, 0.62)],
+    shots: [
+      { from: 0, to: 3, eye: [v(2.9, 1.12, 2.15), v(2.45, 0.8, 2.6)], look: [v(0.75, 0.24, 0), v(0.75, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI NA KOLANACH' },
+      { from: 3, to: 6, eye: [v(-1.3, 0.42, 1.75), v(-1.05, 0.34, 1.95)], look: [v(0.55, 0.2, 0), v(0.55, 0.17, 0)], fov: 30, focus: v(0.4, 0.06, 0.1), lens: 0.008, cue: 'text', text: 'KOLANA NA PODŁODZE' },
+      { from: 6, to: 9, eye: [v(0.4, 0.36, 3.5), v(0.85, 0.27, 3.4)], look: [v(0.66, 0.17, 0), v(0.73, 0.15, 0)], fov: 23, follow: 0.3, focus: v(0.75, 0.2, 0.1), lens: 0.004, cue: 'line', lineFrom: 'knee', text: 'CIAŁO PROSTE OD KOLAN DO GŁOWY', muscles: true }
+    ]
+  };
+  /* Push-up on the knees at the pace of the programme after birth (porod.pompki levels 1 and 2): down on the breath in, up on the breath out. */
+  E['pompki_kolana-t18-04-18-05'] = lvl(E.pompki_kolana, {
+    tempo: [1.8, 0.4, 1.8, 0.5], muscles: musclesOf('porod.pompki', 1),
+    thumb: { t: 2.0, eye: v(1.6, 0.5, 3.0), look: v(0.8, 0.17, 0), fov: 23 },
+    shots: [
+      { from: 0, to: 4.5, eye: [v(2.9, 1.12, 2.15), v(2.4, 0.78, 2.62)], look: [v(0.75, 0.24, 0), v(0.75, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI NA KOLANACH' },
+      { from: 4.5, to: 9, eye: [v(0.4, 0.36, 3.5), v(0.9, 0.27, 3.4)], look: [v(0.66, 0.17, 0), v(0.73, 0.15, 0)], fov: 23, follow: 0.3, focus: v(0.75, 0.2, 0.1), lens: 0.004, cue: 'line', lineFrom: 'knee', text: 'CIAŁO PROSTE OD KOLAN DO GŁOWY' },
+      { from: 9, to: 13.5, eye: [v(2.3, 0.22, 1.3), v(2.0, 0.14, 1.52)], look: [v(1.05, 0.15, 0.08), v(1.03, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.32, 0.03, 0.27), lens: 0.011, cue: 'text', text: 'W DÓŁ WDECH, W GÓRĘ WYDECH', muscles: true }
+    ]
+  });
+  /* Dead bug with a straight leg (sila.deadbug level 1): the leg straightens low over the floor and does not touch it. */
+  E.deadbug_prosta = lvl(E.deadbug, {
+    title: 'Dead bug z prostą nogą', muscles: musclesOf('sila.deadbug', 1),
+    matX: 0.6,
+    leg: [90, -3.5], knee: [90, 0],          // the thigh goes down and the knee straightens; the heel stays over the mat
+    shots: [
+      { from: 0, to: 4, eye: [v(-1.6, 1.25, 2.3), v(-1.25, 1.05, 2.55)], look: [v(0.5, 0.2, 0), v(0.5, 0.17, 0)], fov: 28, focus: v(0.5, 0.2, 0.1), lens: 0.007, title: 'DEAD BUG Z PROSTĄ NOGĄ', muscles: true },
+      { from: 4, to: 8, eye: [v(0.25, 0.34, 3.9), v(0.65, 0.3, 3.8)], look: [v(0.5, 0.23, 0), v(0.52, 0.22, 0)], fov: 27, focus: v(0.6, 0.2, 0.1), lens: 0.004, cue: 'press', text: 'LĘDŹWIE DOCIŚNIĘTE DO PODŁOGI' },
+      { from: 8, to: 12, eye: [v(-1.75, 0.24, 1.6), v(-1.5, 0.19, 1.85)], look: [v(0.1, 0.26, 0.0), v(0.1, 0.24, 0.0)], fov: 33, focus: v(-0.2, 0.1, 0.1), lens: 0.009, cue: 'text', text: 'NOGA PROSTA NISKO NAD PODŁOGĄ' }
+    ]
+  });
+  /* Plank on the knees (sila.plank level 0): on the forearms, knees on the floor. */
+  E.plank_kolana = lvl(E.plank, {
+    title: 'Plank na kolanach', kind: 'kneeline', muscles: musclesOf('sila.plank', 0),
+    knee: v(0.4496, 0.0605, 0),
+    shots: [
+      { from: 0, to: 3, eye: [v(3.0, 0.95, 2.0), v(2.65, 0.72, 2.4)], look: [v(0.9, 0.2, 0), v(0.9, 0.17, 0)], fov: 22.5, focus: v(1.1, 0.25, 0.1), lens: 0.007, title: 'PLANK NA KOLANACH' },
+      { from: 3, to: 6, eye: [v(-1.25, 0.42, 1.75), v(-1.0, 0.34, 1.95)], look: [v(0.6, 0.18, 0), v(0.6, 0.16, 0)], fov: 30, focus: v(0.45, 0.06, 0.1), lens: 0.008, cue: 'text', text: 'KOLANA NA PODŁODZE' },
+      { from: 6, to: 9, eye: [v(2.5, 0.11, 1.25), v(2.3, 0.08, 1.5)], look: [v(1.05, 0.2, 0.05), v(1.0, 0.19, 0.05)], fov: 30, focus: v(1.45, 0.1, 0.2), lens: 0.009, cue: 'text', text: 'NA PRZEDRAMIONACH', muscles: true }
+    ]
+  });
+  /* Plank with a leg lift (sila.plank level 2): every few seconds one foot comes off the floor, the hips stay where they are. */
+  E.plank_noga = lvl(E.plank, {
+    title: 'Plank z unoszeniem nogi', kind: 'legline', hold: 0, breath: 4, effort: 0.8, poster: 2,
+    tempo: [1, 2, 1, 2], reps: 2, lift: 10, muscles: musclesOf('sila.plank', 2),
+    thumb: { t: 2, eye: v(1.9, 0.5, 3.0), look: v(0.98, 0.17, 0), fov: 23.5 },
+    shots: [
+      { from: 0, to: 4, eye: [v(3.0, 0.95, 2.0), v(2.6, 0.7, 2.45)], look: [v(0.85, 0.2, 0), v(0.85, 0.17, 0)], fov: 22.5, focus: v(1.1, 0.25, 0.1), lens: 0.007, title: 'PLANK Z UNOSZENIEM NOGI', muscles: true },
+      { from: 4, to: 8, eye: [v(0.3, 0.3, 3.5), v(0.8, 0.24, 3.4)], look: [v(0.72, 0.17, 0), v(0.78, 0.15, 0)], fov: 22, focus: v(0.75, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'UNIEŚ JEDNĄ STOPĘ NAD PODŁOGĘ' },
+      { from: 8, to: 12, eye: [v(-1.5, 0.5, 1.7), v(-1.2, 0.42, 1.95)], look: [v(0.5, 0.22, 0), v(0.5, 0.2, 0)], fov: 30, focus: v(0.2, 0.2, 0.1), lens: 0.008, cue: 'hips', text: 'BIODRA NIERUCHOMO' }
+    ]
+  });
+  /* Pike push-up, slow (sila.pike level 2): feet closer to the hands, three seconds down. */
+  E['pike-t30-04-10-05'] = lvl(E.pike, {
+    title: 'Pompki pike wolne', tempo: [3, 0.4, 1, 0.5], reps: 3, muscles: musclesOf('sila.pike', 2),
+    ankle: v(0.13, 0.135, 0), shoulder: [v(0.8, 0.47, 0), v(0.95, 0.29, 0)],
+    thumb: { t: 0.5, eye: v(1.5, 0.6, 3.0), look: v(0.66, 0.42, 0), fov: 24 },
+    shots: [
+      { from: 0, to: 4.9, eye: [v(-1.4, 1.0, 2.5), v(-0.95, 0.82, 2.8)], look: [v(0.45, 0.32, 0), v(0.45, 0.29, 0)], fov: 27, focus: v(0.6, 0.4, 0.15), lens: 0.007, title: 'POMPKI PIKE WOLNE', muscles: true },
+      { from: 4.9, to: 9.8, eye: [v(0.4, 0.5, 3.7), v(0.95, 0.44, 3.6)], look: [v(0.62, 0.45, 0), v(0.66, 0.43, 0)], fov: 25, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'STOPY BLIŻEJ RĄK' },
+      { from: 9.8, to: 14.7, eye: [v(1.98, 0.12, 1.68), v(1.68, 0.1, 1.96)], look: [v(0.96, 0.31, 0.0), v(0.94, 0.28, 0.0)], fov: 30, follow: 0.3, focus: v(1.1, 0.25, 0.25), lens: 0.009, cue: 'text', text: '3 SEKUNDY W DÓŁ' }
+    ]
+  });
+  /* Shoulder taps (sila.pike level 0): held on straight arms, one hand touches the opposite shoulder, the hips do not move. */
+  E.klep = {
+    title: 'Klepnięcia w ramię', kind: 'taps', effort: 0.75,
+    tempo: [1.15, 0.35, 1.15, 0.35], reps: 4, poster: 1.3,
+    muscles: musclesOf('sila.pike', 0),
+    thumb: { t: 1.3, eye: v(2.6, 0.75, 2.5), look: v(0.87, 0.3, 0), fov: 23 },
+    ankle: v(0.0, 0.135, 0), shoulderY: [0.59, 0.59],
+    wrist: v(1.225, HAND.wristY, 0.295),
+    elbowPole: [v(-0.6, 0.2, 0.75), v(-0.6, 0.2, 0.75)],
+    tap: { along: 0.05, front: 0.118, inward: 0.172, point: 0.1, palm: [-0.6, 0.8], pole: v(-0.3, -0.5, 0.8) },   // where the wrist ends, measured from the opposite shoulder
+    shots: [
+      { from: 0, to: 3, eye: [v(2.95, 1.12, 2.15), v(2.5, 0.8, 2.6)], look: [v(0.8, 0.27, 0), v(0.8, 0.23, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'KLEPNIĘCIA W RAMIĘ', muscles: true },
+      { from: 3, to: 6, eye: [v(0.45, 0.4, 3.5), v(0.9, 0.33, 3.4)], look: [v(0.7, 0.27, 0), v(0.77, 0.25, 0)], fov: 23, focus: v(0.75, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'PODPÓR NA PROSTYCH RĘKACH' },
+      { from: 6, to: 9, eye: [v(-1.5, 0.6, 1.7), v(-1.2, 0.5, 1.95)], look: [v(0.6, 0.3, 0), v(0.6, 0.28, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.008, cue: 'hips', text: 'BIODRA NIERUCHOMO' },
+      { from: 9, to: 12, eye: [v(3.1, 0.3, 0.9), v(2.9, 0.26, 1.2)], look: [v(1.15, 0.38, 0), v(1.15, 0.36, 0)], fov: 28, focus: v(1.25, 0.4, 0.1), lens: 0.008, cue: 'text', text: 'DŁOŃ DOTYKA PRZECIWNEGO BARKU' }
+    ]
+  };
+
   /* Poses that show what the general skeleton does outside the films: node tools/film3d/make.mjs stoi --still 0. They are not exercises of the app. */
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
@@ -261,9 +363,47 @@
       return D;
     }
   };
+  /* which side moves in repetition n of a movement done side by side, and how far it is: { k, S (the moving side), o (the other) } */
+  function sides(ex, t) {
+    const T = ex.tempo, R = T[0] + T[1] + T[2] + T[3], n = Math.floor(t / R + 1e-9), first = ((n % 2) + 2) % 2 === 0;
+    return { k: phase(t - n * R, T), S: first ? 'L' : 'R', o: first ? 'R' : 'L', s: first ? 1 : -1 };
+  }
+  /* the body from the knees up as one rigid line that turns about the knees, which rest on the mat; the shins lie back to the feet on their toes:
+     push-up and plank on the knees */
+  SOLVERS.kneeline = function (ex, t, k, breath) {
+    const L = B.thigh + B.spine, K = ex.knee, ay = 0.135;
+    const sy = ex.shoulderY[0] + (ex.shoulderY[1] - ex.shoulderY[0]) * k + (ex.sway || 0) * (breath * 2 - 1);
+    const th = Math.asin((sy - K[1]) / L), ax = [Math.cos(th), Math.sin(th), 0], f = { ax: ax, bk: [-Math.sin(th), Math.cos(th), 0], lt: [0, 0, 1] };
+    const D = planted(ex, k, add(K, mul(ax, B.thigh)), f, ax, f.bk), axl = K[0] - Math.sqrt(B.shin * B.shin - (ay - K[1]) * (ay - K[1]));
+    ['L', 'R'].forEach(S => { const s = S === 'L' ? 1 : -1; D.leg[S] = { ankle: [axl, ay, s * B.footW], knee: [K[0], K[1], s * B.hipW * 0.98], foot: 'toes' }; });
+    return D;
+  };
+  /* the plank with one foot lifted off the mat and put back, then the other: the leg turns at the hip, everything else stays where it is */
+  SOLVERS.legline = function (ex, t, k0, breath) {
+    const m = sides(ex, t), D = SOLVERS.line(ex, t, 0, breath);
+    D.k = m.k; D.leg[m.S].lift = ex.lift * m.k; D.moving = m.S;
+    return D;
+  };
+  /* the top of the push-up held on straight arms while one hand leaves the mat, touches the opposite shoulder and goes back, then the other */
+  SOLVERS.taps = function (ex, t) {
+    const m = sides(ex, t), D = SOLVERS.line(ex, t, 0, 0), J = build(D), F = J.frames.chest, k = m.k, s = m.s, G = ex.tap;
+    D.k = k; D.moving = m.S;
+    if (k <= 0) return D;
+    const w0 = D.arm[m.S].wrist, osh = J['shoulder' + m.o];
+    const goal = add(add(add(osh, mul(F.ax, G.along)), mul(F.bk, -G.front)), mul(F.lt, s * G.inward));
+    /* the hand first comes straight up off the mat, then travels; it turns palm inward on the way and palm to the chest at the shoulder */
+    const up = Math.min(1, k / 0.18), q = Math.max(0, (k - 0.1) / 0.9), e = q * q * (3 - 2 * q);
+    const wr = add(mix(w0, goal, e), [0, 0.05 * up * (1 - e), 0]);
+    const yaw = (ex.handYaw == null ? HAND.yaw : ex.handYaw) * rad, f0 = [Math.cos(yaw), 0, s * Math.sin(yaw)], f1 = norm(add(mul(F.ax, G.point), mul(F.lt, -s)));
+    const fwd = norm(mix(f0, f1, e)), pm = [0, 0, -s], p1 = norm(add(mul(F.bk, G.palm[1]), mul(F.ax, G.palm[0])));
+    let palm = add(add(mul([0, -1, 0], (1 - e) * (1 - e)), mul(pm, 2 * e * (1 - e))), mul(p1, e * e));
+    palm = norm(sub(palm, mul(fwd, dot(palm, fwd))));
+    D.arm[m.S] = { wrist: wr, pole: mix(D.arm[m.S].pole, [G.pole[0], G.pole[1], s * G.pole[2]], e), hand: { fwd: fwd, palm: palm }, free: true };
+    return D;
+  };
   /* hands on the mat and feet on their toes, legs straight: what the push-up, the plank and the pike share */
   function planted(ex, k, pelvis, f, lax, lbk) {
-    const D = { root: { at: pelvis, f: f }, spine: {}, arm: {}, leg: {} }, A = ex.ankle, p0 = ex.elbowPole[0], p1 = ex.elbowPole[1];
+    const D = { root: { at: pelvis, f: f }, spine: {}, arm: {}, leg: {} }, A = ex.ankle || [0, 0, 0], p0 = ex.elbowPole[0], p1 = ex.elbowPole[1];
     ['L', 'R'].forEach(S => {
       const s = S === 'L' ? 1 : -1;
       D.arm[S] = { wrist: [ex.wrist[0], ex.wrist[1], s * ex.wrist[2]], pole: [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k, s * (p0[2] + (p1[2] - p0[2]) * k)], hand: ex.handYaw == null ? HAND.yaw : ex.handYaw };
@@ -296,24 +436,38 @@
       const s = S === 'L' ? 1 : -1, hip = add(J.pelvis, mul(f0.lt, s * B.hipW)), sh = add(J.shoulderC, mul(f2.lt, s * B.shW)), lg = D.leg[S], ar = D.arm[S];
       J['hip' + S] = hip; J['shoulder' + S] = sh;
       /* the leg */
-      let knee, ank;
-      if (lg.ankle) { ank = lg.ankle; knee = lg.knee && lg.knee.length ? lg.knee : ik2(hip, ank, B.thigh, B.shin, lg.pole || mul(f0.bk, -1)); }
+      /* front: the side of the thigh the knee points to, known from how the leg is described and not from how far it is bent,
+         so it does not jump when the knee passes through straight */
+      let knee, ank, front = null, hingeK = null;
+      const perpTo = (d, along) => { const a = norm(along), q = sub(d, mul(a, dot(d, a))); return len(q) < 1e-6 ? null : norm(q); };
+      if (lg.ankle) { ank = lg.ankle; const pole = lg.pole || mul(f0.bk, -1); knee = lg.knee && lg.knee.length ? lg.knee : ik2(hip, ank, B.thigh, B.shin, pole);
+        front = perpTo(lg.knee && lg.knee.length ? mul(lg.back || f0.bk, -1) : pole, sub(knee, hip)); }
       else {
         /* thigh: straight down the pelvis line, lifted forward by flex, spread by out; the shin folds back by knee */
         let td = turn(mul(f0.ax, -1), f0.lt, lg.flex || 0), hinge = f0.lt;
         if (lg.out) { td = turn(td, f0.bk, s * lg.out); hinge = turn(hinge, f0.bk, s * lg.out); }
         knee = add(hip, mul(td, B.thigh)); ank = add(knee, mul(turn(td, hinge, -(lg.knee || 0)), B.shin));
+        front = cross(hinge, td); hingeK = hinge;
       }
       J['knee' + S] = knee; J['ankle' + S] = ank;
       const shin = norm(sub(knee, ank)), th = sub(hip, knee), across = sub(th, mul(shin, dot(th, shin)));
       /* the calf side of the shin: where the thigh is when the knee is bent, else the back the description names or the back of the pelvis */
-      const lbk = len(across) > 0.04 ? norm(across) : (lg.back || f0.bk);
+      const lbk = hingeK ? mul(turn(front, hingeK, -(lg.knee || 0)), -1) : len(across) > 0.04 ? norm(across) : (lg.back || f0.bk);
+      /* a planted knee that is clearly bent (kneeling) shows its own front: away from the shin */
+      if (!hingeK && len(across) > 0.04) { const w = sub(ank, knee), tdn = norm(sub(knee, hip)), q = sub(w, mul(tdn, dot(w, tdn))); if (len(q) > 0.02) front = mul(norm(q), -1); }
+      J['legFront' + S] = front || mul(lbk, -1);
       J['legAxis' + S] = shin; J['legBack' + S] = lbk;
       let F;
       if (lg.foot === 'toes') {
         /* planted on the ball: the sole faces back, the toes lie bent on the mat and point to the head, the heel is up */
         F = foot(ank, norm([0.032, -0.124, 0]), norm([-0.124, -0.032, 0]), norm([0.072, -0.008, 0]));
         F.ball = [ank[0] - 0.042, 0.04, ank[2]]; F.toe = [ank[0] + 0.03, 0.032, ank[2]]; F.heel = [ank[0] - 0.074, 0.164, ank[2]]; F.toeN = [0, -1, 0];
+        if (lg.lift) {
+          /* the whole straight leg, foot and all, turned up about the hip by lift degrees */
+          const rp = q => add(hip, turn(sub(q, hip), f0.lt, -lg.lift)), rd = q => turn(q, f0.lt, -lg.lift);
+          knee = rp(knee); ank = rp(ank); J['knee' + S] = knee; J['ankle' + S] = ank; J['legAxis' + S] = rd(shin); J['legBack' + S] = rd(lbk); J['legFront' + S] = rd(J['legFront' + S]);
+          ['ankle', 'heel', 'ball', 'toe'].forEach(n => { F[n] = rp(F[n]); }); ['e1', 'n', 'toeDir', 'toeN'].forEach(n => { F[n] = rd(F[n]); });
+        }
       } else {
         /* a free foot: at a right angle to the shin unless told otherwise (point: degrees the toes are pointed away), the sole away from the knee */
         const lt = norm(cross(lbk, shin)), e1 = turn(mul(lbk, -1), lt, (lg.foot && lg.foot.point) || 0);
@@ -322,19 +476,20 @@
       }
       J['foot' + S] = F; J['ball' + S] = F.ball; J['toe' + S] = F.toe; J['heel' + S] = F.heel;
       /* the arm */
-      let el, wr, hd;
-      if (ar.wrist) { wr = ar.wrist; el = ar.elbowAt || ik2(sh, wr, B.upper, B.fore, ar.pole || f2.bk); hd = hand(wr, s, ar.hand); }
+      /* armBack: the side of the upper arm the elbow points to (where the triceps lies), from the description, for the same reason */
+      let el, wr, hd, aback;
+      if (ar.wrist) { wr = ar.wrist; el = ar.elbowAt || ik2(sh, wr, B.upper, B.fore, ar.pole || f2.bk); aback = perpTo(ar.pole || f2.bk, sub(el, sh)) || f2.bk; hd = ar.hand && ar.hand.fwd ? hand(wr, s, ar.hand.fwd, ar.hand.palm) : hand(wr, s, ar.hand); }
       else {
         let ud = turn(mul(f2.ax, -1), f2.lt, ar.flex || 0), hinge = f2.lt;
         if (ar.out) { ud = turn(ud, f2.bk, s * ar.out); hinge = turn(hinge, f2.bk, s * ar.out); }
         /* the elbow folds the forearm to the front of the body; spin rolls that fold about the upper arm (positive: inward) */
         if (ar.spin) hinge = turn(hinge, ud, -s * ar.spin);
-        el = add(sh, mul(ud, B.upper)); const fd = turn(ud, hinge, ar.elbow || 0); wr = add(el, mul(fd, B.fore));
+        el = add(sh, mul(ud, B.upper)); const fd = turn(ud, hinge, ar.elbow || 0); wr = add(el, mul(fd, B.fore)); aback = mul(cross(hinge, ud), -1);
         /* a free hand continues the forearm, the palm facing the midline unless the description turns it */
         const inw = mul(f2.lt, -s), palm = ar.hand && ar.hand.palm ? ar.hand.palm : norm(sub(inw, mul(fd, dot(inw, fd))));
         hd = hand(wr, s, fd, palm);
       }
-      J['elbow' + S] = el; J['wrist' + S] = wr; J['hand' + S] = hd;
+      J['elbow' + S] = el; J['wrist' + S] = wr; J['hand' + S] = hd; J['armBack' + S] = aback;
     });
     J.ankleC = mix(J.ankleL, J.ankleR, 0.5); J.kneeC = mix(J.kneeL, J.kneeR, 0.5);
     J.legAxis = norm(sub(J.kneeC, J.ankleC)); J.legBack = J.legBackL;
@@ -365,7 +520,19 @@
      The list comes in groups (P.groups): the trunk and limbs first, then each hand and each foot with a sphere around it,
      so the renderer can skip the fine parts when it is far from them. */
   function prims(J) {
-    const P = [], c = (a, b, ra, rb, m, k, g) => P.push([a[0], a[1], a[2], b[0], b[1], b[2], ra, rb, m || 0, k == null ? 0.02 : k, g ? RG[g] : 0]);
+    /* A part that carries a muscle region also says how the fibres of that muscle run, in the part's own space, so the drawn fibres move with it:
+       fb = { U: along the fibres, V: across them on the surface, kind: 0 parallel, 1 a fan that converges at (ox, oy) metres along U and V from the
+       start of the part, 2 parallel with tendon lines across every sp metres }. Without fb the fibres run along the part. P.fib holds these, the
+       last number of a part is its index there (-1 for none). */
+    const P = [], fibs = [], c = (a, b, ra, rb, m, k, g, fb) => {
+      let fi = -1;
+      if (g) {
+        const f = fb || {}, U = norm(f.U || sub(b, a)); let V = f.V || cross(U, J.back); V = sub(V, mul(U, dot(V, U))); if (len(V) < 1e-4) V = cross(U, [0, 0, 1]); V = norm(V);
+        fi = fibs.length; fibs.push([U[0], U[1], U[2], f.kind || 0, V[0], V[1], V[2], 0, f.ox || 0, f.oy || 0, f.R || 0.1, f.sp || 0.06]);
+      }
+      P.push([a[0], a[1], a[2], b[0], b[1], b[2], ra, rb, m || 0, k == null ? 0.02 : k, g ? RG[g] : 0, fi]);
+    };
+    P.fib = fibs;
     const F = J.frames, bk = J.back, br = 1 + 0.022 * (J.breath || 0);
     /* a point given from one of the joints of the spine: along that segment, out of its back, to its left */
     const anchors = [[J.pelvis, F.pelvis], [J.waist, F.waist], [J.chest, F.chest], [J.shoulderC, F.chest], [J.head, F.head]];
@@ -385,15 +552,18 @@
     pair([J.waist, 0.07, 0.002], [J.chest, 0.0, -0.002], 0.052, 0.072, 0.088, 0.1 * br, 0);
     pair([J.chest, 0.0, -0.002], [J.shoulderC, -0.06, 0.004], 0.072, 0.082, 0.1 * br, 0.09 * br, 0);
     /* the obliques sit on the flanks only, so their fill never reaches round to the lower back */
-    both(s => c(off(J.waist, -0.03, -0.02, s * 0.078), off(J.chest, -0.03, -0.022, s * 0.098), 0.05, 0.056, 0, 0.03, 'skosne'));
-    both(s => c(off(J.waist, -0.03, -0.034, s * 0.044), off(J.chest, -0.02, -0.04 * br, s * 0.05), 0.057, 0.063, 0, 0.03, 'brzuch'));
-    c(off(J.waist, -0.03, -0.046, 0), off(J.chest, -0.02, -0.052 * br, 0), 0.05, 0.055, 0, 0.03, 'brzuch');
-    both(s => c(off(J.waist, -0.05, 0.034, s * 0.03), off(J.waist, 0.06, 0.036, s * 0.034), 0.056, 0.058, 0, 0.03, 'ledzwie'));
-    both(s => c(off(J.waist, 0.09, 0.03, s * 0.075), off(J.shoulderC, -0.12, 0.03, s * 0.105), 0.058, 0.066, 0, 0.035, 'najszerszy'));
-    both(s => c(off(J.shoulderC, -0.125, -0.042 * br, s * 0.074), off(J.shoulderC, -0.105, -0.04 * br, s * 0.096), 0.06, 0.054, 0, 0.04, 'klatka'));
-    both(s => c(off(J.shoulderC, -0.15, 0.034, s * 0.078), off(J.shoulderC, -0.075, 0.038, s * 0.098), 0.046, 0.05, 0, 0.045, 'grzbiet_gora'));
+    both(s => c(off(J.waist, -0.03, -0.02, s * 0.078), off(J.chest, -0.03, -0.022, s * 0.098), 0.05, 0.056, 0, 0.03, 'skosne', { U: add(mul(F.waist.ax, 0.75), mul(F.waist.bk, 0.66)), V: add(mul(F.waist.ax, -0.66), mul(F.waist.bk, 0.75)) }));
+    both(s => c(off(J.waist, -0.03, -0.034, s * 0.044), off(J.chest, -0.02, -0.04 * br, s * 0.05), 0.057, 0.063, 0, 0.03));
+    /* the region of the belly starts above the waistband, so its lower end is the rounded end of the muscle and not the edge of the shorts */
+    both(s => c(off(J.waist, 0.035, -0.034, s * 0.044), off(J.chest, -0.02, -0.04 * br, s * 0.05), 0.055, 0.061, 0, 0.004, 'brzuch', { U: F.waist.ax, V: F.waist.lt, kind: 2, ox: -0.02, sp: 0.078 }));
+    /* the middle of the belly is shape only: the two sides meet over it, and where they meet the centre line is drawn */
+    c(off(J.waist, -0.03, -0.046, 0), off(J.chest, -0.02, -0.052 * br, 0), 0.05, 0.055, 0, 0.03);
+    both(s => c(off(J.waist, -0.05, 0.034, s * 0.03), off(J.waist, 0.06, 0.036, s * 0.034), 0.056, 0.058, 0, 0.03, 'ledzwie', { U: F.waist.ax, V: F.waist.lt }));
+    both(s => c(off(J.waist, 0.09, 0.03, s * 0.075), off(J.shoulderC, -0.12, 0.03, s * 0.105), 0.058, 0.066, 0, 0.035, 'najszerszy', { U: add(mul(F.chest.ax, 0.8), mul(F.chest.lt, s * 0.6)), V: add(mul(F.chest.ax, -0.6), mul(F.chest.lt, s * 0.8)) }));
+    both(s => c(off(J.shoulderC, -0.125, -0.042 * br, s * 0.074), off(J.shoulderC, -0.105, -0.04 * br, s * 0.096), 0.06, 0.054, 0, 0.04, 'klatka', { U: mul(F.chest.lt, s), V: F.chest.ax, kind: 1, ox: 0.13, oy: 0.06, R: 0.13 }));
+    both(s => c(off(J.shoulderC, -0.15, 0.034, s * 0.078), off(J.shoulderC, -0.075, 0.038, s * 0.098), 0.046, 0.05, 0, 0.045, 'grzbiet_gora', { U: mul(F.chest.lt, s), V: F.chest.ax }));
     c(off(J.shoulderC, 0, 0.006, 0.135), off(J.shoulderC, 0, 0.006, -0.135), 0.062, 0.062, 0);
-    both(s => c(off(J.shoulderC, 0.028, 0.03, s * 0.03), off(J.shoulderC, -0.004, 0.022, s * 0.135), 0.046, 0.04, 0, 0.04, 'grzbiet_gora'));
+    both(s => c(off(J.shoulderC, 0.028, 0.03, s * 0.03), off(J.shoulderC, -0.004, 0.022, s * 0.135), 0.046, 0.04, 0, 0.04, 'grzbiet_gora', { U: add(mul(F.chest.lt, s), mul(F.chest.ax, -0.35)), V: add(mul(F.chest.ax, 1), mul(F.chest.lt, s * 0.35)) }));
     /* neck and head: skull, a face that narrows to the chin, ears */
     const hd = J.head;
     c(off(J.shoulderC, 0.0, 0.016), off(hd, -0.05, 0.024), 0.05, 0.043, 0, 0.02);
@@ -405,26 +575,38 @@
       c(hip, mix(hip, knee, 0.38), 0.082, 0.076, 1);
       c(mix(hip, knee, 0.38), knee, 0.0735, 0.049, 0);
       /* front, back and inner side of the thigh, the calf */
-      const kf = away(hip, knee, ank, mul(lbk, -1));
-      c(add(mix(hip, knee, 0.42), mul(kf, 0.014)), add(mix(hip, knee, 0.85), mul(kf, 0.01)), 0.066, 0.051, 0, 0.03, 'czworoglowe');
-      c(add(mix(hip, knee, 0.42), mul(kf, -0.014)), add(mix(hip, knee, 0.85), mul(kf, -0.01)), 0.064, 0.049, 0, 0.03, 'dwuglowe');
-      c(add(mix(hip, knee, 0.42), mul(inner, 0.014)), add(mix(hip, knee, 0.68), mul(inner, 0.01)), 0.064, 0.054, 0, 0.03, 'przywodziciele');
-      c(add(knee, mul(lbk, 0.004)), add(mix(knee, ank, 0.32), mul(lbk, 0.012)), 0.047, 0.056, 0, null, 'lydki');
+      const kf = J['legFront' + S];
+      c(add(mix(hip, knee, 0.42), mul(kf, 0.014)), add(mix(hip, knee, 0.85), mul(kf, 0.01)), 0.066, 0.051, 0, 0.03, 'czworoglowe', { V: cross(sub(knee, hip), kf) });
+      c(add(mix(hip, knee, 0.42), mul(kf, -0.014)), add(mix(hip, knee, 0.85), mul(kf, -0.01)), 0.064, 0.049, 0, 0.03, 'dwuglowe', { V: cross(sub(knee, hip), kf) });
+      c(add(mix(hip, knee, 0.42), mul(inner, 0.014)), add(mix(hip, knee, 0.68), mul(inner, 0.01)), 0.064, 0.054, 0, 0.03, 'przywodziciele', { V: cross(sub(knee, hip), inner) });
+      c(add(knee, mul(lbk, 0.004)), add(mix(knee, ank, 0.32), mul(lbk, 0.012)), 0.047, 0.056, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) });
       c(add(mix(knee, ank, 0.32), mul(lbk, 0.012)), ank, 0.056, 0.035, 0);
       const sh = J['shoulder' + S], el = J['elbow' + S], wr = J['wrist' + S];
       /* the shoulder muscle: its front, its side and its back */
       const cap = mix(sh, el, 0.3);
-      c(sh, cap, 0.066, 0.055, 0, null, 'barki_bok');
-      c(add(sh, mul(bk, -0.022)), add(cap, mul(bk, -0.016)), 0.062, 0.05, 0, 0.03, 'barki_przod');
-      c(add(sh, mul(bk, 0.022)), add(cap, mul(bk, 0.016)), 0.062, 0.05, 0, 0.03, 'barki_tyl');
+      c(sh, cap, 0.066, 0.055, 0);
+      c(add(sh, mul(bk, -0.022)), add(cap, mul(bk, -0.016)), 0.062, 0.05, 0, 0.03);
+      c(add(sh, mul(bk, 0.022)), add(cap, mul(bk, 0.016)), 0.062, 0.05, 0, 0.03);
+      /* its three heads are small parts inside the rounded cap of the joint, so each lights its own share of the cap and none runs down the arm */
+      const ua = norm(sub(el, sh)), sd = mul(F.chest.lt, s), tf0 = J['armBack' + S], at3 = (o, k, a) => add(add(sh, mul(o, k)), mul(ua, a));
+      c(at3(bk, -0.036, -0.012), at3(bk, -0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_przod', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
+      c(at3(sd, 0.024, -0.008), at3(sd, 0.02, 0.03), 0.04, 0.035, 0, 0.004, 'barki_bok', { U: ua, V: cross(ua, sd), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
+      c(at3(bk, 0.036, -0.012), at3(bk, 0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_tyl', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       c(sh, mix(sh, el, 0.5), 0.054, 0.051, 0);
       c(mix(sh, el, 0.5), el, 0.051, 0.037, 0);
       /* the muscle that straightens the elbow lies on the side away from the forearm, the one that bends it on the other */
-      const tf = away(sh, el, wr, bk);
-      c(add(mix(sh, el, 0.36), mul(tf, 0.012)), add(mix(sh, el, 0.85), mul(tf, 0.009)), 0.0545, 0.042, 0, 0.03, 'triceps');
-      c(add(mix(sh, el, 0.36), mul(tf, -0.011)), add(mix(sh, el, 0.82), mul(tf, -0.008)), 0.05, 0.038, 0, 0.03, 'biceps');
-      c(el, mix(el, wr, 0.33), 0.036, 0.044, 0, null, 'przedramiona');
-      c(mix(el, wr, 0.33), wr, 0.044, 0.0255, 0, null, 'przedramiona');
+      const tf = J['armBack' + S];
+      c(add(mix(sh, el, 0.36), mul(tf, 0.012)), add(mix(sh, el, 0.85), mul(tf, 0.009)), 0.0545, 0.042, 0, 0.03);
+      /* The parts that carry the triceps region lie inside that bulge, so only the back of the upper arm is lit, not its sides.
+         Two heads side by side, full at the top and tapering to the elbow; where they meet a thin line is drawn. */
+      const hg = norm(cross(ua, tf)), inArm = (k, back, side) => add(add(mix(sh, el, k), mul(tf, back)), mul(hg, side));
+      [-1, 1].forEach(h => c(inArm(0.4, 0.03, h * 0.015), inArm(0.84, 0.026, h * 0.007), 0.031, 0.017, 0, 0.004, 'triceps', { U: ua, V: hg }));
+      c(add(mix(sh, el, 0.36), mul(tf, -0.011)), add(mix(sh, el, 0.82), mul(tf, -0.008)), 0.05, 0.038, 0, 0.03);
+      /* biceps and forearm the same way: a tapering part inside the limb carries the region, so the fill has the outline of a muscle and is not a band round the limb */
+      c(inArm(0.4, -0.028, 0), inArm(0.84, -0.02, 0), 0.031, 0.02, 0, 0.004, 'biceps', { U: ua, V: hg });
+      c(el, mix(el, wr, 0.33), 0.036, 0.044, 0, null);
+      c(mix(el, wr, 0.33), wr, 0.044, 0.0255, 0, null);
+      c(mix(el, wr, 0.1), mix(el, wr, 0.6), 0.03, 0.016, 0, 0.004, 'przedramiona', { V: hg });
     });
     /* elbows and knees are ball joints in their own colour; they come last so they stay crisp */
     ['L', 'R'].forEach(S => {
@@ -501,7 +683,7 @@
   function glow(ex, t) {
     const w = new Array(REGIONS.length + 1).fill(0), M = ex.muscles;
     if (!M) return w;
-    const J = pose(ex, t), effort = ex.hold ? 0.8 + 0.2 * J.breath : 0.55 + 0.45 * J.k;
+    const J = pose(ex, t), base = ex.effort == null ? 0.55 : ex.effort, effort = ex.hold ? 0.8 + 0.2 * J.breath : base + (1 - base) * J.k;
     (M.also || []).forEach(k => { w[RG[k]] = 0.46 * effort; }); (M.main || []).forEach(k => { w[RG[k]] = effort; });
     return w;
   }

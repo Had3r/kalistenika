@@ -9,6 +9,15 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/plank-light.mp4", "wideo/3d/plank-light.jpg", "wideo/3d/plank-dark.mp4", "wideo/3d/plank-dark.jpg",
   "wideo/3d/pike-light.mp4", "wideo/3d/pike-light.jpg", "wideo/3d/pike-dark.mp4", "wideo/3d/pike-dark.jpg",
   "wideo/3d/deadbug-light.mp4", "wideo/3d/deadbug-light.jpg", "wideo/3d/deadbug-dark.mp4", "wideo/3d/deadbug-dark.jpg",
+  // the films of the other levels of the same exercises
+  "wideo/3d/pompki-t30-10-08-05-light.mp4", "wideo/3d/pompki-t30-10-08-05-light.jpg", "wideo/3d/pompki-t30-10-08-05-light-s.jpg", "wideo/3d/pompki-t30-10-08-05-dark.mp4", "wideo/3d/pompki-t30-10-08-05-dark.jpg", "wideo/3d/pompki-t30-10-08-05-dark-s.jpg",
+  "wideo/3d/pompki_kolana-light.mp4", "wideo/3d/pompki_kolana-light.jpg", "wideo/3d/pompki_kolana-light-s.jpg", "wideo/3d/pompki_kolana-dark.mp4", "wideo/3d/pompki_kolana-dark.jpg", "wideo/3d/pompki_kolana-dark-s.jpg",
+  "wideo/3d/pompki_kolana-t18-04-18-05-light.mp4", "wideo/3d/pompki_kolana-t18-04-18-05-light.jpg", "wideo/3d/pompki_kolana-t18-04-18-05-light-s.jpg", "wideo/3d/pompki_kolana-t18-04-18-05-dark.mp4", "wideo/3d/pompki_kolana-t18-04-18-05-dark.jpg", "wideo/3d/pompki_kolana-t18-04-18-05-dark-s.jpg",
+  "wideo/3d/deadbug_prosta-light.mp4", "wideo/3d/deadbug_prosta-light.jpg", "wideo/3d/deadbug_prosta-light-s.jpg", "wideo/3d/deadbug_prosta-dark.mp4", "wideo/3d/deadbug_prosta-dark.jpg", "wideo/3d/deadbug_prosta-dark-s.jpg",
+  "wideo/3d/plank_kolana-light.mp4", "wideo/3d/plank_kolana-light.jpg", "wideo/3d/plank_kolana-light-s.jpg", "wideo/3d/plank_kolana-dark.mp4", "wideo/3d/plank_kolana-dark.jpg", "wideo/3d/plank_kolana-dark-s.jpg",
+  "wideo/3d/plank_noga-light.mp4", "wideo/3d/plank_noga-light.jpg", "wideo/3d/plank_noga-light-s.jpg", "wideo/3d/plank_noga-dark.mp4", "wideo/3d/plank_noga-dark.jpg", "wideo/3d/plank_noga-dark-s.jpg",
+  "wideo/3d/pike-t30-04-10-05-light.mp4", "wideo/3d/pike-t30-04-10-05-light.jpg", "wideo/3d/pike-t30-04-10-05-light-s.jpg", "wideo/3d/pike-t30-04-10-05-dark.mp4", "wideo/3d/pike-t30-04-10-05-dark.jpg", "wideo/3d/pike-t30-04-10-05-dark-s.jpg",
+  "wideo/3d/klep-light.mp4", "wideo/3d/klep-light.jpg", "wideo/3d/klep-light-s.jpg", "wideo/3d/klep-dark.mp4", "wideo/3d/klep-dark.jpg", "wideo/3d/klep-dark-s.jpg",
   "wideo/3d/pompki-light-s.jpg", "wideo/3d/pompki-dark-s.jpg", "wideo/3d/plank-light-s.jpg", "wideo/3d/plank-dark-s.jpg",
   "wideo/3d/pike-light-s.jpg", "wideo/3d/pike-dark-s.jpg", "wideo/3d/deadbug-light-s.jpg", "wideo/3d/deadbug-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
