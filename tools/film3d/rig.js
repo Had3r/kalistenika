@@ -123,7 +123,7 @@
       wrist: v(1.13, HAND.wristY, 0.27), handYaw: 4,
       elbowPole: [v(-0.3, 0.3, 0.9), v(-0.8, 0.3, 0.6)],
       shots: [
-        { from: 0, to: 3, eye: [v(-1.5, 1.0, 2.5), v(-1.15, 0.85, 2.75)], look: [v(0.4, 0.3, 0), v(0.4, 0.27, 0)], fov: 27, focus: v(0.6, 0.4, 0.15), lens: 0.007, title: 'POMPKI PIKE', muscles: true },
+        { from: 0, to: 3, eye: [v(0.3, 0.1, 2.1), v(0.6, 0.09, 2.15)], look: [v(0.62, 0.3, 0.05), v(0.66, 0.28, 0.05)], fov: 34, focus: v(0.9, 0.3, 0.2), lens: 0.005, title: 'POMPKI PIKE', muscles: true },
         { from: 3, to: 6, eye: [v(0.4, 0.5, 3.7), v(0.8, 0.44, 3.6)], look: [v(0.58, 0.43, 0), v(0.62, 0.41, 0)], fov: 25, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'hips', text: 'BIODRA WYSOKO NAD BARKAMI' },
         { from: 6, to: 9, eye: [v(1.98, 0.12, 1.68), v(1.76, 0.1, 1.9)], look: [v(0.96, 0.31, 0.0), v(0.94, 0.28, 0.0)], fov: 30, follow: 0.3, focus: v(1.1, 0.25, 0.25), lens: 0.009, cue: 'text', text: 'GŁOWA MIĘDZY RĘKAMI' }
       ]
@@ -684,7 +684,7 @@
     ankle: v(0.13, 0.135, 0), shoulder: [v(0.8, 0.47, 0), v(0.95, 0.29, 0)],
     thumb: { t: 0.5, eye: v(1.5, 0.6, 3.0), look: v(0.66, 0.42, 0), fov: 24 },
     shots: [
-      { from: 0, to: 4.9, eye: [v(-1.4, 1.0, 2.5), v(-0.95, 0.82, 2.8)], look: [v(0.45, 0.32, 0), v(0.45, 0.29, 0)], fov: 27, focus: v(0.6, 0.4, 0.15), lens: 0.007, title: 'POMPKI PIKE WOLNE', muscles: true },
+      { from: 0, to: 4.9, eye: [v(0.25, 0.1, 2.1), v(0.7, 0.09, 2.15)], look: [v(0.62, 0.3, 0.05), v(0.68, 0.28, 0.05)], fov: 34, focus: v(0.9, 0.3, 0.2), lens: 0.005, title: 'POMPKI PIKE WOLNE', muscles: true },
       { from: 4.9, to: 9.8, eye: [v(0.4, 0.5, 3.7), v(0.95, 0.44, 3.6)], look: [v(0.62, 0.45, 0), v(0.66, 0.43, 0)], fov: 25, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'STOPY BLIŻEJ RĄK' },
       { from: 9.8, to: 14.7, eye: [v(1.98, 0.12, 1.68), v(1.68, 0.1, 1.96)], look: [v(0.96, 0.31, 0.0), v(0.94, 0.28, 0.0)], fov: 30, follow: 0.3, focus: v(1.1, 0.25, 0.25), lens: 0.009, cue: 'text', text: '3 SEKUNDY W DÓŁ' }
     ]
