@@ -26,9 +26,11 @@
     rowerek: [{ base: 'wideo/3d/rowerek', rep: 2.3 }],
     rowerek_lekki: [{ base: 'wideo/3d/rowerek_lekki', rep: 3.6, tempo: [1.4, 0.4, 1.4, 0.4] }],
     boczna_kolana: [{ base: 'wideo/3d/boczna_kolana', hold: true }],
-    boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }]
+    boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }],
+    yw: [{ base: 'wideo/3d/yw', rep: 4.6 }]
   };
   const LEVELS = {
+    'sila.yw.Trudniej': { base: 'wideo/3d/yw-t11-40-11-04', rep: 6.6, tempo: [1.1, 4, 1.1, 0.4] }   /* the level's text asks for the longer hold, its data gives no pace */
   };
   const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
   const SRC = 'sila.';   /* the programme whose figures the films show */
