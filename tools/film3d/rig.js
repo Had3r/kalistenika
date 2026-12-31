@@ -1696,6 +1696,28 @@
     ]
   };
 
+  /* Triceps behind the head (rozciaganie.s_triceps): standing tall; one elbow points up above the head with its hand between the shoulder blades,
+     the other hand presses that elbow lightly. The left arm is the one stretched. */
+  const TRI = { w0: v(0.578, 1.48, 0.1), w1: v(0.585, 1.44, 0.035), p0: v(0.7, 1, 0.45), p1: v(0.3, 1, 0.25) };   // the left wrist and the way its elbow points, before and at the end
+  E.s_triceps = {
+    title: 'Triceps za głową', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sides: true, overhead: 'L',
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_triceps', 1, 'L'),
+    thumb: { t: 2.6, eye: v(-1.9, 1.7, 1.6), look: v(0.75, 1.45, 0), fov: 26 },
+    root: { at: v(0.75, 0.96, 0), pitch: 90 },
+    after(D) { const e = D.k * D.k * (3 - 2 * D.k);
+      D.arm.L = { wrist: mix(TRI.w0, TRI.w1, e), pole: mix(TRI.p0, TRI.p1, e), hand: { fwd: norm([0.1, -1, -0.25]), palm: [1, 0, 0], curl: 12 } };
+      const EL = build(D).elbowL;   /* the other hand lies on the elbow from above */
+      D.arm.R = { wrist: add(EL, [0.0, 0.098, -0.095]), pole: [0.3, 1, -0.6], hand: { fwd: norm([0, -0.25, 1]), palm: [0, -1, 0], curl: 16 } }; },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: 8, head: 4 }, arm: { L: { wrist: TRI.w0, pole: TRI.p0, fwd: v(0.1, -1, -0.25), palm: v(1, 0, 0) }, R: { wrist: v(0.8, 1.8, 0.0), pole: v(0.3, 1, 0.6), fwd: v(0, -0.25, -1), palm: v(0, -1, 0) } }, leg: standFoot },
+      { spine: { lumbar: 1, thoracic: 2, neck: 8, head: 4 }, arm: { L: {}, R: {} }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(-1.8, 1.75, 1.9), v(-1.5, 1.7, 2.2)], look: [v(0.75, 1.42, 0), v(0.75, 1.4, 0)], fov: 27, focus: v(0.7, 1.6, 0.1), lens: 0.006, title: 'TRICEPS ZA GŁOWĄ', muscles: true },
+      { from: 5, to: 10, eye: [v(3.5, 1.55, 1.2), v(3.4, 1.5, 0.7)], look: [v(0.78, 1.4, 0), v(0.78, 1.4, 0)], fov: 27, focus: v(0.8, 1.6, 0.1), lens: 0.004, cue: 'text', text: 'ŁOKIEĆ NAD GŁOWĄ, DRUGA RĘKA LEKKO DOCISKA' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
