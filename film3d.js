@@ -22,16 +22,24 @@
     deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
     triceps: [{ base: 'wideo/3d/triceps', rep: 3 }],
     triceps_kolana: [{ base: 'wideo/3d/triceps_kolana', rep: 3 }],
-    brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }]
+    brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }],
+    rowerek: [{ base: 'wideo/3d/rowerek', rep: 2.3 }],
+    rowerek_lekki: [{ base: 'wideo/3d/rowerek_lekki', rep: 3.6, tempo: [1.4, 0.4, 1.4, 0.4] }],
+    boczna_kolana: [{ base: 'wideo/3d/boczna_kolana', hold: true }],
+    boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }]
   };
   const LEVELS = {
   };
+  const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
   const SRC = 'sila.';   /* the programme whose figures the films show */
   const W = 960, H = 480;
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* api: { label, cap, on(): is the motion switched on, set(v): remember the choice } */
   /* the film of a figure key at the pace of a level, or nothing */
   function match(key, tempo, level) {
+    /* Programmes that show no film at all, whatever figure keys they share with others: their exercises keep the drawing.
+       The level names its programme ("porod.bokdeska.Standard", or "w1abc.porod.bokdeska.Standard" in a copy). */
+    if (level && NOFILM.test(level)) return null;
     /* an own programme (custom.js) names the figures of its exercises with the programme they come from: "sila.pompki".
        Such an exercise shows the films of its source; the tag of its level still tells two levels with one key apart. */
     const src = typeof key === 'string' && key.indexOf(SRC) === 0;

@@ -19,7 +19,9 @@ const rest = (a, b) => Math.abs(a / b - Math.round(a / b)) * b;
 const deg = x => x * 180 / Math.PI;
 const angle = (a, b, c) => deg(Math.acos(Math.max(-1, Math.min(1, R.dot(R.norm(R.sub(a, b)), R.norm(R.sub(c, b)))))));   // the angle at b
 // every frame of every exercise: bones keep their lengths and every joint stays within the table of limits
-const limits = (J, m) => { const A = R.angles(J); for (const k in A) { const L = R.LIMITS[k.replace(/[LR]$/, '')]; ok(A[k] >= L[0] - 1e-6 && A[k] <= L[1] + 1e-6, m + ' ' + k + ' within ' + L + ': ' + A[k].toFixed(1)); } return A; };
+// an exercise may widen one range and say why (ex.limits): the general ranges are cautious ones
+let CUR = {};
+const limits = (J, m) => { const A = R.angles(J); for (const k in A) { const n = k.replace(/[LR]$/, ''), L = (CUR.limits || {})[n] || R.LIMITS[n]; ok(A[k] >= L[0] - 1e-6 && A[k] <= L[1] + 1e-6, m + ' ' + k + ' within ' + L + ': ' + A[k].toFixed(1)); } return A; };
 const bones = (J, m) => { const B = R.B; for (const S of ['L', 'R']) { near(d(J['shoulder' + S], J['elbow' + S]), B.upper, 1e-9, m + ' upper arm'); near(d(J['elbow' + S], J['wrist' + S]), B.fore, 1e-9, m + ' forearm'); near(d(J['hip' + S], J['knee' + S]), B.thigh, 2e-4, m + ' thigh'); near(d(J['knee' + S], J['ankle' + S]), B.shin, 2e-4, m + ' shin'); near(d(J['hip' + S], J.pelvis), B.hipW, 1e-9, m + ' hip width'); near(d(J['shoulder' + S], J.shoulderC), B.shW, 1e-9, m + ' shoulder width'); }
   near(d(J.pelvis, J.waist) + d(J.waist, J.chest) + d(J.chest, J.shoulderC), B.spine, 1e-9, m + ' spine'); for (const k in J.frames) { const f = J.frames[k]; near(R.dot(f.ax, f.bk), 0, 1e-9, m + ' frame square'); near(R.len(R.cross(f.ax, f.bk)), 1, 1e-9, m + ' frame unit'); near(d(R.cross(f.ax, f.bk), f.lt), 0, 1e-9, m + ' frame handed'); } };
 // the left side of a pose is the mirror image of the right side of the mirrored description
@@ -61,9 +63,10 @@ for (const id of Object.keys(R.EXERCISES)) {
   /* a film of another programme that shows the same movement at another pace is checked as that movement */
   const SAME = { r_ptak: 'birddog' };
   const fam = SAME[id.split('-')[0]] || id.split('-')[0], knees = R.EXERCISES[id].kind === 'kneeline', sided = ['legline', 'taps'].includes(R.EXERCISES[id].kind), push = fam === 'pompki' || fam === 'pompki_kolana', plankish = /^plank/.test(fam), tri = /^triceps/.test(fam);
+  CUR = R.EXERCISES[id];
   const ex = R.EXERCISES[id], B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
   let lumbarMin = 9, lumbarMax = -9, bodyMin = 9;
-  const keySide = {}; let keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;
+  const keySide = {}; let kickMid = 0, keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;
   for (let i = 0; i <= 300; i++) {
     const t = (lying || sided || ex.alternate ? film : T) * i / 300, J = R.pose(ex, t), P = R.prims(J), trunk = P.slice(0, P.groups[0].to);
     bones(J, id + ' at ' + t); const A = limits(J, id + ' at ' + t);
@@ -89,7 +92,7 @@ for (const id of Object.keys(R.EXERCISES)) {
       near(A[first ? 'shoulderL' : 'shoulderR'], ex.arm[0], 1e-6, id + ' the other arm stays up'); near(A[first ? 'hipR' : 'hipL'], ex.leg[0], 1e-6, id + ' the other knee stays over the hip');
       // opposite arm and leg move together
       const ka = (A[first ? 'shoulderR' : 'shoulderL'] - ex.arm[0]) / (ex.arm[1] - ex.arm[0]), kl = (A[first ? 'hipL' : 'hipR'] - ex.leg[0]) / (ex.leg[1] - ex.leg[0]);
-      near(ka, J.k, 1e-6, id + ' the arm follows the tempo'); near(kl, J.k, 1e-6, id + ' the opposite leg follows the tempo');
+      if (ex.armsStill) near(A[first ? 'shoulderR' : 'shoulderL'], ex.arm[0], 1e-6, id + ' both arms stay up: only the legs work'); else near(ka, J.k, 1e-6, id + ' the arm follows the tempo'); near(kl, J.k, 1e-6, id + ' the opposite leg follows the tempo');
       // the second repetition is the mirror image of the first
       if (t < T) mirrored(J, R.pose(ex, t + T), id + ' sides swap');
       continue;
@@ -141,6 +144,16 @@ for (const id of Object.keys(R.EXERCISES)) {
         near(d(J['shoulder' + Sd], J['elbow' + Sd]), B.upper, 1e-9, id + ' upper arm'); near(d(J['elbow' + Sd], J['wrist' + Sd]), B.fore, 1e-6, id + ' forearm');
         if (ex.arms === 'floor') near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay on the mat');
       }
+      if (ex.miniBand) {
+        // a short loop of band round both feet: it lies on each instep and under each sole, never cuts through a leg, and stretches as one leg straightens down while the other knee stays over its hip
+        const bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, o = S === 'L' ? 'R' : 'L', A1 = R.angles(J), whole = P.slice(0, P.groups[4].to);
+        ok(band.every(q => q[8] === 8) && pts.length >= 5 && pts.length <= 9 && d(pts[0], pts[pts.length - 1]) < 1e-9, id + ' a closed loop of band');
+        let onL = 0, onR = 0, loop = 0; pts.slice(1).forEach((q, i) => { loop += d(q, pts[i]); const Sd = d(q, J.ankleL) < d(q, J.ankleR) ? 'L' : 'R'; if (Sd === 'L') onL++; else onR++; const c = R.dist(whole, q) - 0.006, al = R.dot(R.sub(q, J['heel' + Sd]), R.norm(R.sub(J['toe' + Sd], J['heel' + Sd]))) / d(J['toe' + Sd], J['heel' + Sd]); ok(c > -0.004 && c < 0.03, id + ' band on the foot (the corners of the loop stand off a little): ' + c); ok(al > 0.3 && al < 0.75, id + ' band round the middle of the foot: ' + al); }); ok(onL >= 2 && onR >= 2, id + ' the loop holds both feet');
+        band.forEach(q => { for (const u of [0.25, 0.5, 0.75]) { const c = R.dist(whole, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.004, id + ' band clear of the legs: ' + c); } });
+        near(A1['hip' + o], 90, 1e-6, id + ' the other knee stays over its hip'); near(A1['knee' + o], 90, 1e-6, id + ' the other knee stays bent');
+        if (J.k < 1e-9) ok(loop < 0.9, id + ' a short loop at the start: ' + loop);
+        if (J.k > 1 - 1e-6) { supTop++; ok(A1['knee' + S] < 3 && A1['hip' + S] < 15, id + ' the working leg is straight and low'); ok(loop > 1.2, id + ' band stretched: ' + loop); const far = pts.filter(q => d(q, J['ankle' + S]) < d(q, J['ankle' + o])); ok(far.filter(q => R.dot(R.sub(q, J['ankle' + S]), J['foot' + S].n) > 0.08).length >= 2, id + ' under the sole of the leg that straightens'); ok(J['heel' + S][1] > 0.12 && J['heel' + S][1] < 0.35, id + ' heel low over the floor, not on it: ' + J['heel' + S][1]); }
+      }
       if (ex.arms === 'reach') { ok(J.shoulderC[1] > 0.17, id + ' shoulder blades off the mat: ' + J.shoulderC[1]);
         if (J.k > 1 - 1e-6) { const H = J['hand' + S], tip = Math.min(...H.fingers.map(Fg => d(Fg.pts[3], J['heel' + S]))); ok(tip < 0.09, id + ' the hand reaches its heel: ' + tip); ok(-s * J.head[2] > 0.08, id + ' the trunk bends to the side that reaches'); supTop++; } }
       if (ex.arms === 'head') { const o = S === 'L' ? 'R' : 'L', C = R.add(R.add(J.head, R.mul(J.frames.head.ax, 0.027)), R.mul(J.frames.head.bk, 0.013));
@@ -152,7 +165,7 @@ for (const id of Object.keys(R.EXERCISES)) {
           if (ex.heelTouch) { ok(low > -0.0005 && low < 0.004, id + ' the heel only touches the floor: ' + low); ok(A['knee' + o] > 80, id + ' the knee stays bent'); }
           else { ok(A['knee' + o] < 8, id + ' the other leg straightens'); ok(J['ankle' + o][1] > 0.3, id + ' and it straightens high: ' + J['ankle' + o][1]); } }
         if (ex.heelTouch) ok(A.kneeL > 80 && A.kneeR > 80, id + ' knees bent all the way'); }
-      if (ex.arms === 'floor') { if (J.k < 1e-6) ok(A.hipL > 100 && A.kneeL > 90, id + ' knees at the chest'); if (J.k > 1 - 1e-6) { supTop++; const up = Math.asin(R.norm(R.sub(J.ankleL, J.hipL))[1]) / Math.PI * 180;
+      if (ex.arms === 'floor' && !ex.miniBand) { if (J.k < 1e-6) ok(A.hipL > 100 && A.kneeL > 90, id + ' knees at the chest'); if (J.k > 1 - 1e-6) { supTop++; const up = Math.asin(R.norm(R.sub(J.ankleL, J.hipL))[1]) / Math.PI * 180;
         if (ex.legs[1].knee === 0) { near(A.kneeL, 0, 1e-6, id + ' legs straight'); ok(up > 25 && up < 50, id + ' legs slant upward, not low over the floor: ' + up); } else ok(A.kneeL > 55, id + ' knees still bent'); }
         ok(A.kneeL >= ex.legs[1].knee - 1e-6, id + ' knee between the two poses'); near(A.kneeL, A.kneeR, 1e-6, id + ' both legs together'); }
       continue;
@@ -315,6 +328,300 @@ for (const id of Object.keys(R.EXERCISES)) {
         for (const Sd of ['L', 'R']) ok(J['wrist' + Sd][1] > 0.2 && J['elbow' + Sd][1] < J['wrist' + Sd][1], id + ' hands hold the band over the chest, elbows low');
         if (start) ok(up > 55 && up < 75, id + ' leg raised at the start: ' + up);
         if (top) { keyTop++; const l0 = R.norm(R.sub(J0['ankle' + U], J0['hip' + U])), up0 = deg(Math.atan2(l0[1], -l0[0])); ok(up - up0 > 8 && up < 92, id + ' leg comes deeper: ' + up0 + ' -> ' + up); }
+      }
+      if (ex.rollerHip) {
+        // hip flexors on the roller: on the back, the sacrum on the roller, the head and shoulders on the floor; one knee is held at the chest with both hands,
+        // the other leg hangs in front of its hip, straight-ish, without touching the floor, and sinks as the hip opens
+        const U = ex.rollerHip, Dn = U === 'L' ? 'R' : 'L', ro = ex.boxes[0], top0 = ro.c[1] + ro.h[1];
+        ok(ro.cyl && Math.abs(ro.c[1] - ro.h[1]) < 1e-9, id + ' roller lies on the floor'); near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' pelvis stays');
+        const trunk = P.slice(0, P.groups[0].to), sac = R.under(trunk, ro.c[0], 0); ok(Math.abs(sac - top0) < 0.008, id + ' sacrum rests on the roller: ' + (sac - top0)); ok(Math.abs(J.pelvis[0] - ro.c[0]) < 0.05, id + ' roller under the pelvis, not the lower back');
+        for (let x = ro.c[0] - 0.07; x <= ro.c[0] + 0.071; x += 0.01) { const u = R.under(trunk, x, 0), h = ro.c[1] + Math.sqrt(Math.max(0, ro.h[0] * ro.h[0] - (x - ro.c[0]) * (x - ro.c[0]))); ok(u > h - 0.006, id + ' body not inside the roller: ' + (u - h)); }
+        const lowB = Math.min(...trunk.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.006, id + ' shoulders and head on the floor: ' + lowB); ok(J.head[1] < 0.14 && J.shoulderC[1] < 0.14, id + ' head down');
+        ok(A['hip' + U] > 115 && A['knee' + U] > 110, id + ' one knee at the chest'); ok(J['knee' + U][0] > J.pelvis[0] + 0.25, id + ' that knee over the chest');
+        for (const Sd of ['L', 'R']) { const w = J['wrist' + Sd], kn = J['knee' + U], an = J['ankle' + U], u = R.dot(R.sub(w, kn), R.norm(R.sub(an, kn))); ok(u > -0.02 && u < 0.2 && d(w, R.add(kn, R.mul(R.norm(R.sub(an, kn)), u))) < 0.14, id + ' hands hold the shin below the knee'); near(d(w, J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); }
+        ok(lowOf(Dn === 'L' ? 3 : 4) > 0.03, id + ' the other foot hangs, it does not rest'); ok(A['knee' + Dn] < 30, id + ' the other leg nearly straight'); ok(Math.abs(J['ankle' + Dn][2] - J['hip' + Dn][2]) < 0.03 && Math.abs(J['knee' + Dn][2] - J['hip' + Dn][2]) < 0.03, id + ' it hangs straight in front of its hip');
+        if (top) { keyTop++; ok(A['hip' + Dn] < -10 && A['hip' + Dn] > -25, id + ' the hanging hip opens: ' + A['hip' + Dn]); ok(J['knee' + Dn][1] < J0['knee' + Dn][1] - 0.08, id + ' the leg sinks'); ok(J['knee' + Dn][1] < J['hip' + Dn][1] + 0.03, id + ' the thigh sinks to hip height or lower'); }
+      }
+      if (ex.stickHinge) {
+        // hip hinge with a stick along the back: the stick touches the back of the head, the upper back and the sacrum in every frame and never cuts into the body;
+        // the back keeps its shape, the hips go back, the knees bend a little, both feet stay flat; each hand holds the stick
+        const st = J.props.find(q => q.type === 'stick'), u = R.norm(R.sub(st.b, st.a)), L = d(st.a, st.b), fr = J.frames.pelvis, trunk = P.slice(0, P.groups[0].to).filter(q => q[8] < 2);
+        const gapAt = (a0, a1) => { let m = 9; for (let a = a0; a <= a1; a += 0.01) { const along = R.dot(R.sub(R.add(J.pelvis, R.mul(fr.ax, a)), st.a), u); m = Math.min(m, R.dist(trunk, R.add(st.a, R.mul(u, along))) - st.r); } return m; };
+        const gs = gapAt(-0.08, 0.05), gt = gapAt(0.3, 0.5), gh = gapAt(0.62, 0.8); ok(Math.abs(gs) < 0.003, id + ' stick on the sacrum: ' + gs); ok(Math.abs(gt) < 0.003, id + ' stick on the upper back: ' + gt); ok(Math.abs(gh) < 0.004, id + ' stick on the back of the head: ' + gh);
+        ok(gapAt(0.06, 0.28) > 0.004, id + ' a hollow under the stick at the lower back'); ok(Math.abs(u[2]) < 1e-9 && L > 0.9 && L < 1.3, id + ' stick along the spine');
+        near(A.lumbar, R.angles(J0).lumbar, 1e-6, id + ' lower back keeps its shape'); near(A.thoracic, R.angles(J0).thoracic, 1e-6, id + ' upper back keeps its shape'); near(A.neck, R.angles(J0).neck, 1e-6, id + ' neck keeps its shape');
+        for (const Sd of ['L', 'R']) { const H = J['hand' + Sd], g = R.add(R.add(H.wrist, R.mul(H.fwd, 0.075)), R.mul(H.palm, R.HAND.wristY + st.r + 0.004)), al = R.dot(R.sub(g, st.a), u); near(d(g, R.add(st.a, R.mul(u, al))), 0, 1e-6, id + ' hand on the stick');
+          near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat: ' + fl); }
+        const hi = R.dot(R.sub(J.wristR, J.pelvis), fr.ax), lo = R.dot(R.sub(J.wristL, J.pelvis), fr.ax); ok(hi > 0.5 && hi < 0.66, id + ' one hand behind the neck: ' + hi); ok(lo > 0.02 && lo < 0.25, id + ' the other behind the lower back: ' + lo);
+        if (start) { ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.99, id + ' starts upright'); ok(A.kneeL < 8, id + ' starts with straight legs'); }
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)), lean = deg(Math.atan2(tr[0], tr[1])); ok(lean > 40 && lean < 60, id + ' trunk tips forward: ' + lean); ok(J0.pelvis[0] - J.pelvis[0] > 0.1, id + ' hips go back'); ok(A.kneeL > 12 && A.kneeL < 35, id + ' knees bend a little: ' + A.kneeL); ok(A.hipL > 55, id + ' the movement is in the hips: ' + A.hipL); }
+      }
+      if (ex.sideRaise) {
+        // side leg raise, lying: hips stacked one over the other, the trunk and the lower leg rest on the floor and do not move, the head lies on the lower arm;
+        // the lower knee is bent, the upper leg is straight, in line with the trunk, and goes up to 30-40 degrees with the toes a little down
+        const U = ex.sideRaise, Dn = U === 'L' ? 'R' : 'L', gU = U === 'L' ? 3 : 4, gD = U === 'L' ? 4 : 3, trunk = P.slice(0, P.groups[0].to);
+        ok(J['hip' + U][1] > J['hip' + Dn][1] + 0.17 && Math.abs(J['hip' + U][2] - J['hip' + Dn][2]) < 0.02, id + ' hips one over the other'); ok(J['shoulder' + U][1] > J['shoulder' + Dn][1] + 0.3 && Math.abs(J['shoulder' + U][2] - J['shoulder' + Dn][2]) < 0.04, id + ' shoulders one over the other');
+        for (const k of ['pelvis', 'shoulderC', 'head', 'knee' + Dn, 'ankle' + Dn, 'wristL', 'wristR']) near(d(J[k], J0[k]), 0, 1e-9, id + ' ' + k + ' stays put');
+        const lowB = Math.min(...trunk.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.004, id + ' lies on the floor: ' + lowB); const fd = lowOf(gD); ok(fd > -0.0005 && fd < 0.02, id + ' lower foot on the floor: ' + fd);
+        ok(A['knee' + Dn] > 70 && A['knee' + Dn] < 100, id + ' lower knee bent'); ok(A['knee' + U] < 2, id + ' upper leg straight'); ok(Math.abs(A['hip' + U]) < 4, id + ' upper leg in line with the trunk, not in front of it: ' + A['hip' + U]);
+        const arm = trunk.filter(q => Math.min(d(q.slice(0, 3), J['elbow' + Dn]), d(q.slice(3, 6), J['elbow' + Dn])) < 0.02), ha = R.dist(arm, J.head) - 0.095; ok(ha > -0.01 && ha < 0.02, id + ' head on the lower arm: ' + ha);
+        ok(J['wrist' + Dn][0] > J.head[0] + 0.25 && J['elbow' + Dn][1] < 0.1, id + ' lower arm stretched along the floor under the head');
+        const hd = lowOf(U === 'L' ? 1 : 2); ok(hd > -0.0005 && hd < 0.006, id + ' upper hand rests on the floor in front of the chest: ' + hd); ok(J['wrist' + U][2] > 0.2, id + ' in front of the chest');
+        ok(J['toe' + U][1] < J['heel' + U][1] + 0.02, id + ' toes a little down, not up'); const lg = R.norm(R.sub(J['ankle' + U], J['hip' + U])), up = deg(Math.asin(lg[1]));
+        if (start) ok(Math.abs(up) < 6 && lowOf(gU) > 0.15, id + ' upper leg level at the start, off the lower one: ' + up);
+        if (top) { keyTop++; ok(up > 30 && up < 40, id + ' leg raised to 30-40 degrees: ' + up); }
+      }
+      if (ex.legLower) {
+        // leg lowering, lying: one straight leg is held up on the band and does not move; the other goes down toward the floor and back, bent or straight as the level says;
+        // the pelvis and the back stay where they are and the working foot never rests on the floor
+        const W = ex.legLower, H = W === 'L' ? 'R' : 'L', gW = W === 'L' ? 3 : 4, A0 = R.angles(J0), bent = ex.poses[0].leg[W].knee > 45;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' pelvis stays'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' back stays'); near(d(J['ankle' + H], J0['ankle' + H]), 0, 1e-9, id + ' held leg stays'); for (const Sd of ['L', 'R']) near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay');
+        ok(A['knee' + H] < 3 && A['hip' + H] > 60, id + ' held leg straight and up'); near(A['knee' + W], bent ? 90 : 0, 1e-4, id + ' working knee as the level says');
+        const bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, mid = R.mix(pts[2], pts[3], 0.5), whole = P.slice(0, P.groups[4].to);
+        ok(band.every(q => q[8] === 8) && pts.length === 6, id + ' a band'); ok(R.dot(R.sub(mid, J['ankle' + H]), J['foot' + H].n) > 0.05, id + ' band under the sole of the held foot');
+        [band[1], band[3]].forEach(q => { for (const u of [0.15, 0.5, 0.8]) { const c = R.dist(whole, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.004, id + ' band clear of the body and of the working leg: ' + c); } });
+        const fl = lowOf(gW); ok(fl > 0.01, id + ' working foot never rests: ' + fl);
+        if (start) ok(A['hip' + W] > 65 && lowOf(gW) > 0.45, id + ' working leg starts up');
+        if (top) { keyTop++; ok(fl < 0.09, id + ' working foot low over the floor: ' + fl); ok(A0['hip' + W] - A['hip' + W] > 40, id + ' the hip does the lowering'); }
+      }
+      if (ex.rollerThigh) {
+        // roller under the front of one thigh: face down on the elbows; that thigh, and only it, lies on the roller, between the knee and the groin;
+        // the other knee is set down out to the side, off the roller; the roller rolls half as far as the body travels; hips level
+        const T = ex.rollerThigh, O = T === 'L' ? 'R' : 'L', ro = ex.boxes(J)[0], ro0 = ex.boxes(J0)[0], whole = P.slice(0, P.groups[4].to), trunk = P.slice(0, P.groups[0].to);
+        ok(ro.cyl && Math.abs(ro.c[1] - ro.h[1]) < 1e-9 && ro.c[2] === ro0.c[2], id + ' roller lies on the floor and rolls straight'); near(ro.c[0] - ro0.c[0], (J.pelvis[0] - J0.pelvis[0]) / 2, 1e-9, id + ' the roller goes half as far as the body');
+        const g = R.under(trunk, ro.c[0], J['hip' + T][2]) - (ro.c[1] + ro.h[1]); ok(Math.abs(g) < 0.002, id + ' thigh rests on the roller: ' + g);
+        let cut = 9; for (let a = 0; a < 360; a += 20) for (let z = -ro.h[2]; z <= ro.h[2] + 1e-9; z += 0.05) cut = Math.min(cut, R.dist(whole, [ro.c[0] + ro.h[0] * Math.cos(a * Math.PI / 180), ro.c[1] + ro.h[0] * Math.sin(a * Math.PI / 180), ro.c[2] + z])); ok(cut > -0.002, id + ' nothing is inside the roller: ' + cut);
+        const s = J['hip' + T][0] - ro.c[0]; ok(s > 0.09 && s < R.B.thigh - 0.06, id + ' roller between the groin and the knee: ' + s); ok(Math.abs(J['knee' + T][1] - J['hip' + T][1]) < 0.02 && A['knee' + T] < 10, id + ' that leg lies straight back');
+        const far = Math.min(...[0, 0.25, 0.5, 0.75, 1].map(u => { const q = R.mix(J['hip' + O], J['knee' + O], u); return u === 0 ? 9 : Math.hypot(q[0] - ro.c[0], 0) > ro.h[0] || Math.abs(q[2] - ro.c[2]) > ro.h[2] ? 9 : 0; })); ok(far > 0 && Math.abs(J['knee' + O][2] - ro.c[2]) > ro.h[2] + 0.1, id + ' the other leg is off the roller');
+        const kn = R.under(trunk, J['knee' + O][0], J['knee' + O][2]); ok(kn > -0.0005 && kn < 0.006, id + ' the other knee on the floor: ' + kn); ok(Math.abs(J['knee' + O][2] - J['hip' + O][2]) > 0.3 && A['knee' + O] > 70, id + ' bent, knee out to the side');
+        ok(Math.abs(J.hipL[1] - J.hipR[1]) < 1e-9 && Math.abs(J.shoulderL[1] - J.shoulderR[1]) < 1e-9, id + ' hips and shoulders level, no rolling onto the side'); ok(J.frames.head.bk[1] > 0.8, id + ' face to the floor');
+        for (const Sd of ['L', 'R']) { ok(J['elbow' + Sd][1] < 0.052 && J['wrist' + Sd][1] < 0.05 && Math.abs(J['elbow' + Sd][0] - J['shoulder' + Sd][0]) < 0.03, id + ' on the elbows, elbows under the shoulders: ' + J['elbow' + Sd][1]); }
+        if (start) ok(R.B.thigh - s < 0.12, id + ' starts just above the knee: ' + (R.B.thigh - s));
+        if (top) { keyTop++; ok(s < 0.13, id + ' ends at the groin: ' + s); }
+      }
+      if (ex.rockBack) {
+        // adductor rock-back on all fours: hands and the kneeling knee stay where they are, the other leg is straight out to the side with its whole foot on the floor;
+        // the hips go back toward the heels about the kneeling knee, the back stays flat
+        const O = ex.rockBack, K = O === 'L' ? 'R' : 'L', gO = O === 'L' ? 3 : 4, A0 = R.angles(J0);
+        for (const k of ['wristL', 'wristR', 'knee' + K, 'ankle' + K, 'ankle' + O]) near(d(J[k], J0[k]), 0, 1e-6, id + ' ' + k + ' stays put');
+        for (const Sd of ['L', 'R']) { const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.004, id + ' palm on the floor: ' + h); }
+        const kn = R.under(body, J['knee' + K][0], J['knee' + K][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); const fo = lowOf(gO); ok(fo > -0.0005 && fo < 0.004, id + ' side foot flat on the floor: ' + fo);
+        ok(A['knee' + O] < 12, id + ' side leg straight: ' + A['knee' + O]); const lg = R.sub(J['ankle' + O], J['hip' + O]); ok(Math.abs(lg[2]) > 0.7 && Math.abs(lg[0]) < 0.3, id + ' it points to the side');
+        ok(Math.abs(A.lumbar) < 3 && Math.abs(A.thoracic) < 3, id + ' back flat'); const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.05 && tr[1] < 0.3, id + ' trunk near level');
+        if (start) ok(Math.abs(J['hip' + K][0] - J['knee' + K][0]) < 0.01, id + ' starts with the hips over the knee');
+        if (top) { keyTop++; ok(J0.pelvis[0] - J.pelvis[0] > 0.2, id + ' hips go back: ' + (J0.pelvis[0] - J.pelvis[0])); ok(A['knee' + K] > 110, id + ' toward the heels: ' + A['knee' + K]); ok(J.pelvis[0] > J['ankle' + K][0] + 0.1, id + ' not past the heels'); }
+      }
+      if (ex.frog) {
+        // the frog: both knees wide on the floor, shins parallel, forearms on the floor; knees, feet, elbows and hands stay put while the hips go back; the back stays flat
+        for (const k of ['kneeL', 'kneeR', 'ankleL', 'ankleR', 'elbowL', 'elbowR', 'wristL', 'wristR']) near(d(J[k], J0[k]), 0, 1e-4, id + ' ' + k + ' stays put');
+        for (const Sd of ['L', 'R']) { const kn = R.under(body, J['knee' + Sd][0], J['knee' + Sd][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); ok(Math.abs(J['knee' + Sd][2]) > 0.35, id + ' knees wide');
+          ok(Math.abs(J['ankle' + Sd][2] - J['knee' + Sd][2]) < 0.01 && J['ankle' + Sd][0] < J['knee' + Sd][0] - 0.38, id + ' shins parallel, pointing back'); ok(J['ankle' + Sd][1] < 0.07, id + ' shin on the floor');
+          ok(J['elbow' + Sd][1] < 0.052 && J['wrist' + Sd][1] < 0.05 && J['wrist' + Sd][0] > J['elbow' + Sd][0] + 0.2, id + ' forearm on the floor'); const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.006, id + ' hand on the floor: ' + h); }
+        ok(Math.abs(A.lumbar) < 3 && Math.abs(A.thoracic) < 3, id + ' back flat'); const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(Math.abs(tr[1]) < 0.12, id + ' trunk level: ' + tr[1]);
+        if (start) ok(Math.abs(J.pelvis[0] - J.kneeL[0]) < 0.01, id + ' starts with the hips between the knees');
+        if (top) { keyTop++; ok(J0.pelvis[0] - J.pelvis[0] > 0.15, id + ' hips go back'); ok(J.pelvis[1] < J0.pelvis[1] - 0.04, id + ' and sink'); ok(J.pelvis[0] > J.ankleL[0] + 0.1, id + ' not past the heels'); }
+      }
+      if (ex.horse) {
+        // horse stance: feet very wide, turned a little out and flat; the hips sink low between them, the knees go out over the feet, the back stays straight; both sides alike
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat: ' + fl);
+          ok(Math.abs(J['ankle' + Sd][2]) > 0.42, id + ' very wide'); const out = Math.abs(J['toe' + Sd][2]) - Math.abs(J['heel' + Sd][2]); ok(out > 0.02 && out < 0.12, id + ' feet a little out: ' + out); }
+        near(J.kneeL[1], J.kneeR[1], 1e-9, id + ' both sides alike'); near(J.kneeL[2], -J.kneeR[2], 1e-9, id + ' both sides alike'); ok(Math.abs(J.pelvis[2]) < 1e-9, id + ' hips in the middle');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.97, id + ' back upright: ' + tr[1]); ok(Math.abs(A.lumbar) < 5, id + ' back straight');
+        if (start) ok(A.kneeL < 15, id + ' starts standing wide: ' + A.kneeL);
+        if (top) { keyTop++; ok(A.kneeL > 80 && A.kneeL < 105, id + ' sinks low: ' + A.kneeL); ok(J.hipL[1] - J.kneeL[1] < 0.1, id + ' thighs near level'); for (const Sd of ['L', 'R']) { ok(Math.abs(J['knee' + Sd][2] - J['ankle' + Sd][2]) < 0.05, id + ' knee out over the foot: ' + (J['knee' + Sd][2] - J['ankle' + Sd][2])); ok(J['knee' + Sd][0] < J['toe' + Sd][0] + 0.01 && J['knee' + Sd][0] > J['heel' + Sd][0], id + ' knee not past the toes'); } }
+      }
+      if (ex.sideLunge) {
+        // shallow side lunge with support: wide stance, both feet flat and still; the weight goes onto one leg, which bends a little with its heel down, the other leg stays straight;
+        // the back stays straight and one hand rests on the chair's back
+        const Bn = ex.sideLunge, St = Bn === 'L' ? 'R' : 'L', sg = Bn === 'L' ? 1 : -1, back = ex.boxes[1];
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat, heel down: ' + fl); ok(Math.abs(J['ankle' + Sd][2]) > 0.3, id + ' wide stance'); }
+        near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the chair'); const H = J['hand' + St], pm = R.add(H.wrist, R.mul(H.fwd, 0.06)); ok(Math.abs(pm[0] - back.c[0]) < 0.06 && Math.abs(pm[2] - back.c[2]) < back.h[2] && Math.abs(lowOf(St === 'L' ? 1 : 2) - ex.railTop) < 0.012, id + ' palm on the top of the chair back: ' + (lowOf(St === 'L' ? 1 : 2) - ex.railTop));
+        ok(A['knee' + St] < 18, id + ' the other leg stays straight: ' + A['knee' + St]); const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' back upright'); ok(Math.abs(A.lumbar) < 4, id + ' back straight');
+        ok(R.dist(P.slice(0, P.groups[4].to), [back.c[0] - back.h[0], 0.6, 0]) > 0.05, id + ' clear of the chair');
+        if (start) ok(Math.abs(J.pelvis[2]) < 1e-9 && A['knee' + Bn] < 15, id + ' starts in the middle on straight legs');
+        if (top) { keyTop++; ok(sg * J.pelvis[2] > 0.08, id + ' weight goes onto the bending leg'); ok(A['knee' + Bn] > 35 && A['knee' + Bn] < 60, id + ' a shallow bend: ' + A['knee' + Bn]); ok(J['knee' + Bn][0] < J['toe' + Bn][0] + 0.01, id + ' knee not past the toes'); }
+      }
+      if (ex.cossack) {
+        // cossack squat: a very wide stance; the body goes down onto one leg whose foot stays flat with the heel down, the other leg stays straight and turns on its heel until the toes point up;
+        // then the other side; the back stays straight
+        const Bn = J.spec.moving, St = Bn === 'L' ? 'R' : 'L', sg = Bn === 'L' ? 1 : -1, gB = Bn === 'L' ? 3 : 4, gS = Bn === 'L' ? 4 : 3;
+        near(d(J['ankle' + Bn], J0['ankle' + Bn]), 0, 1e-3, id + ' the foot under the body stays'); const fb = lowOf(gB); ok(fb > -0.0005 && fb < 0.004 && J['heel' + Bn][1] < 0.06, id + ' flat, heel on the floor: ' + fb);
+        const fs = lowOf(gS); ok(fs > -0.0005 && fs < 0.004, id + ' the other foot touches the floor: ' + fs); ok(d(J['ankle' + St], J0['ankle' + St]) < 0.06, id + ' and stays in its place');
+        ok(A['knee' + St] < 16, id + ' the other leg stays straight: ' + A['knee' + St]); ok(Math.abs(A.lumbar) < 5 && Math.abs(A.thoracic) < 5, id + ' back straight'); ok(Math.abs(J0.ankleL[2]) > 0.5, id + ' very wide stance');
+        if (start) { ok(Math.abs(J.pelvis[2]) < 1e-9, id + ' starts in the middle'); ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.99, id + ' upright'); }
+        if (top) { keyTop++; keySide[Bn] = sg; ok(sg * J.pelvis[2] > 0.2, id + ' over the bent leg'); ok(A['knee' + Bn] > 100 && A['knee' + Bn] < 135, id + ' deep: ' + A['knee' + Bn]); ok(J.pelvis[1] < 0.56, id + ' hips low: ' + J.pelvis[1]);
+          ok(J['toe' + St][1] > J['heel' + St][1] + 0.1, id + ' toes of the straight leg point up'); ok(J['heel' + St][1] < 0.08, id + ' on its heel'); ok(J['knee' + Bn][0] < J['toe' + Bn][0] + 0.06, id + ' knee over the foot: ' + (J['knee' + Bn][0] - J['toe' + Bn][0])); ok(Math.abs(J['knee' + Bn][2] - J['ankle' + Bn][2]) < 0.1, id + ' knee in line with the foot'); }
+      }
+      if (ex.sit9090) {
+        // 90/90 sit with transitions: the pelvis and the heels stay put; both knees swing from the floor on one side, over the top, to the floor on the other side;
+        // at each end one thigh points forward with its shin across, the other points to the side; the trunk stays tall
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' sits still'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk still'); const lowB = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.004, id + ' sits on the floor: ' + lowB);
+        for (const Sd of ['L', 'R']) { ok(Math.hypot(J['ankle' + Sd][0] - J0['ankle' + Sd][0], J['ankle' + Sd][2] - J0['ankle' + Sd][2]) < 1e-9, id + ' heels stay in their places'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot touches the floor: ' + fl); ok(A['knee' + Sd] > 75 && A['knee' + Sd] < 100, id + ' knee near a right angle: ' + A['knee' + Sd]); }
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(ex.handsBehind ? tr[1] > 0.9 && tr[0] < -0.1 : tr[1] > 0.995, id + ' trunk tall' + (ex.handsBehind ? ', leaning back on the hands a little' : ''));
+        if (ex.handsBehind) for (const Sd of ['L', 'R']) { const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.004, id + ' palm on the floor: ' + h); ok(J['wrist' + Sd][0] < J.pelvis[0] - 0.15, id + ' behind the body'); near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); }
+        else for (const Sd of ['L', 'R']) ok(lowOf(Sd === 'L' ? 1 : 2) > 0.25, id + ' hands off the floor');
+        if (start || top) { const sd = start ? -1 : 1, F = sd > 0 ? 'R' : 'L', Si = sd > 0 ? 'L' : 'R';   // knees to the right at the start, to the left at the top
+          for (const Sd of ['L', 'R']) { const kn = R.under(body, J['knee' + Sd][0], J['knee' + Sd][2]); ok(kn > -0.001 && kn < 0.012, id + ' knee down: ' + kn); }
+          const tf = R.norm(R.sub(J['knee' + F], J['hip' + F])), ts = R.norm(R.sub(J['knee' + Si], J['hip' + Si])), sf = R.norm(R.sub(J['ankle' + F], J['knee' + F])), ss = R.norm(R.sub(J['ankle' + Si], J['knee' + Si]));
+          ok(tf[0] > 0.9, id + ' one thigh points forward: ' + tf[0]); ok(Math.abs(sf[2]) > 0.9, id + ' its shin lies across'); ok(sd * ts[2] > 0.9, id + ' the other thigh points to the side: ' + ts[2]); ok(ss[0] > 0.9, id + ' its shin points forward');
+          if (top) keyTop++; }
+      }
+      if (ex.chamber) {
+        // side knee raise at a wall: side-on to the wall with the near hand on it; the far knee rises out to the side to hip height and holds; the standing leg is tall, the trunk upright
+        const Up = ex.chamber, St = Up === 'L' ? 'R' : 'L', sg = Up === 'L' ? 1 : -1, wall = ex.boxes[0], face = wall.c[2] + wall.h[2];
+        near(d(J['ankle' + St], J0['ankle' + St]), 0, 1e-9, id + ' standing foot stays'); const fl = lowOf(St === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' standing foot flat: ' + fl); ok(A['knee' + St] < 20, id + ' stands tall: ' + A['knee' + St]);
+        near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the wall'); const hp = P.slice(P.groups[St === 'L' ? 1 : 2].from, P.groups[St === 'L' ? 1 : 2].to), gap = Math.min(...hp.map(q => Math.min(q[2] - q[6], q[5] - q[7]))) - face; ok(gap > -0.0005 && gap < 0.012, id + ' palm on the wall: ' + gap);
+        ok(J['shoulder' + St][2] - face > 0.12 && J['hip' + St][2] - face > 0.2 && J['elbow' + St][2] - face > 0.05, id + ' trunk and elbow clear of the wall');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.995, id + ' trunk upright'); ok(Math.abs(A.lumbar) < 4, id + ' lower back does not arch');
+        if (start) { const f2 = lowOf(Up === 'L' ? 3 : 4); ok(f2 > -0.0005 && f2 < 0.004, id + ' starts on both feet: ' + f2); }
+        if (top) { keyTop++; const kn = J['knee' + Up], hip = J['hip' + Up]; ok(Math.abs(kn[1] - hip[1]) < 0.05, id + ' knee at hip height: ' + (kn[1] - hip[1])); ok(sg * (kn[2] - hip[2]) > 0.35, id + ' knee out to the side: ' + (kn[2] - hip[2])); ok(A['knee' + Up] > 80, id + ' knee bent as before a kick'); }
+      }
+      if (ex.sideKick) {
+        // slow side kick at a wall: side-on to the wall with the near hand on it; the knee comes up to the side first, the standing foot turns its heel toward the kick, then the leg straightens out to the side and holds;
+        // the trunk stays upright all the way
+        const Up = ex.sideKick, St = Up === 'L' ? 'R' : 'L', sg = Up === 'L' ? 1 : -1, wall = ex.boxes[0], face = wall.c[2] + wall.h[2];
+        near(d(J['ankle' + St], J0['ankle' + St]), 0, 1e-9, id + ' standing foot turns on the spot'); const fl = lowOf(St === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' standing foot flat: ' + fl); ok(A['knee' + St] < 20, id + ' stands tall: ' + A['knee' + St]);
+        near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the wall'); const hp = P.slice(P.groups[St === 'L' ? 1 : 2].from, P.groups[St === 'L' ? 1 : 2].to), gap = Math.min(...hp.map(q => Math.min(q[2] - q[6], q[5] - q[7]))) - face; ok(gap > -0.0005 && gap < 0.012, id + ' palm on the wall: ' + gap);
+        ok(J['shoulder' + St][2] - face > 0.12 && J['hip' + St][2] - face > 0.2 && J['elbow' + St][2] - face > 0.05, id + ' trunk and elbow clear of the wall');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.995, id + ' trunk upright'); ok(Math.abs(A.lumbar) < 4, id + ' lower back does not arch');
+        const kn = J['knee' + Up], hip = J['hip' + Up], an = J['ankle' + Up];
+        if (start) { const f2 = lowOf(Up === 'L' ? 3 : 4); ok(f2 > -0.0005 && f2 < 0.004, id + ' starts on both feet: ' + f2); }
+        if (Math.abs(J.k - 0.5) < 0.02) { kickMid++; ok(Math.abs(kn[1] - hip[1]) < 0.06 && sg * (kn[2] - hip[2]) > 0.35 && A['knee' + Up] > 85, id + ' the knee comes up to the side before the leg straightens'); }
+        if (top) { keyTop++; ok(A['knee' + Up] < 12, id + ' leg straight at the end: ' + A['knee' + Up]); ok(sg * (an[2] - hip[2]) > 0.75, id + ' out to the side: ' + (an[2] - hip[2])); ok(an[1] > 0.7 && an[1] < hip[1], id + ' kick below hip height, well off the floor: ' + an[1]); ok(Math.abs(an[0] - hip[0]) < 0.12, id + ' straight to the side: ' + (an[0] - hip[0]));
+          const ft = R.norm(R.sub(J['toe' + St], J['heel' + St])); ok(-sg * ft[2] > 0.6, id + ' standing foot turned, heel toward the kick: ' + ft[2]); ok(J['toe' + Up][1] < J['heel' + Up][1] + 0.02, id + ' kicking foot level, toes not above the heel'); }
+      }
+      if (ex.copenhagen) {
+        // Copenhagen plank on the knee (the rig lies on its right side): the right forearm on the floor with the elbow under the shoulder, the upper (left) knee on the chair seat with its shin along the seat;
+        // the hips rise to the line from the shoulder to the knee and do not twist; the lower leg hangs under the seat, or its foot stands on the floor
+        const seat = ex.boxes[0], seatTop = seat.c[1] + seat.h[1];
+        near(d(J.elbowR, J0.elbowR), 0, 1e-6, id + ' elbow stays'); ok(Math.abs(J.elbowR[0] - J.shoulderR[0]) < 0.01 && Math.abs(J.elbowR[2] - J.shoulderR[2]) < 0.01, id + ' elbow under the shoulder'); const hl = lowOf(2); ok(hl > -0.0005 && hl < 0.004, id + ' hand on the floor: ' + hl); ok(J.elbowR[1] < 0.06, id + ' forearm on the floor');
+        const lg = body.filter(q => q[0] < seat.c[0] + seat.h[0] + 0.05 && q[3] < seat.c[0] + seat.h[0] + 0.05 && q[1] > seatTop - 0.03), gap = Math.min(...lg.map(q => Math.min(q[1] - q[6], q[4] - q[7]))) - seatTop; ok(gap > -0.0005 && gap < 0.006, id + ' knee and shin rest on the seat: ' + gap);
+        ok(Math.abs(J.kneeL[0] - seat.c[0]) < seat.h[0] && Math.abs(J.kneeL[2] - seat.c[2]) < seat.h[2], id + ' the knee is over the seat'); ok(Math.abs(J.ankleL[1] - J.kneeL[1]) < 0.02 && J.ankleL[2] < J.kneeL[2] - 0.4, id + ' the shin lies along the seat'); ok(A.kneeL > 75 && A.kneeL < 105, id + ' upper knee bent: ' + A.kneeL);
+        ok(Math.abs(J.hipL[2] - J.hipR[2]) < 0.02 && J.hipL[1] > J.hipR[1] + 0.17, id + ' hips stacked, not twisted'); ok(d(J.kneeL, J0.kneeL) < 0.04, id + ' the knee only settles on the seat');
+        if (ex.copenhagen === 'foot') { const fl = lowOf(4); ok(fl > -0.0005 && fl < 0.004, id + ' lower foot on the floor: ' + fl); ok(Math.hypot(J.ankleR[0] - J0.ankleR[0], J.ankleR[2] - J0.ankleR[2]) < 1e-9, id + ' and stays there'); }
+        else { ok(A.kneeR < 10, id + ' lower leg straight'); if (top) ok(lowOf(4) > 0.12, id + ' lower leg hangs clear of the floor: ' + lowOf(4)); ok(J.ankleR[1] < seatTop - seat.h[1] * 2 - 0.05, id + ' under the seat'); }
+        if (start) ok(J.pelvis[1] < R.pose(ex, T * 0.4).pelvis[1] - 0.04, id + ' starts with the hips lower');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.pelvis, J.shoulderC)), th = R.norm(R.sub(J.kneeL, J.hipL)); ok(R.dot(tr, th) > 0.975, id + ' hips in the line from shoulder to knee: ' + R.dot(tr, th)); ok(J.pelvis[1] > 0.42, id + ' hips up: ' + J.pelvis[1]); }
+      }
+      if (ex.child) {
+        // child's pose: knees, feet and hands stay where they are; the hips go back to sit on the heels, the arms end long in front and the forehead comes near the floor
+        for (const k of ['kneeL', 'kneeR', 'ankleL', 'ankleR', 'wristL', 'wristR']) near(d(J[k], J0[k]), 0, 1e-4, id + ' ' + k + ' stays put');
+        for (const Sd of ['L', 'R']) { const kn = R.under(body, J['knee' + Sd][0], J['knee' + Sd][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); ok(J['ankle' + Sd][1] < 0.07, id + ' shin on the floor'); const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.006, id + ' palm on the floor: ' + h); }
+        if (top) { keyTop++; ok(Math.abs(J.pelvis[0] - J.ankleL[0]) < 0.09 && J.pelvis[1] < 0.33, id + ' hips sit back over the heels: ' + (J.pelvis[0] - J.ankleL[0])); ok(A.kneeL > 140, id + ' knees folded: ' + A.kneeL); ok(A.elbowL < 25, id + ' arms long: ' + A.elbowL); ok(J.wristL[0] > J.shoulderL[0] + 0.45, id + ' hands far in front');
+          const hd = R.under(body, J.head[0] + 0.03, 0); ok(hd < 0.08, id + ' forehead near the floor: ' + hd); ok(J.head[1] < J.pelvis[1] - 0.1, id + ' head below the hips'); }
+      }
+      if (ex.cobra) {
+        // cobra: face down, hands under the shoulders and feet stay put; the arms push the chest up by arching the back while the hips and the legs stay on the floor
+        for (const k of ['wristL', 'wristR']) near(d(J[k], J0[k]), 0, 1e-9, id + ' ' + k + ' stays put'); for (const k of ['ankleL', 'ankleR', 'kneeL', 'kneeR']) ok(d(J[k], J0[k]) < 0.012, id + ' ' + k + ' stays on the floor');
+        for (const Sd of ['L', 'R']) { const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.006, id + ' palm on the floor: ' + h); const kn = R.under(body, J['knee' + Sd][0], J['knee' + Sd][2]); ok(kn > -0.001 && kn < 0.02, id + ' legs on the floor (the knee itself is slimmer than the thigh): ' + kn); }
+        const hipLow = Math.min(...body.filter(q => Math.abs(q[0] - J.pelvis[0]) < 0.12 && Math.abs(q[3] - J.pelvis[0]) < 0.12).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(hipLow > -0.001 && hipLow < 0.01, id + ' hips stay on the floor: ' + hipLow);
+        if (start) ok(J.shoulderC[1] < 0.16, id + ' starts lying flat');
+        if (top) { keyTop++; ok(J.shoulderC[1] > J0.shoulderC[1] + 0.18, id + ' chest pushed up: ' + J.shoulderC[1]); ok(A.lumbar < -15 && A.thoracic < -10, id + ' the back arches'); ok(J.head[1] > J.shoulderC[1] + 0.1, id + ' head carried high, neck long'); ok(Math.abs(J.wristL[0] - J0.shoulderL[0]) < 0.2, id + ' hands by the shoulders'); }
+      }
+      if (ex.fold) {
+        // standing forward fold: feet hip-width apart, flat and still; knees a little bent; the trunk goes down with a rounded back and the head and the arms hang freely
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat: ' + fl); ok(lowOf(Sd === 'L' ? 1 : 2) > 0.003, id + ' hands hang clear of the floor'); }
+        ok(Math.abs(Math.abs(J0.ankleL[2] - J0.ankleR[2]) - 2 * R.B.hipW) < 0.06, id + ' feet hip-width apart');
+        if (start) ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.99, id + ' starts upright');
+        if (top) { keyTop++; ok(A.kneeL > 8 && A.kneeL < 30, id + ' knees a little bent: ' + A.kneeL); ok(J.head[1] < J.pelvis[1] - 0.25, id + ' head hangs below the hips: ' + J.head[1]); ok(A.lumbar > 15 && A.thoracic > 12, id + ' back rounds');
+          for (const Sd of ['L', 'R']) { ok(Math.hypot(J['wrist' + Sd][0] - J['shoulder' + Sd][0], J['wrist' + Sd][2] - J['shoulder' + Sd][2]) < 0.07, id + ' arm hangs straight down from the shoulder'); ok(J['wrist' + Sd][1] < J['shoulder' + Sd][1] - 0.45, id + ' arm long'); }
+          ok(J.pelvis[0] < J.ankleL[0], id + ' hips go back a little for balance'); }
+      }
+      if (ex.butterfly) {
+        // butterfly: sitting still and tall; the feet lie on their outer edges with the soles together in the middle; the knees fall out to the sides; the hands rest on the feet
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' sits still'); const lowB = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.004, id + ' sits on the floor: ' + lowB);
+        ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.995 && Math.abs(A.lumbar) < 4, id + ' back straight and tall');
+        const part = g => P.slice(P.groups[g].from, P.groups[g].to), fl = part(3), fr = part(4), feetTop = Math.max(...fl.concat(fr).map(q => Math.max(q[1] + q[6], q[4] + q[7])));
+        const inL = Math.min(...fl.map(q => Math.min(q[2] - q[6], q[5] - q[7]))), inR = Math.max(...fr.map(q => Math.max(q[2] + q[6], q[5] + q[7]))); ok(Math.abs(inL) < 0.004 && Math.abs(inR) < 0.004, id + ' soles meet in the middle: ' + inL + ' ' + inR);
+        for (const Sd of ['L', 'R']) { const g = Sd === 'L' ? 3 : 4, f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot on the floor: ' + f); ok(Math.hypot(J['ankle' + Sd][0] - J0['ankle' + Sd][0], J['ankle' + Sd][2] - J0['ankle' + Sd][2]) < 1e-9, id + ' feet stay');
+          near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); const feet = fl.concat(fr), h = Math.min(...part(Sd === 'L' ? 1 : 2).map(q => Math.min(R.dist(feet, [q[0], q[1], q[2]]) - q[6], R.dist(feet, [q[3], q[4], q[5]]) - q[7]))); ok(h > -0.002 && h < 0.012, id + ' hand rests on the feet: ' + h); ok(J['ankle' + Sd][0] - J.pelvis[0] < 0.45, id + ' heels drawn in'); }
+        near(J.kneeL[1], J.kneeR[1], 1e-6, id + ' both knees alike'); ok(J.kneeL[2] > 0.3 && J.kneeR[2] < -0.3, id + ' knees out to the sides');
+        if (top) { keyTop++; ok(J.kneeL[1] < J0.kneeL[1] - 0.1, id + ' knees fall: ' + J.kneeL[1]); ok(J.kneeL[1] < 0.26 && J.kneeL[2] > 0.42, id + ' knees low and wide'); ok(R.under(body, J.kneeL[0], J.kneeL[2]) > 0.05, id + ' not forced down to the floor'); }
+      }
+      if (ex.deepSquat) {
+        // deep squat: feet flat and still with the heels down, hips low between them, knees wide; palms together in front of the chest, each elbow against the inside of its knee; the back long
+        const seg = (p, a, b) => { const ab = R.sub(b, a), t = Math.max(0, Math.min(1, R.dot(R.sub(p, a), ab) / R.dot(ab, ab))); return R.len(R.sub(p, R.add(a, R.mul(ab, t)))); };
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat, heel down: ' + fl); }
+        near(J.wristL[2], -J.wristR[2], 1e-9, id + ' hands in the middle'); const hl = P.slice(P.groups[1].from, P.groups[1].to), hr = P.slice(P.groups[2].from, P.groups[2].to), gap = Math.min(...hl.map(q => Math.min(R.dist(hr, [q[0], q[1], q[2]]) - q[6], R.dist(hr, [q[3], q[4], q[5]]) - q[7]))); ok(gap > -0.003 && gap < 0.012, id + ' palms together: ' + gap);
+        ok(Math.abs(A.lumbar) < 10 && Math.abs(A.thoracic) < 8, id + ' back long');
+        for (const Sd of ['L', 'R']) for (const fr of [0, 0.25, 0.5]) { ok(seg(R.mix(J['elbow' + Sd], J['wrist' + Sd], fr), J['hip' + Sd], J['knee' + Sd]) > 0.085 && seg(R.mix(J['elbow' + Sd], J['shoulder' + Sd], fr), J['hip' + Sd], J['knee' + Sd]) > 0.085, id + ' arm does not pass through the thigh'); ok(seg(R.mix(J['elbow' + Sd], J['wrist' + Sd], fr), J['knee' + Sd], J['ankle' + Sd]) > 0.075, id + ' arm clear of the shin'); }
+        if (top) { keyTop++; ok(J.pelvis[1] < 0.34 && J.pelvis[1] < J.kneeL[1] - 0.1, id + ' hips low, below the knees: ' + J.pelvis[1]); ok(A.kneeL > 130, id + ' knees deep: ' + A.kneeL); ok(J.kneeL[2] > 0.33 && J.kneeR[2] < -0.33, id + ' knees wide');
+          for (const Sd of ['L', 'R']) { const sg = Sd === 'L' ? 1 : -1, e = seg(J['elbow' + Sd], J['hip' + Sd], J['knee' + Sd]); ok(e < 0.125 && sg * (J['knee' + Sd][2] - J['elbow' + Sd][2]) > 0.05, id + ' elbow against the inside of the knee: ' + e); }
+          ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.85, id + ' trunk tall'); }
+      }
+      if (ex.chairFold) {
+        // fold with support: feet flat and hands on the chair back stay put; the hips go back, the trunk comes level and the chest sinks between long arms
+        const back = ex.boxes[1];
+        for (const Sd of ['L', 'R']) { near(d(J['ankle' + Sd], J0['ankle' + Sd]), 0, 1e-9, id + ' feet stay'); const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' foot flat: ' + fl);
+          near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); const H = J['hand' + Sd], pm = R.add(H.wrist, R.mul(H.fwd, 0.06)); ok(Math.abs(pm[0] - back.c[0]) < 0.06 && Math.abs(pm[2] - back.c[2]) < back.h[2] && Math.abs(lowOf(Sd === 'L' ? 1 : 2) - ex.railTop) < 0.012, id + ' palm on the top of the chair back: ' + (lowOf(Sd === 'L' ? 1 : 2) - ex.railTop)); }
+        ok(R.dist(P.slice(0, P.groups[0].to).filter(q => q[1] < 1.5), [back.c[0] - back.h[0], 0.6, 0]) > 0.05, id + ' clear of the chair');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(Math.abs(tr[1]) < 0.2, id + ' trunk level: ' + tr[1]); ok(J.pelvis[0] < J.ankleL[0] - 0.08, id + ' hips behind the heels'); ok(A.kneeL < 20, id + ' legs long: ' + A.kneeL); ok(A.elbowL < 25, id + ' arms long: ' + A.elbowL);
+          ok(J.shoulderL[1] < J.wristL[1] - 0.03, id + ' chest sinks below the hands: ' + (J.shoulderL[1] - J.wristL[1])); ok(A.thoracic < -5, id + ' upper back opens'); ok(Math.abs(J.head[1] - J.shoulderC[1]) < 0.12, id + ' head between the arms'); }
+      }
+      if (ex.wristsBack) {
+        // forearm stretch on all fours: knees, feet and hands stay put; the hands are turned round with the fingers pointing to the knees and the palms flat; the hips go back and the long arms lean back with them
+        for (const k of ['kneeL', 'kneeR', 'ankleL', 'ankleR', 'wristL', 'wristR']) near(d(J[k], J0[k]), 0, 1e-4, id + ' ' + k + ' stays put');
+        for (const Sd of ['L', 'R']) { const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.004, id + ' palm flat on the floor: ' + h); ok(J['hand' + Sd].fwd[0] < -0.95, id + ' fingers point to the knees'); ok(A['elbow' + Sd] < 15, id + ' arms long: ' + A['elbow' + Sd]);
+          const kn = R.under(body, J['knee' + Sd][0], J['knee' + Sd][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); }
+        ok(Math.abs(A.lumbar) < 3 && Math.abs(A.thoracic) < 3, id + ' back flat');
+        if (start) ok(Math.abs(J.pelvis[0] - J.kneeL[0]) < 0.01 && Math.abs(J.shoulderL[0] - J.wristL[0]) < 0.06, id + ' starts on all fours, shoulders over the hands');
+        if (top) { keyTop++; ok(J.pelvis[0] < J0.pelvis[0] - 0.08, id + ' hips go back: ' + (J.pelvis[0] - J0.pelvis[0])); ok(J.shoulderL[0] < J.wristL[0] - 0.07, id + ' the arms lean back over the turned hands: ' + (J.shoulderL[0] - J.wristL[0])); }
+      }
+      if (ex.seatedHam) {
+        // seated hamstring stretch: sitting still; one leg straight in front on its heel with the toes up, the other bent with its sole against the straight leg's thigh and the knee out to the side;
+        // the trunk leans from the hips with a long back; the hands rest on the straight leg and slide down it
+        const St = ex.seatedHam, Bn = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, part = g => P.slice(P.groups[g].from, P.groups[g].to), gS = St === 'L' ? 3 : 4, gB = St === 'L' ? 4 : 3;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' sits still'); const lowB = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.008, id + ' sits on the floor: ' + lowB);
+        ok(A['knee' + St] < 10, id + ' one leg straight: ' + A['knee' + St]); ok(J['toe' + St][1] > J['heel' + St][1] + 0.15, id + ' its toes point up'); ok(A['knee' + Bn] > 110, id + ' the other leg bent'); ok(-sg * (J['knee' + Bn][2] - J['hip' + Bn][2]) > 0.25, id + ' its knee out to the side');
+        for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot on the floor: ' + f); } for (const k of ['ankleL', 'ankleR']) ok(d(J[k], J0[k]) < 1e-3, id + ' ' + k + ' stays');
+        const leg = body.filter(q => sg * q[2] > 0.03 && sg * q[5] > 0.03 && q[1] < 0.2 && q[4] < 0.2 && q[0] > J.pelvis[0] + 0.05), gapTo = g => Math.min(...part(g).map(q => Math.min(R.dist(leg, [q[0], q[1], q[2]]) - q[6], R.dist(leg, [q[3], q[4], q[5]]) - q[7])));
+        const sole = gapTo(gB); ok(sole > -0.003 && sole < 0.012, id + ' sole against the straight leg: ' + sole); for (const g of [1, 2]) { const h = gapTo(g); ok(h > -0.004 && h < 0.02, id + ' hand rests on the straight leg: ' + h); }
+        ok(Math.abs(A.lumbar) < 8 && Math.abs(A.thoracic) < 8, id + ' back long');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[0] > 0.4 && tr[1] > 0.8, id + ' leans forward from the hips: ' + tr[0]); ok(J.wristL[0] > J0.wristL[0] + 0.15, id + ' hands slide down the leg'); ok(J.wristL[0] > J['knee' + St][0] + 0.1, id + ' past the knee'); }
+      }
+      if (ex.neckSide) {
+        // neck to the side: standing tall and still; the head tilts away from the stretched side, ear toward the shoulder, and the arm of the stretched side reaches straight down; no hand on the head
+        const St = ex.neckSide, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); near(d(J.shoulderL, J0.shoulderL), 0, 1e-9, id + ' shoulders stay level'); near(d(J.shoulderR, J0.shoulderR), 0, 1e-9, id + ' shoulders stay level');
+        for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); } for (const g of [1, 2]) ok(lowOf(g) < 1.0, id + ' no hand near the head');
+        if (start) ok(Math.abs(J.head[2]) < 1e-6, id + ' starts with the head in the middle');
+        if (top) { keyTop++; ok(-sg * J.head[2] > 0.07, id + ' head tilts away from the stretched side: ' + J.head[2]); ok(Math.abs(J.head[0] - J0.head[0]) < 0.02, id + ' straight to the side, not forward'); ok(J.head[1] > J.shoulderC[1] + 0.12, id + ' not pressed down');
+          ok(A['elbow' + St] < 5 && sg * (J['wrist' + St][2] - J['shoulder' + St][2]) > 0.1, id + ' the arm of the stretched side reaches down and a little out'); ok(d(J['wrist' + Ot], J0['wrist' + Ot]) < 1e-9, id + ' the other arm hangs'); }
+      }
+      if (ex.crossArm) {
+        // shoulder across the chest: standing tall and still; one arm lies across the chest at shoulder height, nearly straight; the other hand holds it at the elbow from the front
+        const St = ex.crossArm, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, part = g => P.slice(P.groups[g].from, P.groups[g].to);
+        const seg = (p, a, b) => { const ab = R.sub(b, a), t = Math.max(0, Math.min(1, R.dot(R.sub(p, a), ab) / R.dot(ab, ab))); return R.len(R.sub(p, R.add(a, R.mul(ab, t)))); }, mid = q => R.mix(q.slice(0, 3), q.slice(3, 6), 0.5);
+        const arm = body.filter(q => Math.min(seg(mid(q), J['shoulder' + St], J['elbow' + St]), seg(mid(q), J['elbow' + St], J['wrist' + St])) < 0.06 && R.len(R.sub(mid(q), J['shoulder' + St])) > 0.1);
+        const hold = Math.min(...part(Ot === 'L' ? 1 : 2).map(q => Math.min(R.dist(arm, [q[0], q[1], q[2]]) - q[6], R.dist(arm, [q[3], q[4], q[5]]) - q[7]))); ok(hold > -0.01 && hold < 0.012, id + ' the hand holds the arm: ' + hold);
+        ok(d(J['wrist' + Ot], J['elbow' + St]) < 0.14, id + ' at the elbow'); ok(J['wrist' + Ot][0] > J['elbow' + St][0], id + ' from the front');
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk still, shoulders level'); for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); }
+        ok(Math.abs(J['wrist' + St][1] - J['shoulder' + St][1]) < 0.09 && Math.abs(J['elbow' + St][1] - J['shoulder' + St][1]) < 0.09, id + ' arm at shoulder height, shoulder not lifted');
+        if (top) { keyTop++; ok(-sg * J['wrist' + St][2] > 0.25, id + ' the arm reaches across the chest: ' + J['wrist' + St][2]); ok(A['elbow' + St] < 35, id + ' nearly straight: ' + A['elbow' + St]); ok(J['elbow' + St][0] - J.shoulderC[0] < 0.22, id + ' drawn in to the chest: ' + (J['elbow' + St][0] - J.shoulderC[0])); ok(J['elbow' + St][0] < J0['elbow' + St][0] - 0.03, id + ' closer than at the start'); }
+      }
+      if (ex.overhead) {
+        // triceps behind the head: standing tall and still; one elbow points up above the head, its hand lies on the upper back between the shoulder blades; the other hand lies on that elbow from above
+        const St = ex.overhead, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, part = g => P.slice(P.groups[g].from, P.groups[g].to);
+        const seg = (p, a, b) => { const ab = R.sub(b, a), t = Math.max(0, Math.min(1, R.dot(R.sub(p, a), ab) / R.dot(ab, ab))); return R.len(R.sub(p, R.add(a, R.mul(ab, t)))); }, mid = q => R.mix(q.slice(0, 3), q.slice(3, 6), 0.5);
+        const onArm = (q, Sd) => Math.min(seg(mid(q), J['shoulder' + Sd], J['elbow' + Sd]), seg(mid(q), J['elbow' + Sd], J['wrist' + Sd])) < 0.06 && R.len(R.sub(mid(q), J['shoulder' + Sd])) > 0.1;
+        const arm = body.filter(q => onArm(q, St)), trunk = body.filter(q => !onArm(q, 'L') && !onArm(q, 'R') && Math.min(q[1], q[4]) > J.pelvis[1] && R.len(R.sub(mid(q), J.shoulderL)) > 0.09 && R.len(R.sub(mid(q), J.shoulderR)) > 0.09);
+        const gap = (A2, B2) => Math.min(...A2.map(q => Math.min(R.dist(B2, [q[0], q[1], q[2]]) - q[6], R.dist(B2, [q[3], q[4], q[5]]) - q[7])));
+        const press = gap(part(Ot === 'L' ? 1 : 2), arm); ok(press > -0.01 && press < 0.012, id + ' the other hand lies on the elbow: ' + press); ok(d(J['wrist' + Ot], J['elbow' + St]) < 0.16 && J['wrist' + Ot][1] > J['elbow' + St][1], id + ' from above');
+        const onBack = gap(part(St === 'L' ? 1 : 2), trunk); ok(onBack > -0.012 && onBack < 0.012, id + ' the hand lies on the upper back: ' + onBack);
+        ok(Math.abs(J['wrist' + St][2]) < 0.11 && J['wrist' + St][0] < J.shoulderC[0] - 0.1 && Math.abs(J['wrist' + St][1] - J.shoulderC[1]) < 0.12, id + ' between the shoulder blades');
+        ok(J['elbow' + St][1] > J.head[1] + 0.03, id + ' elbow above the head: ' + (J['elbow' + St][1] - J.head[1])); ok(A['elbow' + St] > 120, id + ' arm folded');
+        for (const Sd of ['L', 'R']) ok(seg(J.head, J['elbow' + Sd], J['wrist' + Sd]) > 0.15 && seg(J.head, J['shoulder' + Sd], J['elbow' + Sd]) > 0.15, id + ' arms clear of the head');
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk still'); for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); }
+        if (top) { keyTop++; ok(sg * J['elbow' + St][2] < sg * J0['elbow' + St][2] - 0.03, id + ' the elbow is drawn toward the head'); ok(J['wrist' + St][1] < J0['wrist' + St][1] - 0.02, id + ' the hand slides down the back'); }
+      }
+      if (ex.wallBiceps) {
+        // biceps at a wall: standing beside the wall; one arm reaches straight back at shoulder height, its palm flat on the wall with the fingers pointing back and the thumb up; the trunk turns away from that arm
+        const St = ex.wallBiceps, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, wall = ex.boxes[0], face = wall.c[2] - sg * wall.h[2], H = J['hand' + St];
+        near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the wall'); const hp = P.slice(P.groups[St === 'L' ? 1 : 2].from, P.groups[St === 'L' ? 1 : 2].to), gap = sg * face - Math.max(...hp.map(q => Math.max(sg * q[2] + q[6], sg * q[5] + q[7]))); ok(gap > -0.0005 && gap < 0.012, id + ' palm on the wall: ' + gap);
+        ok(H.fwd[0] < -0.95, id + ' fingers point back'); ok(sg * R.cross(H.fwd, H.palm)[1] > 0.95, id + ' thumb up'); ok(Math.abs(J['wrist' + St][1] - J['shoulder' + St][1]) < 0.08, id + ' at shoulder height'); ok(J['wrist' + St][0] < J.pelvis[0] - 0.35, id + ' behind the body');
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); } ok(sg * (face - J['shoulder' + St][2]) > 0.06, id + ' shoulder clear of the wall');
+        if (start) ok(Math.abs(J.shoulderL[0] - J.shoulderR[0]) < 1e-6, id + ' starts square');
+        if (top) { keyTop++; ok(J['shoulder' + St][0] > J['shoulder' + Ot][0] + 0.1, id + ' the trunk turns away from the arm: ' + (J['shoulder' + St][0] - J['shoulder' + Ot][0])); ok(A['elbow' + St] < 15, id + ' arm straight: ' + A['elbow' + St]); ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.99, id + ' stays tall'); }
       }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
@@ -524,7 +831,7 @@ for (const id of Object.keys(R.EXERCISES)) {
       ok(Jb.ankleL[1] < Jb.hipL[1] + 0.06, id + ' the leg is nearly level'); near(R.angles(R.pose(ex, 0)).kneeL, 90, 1e-4, id + ' it starts with the knee bent over the hip');
     }
     ok(Jb.toeL[1] > Jb.heelL[1] + 0.03, id + ' it is the heel that is lowest, the toes stay up');
-    ok(Ab.shoulderR > 150 && Jb.wristR[0] > Jb.head[0] + 0.25 && Jb.wristR[1] < 0.3, id + ' the arm ends beside the head, low: ' + Ab.shoulderR.toFixed(1));
+    if (ex.armsStill) ok(Jb.wristR[1] > 0.6 && Jb.wristL[1] > 0.6, id + ' the hands stay over the shoulders'); else ok(Ab.shoulderR > 150 && Jb.wristR[0] > Jb.head[0] + 0.25 && Jb.wristR[1] < 0.3, id + ' the arm ends beside the head, low: ' + Ab.shoulderR.toFixed(1));
     near(rest(film, 2 * T), 0, 1e-9, id + ' the film shows both sides'); near(R.pose(ex, ex.tempo[0]).k, 1, 1e-9, id + ' down after the first span of the tempo'); near(R.pose(ex, T - ex.tempo[3]).k, 0, 1e-9, id + ' back up after the third');
     ok(R.pose(ex, 1).k < 0.25, id + ' the way down is the slow part');
     console.log(id, 'lower back over the mat', lumbarMin.toFixed(4), '..', lumbarMax.toFixed(4), 'whole body', bodyMin.toFixed(4), 'heel', heel.toFixed(4), 'hip angle', Ab.hipL.toFixed(1));
@@ -544,6 +851,7 @@ for (const id of Object.keys(R.EXERCISES)) {
     near(rest(film, 2 * T), 0, 1e-9, id + ' the film shows both hands');
     console.log(id, 'hand to body', tapClear.toFixed(4), 'middle fingertip to the shoulder joint', tapReach.toFixed(3));
   }
+  if (ex.sideKick) ok(kickMid > 0, id + ' the half-way pose was seen');
   if (knees) { const A0 = R.angles(J0); console.log(id, 'knee bend at the start', A0.kneeL.toFixed(1), 'hips over the mat', J0.pelvis[1].toFixed(3)); }
   { const a = R.prims(R.pose(ex, 0)), b = R.prims(R.pose(ex, film)); let worst = 0; a.forEach((q, i) => q.forEach((x, j) => { worst = Math.max(worst, Math.abs(x - b[i][j])); })); near(worst, 0, 1e-9, id + ' the last frame meets the first'); }
   // the fibres drawn on a muscle are fixed to its body part: no fibre frame jumps between two frames of the film, each is a unit pair at right angles

@@ -284,14 +284,14 @@ own interface font.
 
 An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The table lists them, one film per level whose movement differs:
 
+„Po porodzie" shows no film at any level, also where an exercise shares its figure with another programme: `NOFILM` in `film3d.js` names the programmes left out, and their exercises keep the drawing. The film `pompki_kolana-t18-04-18-05` (knee push-up at that programme's pace) stays in the repository unused until that changes.
+
 | Exercise | Level | Film |
 |---|---|---|
 | Push-up (`sila.pompki`) | easier: on the knees | `pompki_kolana` |
 | | standard | `pompki` |
 | | harder: slow, 3 s down and 1 s held | `pompki-t30-10-08-05` |
 | | with a band | none, the drawing stays |
-| Knee push-up (`porod.pompki`) | at the wall | none, the drawing stays |
-| | standard and harder (same movement, more sets) | `pompki_kolana-t18-04-18-05` |
 | Pike push-up (`sila.pike`) | easier: shoulder taps | `klep` |
 | | standard | `pike` |
 | | harder: slow, feet closer to the hands | `pike-t30-04-10-05` |
@@ -304,6 +304,10 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | Triceps push-up (`sila.triceps`) | easier: on the knees | `triceps_kolana` |
 | | standard | `triceps` |
 | Crunches (`sila.brzuszki`) | standard and harder (same movement, one more set) | `brzuszki` |
+| Bicycle crunches (`sila.rowerek`) | standard and harder (same movement) | `rowerek` |
+| | for the back: knees stay bent | `rowerek_lekki` |
+| Side plank (`sila.boczna`) | easier: on the knees | `boczna_kolana` |
+| | harder: upper leg lifted | `boczna_noga` |
 
 A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
