@@ -19,7 +19,10 @@
     plank_kolana: [{ base: 'wideo/3d/plank_kolana', hold: true }],
     plank_noga: [{ base: 'wideo/3d/plank_noga', rep: 6, tempo: [1, 2, 1, 2] }],
     deadbug: [{ base: 'wideo/3d/deadbug', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
-    deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }]
+    deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
+    triceps: [{ base: 'wideo/3d/triceps', rep: 3 }],
+    triceps_kolana: [{ base: 'wideo/3d/triceps_kolana', rep: 3 }],
+    brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }]
   };
   const LEVELS = {
   };
@@ -32,13 +35,18 @@
     /* an own programme (custom.js) names the figures of its exercises with the programme they come from: "sila.pompki".
        Such an exercise shows the films of its source; the tag of its level still tells two levels with one key apart. */
     const src = typeof key === 'string' && key.indexOf(SRC) === 0;
-    if (src) { key = key.slice(SRC.length); if (level) level = SRC + key + level.slice(level.lastIndexOf('.')); }
+    if (src) {
+      key = key.slice(SRC.length);
+      /* "w1abc.sila.lydki.Trudniej" or "w1abc.sila.lydki~2.Trudniej" names the level "sila.lydki.Trudniej" */
+      const at = level ? level.indexOf('.' + SRC) : -1; if (at > 0) level = level.slice(at + 1).replace(/~[^.]*\./, '.');
+    }
     if (level && Object.prototype.hasOwnProperty.call(LEVELS, level)) return LEVELS[level];
     const L = FILMS[key]; if (!L) return null;
     const own = tempo && tempo.length === 4 ? tempo : null;
     return L.find(F => own ? !!F.tempo && F.tempo.every((x, i) => x === own[i]) : !F.tempo) || null;
   }
-  const look = F => F.base + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
+  /* a one-sided exercise (`sides`) has a second film, <base>-m: the mirror image, shown for the right side */
+  const look = (F, mirror) => F.base + (mirror && F.sides ? '-m' : '') + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
   /* A small still of the film for lists and previews (360 x 240, shown at 84 x 56 and up), so an exercise looks the same wherever it stands.
      Nothing when the level has no film: the caller then draws as before. */
   function still(key, tempo, level) {
@@ -48,7 +56,7 @@
   }
   function build(key, tempo, api) {
     const F = match(key, tempo, api.level); if (!F) return null;
-    const own = tempo && tempo.length === 4 ? tempo : null, src = look(F);
+    const own = tempo && tempo.length === 4 ? tempo : null, src = look(F, api.mirror);
     let still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     const box = el('div', 'fig film3d'), v = el('video'), cap = el('div', 'figcap', api.cap || '');
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = still ? 'none' : 'auto';
@@ -77,5 +85,5 @@
     return box;
   }
   /* files: every base path, for the checks that compare this list with what the service worker keeps */
-  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k].map(F => F.base)), []).concat(Object.keys(LEVELS).map(k => LEVELS[k].base)) };
+  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k]), []).concat(Object.keys(LEVELS).map(k => LEVELS[k])).reduce((a, F) => a.concat(F.sides ? [F.base, F.base + '-m'] : [F.base]), []) };
 })();

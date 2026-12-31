@@ -282,7 +282,7 @@ own interface font.
 
 ## Exercise films (3D)
 
-An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. Four exercises have films so far, one per level whose movement differs, twelve films in all:
+An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The table lists them, one film per level whose movement differs:
 
 | Exercise | Level | Film |
 |---|---|---|
@@ -301,6 +301,9 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | | harder: with a leg lift | `plank_noga` |
 | Dead bug (`sila.deadbug`) | standard: bent knee | `deadbug` |
 | | harder: straight leg | `deadbug_prosta` |
+| Triceps push-up (`sila.triceps`) | easier: on the knees | `triceps_kolana` |
+| | standard | `triceps` |
+| Crunches (`sila.brzuszki`) | standard and harder (same movement, one more set) | `brzuszki` |
 
 A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
