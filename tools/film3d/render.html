@@ -16,7 +16,7 @@ body{margin:0;background:#333}canvas{display:block;max-width:100%}
 <script>
 const MAXP = 160, MAXG = 4, NREG = 19;
 /* how far past its parts a muscle region reaches over the surface (metres); the belly wraps round to the flanks */
-const REACH = { brzuch: .042 };
+const REACH = { brzuch: .042, barki_przod: .026, barki_bok: .022, barki_tyl: .026 };
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const FS = `#version 300 es
@@ -304,8 +304,8 @@ function overlay(c, ex, t, theme, W, H) {
     c.globalAlpha = 1; c.strokeStyle = T.accent; c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.002, cam.u / total)); c.stroke();
   }
   if (s.cue === 'line') {
-    /* the line of the body: exactly parallel to heel, hip and shoulder, drawn from the heels to the top of the head */
-    const offv = RIG.mul(J.back, 0.17), a = P(RIG.add(RIG.add(J.ankleC, RIG.mul(J.legAxis, -0.09)), offv)), b = P(RIG.add(RIG.add(J.shoulderC, RIG.mul(J.axis, 0.3)), offv));
+    /* the line of the body: exactly parallel to heel, hip and shoulder, drawn from the heels (or, kneeling, from the knees) to the top of the head */
+    const offv = RIG.mul(J.back, 0.17), a = P(s.lineFrom === 'knee' ? RIG.add(RIG.add(J.kneeC, RIG.mul(J.axis, -0.06)), offv) : RIG.add(RIG.add(J.ankleC, RIG.mul(J.legAxis, -0.09)), offv)), b = P(RIG.add(RIG.add(J.shoulderC, RIG.mul(J.axis, 0.3)), offv));
     c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .75), S);
   }
   if (s.cue === 'gap') {
