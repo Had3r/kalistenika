@@ -242,6 +242,17 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(A.elbowL < 12 && Math.abs(J.wristL[0] - J.shoulderL[0]) < 0.08, id + ' arms hang under the shoulders at the start');
         if (top) { keyTop++; ok(A.elbowL > 85, id + ' elbows bent at the top'); ok(d(J.elbowL, J.hipL) < 0.3 && J.elbowL[1] > J.shoulderL[1] - 0.12, id + ' elbows drawn back to the hips: ' + d(J.elbowL, J.hipL)); ok(Math.abs(J.elbowL[2]) < B.shW + 0.12, id + ' elbows close to the trunk'); }
       }
+      if (ex.seatedRow) {
+        // a seated row: sitting on the mat with the heels down and the knees a little bent, the trunk straight, leaning back a little and still
+        const low = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(low > -0.0005 && low < 0.006, id + ' sits on the mat: ' + low);
+        for (const Sd of ['L', 'R']) { const fl = lowOf(Sd === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.006, id + ' heels on the mat: ' + fl); ok(A['knee' + Sd] > 12 && A['knee' + Sd] < 45, id + ' knees a little bent: ' + A['knee' + Sd]); ok(J['toe' + Sd][1] > J['heel' + Sd][1] + 0.1, id + ' toes up'); }
+        near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk does not rock'); ok(Math.abs(A.lumbar) < 6 && Math.abs(A.thoracic) < 6, id + ' back straight'); near(J.wristL[1], J.wristR[1], 1e-9, id + ' both arms together');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)), back = deg(Math.atan2(-tr[0], tr[1])); ok(back > 3 && back < 16, id + ' trunk leans back a little: ' + back);
+        const bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[0].pts; ok(band.every(q => q[8] === 8), id + ' a band'); ok(d(pts[1], J.wristL) < 0.1 && d(pts[4], J.wristR) < 0.1, id + ' band ends in the hands');
+        ok(pts[2][0] > J.ankleL[0] + 0.05 && Math.abs(pts[2][1] - (J.heelL[1] + J.toeL[1]) / 2) < 0.07, id + ' band round the middle of the feet'); [band[1], band[3]].forEach(q => { for (const u of [0.2, 0.5, 0.7]) { const c = R.dist(body, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.006, id + ' band clear of the legs: ' + c); } });
+        if (start) ok(A.elbowL < 15 && J.wristL[0] > J.shoulderL[0] + 0.4, id + ' arms reach forward at the start');
+        if (top) { keyTop++; ok(A.elbowL > 85 && J.elbowL[0] < J.shoulderL[0] - 0.03, id + ' elbows behind the trunk at the end'); ok(Math.abs(J.elbowL[2]) < B.shW + 0.1, id + ' elbows close to the trunk'); }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {

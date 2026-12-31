@@ -773,6 +773,35 @@
       { from: 4.6, to: 9.2, eye: [v(-2.2, 1.5, 2.4), v(-1.9, 1.4, 2.8)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY' }
     ]
   });
+  /* Seated row with a band (sila.wioslo levels 0 and 1): sitting with the legs out and the knees a little bent, the band round the middle of the feet,
+     its ends in the hands; elbows travel back along the trunk, which stays straight and leans back a little. */
+  const sole = (J, S) => { const F = J['foot' + S] || {}, a = J['ankle' + S]; return add(add(add(a, mul(F.e1 || [0, 1, 0], 0.035)), mul(F.n || [1, 0, 0], 0.0645 + 0.042)), [0, 0, S === 'L' ? 0.035 : -0.035]); };
+  const seatFoot = { set: { e1: v(0.2588, 0.9659, 0), n: v(0.9659, -0.2588, 0), toe: v(0.2588, 0.9659, 0) } };
+  E.wioslo = {
+    title: 'Wiosłowanie gumą siedząc', kind: 'keyed', matX: 0.85, poster: 1.45, seatedRow: true,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo', 1),
+    thumb: { t: 1.45, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
+    root: { at: v(0.45, 0.127, 0), pitch: 98 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: 62, out: 4, elbow: 8, curl: 82 }, leg: { ankle: v(1.262, 0.098, 0.1), pole: v(0, 1, 0.05), foot: seatFoot } },
+      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: -24, out: 10, elbow: 100, curl: 82 }, leg: {} }
+    ],
+    band: J => [tail(J, 'L', 0.05), grip(J, 'L'), sole(J, 'L'), sole(J, 'R'), grip(J, 'R'), tail(J, 'R', 0.05)],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.3, 1.2, 2.6), v(3.0, 1.05, 2.9)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC', muscles: true },
+      { from: 3, to: 6, eye: [v(0.6, 0.6, 4.2), v(1.0, 0.55, 4.1)], look: [v(0.85, 0.5, 0), v(0.88, 0.48, 0)], fov: 23, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'TUŁÓW PROSTY, LEKKO ODCHYLONY' },
+      { from: 6, to: 9, eye: [v(-1.6, 1.3, 2.0), v(-1.4, 1.2, 2.3)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, ŚCIĄGNIJ ŁOPATKI' }
+    ]
+  };
+  /* The same with two seconds held at the trunk (sila.wioslo level 2). */
+  E['wioslo-t11-20-11-04'] = lvl(E.wioslo, {
+    title: 'Wiosłowanie siedząc, 2 sekundy przy tułowiu', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo', 2),
+    thumb: { t: 2, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(3.3, 1.2, 2.6), v(2.9, 1.0, 3.0)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-1.6, 1.3, 2.0), v(-1.3, 1.2, 2.4)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'PRZY TUŁOWIU ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
