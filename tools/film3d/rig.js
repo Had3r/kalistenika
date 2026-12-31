@@ -724,6 +724,29 @@
       { from: 4.6, to: 9.2, eye: [v(-2.9, 1.6, 2.0), v(-2.6, 1.55, 2.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'NA DOLE ZATRZYMAJ 2 SEKUNDY' }
     ]
   });
+  /* a band the figure stands on: from one hand down under both feet and up to the other hand */
+  const underFeet = J => [tail(J, 'L', 0.05), grip(J, 'L'), [J.ballL[0] - 0.03, 0.012, J.ballL[2] + 0.03], [J.ballR[0] - 0.03, 0.012, J.ballR[2] - 0.03], grip(J, 'R'), tail(J, 'R', 0.05)];
+  /* the same in a squat: the band passes outside the knees */
+  const outsideKnees = J => { const b = underFeet(J), k = (S, s) => add(mix(J['knee' + S], J['hip' + S], 0.12), [0.02, 0, s * 0.1]); return [b[0], b[1], k('L', 1), b[2], b[3], k('R', -1), b[4], b[5]]; };
+  /* Curls with a band (sila.biceps levels 0 and 1): standing on the middle of the band, its ends in the hands, elbows at the trunk, slowly back. */
+  E.biceps = lvl(E.biceps_hantle, {
+    title: 'Uginanie rąk z taśmą', tempo: [1.1, 0.4, 2, 0.4], reps: 2, poster: 1.3, muscles: musclesOf('sila.biceps', 0), holds: null, band: underFeet, stoodOn: true,
+    thumb: { t: 1.3, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 3.9, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'UGINANIE RĄK Z TAŚMĄ', muscles: true },
+      { from: 3.9, to: 7.8, eye: [v(0.6, 1.1, 4.6), v(1.1, 1.05, 4.5)], look: [v(0.8, 0.86, 0), v(0.84, 0.85, 0)], fov: 26, focus: v(0.8, 1.1, 0.1), lens: 0.004, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, WRACAJ WOLNO' }
+    ]
+  });
+  /* Squat with a band (sila.przysiady level 3): standing on the band, the other end of the loop in the hands at the shoulders, elbows down. */
+  E.przysiady_guma = lvl(E.przysiady_hantle, {
+    title: 'Przysiady z gumą', tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, poster: 1.45, muscles: musclesOf('sila.przysiady', 3), holds: null, rack: false, band: outsideKnees, stoodOn: true,
+    thumb: { t: 1.45, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 3, eye: [v(3.6, 1.5, 3.1), v(3.3, 1.35, 3.4)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z GUMĄ', muscles: true },
+      { from: 3, to: 6, eye: [v(0.5, 0.85, 5.0), v(0.9, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.76, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'STOPY NA GUMIE, DŁONIE PRZY BARKACH' },
+      { from: 6, to: 9, eye: [v(4.6, 1.0, 0.6), v(4.6, 0.95, -0.2)], look: [v(0.75, 0.8, 0), v(0.75, 0.78, 0)], fov: 27, focus: v(0.9, 0.8, 0), lens: 0.005, cue: 'text', text: 'ŁOKCIE W DÓŁ, GUMA NIE LEŻY NA SZYI' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
