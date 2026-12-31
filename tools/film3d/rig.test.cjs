@@ -58,7 +58,9 @@ const overMat = (P, x0, x1, z0, z1, st) => { let m = 9; for (let x = x0; x <= x1
 for (const id of Object.keys(R.EXERCISES)) {
   /* fam: the exercise the level belongs to (a second film of a key adds its tempo after a hyphen); knees: the body turns about knees that rest on the mat;
      sided: one limb at a time leaves the mat, a different side in every repetition */
-  const fam = id.split('-')[0], knees = R.EXERCISES[id].kind === 'kneeline', sided = ['legline', 'taps'].includes(R.EXERCISES[id].kind), push = fam === 'pompki' || fam === 'pompki_kolana', plankish = /^plank/.test(fam), tri = /^triceps/.test(fam);
+  /* a film of another programme that shows the same movement at another pace is checked as that movement */
+  const SAME = { r_ptak: 'birddog' };
+  const fam = SAME[id.split('-')[0]] || id.split('-')[0], knees = R.EXERCISES[id].kind === 'kneeline', sided = ['legline', 'taps'].includes(R.EXERCISES[id].kind), push = fam === 'pompki' || fam === 'pompki_kolana', plankish = /^plank/.test(fam), tri = /^triceps/.test(fam);
   const ex = R.EXERCISES[id], B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
   let lumbarMin = 9, lumbarMax = -9, bodyMin = 9;
   const keySide = {}; let keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;

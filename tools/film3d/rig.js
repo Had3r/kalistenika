@@ -948,6 +948,39 @@
   };
 
   /* Poses that show what the general skeleton does outside the films: node tools/film3d/make.mjs stoi --still 0. They are not exercises of the app. */
+  /* ---- Rozciąganie ----
+     The ids are the figure keys of plan-rozciaganie.js. A one-sided position is posed once: `sides: true` when the rig shows the left side
+     (left knee down, left leg up, lying on the left side), `sides: 'R'` when it shows the right one; make.mjs writes the other side as the mirror image.
+     Each position follows the text of its exercise: which leg, bent or straight, where the roller or the band is. */
+  /* Glute bridge (rozciaganie.r_most): pelvis tucked at the top and held three seconds. */
+  E.r_most = lvl(E.bridge2, {
+    title: 'Mostek biodrowy', tempo: [1.2, 3, 1.2, 0.5], reps: 2, poster: 2.6, muscles: musclesOf('rozciaganie.r_most', 0),
+    thumb: { t: 2.6, eye: v(0.2, 0.6, 3.1), look: v(0.5, 0.25, 0), fov: 25 },
+    shots: [
+      { from: 0, to: 5.9, eye: [v(-1.5, 1.05, 2.4), v(-1.1, 0.88, 2.7)], look: [v(0.55, 0.22, 0), v(0.55, 0.2, 0)], fov: 25, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'MOSTEK BIODROWY', muscles: true },
+      { from: 5.9, to: 11.8, eye: [v(0.3, 0.36, 3.6), v(0.8, 0.3, 3.5)], look: [v(0.52, 0.24, 0), v(0.56, 0.22, 0)], fov: 24, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NA GÓRZE PODWIŃ MIEDNICĘ, 3 SEKUNDY' }
+    ]
+  });
+  /* Bird dog (rozciaganie.r_ptak): arm and opposite leg out, no higher than the trunk, five seconds held; sides in turn. */
+  E.r_ptak = lvl(E.birddog, {
+    title: 'Bird dog', tempo: [1.2, 5, 1.2, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('rozciaganie.r_ptak', 0),
+    thumb: { t: 3.5, eye: v(0.8, 0.7, 3.4), look: v(0.75, 0.38, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 7.9, eye: [v(2.9, 1.25, 2.3), v(2.4, 1.0, 2.8)], look: [v(0.7, 0.38, 0), v(0.7, 0.36, 0)], fov: 28, focus: v(0.8, 0.4, 0.1), lens: 0.007, title: 'BIRD DOG', muscles: true },
+      { from: 7.9, to: 15.8, eye: [v(0.4, 0.5, 4.0), v(1.0, 0.46, 3.9)], look: [v(0.7, 0.36, 0), v(0.74, 0.35, 0)], fov: 27, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'PLECY JAK STÓŁ, 5 SEKUND NA GÓRZE' }
+    ]
+  });
+  /* Side support on the knees (rozciaganie.r_bok_l, r_bok_p): knees at a right angle, elbow under the shoulder, hips in line from shoulder to knee, the free hand on the hip.
+     The rig lies on its right side. */
+  E.r_bok = lvl(E.boczna_kolana, {
+    title: 'Podpór bokiem na kolanach', muscles: musclesOf('rozciaganie.r_bok_l', 0), sides: 'R',
+    shots: [
+      { from: 0, to: 3, eye: [v(2.9, 1.0, 2.4), v(2.6, 0.85, 2.7)], look: [v(0.95, 0.25, 0), v(0.95, 0.22, 0)], fov: 24, focus: v(1.1, 0.3, 0.1), lens: 0.007, title: 'PODPÓR BOKIEM NA KOLANACH', muscles: true },
+      { from: 3, to: 6, eye: [v(0.65, 0.4, 3.7), v(1.05, 0.34, 3.6)], look: [v(0.9, 0.26, 0), v(0.94, 0.24, 0)], fov: 23, focus: v(0.9, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA' },
+      { from: 6, to: 9, eye: [v(-0.7, 0.5, 1.9), v(-0.5, 0.42, 2.1)], look: [v(0.75, 0.22, 0), v(0.75, 0.2, 0)], fov: 30, focus: v(0.45, 0.08, 0.0), lens: 0.008, cue: 'text', text: 'KOLANA POD KĄTEM PROSTYM, DŁOŃ NA BIODRZE' }
+    ]
+  });
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },

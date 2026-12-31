@@ -386,7 +386,8 @@ function overlay(c, ex, t, theme, W, H) {
 
 /* One finished frame. Several moments inside the shutter are averaged, each with its own sub-pixel shift and its own point on the lens:
    motion blur, smooth edges and depth of field at once. view replaces the film's camera (for close looks at a part of the figure). */
-async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view) {
+let flip = null;
+async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view, mirror) {
   if (out.width !== w || out.height !== h || !prog) init(w, h);
   await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ');
   const ex = RIG.EXERCISES[exId] || RIG.DEMOS[exId], c = out.getContext('2d'), T = THEMES[theme];
@@ -405,8 +406,12 @@ async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view) {
     const x = tmp.getContext('2d'); x.filter = `blur(${Math.round(h / 60)}px) brightness(.72) contrast(2.3)`; x.drawImage(out, 0, 0); x.filter = 'none';
     c.globalCompositeOperation = 'screen'; c.globalAlpha = T.glow; c.drawImage(tmp, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   }
+  /* mirror: the same picture seen in a mirror, for the other side of a one-sided exercise; the captions are written on it the right way round */
+  let other = null;
+  if (mirror) { if (!flip) flip = document.createElement('canvas'); flip.width = w; flip.height = h; const m = flip.getContext('2d'); m.setTransform(-1, 0, 0, 1, w, 0); m.drawImage(out, 0, 0); m.setTransform(1, 0, 0, 1, 0, 0);
+    if (!noOverlay && !view) overlay(m, ex, t + .25 / fps, theme, w, h); other = flip.toDataURL('image/png'); }
   if (!noOverlay && !view) overlay(c, ex, t + .25 / fps, theme, w, h);
-  return out.toDataURL('image/png');
+  return mirror ? [out.toDataURL('image/png'), other] : out.toDataURL('image/png');
 }
 window.frame = frame; window.ready = true;
 </script>
