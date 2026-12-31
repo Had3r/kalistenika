@@ -490,6 +490,19 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (top) { keyTop++; ok(A['knee' + Up] < 12, id + ' leg straight at the end: ' + A['knee' + Up]); ok(sg * (an[2] - hip[2]) > 0.75, id + ' out to the side: ' + (an[2] - hip[2])); ok(an[1] > 0.7 && an[1] < hip[1], id + ' kick below hip height, well off the floor: ' + an[1]); ok(Math.abs(an[0] - hip[0]) < 0.12, id + ' straight to the side: ' + (an[0] - hip[0]));
           const ft = R.norm(R.sub(J['toe' + St], J['heel' + St])); ok(-sg * ft[2] > 0.6, id + ' standing foot turned, heel toward the kick: ' + ft[2]); ok(J['toe' + Up][1] < J['heel' + Up][1] + 0.02, id + ' kicking foot level, toes not above the heel'); }
       }
+      if (ex.copenhagen) {
+        // Copenhagen plank on the knee (the rig lies on its right side): the right forearm on the floor with the elbow under the shoulder, the upper (left) knee on the chair seat with its shin along the seat;
+        // the hips rise to the line from the shoulder to the knee and do not twist; the lower leg hangs under the seat, or its foot stands on the floor
+        const seat = ex.boxes[0], seatTop = seat.c[1] + seat.h[1];
+        near(d(J.elbowR, J0.elbowR), 0, 1e-6, id + ' elbow stays'); ok(Math.abs(J.elbowR[0] - J.shoulderR[0]) < 0.01 && Math.abs(J.elbowR[2] - J.shoulderR[2]) < 0.01, id + ' elbow under the shoulder'); const hl = lowOf(2); ok(hl > -0.0005 && hl < 0.004, id + ' hand on the floor: ' + hl); ok(J.elbowR[1] < 0.06, id + ' forearm on the floor');
+        const lg = body.filter(q => q[0] < seat.c[0] + seat.h[0] + 0.05 && q[3] < seat.c[0] + seat.h[0] + 0.05 && q[1] > seatTop - 0.03), gap = Math.min(...lg.map(q => Math.min(q[1] - q[6], q[4] - q[7]))) - seatTop; ok(gap > -0.0005 && gap < 0.006, id + ' knee and shin rest on the seat: ' + gap);
+        ok(Math.abs(J.kneeL[0] - seat.c[0]) < seat.h[0] && Math.abs(J.kneeL[2] - seat.c[2]) < seat.h[2], id + ' the knee is over the seat'); ok(Math.abs(J.ankleL[1] - J.kneeL[1]) < 0.02 && J.ankleL[2] < J.kneeL[2] - 0.4, id + ' the shin lies along the seat'); ok(A.kneeL > 75 && A.kneeL < 105, id + ' upper knee bent: ' + A.kneeL);
+        ok(Math.abs(J.hipL[2] - J.hipR[2]) < 0.02 && J.hipL[1] > J.hipR[1] + 0.17, id + ' hips stacked, not twisted'); ok(d(J.kneeL, J0.kneeL) < 0.04, id + ' the knee only settles on the seat');
+        if (ex.copenhagen === 'foot') { const fl = lowOf(4); ok(fl > -0.0005 && fl < 0.004, id + ' lower foot on the floor: ' + fl); ok(Math.hypot(J.ankleR[0] - J0.ankleR[0], J.ankleR[2] - J0.ankleR[2]) < 1e-9, id + ' and stays there'); }
+        else { ok(A.kneeR < 10, id + ' lower leg straight'); if (top) ok(lowOf(4) > 0.12, id + ' lower leg hangs clear of the floor: ' + lowOf(4)); ok(J.ankleR[1] < seatTop - seat.h[1] * 2 - 0.05, id + ' under the seat'); }
+        if (start) ok(J.pelvis[1] < R.pose(ex, T * 0.4).pelvis[1] - 0.04, id + ' starts with the hips lower');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.pelvis, J.shoulderC)), th = R.norm(R.sub(J.kneeL, J.hipL)); ok(R.dot(tr, th) > 0.975, id + ' hips in the line from shoulder to knee: ' + R.dot(tr, th)); ok(J.pelvis[1] > 0.42, id + ' hips up: ' + J.pelvis[1]); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);

@@ -1439,6 +1439,51 @@
     ]
   };
 
+  /* Copenhagen plank on the knee (rozciaganie.k_kopenhaga): lying on the side on the forearm, the upper knee rests on the seat of a chair, its shin lying along the seat;
+     the hips rise to the line from the shoulder to the knee. Level 1: the lower leg hangs under the seat and does not help. Level 0: the lower foot stands on the floor
+     and takes a part of the weight. The rig lies on its right side. */
+  const KOP = { sh: v(1.125, 0.346, 0), pitch: [14, 7.6], seat: 0.45, kneeY: 0.509 };   // the lower shoulder stays over its elbow; the upper knee lies on the seat
+  const CHAIR_FACING = (xf, top, cz) => [   /* a chair facing +x: front edge of the seat at x = xf, the back at the far side */
+    { c: v(xf - 0.215, top - 0.02, cz), h: v(0.215, 0.02, 0.215), r: 0.012 }, { c: v(xf - 0.43, top + 0.235, cz), h: v(0.015, 0.215, 0.2), r: 0.012 },
+    { c: v(xf - 0.02, (top - 0.04) / 2, cz - 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(xf - 0.02, (top - 0.04) / 2, cz + 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 },
+    { c: v(xf - 0.41, (top - 0.04) / 2, cz - 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(xf - 0.41, (top - 0.04) / 2, cz + 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }
+  ];
+  const kopRoot = k => { const p = (KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * k) * Math.PI / 180; return v(KOP.sh[0] - B.spine * Math.cos(p), KOP.sh[1] - B.spine * Math.sin(p), 0); };
+  /* The body turns about the lower shoulder, which stays over its elbow. The upper knee rests on the seat and shifts a little along it as the hips rise;
+     its shin lies along the seat. */
+  const kopFit = (D, pitch, footDown) => { D.root.f = frame(pitch, 0, -90); D.root.at = [0, 0, 0]; D.root.at = sub(KOP.sh, build(D).shoulderR);
+    const hip = build(D).hipL, dy = KOP.kneeY - hip[1], knee = [hip[0] - Math.sqrt(B.thigh * B.thigh - dy * dy), KOP.kneeY, 0], an = add(knee, [0, -0.006, -Math.sqrt(B.shin * B.shin - 0.006 * 0.006)]);
+    D.leg.L = Object.assign({}, D.leg.L, { ankle: an, pole: sub(knee, mix(hip, an, 0.5)) });
+    /* level 0: the lower foot stands on the floor under the seat, on its outer edge, and is set down exactly */
+    if (footDown) { let a = [-0.04, 0.06, 0]; for (let i = 0; i < 3; i++) { D.leg.R = { ankle: a, pole: [0, 1, 0.3], foot: { set: { e1: [0, 0, 1], n: [-1, 0, 0], toe: [0, 0, 1] } } };
+      const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[4], low = Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); a = add(a, [0, 0.0005 - low, 0]); } D.leg.R.ankle = a; } };
+  E.k_kopenhaga = {
+    title: 'Deska kopenhaska na kolanie', kind: 'keyed', matX: 0.75, poster: 2.6, sides: 'R', copenhagen: 'hang', boxes: CHAIR_FACING(0.222, KOP.seat, -0.08),
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kopenhaga', 1),
+    thumb: { t: 2.6, eye: v(0.7, 0.8, 3.6), look: v(0.6, 0.4, 0), fov: 28 },
+    root: { at: [kopRoot(0), kopRoot(1)], pitch: KOP.pitch, roll: -90 },
+    after(D) { kopFit(D, KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * D.k); },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: [0, -8, 0], head: [0, -4, 0] },
+        arm: { L: { flex: 10, out: 6, elbow: 100, spin: 20 }, R: { wrist: v(1.125, 0.04, 0.2648), pole: v(0, -1, 0), fwd: v(0, 0, 1), palm: v(0, -1, 0) } },
+        leg: { L: { ankle: v(0.164, 0.497, 0.42), pole: v(-1, 0, -0.4), foot: { flat: v(0, 0, 1) } }, R: { flex: 0, out: 0, knee: 4, point: 20 } } },
+      { spine: { lumbar: 0, thoracic: 0, neck: [0, -8, 0], head: [0, -4, 0] }, arm: { L: { flex: 10, out: 6, elbow: 100, spin: 20 }, R: {} }, leg: { L: {}, R: { flex: 0, out: 0, knee: 4, point: 20 } } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA NA KOLANIE', muscles: true },
+      { from: 5, to: 10, eye: [v(0.3, 0.6, 4.0), v(0.8, 0.55, 3.95)], look: [v(0.55, 0.4, 0), v(0.6, 0.38, 0)], fov: 28, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA' }
+    ]
+  };
+
+  E.k_kopenhaga_stopa = lvl(E.k_kopenhaga, {
+    title: 'Deska kopenhaska z dolną stopą na podłodze', muscles: musclesOf('rozciaganie.k_kopenhaga', 0), copenhagen: 'foot',
+    after(D) { kopFit(D, KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * D.k, true); },
+    shots: [
+      { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA, DOLNA STOPA NA PODŁODZE', muscles: true },
+      { from: 5, to: 10, eye: [v(0.3, 0.6, 4.0), v(0.8, 0.55, 3.95)], look: [v(0.55, 0.4, 0), v(0.6, 0.38, 0)], fov: 28, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'DOLNA STOPA BIERZE CZĘŚĆ CIĘŻARU' }
+    ]
+  });
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
