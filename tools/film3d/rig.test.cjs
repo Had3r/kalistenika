@@ -262,6 +262,18 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(A.elbowL < 15 && J.wristL[0] > J.shoulderL[0] + 0.4, id + ' arms reach forward at the start');
         if (top) { keyTop++; ok(A.elbowL > 85 && J.elbowL[0] < J.shoulderL[0] - 0.03, id + ' elbows behind the trunk at the end'); ok(Math.abs(J.elbowL[2]) < B.shW + 0.1, id + ' elbows close to the trunk'); }
       }
+      if (ex.benchRow) {
+        // a one-arm row: one hand and the knee of the same side on the bench, the other foot flat on the floor, the back flat and still; the free elbow travels along the trunk to the hip
+        const W = ex.benchRow, Sp = W === 'L' ? 'R' : 'L', bx = ex.boxes[0], top0 = bx.c[1] + bx.h[1], over = q => Math.abs(q[0] - bx.c[0]) < bx.h[0] && Math.abs(q[2] - bx.c[2]) < bx.h[2];
+        let lowB = 9; for (const q of body) for (const u of [0, 0.25, 0.5, 0.75, 1]) { const c = R.mix(q.slice(0, 3), q.slice(3, 6), u); if (over(c)) lowB = Math.min(lowB, c[1] - (q[6] + (q[7] - q[6]) * u) - top0); }
+        ok(lowB > -0.003 && lowB < 0.01, id + ' rests on the bench without sinking in: ' + lowB); ok(over(J['knee' + Sp]) && J['knee' + Sp][1] - top0 < 0.075, id + ' knee on the bench: ' + (J['knee' + Sp][1] - top0)); ok(over(J['wrist' + Sp]) && J['wrist' + Sp][1] - top0 < 0.06, id + ' hand on the bench');
+        ok(over(J['ankle' + Sp]) && J['ankle' + Sp][1] - top0 < 0.08, id + ' shin lies on the bench'); ok(A['elbow' + Sp] < 30, id + ' supporting arm nearly straight: ' + A['elbow' + Sp]);
+        const fl = lowOf(W === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004 && !over(J['ankle' + W]), id + ' the other foot flat on the floor: ' + fl); ok(A['knee' + W] > 10 && A['knee' + W] < 50, id + ' standing knee a little bent: ' + A['knee' + W]);
+        const lean = deg(Math.asin(R.norm(R.sub(J.shoulderC, J.pelvis))[1])); ok(lean > 0 && lean < 22, id + ' back flat: ' + lean); ok(Math.abs(A.lumbar) < 6 && Math.abs(A.thoracic) < 6, id + ' back straight'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk does not turn or swing');
+        weightsHeld();
+        if (start) ok(A['elbow' + W] < 12 && Math.abs(J['wrist' + W][0] - J['shoulder' + W][0]) < 0.06 && J['wrist' + W][1] < J['shoulder' + W][1] - 0.5, id + ' arm hangs under the shoulder at the start');
+        if (top) { keyTop++; const e = J['elbow' + W]; ok(A['elbow' + W] > 85, id + ' elbow bent at the top'); ok(e[1] > J['shoulder' + W][1] - 0.06 && e[0] < J['shoulder' + W][0] - 0.2 && e[0] > J['hip' + W][0], id + ' elbow drawn back along the trunk towards the hip'); ok(Math.abs(e[2]) < B.shW + 0.08, id + ' elbow close to the trunk'); ok(J['wrist' + W][1] > J0['wrist' + W][1] + 0.25, id + ' the weight comes up to the trunk'); }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {

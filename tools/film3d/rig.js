@@ -824,6 +824,25 @@
       { from: 6, to: 9, eye: [v(2.36, 0.22, 1.3), v(2.1, 0.14, 1.5)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'text', text: 'KOŃCE DOCIŚNIJ DŁOŃMI DO PODŁOGI' }
     ]
   });
+  /* One-arm row with a dumbbell (sila.wioslo2 level 3): one hand and the knee of the same side rest on a bed or bench, the back is flat;
+     the other elbow travels along the trunk to the hip, two seconds held at the top, slowly down. */
+  const BENCH = [{ c: v(0.72, 0.225, -0.36), h: v(0.62, 0.225, 0.26), r: 0.03 }];
+  E.wioslo_hantla = {
+    title: 'Wiosłowanie hantlą w opadzie', kind: 'keyed', matX: 0.72, matZ: 0.22, poster: 2, standing: true, benchRow: 'L', boxes: BENCH, seat: 0.45,
+    tempo: [1.1, 2, 2, 0.4], reps: 2, muscles: musclesOf('sila.wioslo2', 3), holds: [{ type: 'dumbbell', hand: 'L' }],
+    thumb: { t: 2, eye: v(1.0, 0.9, 4.2), look: v(0.72, 0.7, 0), fov: 27 },
+    root: { at: v(0.5, 0.93, 0), pitch: 12 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 },
+        arm: { L: { flex: 78, out: 3, elbow: 5, curl: 82 }, R: { wrist: v(1.13, 0.45 + HAND.wristY, 0.24), pole: v(-0.3, 0.2, 1), fwd: v(1, 0, 0.05), palm: v(0, -1, 0) } },
+        leg: { L: { ankle: v(0.3, 0.108, 0.18), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, R: { ankle: v(0.2, 0.505, 0.2), pole: v(1, -0.3, 0), foot: { set: { e1: v(-0.809, -0.588, 0), n: v(-0.588, 0.809, 0), toe: v(-1, 0, 0) } } } } },
+      { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 }, arm: { L: { flex: -10, out: 12, elbow: 95, curl: 82 }, R: {} }, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5.5, eye: [v(3.2, 1.4, 3.2), v(2.8, 1.25, 3.6)], look: [v(0.72, 0.72, 0), v(0.72, 0.7, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE HANTLĄ', muscles: true },
+      { from: 5.5, to: 11, eye: [v(-1.7, 1.45, 2.5), v(-1.3, 1.35, 2.8)], look: [v(0.7, 0.75, 0), v(0.72, 0.73, 0)], fov: 28, focus: v(0.6, 0.9, 0.1), lens: 0.006, cue: 'text', text: 'PLECY PŁASKO, ŁOKIEĆ DO BIODRA' }
+    ]
+  };
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
