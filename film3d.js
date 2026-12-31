@@ -30,12 +30,16 @@
   };
   const LEVELS = {
   };
+  const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
   const SRC = 'sila.';   /* the programme whose figures the films show */
   const W = 960, H = 480;
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* api: { label, cap, on(): is the motion switched on, set(v): remember the choice } */
   /* the film of a figure key at the pace of a level, or nothing */
   function match(key, tempo, level) {
+    /* Programmes that show no film at all, whatever figure keys they share with others: their exercises keep the drawing.
+       The level names its programme ("porod.bokdeska.Standard", or "w1abc.porod.bokdeska.Standard" in a copy). */
+    if (level && NOFILM.test(level)) return null;
     /* an own programme (custom.js) names the figures of its exercises with the programme they come from: "sila.pompki".
        Such an exercise shows the films of its source; the tag of its level still tells two levels with one key apart. */
     const src = typeof key === 'string' && key.indexOf(SRC) === 0;
