@@ -24,7 +24,9 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/triceps_kolana-light.mp4", "wideo/3d/triceps_kolana-light.jpg", "wideo/3d/triceps_kolana-light-s.jpg", "wideo/3d/triceps_kolana-dark.mp4", "wideo/3d/triceps_kolana-dark.jpg", "wideo/3d/triceps_kolana-dark-s.jpg",
   "wideo/3d/brzuszki-light.mp4", "wideo/3d/brzuszki-light.jpg", "wideo/3d/brzuszki-light-s.jpg", "wideo/3d/brzuszki-dark.mp4", "wideo/3d/brzuszki-dark.jpg", "wideo/3d/brzuszki-dark-s.jpg",
   "wideo/3d/rowerek-light.mp4", "wideo/3d/rowerek-light.jpg", "wideo/3d/rowerek-light-s.jpg", "wideo/3d/rowerek-dark.mp4", "wideo/3d/rowerek-dark.jpg", "wideo/3d/rowerek-dark-s.jpg",
-  "wideo/3d/rowerek_lekki-light.mp4", "wideo/3d/rowerek_lekki-light.jpg", "wideo/3d/rowerek_lekki-light-s.jpg", "wideo/3d/rowerek_lekki-dark.mp4", "wideo/3d/rowerek_lekki-dark.jpg", "wideo/3d/rowerek_lekki-dark-s.jpg"]
+  "wideo/3d/rowerek_lekki-light.mp4", "wideo/3d/rowerek_lekki-light.jpg", "wideo/3d/rowerek_lekki-light-s.jpg", "wideo/3d/rowerek_lekki-dark.mp4", "wideo/3d/rowerek_lekki-dark.jpg", "wideo/3d/rowerek_lekki-dark-s.jpg",
+  "wideo/3d/boczna_kolana-light.mp4", "wideo/3d/boczna_kolana-light.jpg", "wideo/3d/boczna_kolana-light-s.jpg", "wideo/3d/boczna_kolana-dark.mp4", "wideo/3d/boczna_kolana-dark.jpg", "wideo/3d/boczna_kolana-dark-s.jpg",
+  "wideo/3d/boczna_noga-light.mp4", "wideo/3d/boczna_noga-light.jpg", "wideo/3d/boczna_noga-light-s.jpg", "wideo/3d/boczna_noga-dark.mp4", "wideo/3d/boczna_noga-dark.jpg", "wideo/3d/boczna_noga-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

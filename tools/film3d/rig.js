@@ -1459,7 +1459,7 @@
       const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[4], low = Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); a = add(a, [0, 0.0005 - low, 0]); } D.leg.R.ankle = a; } };
   E.k_kopenhaga = {
     title: 'Deska kopenhaska na kolanie', kind: 'keyed', matX: 0.75, poster: 2.6, sides: 'R', copenhagen: 'hang', boxes: CHAIR_FACING(0.222, KOP.seat, -0.08),
-    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kopenhaga', 1),
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.k_kopenhaga', 1, 'L'),
     thumb: { t: 2.6, eye: v(0.7, 0.8, 3.6), look: v(0.6, 0.4, 0), fov: 28 },
     root: { at: [kopRoot(0), kopRoot(1)], pitch: KOP.pitch, roll: -90 },
     after(D) { kopFit(D, KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * D.k); },
@@ -1476,7 +1476,7 @@
   };
 
   E.k_kopenhaga_stopa = lvl(E.k_kopenhaga, {
-    title: 'Deska kopenhaska z dolną stopą na podłodze', muscles: musclesOf('rozciaganie.k_kopenhaga', 0), copenhagen: 'foot',
+    title: 'Deska kopenhaska z dolną stopą na podłodze', muscles: musclesSide('rozciaganie.k_kopenhaga', 0, 'L'), copenhagen: 'foot',
     after(D) { kopFit(D, KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * D.k, true); },
     shots: [
       { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA, DOLNA STOPA NA PODŁODZE', muscles: true },
