@@ -310,6 +310,10 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | | harder: upper leg lifted | `boczna_noga` |
 | Prone Y to W (`sila.yw`) | standard: 2 s in the W | `yw` |
 | | harder: 4 s in the W | `yw-t11-40-11-04` |
+| Glute bridge (`sila.bridge`) | easier: on both legs, also standard in `sila.bridge2` | `bridge2` |
+| | standard: on one leg, also harder in `sila.bridge2` | `bridge` |
+| | harder: 3 s held at the top | `bridge-t11-30-11-04` |
+| | with a dumbbell | `bridge_hantla` |
 
 A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
