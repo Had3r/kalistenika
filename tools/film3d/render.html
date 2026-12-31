@@ -158,7 +158,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
     if (g.y > 0.){
       bool lead = g.x > .5; float e = lead ? clamp((g.x - .55) / .45, 0., 1.) : clamp((g.x - .25) / .21, 0., 1.);
       /* helpers: one strength on the body and one on the darker shorts, set per theme so that both read alike and stay well under the main muscle */
-      float amt = (lead ? (.8 + .2 * e) * (m < .5 ? 1. : .4) : m < .5 ? helpK + .12 * e : helpS * (1. + .2 * e)) * g.y, line = 0., seam = (lead ? .36 : .16) * g.w, edge = lead ? smoothstep(-.016, -.003, g.z) : 0.;
+      float amt = (lead ? (.8 + .2 * e) * (m < .5 ? 1. : .4) : m < .5 ? helpK + .12 * e : helpS * (1. + .2 * e)) * g.y * (lead ? 1. : clamp(g.x / .25, 0., 1.)), line = 0., seam = (lead ? .36 : .16) * g.w, edge = lead ? smoothstep(-.016, -.003, g.z) : 0.;
       if (fi >= 0 && m < .5){
         vec4 fu = FU[fi], fv = FV[fi], fw = FW[fi];
         float x = dot(q, fu.xyz), y = dot(q, fv.xyz), cc = fu.w > .5 && fu.w < 1.5 ? atan(y - fw.y, fw.x - x) * fw.z : y;

@@ -249,10 +249,12 @@
       { from: 6.4, to: 9.6, eye: [v(2.3, 0.55, 1.5), v(2.1, 0.45, 1.7)], look: [v(0.85, 0.2, 0.0), v(0.85, 0.19, 0.0)], fov: 30, focus: v(1.0, 0.15, 0.1), lens: 0.009, cue: 'text', text: 'UNOSISZ TYLKO ŁOPATKI' }
     ]
   };
+  /* The side plank works the obliques; the straight belly only helps, and its eight segments are the largest region on the figure, so it is drawn faintly. */
+  const sidePlankMuscles = level => Object.assign(musclesOf('sila.boczna', level), { faint: ['brzuch'] });
   /* Side plank (sila.boczna level 1): on the forearm, feet one on the other, elbow under the shoulder, hips high, the body in one line, the free hand on the hip. */
   E.boczna = {
     title: 'Deska boczna', kind: 'sideplank', matX: 0.75, poster: 1.5,
-    hold: 9, breath: 3, tempo: [1.5, 0, 1.5, 0], muscles: musclesOf('sila.boczna', 1),
+    hold: 9, breath: 3, tempo: [1.5, 0, 1.5, 0], muscles: sidePlankMuscles(1),
     thumb: { t: 1.5, eye: v(0.9, 0.55, 3.2), look: v(0.8, 0.3, 0), fov: 25 },
     support: v(0.0, 0.057, 0), stack: 6.5,       // the lower ankle over the mat, how far the upper leg leans onto the lower one
     forearm: [0.1, 0.995],
@@ -265,7 +267,7 @@
   };
   /* Side plank on the knees (sila.boczna level 0): knees bent on the floor, hips lifted to the line from the shoulder to the knee. */
   E.boczna_kolana = lvl(E.boczna, {
-    title: 'Deska boczna na kolanach', muscles: musclesOf('sila.boczna', 0), matX: 0.75,
+    title: 'Deska boczna na kolanach', muscles: sidePlankMuscles(0), matX: 0.75,
     knees: true, kneeBend: 90, support: v(0.42, 0.0605, 0), stack: 10.5,
     thumb: { t: 1.5, eye: v(1.1, 0.55, 3.2), look: v(1.0, 0.3, 0), fov: 25 },
     shots: [
@@ -276,7 +278,7 @@
   });
   /* Side plank with the upper leg lifted (sila.boczna level 2). */
   E.boczna_noga = lvl(E.boczna, {
-    title: 'Deska boczna z uniesioną nogą', muscles: musclesOf('sila.boczna', 2), lift: 24,
+    title: 'Deska boczna z uniesioną nogą', muscles: sidePlankMuscles(2), lift: 24,
     hand: { up: 0.117, along: 0.16, front: 0.02, back: 0.6, turn: 0.4, tilt: 0.4, curl: 12 },   // the hand sits on the waist, clear of the lifted thigh
     shots: [
       { from: 0, to: 3, eye: [v(2.7, 1.05, 2.4), v(2.4, 0.9, 2.7)], look: [v(0.75, 0.32, 0), v(0.75, 0.29, 0)], fov: 26, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'DESKA BOCZNA Z UNIESIONĄ NOGĄ' },
@@ -2350,7 +2352,8 @@
     const w = new Array(REGIONS.length + 1).fill(0), M = ex.muscles;
     if (!M) return w;
     const J = pose(ex, t), base = ex.effort == null ? 0.55 : ex.effort, effort = ex.hold ? 0.8 + 0.2 * J.breath : base + (1 - base) * J.k;
-    (M.also || []).forEach(k => { w[RG[k]] = 0.46 * effort; }); (M.main || []).forEach(k => { w[RG[k]] = effort; });
+    /* a helper named in muscles.faint is large on the figure and would outweigh the main muscle in the picture: it gets a much lighter tint (the shader dims a helper below 0.25) */
+    (M.also || []).forEach(k => { w[RG[k]] = ((M.faint || []).indexOf(k) >= 0 ? 0.13 : 0.46) * effort; }); (M.main || []).forEach(k => { w[RG[k]] = effort; });
     return w;
   }
   /* the caption for the lit muscles: the main ones, each name once */
