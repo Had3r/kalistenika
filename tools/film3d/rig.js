@@ -67,7 +67,7 @@
   /* Which muscles an exercise works comes from the app's own data (miesnie.js), for the programme, exercise and level the film shows,
      so the film and the app cannot disagree. Regions the figure has no surface for are left out. */
   const MUSCLE_UI = typeof window !== 'undefined' && window.KALISTENIKA_MUSCLE_UI ? window.KALISTENIKA_MUSCLE_UI : (typeof require === 'function' ? require('../../miesnie.js') : null);
-  const musclesOf = (key, level) => { const m = MUSCLE_UI.of(key, level); return { key: key, level: level, main: m.main.filter(k => RG[k]), also: (m.also || []).filter(k => RG[k]) }; };
+  const musclesOf = (key, level) => { const m = MUSCLE_UI.of(key, level); return { key: key, level: level, mode: m.mode || '', main: m.main.filter(k => RG[k]), also: (m.also || []).filter(k => RG[k]) }; };
 
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
@@ -1551,6 +1551,9 @@
     return w;
   }
   /* the caption for the lit muscles: the main ones, each name once */
+  /* the word before the names, as the app writes it: muscles that work, that are stretched (mode "s") or rolled on a foam roller (mode "r") */
+  const SINGULAR = ['KLATKA', 'TRICEPS', 'BICEPS', 'GÓRA PLECÓW', 'NAJSZERSZY GRZBIETU', 'BRZUCH'];   /* the other names are plural: ŁYDKI, POŚLADKI, BARKI... */
+  function muscleVerb(ex) { const m = ex.muscles || {}; const n = muscleNames(ex), one = n.length === 1 && SINGULAR.indexOf(n[0]) >= 0; return m.mode === 's' ? (one ? 'ROZCIĄGA SIĘ:' : 'ROZCIĄGAJĄ SIĘ:') : m.mode === 'r' ? 'ROZLUŹNIASZ:' : one ? 'PRACUJE:' : 'PRACUJĄ:'; }
   function muscleNames(ex) { const out = []; ((ex.muscles || {}).main || []).forEach(k => { const n = REGION_NAMES[k]; if (out.indexOf(n) < 0) out.push(n); }); return out; }
 
   /* a world point on the picture: x and y in 0..1 from the top left corner, as the renderer draws it */
@@ -1560,5 +1563,5 @@
     return [0.5 + dot(d, r) / (z * tn * aspect) / 2, 0.5 - dot(d, u) / (z * tn) / 2, z];
   }
 
-  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, dist: dist, under: under, EXERCISES: EXERCISES, overBackWith: overBackWith, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
+  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, muscleVerb: muscleVerb, dist: dist, under: under, EXERCISES: EXERCISES, overBackWith: overBackWith, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
 });

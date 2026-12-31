@@ -378,8 +378,8 @@ function overlay(c, ex, t, theme, W, H) {
     /* which muscles work: a smaller line above the cue, shown while they glow on the figure */
     const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .3) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;
     c.save(); c.globalAlpha = a; c.font = `700 condensed ${size}px Archivo`; try { c.letterSpacing = (size * .07) + 'px'; } catch (e) {}
-    /* the verb agrees with one name or several */
-    const verb = RIG.muscleNames(ex).length === 1 ? 'PRACUJE:' : 'PRACUJĄ:', x = 40 * S + (1 - a) * -10 * S, w1 = c.measureText(verb + ' ').width;
+    /* the verb agrees with one name or several; a stretch and a roller exercise have their own word */
+    const verb = RIG.muscleVerb(ex), x = 40 * S + (1 - a) * -10 * S, w1 = c.measureText(verb + ' ').width;
     c.fillStyle = T.warm; c.fillText(verb, x, y); c.fillStyle = T.ink; c.fillText(names, x + w1, y); c.restore();
   }
 }
