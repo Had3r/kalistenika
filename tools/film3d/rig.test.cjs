@@ -19,7 +19,9 @@ const rest = (a, b) => Math.abs(a / b - Math.round(a / b)) * b;
 const deg = x => x * 180 / Math.PI;
 const angle = (a, b, c) => deg(Math.acos(Math.max(-1, Math.min(1, R.dot(R.norm(R.sub(a, b)), R.norm(R.sub(c, b)))))));   // the angle at b
 // every frame of every exercise: bones keep their lengths and every joint stays within the table of limits
-const limits = (J, m) => { const A = R.angles(J); for (const k in A) { const L = R.LIMITS[k.replace(/[LR]$/, '')]; ok(A[k] >= L[0] - 1e-6 && A[k] <= L[1] + 1e-6, m + ' ' + k + ' within ' + L + ': ' + A[k].toFixed(1)); } return A; };
+// an exercise may widen one range and say why (ex.limits): the general ranges are cautious ones
+let CUR = {};
+const limits = (J, m) => { const A = R.angles(J); for (const k in A) { const n = k.replace(/[LR]$/, ''), L = (CUR.limits || {})[n] || R.LIMITS[n]; ok(A[k] >= L[0] - 1e-6 && A[k] <= L[1] + 1e-6, m + ' ' + k + ' within ' + L + ': ' + A[k].toFixed(1)); } return A; };
 const bones = (J, m) => { const B = R.B; for (const S of ['L', 'R']) { near(d(J['shoulder' + S], J['elbow' + S]), B.upper, 1e-9, m + ' upper arm'); near(d(J['elbow' + S], J['wrist' + S]), B.fore, 1e-9, m + ' forearm'); near(d(J['hip' + S], J['knee' + S]), B.thigh, 2e-4, m + ' thigh'); near(d(J['knee' + S], J['ankle' + S]), B.shin, 2e-4, m + ' shin'); near(d(J['hip' + S], J.pelvis), B.hipW, 1e-9, m + ' hip width'); near(d(J['shoulder' + S], J.shoulderC), B.shW, 1e-9, m + ' shoulder width'); }
   near(d(J.pelvis, J.waist) + d(J.waist, J.chest) + d(J.chest, J.shoulderC), B.spine, 1e-9, m + ' spine'); for (const k in J.frames) { const f = J.frames[k]; near(R.dot(f.ax, f.bk), 0, 1e-9, m + ' frame square'); near(R.len(R.cross(f.ax, f.bk)), 1, 1e-9, m + ' frame unit'); near(d(R.cross(f.ax, f.bk), f.lt), 0, 1e-9, m + ' frame handed'); } };
 // the left side of a pose is the mirror image of the right side of the mirrored description
@@ -61,6 +63,7 @@ for (const id of Object.keys(R.EXERCISES)) {
   /* a film of another programme that shows the same movement at another pace is checked as that movement */
   const SAME = { r_ptak: 'birddog' };
   const fam = SAME[id.split('-')[0]] || id.split('-')[0], knees = R.EXERCISES[id].kind === 'kneeline', sided = ['legline', 'taps'].includes(R.EXERCISES[id].kind), push = fam === 'pompki' || fam === 'pompki_kolana', plankish = /^plank/.test(fam), tri = /^triceps/.test(fam);
+  CUR = R.EXERCISES[id];
   const ex = R.EXERCISES[id], B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
   let lumbarMin = 9, lumbarMax = -9, bodyMin = 9;
   const keySide = {}; let keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;
@@ -367,6 +370,34 @@ for (const id of Object.keys(R.EXERCISES)) {
         ok(J['toe' + U][1] < J['heel' + U][1] + 0.02, id + ' toes a little down, not up'); const lg = R.norm(R.sub(J['ankle' + U], J['hip' + U])), up = deg(Math.asin(lg[1]));
         if (start) ok(Math.abs(up) < 6 && lowOf(gU) > 0.15, id + ' upper leg level at the start, off the lower one: ' + up);
         if (top) { keyTop++; ok(up > 30 && up < 40, id + ' leg raised to 30-40 degrees: ' + up); }
+      }
+      if (ex.legLower) {
+        // leg lowering, lying: one straight leg is held up on the band and does not move; the other goes down toward the floor and back, bent or straight as the level says;
+        // the pelvis and the back stay where they are and the working foot never rests on the floor
+        const W = ex.legLower, H = W === 'L' ? 'R' : 'L', gW = W === 'L' ? 3 : 4, A0 = R.angles(J0), bent = ex.poses[0].leg[W].knee > 45;
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' pelvis stays'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' back stays'); near(d(J['ankle' + H], J0['ankle' + H]), 0, 1e-9, id + ' held leg stays'); for (const Sd of ['L', 'R']) near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay');
+        ok(A['knee' + H] < 3 && A['hip' + H] > 60, id + ' held leg straight and up'); near(A['knee' + W], bent ? 90 : 0, 1e-4, id + ' working knee as the level says');
+        const bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, mid = R.mix(pts[2], pts[3], 0.5), whole = P.slice(0, P.groups[4].to);
+        ok(band.every(q => q[8] === 8) && pts.length === 6, id + ' a band'); ok(R.dot(R.sub(mid, J['ankle' + H]), J['foot' + H].n) > 0.05, id + ' band under the sole of the held foot');
+        [band[1], band[3]].forEach(q => { for (const u of [0.15, 0.5, 0.8]) { const c = R.dist(whole, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.004, id + ' band clear of the body and of the working leg: ' + c); } });
+        const fl = lowOf(gW); ok(fl > 0.01, id + ' working foot never rests: ' + fl);
+        if (start) ok(A['hip' + W] > 65 && lowOf(gW) > 0.45, id + ' working leg starts up');
+        if (top) { keyTop++; ok(fl < 0.09, id + ' working foot low over the floor: ' + fl); ok(A0['hip' + W] - A['hip' + W] > 40, id + ' the hip does the lowering'); }
+      }
+      if (ex.rollerThigh) {
+        // roller under the front of one thigh: face down on the elbows; that thigh, and only it, lies on the roller, between the knee and the groin;
+        // the other knee is set down out to the side, off the roller; the roller rolls half as far as the body travels; hips level
+        const T = ex.rollerThigh, O = T === 'L' ? 'R' : 'L', ro = ex.boxes(J)[0], ro0 = ex.boxes(J0)[0], whole = P.slice(0, P.groups[4].to), trunk = P.slice(0, P.groups[0].to);
+        ok(ro.cyl && Math.abs(ro.c[1] - ro.h[1]) < 1e-9 && ro.c[2] === ro0.c[2], id + ' roller lies on the floor and rolls straight'); near(ro.c[0] - ro0.c[0], (J.pelvis[0] - J0.pelvis[0]) / 2, 1e-9, id + ' the roller goes half as far as the body');
+        const g = R.under(trunk, ro.c[0], J['hip' + T][2]) - (ro.c[1] + ro.h[1]); ok(Math.abs(g) < 0.002, id + ' thigh rests on the roller: ' + g);
+        let cut = 9; for (let a = 0; a < 360; a += 20) for (let z = -ro.h[2]; z <= ro.h[2] + 1e-9; z += 0.05) cut = Math.min(cut, R.dist(whole, [ro.c[0] + ro.h[0] * Math.cos(a * Math.PI / 180), ro.c[1] + ro.h[0] * Math.sin(a * Math.PI / 180), ro.c[2] + z])); ok(cut > -0.002, id + ' nothing is inside the roller: ' + cut);
+        const s = J['hip' + T][0] - ro.c[0]; ok(s > 0.09 && s < R.B.thigh - 0.06, id + ' roller between the groin and the knee: ' + s); ok(Math.abs(J['knee' + T][1] - J['hip' + T][1]) < 0.02 && A['knee' + T] < 10, id + ' that leg lies straight back');
+        const far = Math.min(...[0, 0.25, 0.5, 0.75, 1].map(u => { const q = R.mix(J['hip' + O], J['knee' + O], u); return u === 0 ? 9 : Math.hypot(q[0] - ro.c[0], 0) > ro.h[0] || Math.abs(q[2] - ro.c[2]) > ro.h[2] ? 9 : 0; })); ok(far > 0 && Math.abs(J['knee' + O][2] - ro.c[2]) > ro.h[2] + 0.1, id + ' the other leg is off the roller');
+        const kn = R.under(trunk, J['knee' + O][0], J['knee' + O][2]); ok(kn > -0.0005 && kn < 0.006, id + ' the other knee on the floor: ' + kn); ok(Math.abs(J['knee' + O][2] - J['hip' + O][2]) > 0.3 && A['knee' + O] > 70, id + ' bent, knee out to the side');
+        ok(Math.abs(J.hipL[1] - J.hipR[1]) < 1e-9 && Math.abs(J.shoulderL[1] - J.shoulderR[1]) < 1e-9, id + ' hips and shoulders level, no rolling onto the side'); ok(J.frames.head.bk[1] > 0.8, id + ' face to the floor');
+        for (const Sd of ['L', 'R']) { ok(J['elbow' + Sd][1] < 0.052 && J['wrist' + Sd][1] < 0.05 && Math.abs(J['elbow' + Sd][0] - J['shoulder' + Sd][0]) < 0.03, id + ' on the elbows, elbows under the shoulders: ' + J['elbow' + Sd][1]); }
+        if (start) ok(R.B.thigh - s < 0.12, id + ' starts just above the knee: ' + (R.B.thigh - s));
+        if (top) { keyTop++; ok(s < 0.13, id + ' ends at the groin: ' + s); }
       }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens

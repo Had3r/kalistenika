@@ -1166,6 +1166,66 @@
     ]
   });
 
+  /* Leg lowering, lying (rozciaganie.k_opuszczanie): one leg is held up on the band, the other goes down slowly toward the floor and comes back.
+     Level 0 lowers it with the knee bent, level 1 with the knee straight. The pelvis and the lower back do not move. */
+  const heldUp = { flex: 72, knee: 0, point: 0 }, heldHands = strapHand(0.67, 0.335);
+  E.k_opuszczanie_zgieta = {
+    title: 'Opuszczanie zgiętej nogi na leżąco', kind: 'keyed', matX: 0.45, poster: 3.1, legLower: 'R', band: footBand('L'),
+    tempo: [3, 0.3, 2, 0.5], reps: 2, muscles: musclesOf('rozciaganie.k_opuszczanie', 0),
+    thumb: { t: 3.1, eye: v(0.2, 0.9, 3.6), look: v(0.35, 0.42, 0), fov: 28 },
+    root: SUPINE,
+    poses: [
+      { spine: supSpine, arm: heldHands, leg: { L: heldUp, R: { flex: 90, knee: 90, point: 10 } } },
+      { spine: supSpine, arm: heldHands, leg: { L: heldUp, R: { flex: 42, knee: 90, point: 10 } } }
+    ],
+    shots: [
+      { from: 0, to: 5.8, eye: [v(-1.5, 1.35, 2.7), v(-1.1, 1.2, 2.95)], look: [v(0.35, 0.4, 0), v(0.35, 0.38, 0)], fov: 30, focus: v(0.4, 0.4, 0.1), lens: 0.007, title: 'OPUSZCZANIE ZGIĘTEJ NOGI', muscles: true },
+      { from: 5.8, to: 11.6, eye: [v(0.0, 0.5, 3.9), v(0.5, 0.45, 3.85)], look: [v(0.3, 0.42, 0), v(0.35, 0.4, 0)], fov: 27, focus: v(0.4, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'ŻEBRA W DÓŁ, KRZYŻ SIĘ NIE RUSZA' }
+    ]
+  };
+  E.k_opuszczanie = lvl(E.k_opuszczanie_zgieta, {
+    title: 'Opuszczanie nogi na leżąco', muscles: musclesOf('rozciaganie.k_opuszczanie', 1),
+    poses: [
+      { spine: supSpine, arm: heldHands, leg: { L: heldUp, R: { flex: 72, knee: 0, point: 10 } } },
+      { spine: supSpine, arm: heldHands, leg: { L: heldUp, R: { flex: -2, knee: 0, point: 10 } } }
+    ],
+    shots: [
+      { from: 0, to: 5.8, eye: [v(-1.5, 1.35, 2.7), v(-1.1, 1.2, 2.95)], look: [v(0.35, 0.4, 0), v(0.35, 0.38, 0)], fov: 30, focus: v(0.4, 0.4, 0.1), lens: 0.007, title: 'OPUSZCZANIE PROSTEJ NOGI', muscles: true },
+      { from: 5.8, to: 11.6, eye: [v(0.0, 0.5, 3.9), v(0.5, 0.45, 3.85)], look: [v(0.3, 0.42, 0), v(0.35, 0.4, 0)], fov: 27, focus: v(0.4, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'ŻEBRA W DÓŁ, KRZYŻ SIĘ NIE RUSZA' }
+    ]
+  });
+
+  /* Roller under the front of the thigh (rozciaganie.r_walek): face down on the elbows, the roller under the left thigh just above the knee,
+     the right leg bent and set down with its knee out to the side, off the roller. The body travels slowly back until the roller is at the groin, stops there, and comes back.
+     A roller that rolls goes half as far as the body that lies on it, so the body moves twice the way the roller covers on the thigh. */
+  const ROLL = { x0: 0.59, travel: -0.25, hipX: 0.95, y: [0.2177, 0.2283], z: 0.15 };   // where the roller starts, how far it rolls, where the hips start and how high they are at each end
+  const pronePitch = y => Math.asin((0.3465 - y) / B.spine) * 180 / Math.PI;   // the shoulders stay over the elbows, which rest on the floor
+  const proneArm = x => ({ wrist: v(x + 0.75, 0.04, 0.14), pole: v(0, -1, 0), fwd: v(1, 0, -0.2), palm: v(0, -1, 0) });
+  const proneLegs = y => ({ L: { flex: -pronePitch(y), knee: 4, point: 50 }, R: { flex: 27, out: 112, knee: 90, point: 40, turn: -74.8 } });
+  E.r_walek = {
+    title: 'Wałek pod przód uda', kind: 'keyed', matX: 0.62, poster: 6.5, sides: true, rollerThigh: 'L',
+    /* the knee set down beside the body: a bent hip opens further to the side than a straight one, and a thigh that points sideways and a little toward the head
+       reads as a large forward angle in the general measure, which counts forward lift first */
+    limits: { hipOut: [-30, 58], hip: [-20, 155] },
+    boxes: J => [ROLLER(ROLL.x0 + ROLL.travel * J.k, ROLL.z, 0.2)],
+    /* the thigh is not a straight tube: the hips rise and sink by a few millimetres so that it stays on the roller all the way */
+    after(D, J) { J.props = []; const P = prims(J), g = under(P.slice(0, P.groups[0].to), ROLL.x0 + ROLL.travel * D.k, J.hipL[2]) - 0.15; if (Math.abs(g) < 0.03) { D.root.at = add(D.root.at, [0, -g, 0]); const p = pronePitch(D.root.at[1]); D.root.f = frame(p, 0, 0); D.leg.L.flex = -p; }
+      /* the knee set down to the side stays on the floor: its hip gives as the hips rise and sink */
+      if (E.r_walek.noKneeFit) return;
+      let lo = 15, hi = 45; for (let i = 0; i < 12; i++) { D.leg.R.flex = (lo + hi) / 2; const J2 = build(D); J2.props = []; const P2 = prims(J2), kn = under(P2.slice(0, P2.groups[0].to), J2.kneeR[0], J2.kneeR[2]); if (kn > 0.002) lo = D.leg.R.flex; else hi = D.leg.R.flex; } },
+    tempo: [6, 2, 6, 0.5], reps: 1, muscles: musclesSide('rozciaganie.r_walek', 0, 'L'),
+    thumb: { t: 3, eye: v(0.6, 0.8, 3.8), look: v(0.6, 0.25, 0), fov: 28 },
+    root: { at: [v(ROLL.hipX, ROLL.y[0], 0), v(ROLL.hipX + 2 * ROLL.travel, ROLL.y[1], 0)], pitch: [pronePitch(ROLL.y[0]), pronePitch(ROLL.y[1])] },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: -12, head: -6 }, arm: proneArm(ROLL.hipX), leg: proneLegs(ROLL.y[0]) },
+      { spine: { lumbar: 0, thoracic: 0, neck: -12, head: -6 }, arm: proneArm(ROLL.hipX + 2 * ROLL.travel), leg: proneLegs(ROLL.y[1]) }
+    ],
+    shots: [
+      { from: 0, to: 14.5, eye: [v(-1.2, 1.3, 3.3), v(-0.6, 1.1, 3.6)], look: [v(0.6, 0.25, 0), v(0.75, 0.22, 0)], fov: 32, focus: v(0.5, 0.2, 0.1), lens: 0.006, title: 'WAŁEK POD PRZÓD UDA', muscles: true },
+      { from: 14.5, to: 29, eye: [v(0.3, 0.45, 4.2), v(0.9, 0.4, 4.1)], look: [v(0.65, 0.25, 0), v(0.75, 0.23, 0)], fov: 28, focus: v(0.5, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'WOLNO OD KOLANA DO PACHWINY, DRUGIE KOLANO W BOK' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
