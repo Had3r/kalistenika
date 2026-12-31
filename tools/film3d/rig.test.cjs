@@ -865,7 +865,7 @@ for (const id of Object.keys(R.EXERCISES)) {
   const ms = ex.shots.filter(s => s.muscles); near(ms.length, 1, 0, id + ' one shot carries the muscle caption');
   { const mid = (ms[0].from + ms[0].to) / 2, W = k => R.REGIONS.indexOf(k) + 1, lit = M.main.concat(M.also).map(W);
     for (let i = 0; i <= 90; i++) { const t = film * i / 90, g = R.glow(ex, t), top = Math.max(...M.main.map(k => g[W(k)]));
-      ok(M.main.every(k => g[W(k)] === top) && top >= 0.39 && top <= 1 + 1e-9, id + ' main muscles lit in every shot: ' + top); ok(M.also.every(k => g[W(k)] > 0.1 && g[W(k)] < top * 0.5), id + ' helping muscles fainter');
+      ok(M.main.every(k => g[W(k)] === top) && top >= 0.39 && top <= 1 + 1e-9, id + ' main muscles lit in every shot: ' + top); ok(M.also.every(k => (M.faint || []).indexOf(k) >= 0 ? g[W(k)] > 0.12 * top && g[W(k)] < top * 0.2 : g[W(k)] > 0.1 && g[W(k)] < top * 0.5), id + ' helping muscles fainter'); ok((M.faint || []).every(k => M.also.indexOf(k) >= 0), id + ' only a helper is drawn faintly');
       ok(g.every((w, r) => w === 0 || lit.indexOf(r) >= 0), id + ' nothing else is lit'); }
     if (ex.hold) ok(R.glow(ex, ex.breath / 2)[W(M.main[0])] > R.glow(ex, 0)[W(M.main[0])], id + ' the light swells with the breath');
     else { near(R.glow(ex, ex.tempo[0] + ex.tempo[1] / 2)[W(M.main[0])], 1, 1e-9, id + ' full light at the hard end'); near(R.glow(ex, 0)[W(M.main[0])], ex.effort == null ? 0.55 : ex.effort, 1e-9, id + ' dim at the easy end'); }
