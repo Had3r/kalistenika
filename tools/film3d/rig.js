@@ -1317,7 +1317,7 @@
     title: 'Płytki wykrok w bok z podporą', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sideLunge: 'L', boxes: CHAIR_FRONT(1.04, 0.48), railTop: 0.93,
     tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kon', 0),
     thumb: { t: 2.6, eye: v(4.4, 1.1, 1.6), look: v(0.8, 0.75, 0), fov: 28 },
-    root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.87, 0.12)], pitch: [90, 86] },
+    root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.8745, 0.12)], pitch: [90, 86] },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: { wrist: v(1.0, 0.972, 0.04), pole: v(-0.3, -1, 0.6), fwd: v(1, 0, 0), palm: v(0, -1, 0) } }, leg: lungeFoot },
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: {} }, leg: {} }
@@ -1338,7 +1338,7 @@
     tempo: [2.5, 1.5, 2, 0.5], reps: 2, muscles: musclesOf('rozciaganie.k_kon', 2),
     thumb: { t: 2.8, eye: v(4.6, 1.0, 0.8), look: v(0.7, 0.5, 0), fov: 28 },
     root: { at: [KOZ.top, KOZ.low], pitch: KOZ.pitch },
-    after(D, J) { const s = D.moving === 'L' ? 1 : -1, O = D.moving === 'L' ? 'R' : 'L', k = D.k, e = k * k * (3 - 2 * k), reach = 0.853;
+    after(D, J) { const s = D.moving === 'L' ? 1 : -1, O = D.moving === 'L' ? 'R' : 'L', k = D.k, e = k * k * (3 - 2 * k), reach = 0.858;
       /* the straight leg: its heel stays where it was, the sole ends square to the leg and the toes point up */
       const a0 = [0.75, 0.108, -s * KOZ.z], a1 = [0.75 - 0.03, KOZ.heelY, -s * (KOZ.z + 0.035)]; let an = mix(a0, a1, e);
       /* the hips go down as far as that leg, kept straight, lets them */
