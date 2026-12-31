@@ -12,7 +12,7 @@
   'use strict';
   const FILMS = {
     pompki: [{ base: 'wideo/3d/pompki', rep: 3 }, { base: 'wideo/3d/pompki-t30-10-08-05', rep: 5.3, tempo: [3, 1, 0.8, 0.5] }],
-    pompki_kolana: [{ base: 'wideo/3d/pompki_kolana', rep: 3 }, { base: 'wideo/3d/pompki_kolana-t18-04-18-05', rep: 4.5, tempo: [1.8, 0.4, 1.8, 0.5] }],
+    pompki_kolana: [{ base: 'wideo/3d/pompki_kolana', rep: 3 }],
     pike: [{ base: 'wideo/3d/pike', rep: 3 }, { base: 'wideo/3d/pike-t30-04-10-05', rep: 4.9, tempo: [3, 0.4, 1, 0.5] }],
     klep: [{ base: 'wideo/3d/klep', rep: 3 }],
     plank: [{ base: 'wideo/3d/plank', hold: true }],

@@ -284,7 +284,7 @@ own interface font.
 
 An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The table lists them, one film per level whose movement differs:
 
-„Po porodzie" shows no film at any level, also where an exercise shares its figure with another programme: `NOFILM` in `film3d.js` names the programmes left out, and their exercises keep the drawing. The film `pompki_kolana-t18-04-18-05` (knee push-up at that programme's pace) stays in the repository unused until that changes.
+„Po porodzie" shows no film at any level, also where an exercise shares its figure with another programme: `NOFILM` in `film3d.js` names the programmes left out, and their exercises keep the drawing. The film `pompki_kolana-t18-04-18-05` (knee push-up at that programme's pace) stays in the repository, but it is not listed in `film3d.js` or in the precache of `sw.js` until that changes.
 
 | Exercise | Level | Film |
 |---|---|---|
