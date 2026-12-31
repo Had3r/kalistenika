@@ -1724,15 +1724,15 @@
   E.s_biceps = {
     title: 'Biceps przy ścianie', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sides: true, wallBiceps: 'L', boxes: [WALL_LEFT],
     tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_biceps', 1, 'L'),
-    thumb: { t: 2.6, eye: v(3.2, 1.6, -1.6), look: v(0.6, 1.3, 0.1), fov: 28 },
+    thumb: { t: 2.6, eye: v(-1.5, 2.0, -2.3), look: v(0.5, 1.2, 0.1), fov: 28 },
     root: { at: v(0.75, 0.96, 0), pitch: 90 },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { wrist: v(0.29, 1.43, 0.259), pole: v(0, -1, -0.2), fwd: v(-1, 0, 0), palm: v(0, 0, 1) }, R: { flex: 3, out: 7, elbow: 10 } }, leg: standFoot },
       { spine: { lumbar: [1, 0, 8], thoracic: [2, 0, 18], neck: [-3, 0, 0], head: 0 }, arm: { L: {}, R: { flex: 3, out: 7, elbow: 10 } }, leg: {} }
     ],
     shots: [
-      { from: 0, to: 5, eye: [v(2.9, 1.9, -1.9), v(2.6, 1.8, -2.2)], look: [v(0.6, 1.25, 0.1), v(0.6, 1.23, 0.1)], fov: 30, focus: v(0.6, 1.4, 0.1), lens: 0.006, title: 'BICEPS PRZY ŚCIANIE', muscles: true },
-      { from: 5, to: 10, eye: [v(0.6, 3.6, -0.9), v(0.75, 3.6, -0.6)], look: [v(0.6, 1.3, 0.05), v(0.62, 1.3, 0.05)], fov: 30, focus: v(0.6, 1.5, 0.1), lens: 0.004, cue: 'text', text: 'DŁOŃ NA ŚCIANIE ZA SOBĄ, TUŁÓW OD RĘKI' }
+      { from: 0, to: 5, eye: [v(-1.5, 2.0, -2.3), v(-1.1, 1.9, -2.5)], look: [v(0.5, 1.2, 0.1), v(0.5, 1.18, 0.1)], fov: 30, focus: v(0.5, 1.4, 0.1), lens: 0.006, title: 'BICEPS PRZY ŚCIANIE' },   // the biceps faces up here: the view from above lights it
+      { from: 5, to: 10, eye: [v(0.6, 3.6, -0.9), v(0.75, 3.6, -0.6)], look: [v(0.6, 1.3, 0.05), v(0.62, 1.3, 0.05)], fov: 30, focus: v(0.6, 1.5, 0.1), lens: 0.004, cue: 'text', text: 'DŁOŃ NA ŚCIANIE ZA SOBĄ, TUŁÓW OD RĘKI', muscles: true }
     ]
   };
 
