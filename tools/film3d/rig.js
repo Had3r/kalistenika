@@ -1226,6 +1226,57 @@
     ]
   };
 
+  /* Adductors on all fours (rozciaganie.k_rock): one leg straight out to the side with its foot on the floor; the hips go slowly back toward the heels and return, the back stays flat.
+     The hips turn about the knee that is on the floor, so that knee does not slide. */
+  const ROCK = { knee: v(0.5, 0.0605, 0), back: 36, pitch: [11.5, 10.5] };
+  const rockRoot = k => { const a = ROCK.back * k * Math.PI / 180; return v(ROCK.knee[0] - B.thigh * Math.sin(a), ROCK.knee[1] + B.thigh * Math.cos(a), 0); };
+  const palmsDown = { wrist: v(0.99, HAND.wristY, 0.19), pole: v(-1, 0.2, 0), fwd: v(Math.cos(HAND.yaw * Math.PI / 180), 0, Math.sin(HAND.yaw * Math.PI / 180)) };
+  E.k_rock = {
+    title: 'Przywodziciele w klęku podpartym', kind: 'keyed', matX: 0.55, poster: 5, rockBack: 'L',
+    /* the leg out to the side is opened wide at the hip, and the general measure reads a thigh that points sideways and a little toward the head as a large forward angle */
+    limits: { hipOut: [-30, 70], hip: [-20, 165] },
+    tempo: [3, 4, 3, 1], reps: 1, muscles: musclesSide('rozciaganie.k_rock', 0, 'L'),
+    thumb: { t: 5, eye: v(1.6, 1.0, 3.3), look: v(0.5, 0.3, 0.2), fov: 30 },
+    root: { at: [rockRoot(0), rockRoot(1)], pitch: ROCK.pitch },
+    after(D) { D.root.at = rockRoot(D.k); },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: -9, head: -4 }, arm: palmsDown, leg: { L: { ankle: v(0.478, 0.108, 0.858), pole: v(0, 1, 0.2), foot: { flat: v(1, 0, 0) } }, R: { ankle: v(0.0805, 0.04, 0.095), pole: v(1, -0.6, 0), foot: instep } } },
+      { spine: { lumbar: 0, thoracic: 0, neck: -9, head: -4 }, arm: {}, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 11, eye: [v(2.6, 1.5, 2.9), v(2.2, 1.3, 3.2)], look: [v(0.5, 0.3, 0.25), v(0.5, 0.28, 0.25)], fov: 31, focus: v(0.6, 0.3, 0.3), lens: 0.006, title: 'PRZYWODZICIELE W KLĘKU PODPARTYM', muscles: true },
+      { from: 11, to: 22, eye: [v(-1.9, 1.2, 2.6), v(-1.5, 1.05, 2.9)], look: [v(0.45, 0.3, 0.25), v(0.45, 0.28, 0.25)], fov: 31, focus: v(0.4, 0.3, 0.3), lens: 0.006, cue: 'text', text: 'BIODRA W STRONĘ PIĘT, PLECY PŁASKIE' }
+    ]
+  };
+
+  /* The frog (rozciaganie.k_rock level 1): both knees wide apart on the floor, shins parallel, forearms on the floor; the hips go slowly back and return, the back stays flat.
+     The knees, the feet and the elbows stay where they are: the hips ride on the thighs and the shoulders on the upper arms. */
+  const FROG = { kneeX: 0.5, kneeY: 0.0605, kneeZ: 0.42, back: 0.2, elbow: v(1.0, 0.0465, B.shW) };
+  const frogRoot = k => { const b = FROG.back * k, w = FROG.kneeZ - B.hipW; return v(FROG.kneeX - b, FROG.kneeY + Math.sqrt(B.thigh * B.thigh - w * w - b * b), 0); };
+  const frogPitch = at => { let lo = -25, hi = 40; for (let i = 0; i < 40; i++) { const p = (lo + hi) / 2, a = p * Math.PI / 180, sy = at[1] + B.spine * Math.sin(a), sx = at[0] + B.spine * Math.cos(a);
+      /* the shoulder ends one upper arm away from the elbow: a steeper trunk carries it higher and further back */
+      if (Math.hypot(sx - FROG.elbow[0], sy - FROG.elbow[1]) < B.upper) lo = p; else hi = p; } return (lo + hi) / 2; };
+  const frogLeg = { ankle: v(FROG.kneeX - 0.4195, 0.04, FROG.kneeZ), pole: v(0, -0.7, 1), foot: instep };
+  const frogArm = { wrist: v(FROG.elbow[0] + B.fore, 0.04, B.shW), pole: v(0, -1, 0), fwd: v(1, 0, 0), palm: v(0, -1, 0) };
+  E.k_zaba = {
+    title: 'Żaba', kind: 'keyed', matX: 0.6, poster: 5, frog: true,
+    /* both hips are opened wide; the general measure reads a thigh that points sideways as a large forward angle */
+    limits: { hip: [-20, 155] },
+    tempo: [3, 4, 3, 1], reps: 1, muscles: musclesOf('rozciaganie.k_rock', 1),
+    thumb: { t: 5, eye: v(1.9, 1.0, 3.0), look: v(0.6, 0.25, 0), fov: 30 },
+    root: { at: [frogRoot(0), frogRoot(1)], pitch: [frogPitch(frogRoot(0)), frogPitch(frogRoot(1))] },
+    after(D, J) { D.root.at = frogRoot(D.k); D.root.f = frame(frogPitch(D.root.at), 0, 0);
+      for (const S of ['L', 'R']) { const s = S === 'L' ? 1 : -1, hip = add(D.root.at, [0, 0, s * B.hipW]); D.leg[S].pole = sub([FROG.kneeX, FROG.kneeY, s * FROG.kneeZ], hip); } },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: -10, head: -4 }, arm: frogArm, leg: frogLeg },
+      { spine: { lumbar: 0, thoracic: 0, neck: -10, head: -4 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 11, eye: [v(2.7, 1.5, 2.6), v(2.3, 1.3, 2.9)], look: [v(0.6, 0.25, 0), v(0.6, 0.23, 0)], fov: 31, focus: v(0.6, 0.3, 0.3), lens: 0.006, title: 'ŻABA', muscles: true },
+      { from: 11, to: 22, eye: [v(-1.7, 1.3, 2.3), v(-1.3, 1.15, 2.6)], look: [v(0.5, 0.25, 0), v(0.5, 0.23, 0)], fov: 31, focus: v(0.4, 0.3, 0.3), lens: 0.006, cue: 'text', text: 'KOLANA SZEROKO, BIODRA WOLNO W TYŁ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
