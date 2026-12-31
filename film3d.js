@@ -27,7 +27,10 @@
     rowerek_lekki: [{ base: 'wideo/3d/rowerek_lekki', rep: 3.6, tempo: [1.4, 0.4, 1.4, 0.4] }],
     boczna_kolana: [{ base: 'wideo/3d/boczna_kolana', hold: true }],
     boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }],
-    yw: [{ base: 'wideo/3d/yw', rep: 4.6 }]
+    yw: [{ base: 'wideo/3d/yw', rep: 4.6 }],
+    bridge2: [{ base: 'wideo/3d/bridge2', rep: 3.5, tempo: [1.1, 1, 1.1, 0.3] }],
+    bridge: [{ base: 'wideo/3d/bridge', rep: 3 }, { base: 'wideo/3d/bridge-t11-30-11-04', rep: 5.6, tempo: [1.1, 3, 1.1, 0.4] }],
+    bridge_hantla: [{ base: 'wideo/3d/bridge_hantla', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }]
   };
   const LEVELS = {
     'sila.yw.Trudniej': { base: 'wideo/3d/yw-t11-40-11-04', rep: 6.6, tempo: [1.1, 4, 1.1, 0.4] }   /* the level's text asks for the longer hold, its data gives no pace */

@@ -323,7 +323,7 @@
   });
   /* Glute bridge on one leg with a dumbbell (sila.bridge level 3): the dumbbell lies on the hip of the supporting leg, held by the hand; two seconds at the top. */
   E.bridge_hantla = lvl(E.bridge, {
-    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: musclesOf('sila.bridge', 3),
+    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: faintly(musclesOf('sila.bridge', 3), ['brzuch']),
     weight: { along: 0.085, up: 0.128, side: 0.0, turn: 0.15, grip: 0.075, gap: 0.004, curl: 38 },
     thumb: { t: 2.0, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
     shots: [
@@ -403,7 +403,7 @@
     root: { at: v(0.6, 0.0985, 0), pitch: 0 }, prone: true,
     poses: [
       { spine: { lumbar: -4, thoracic: -5, neck: 6, head: 0 }, arm: { flex: 179, out: -32, elbow: 8, palm: [0, -1, 0] }, leg: { flex: 3, knee: 0, point: 66 } },
-      { spine: { lumbar: -5, thoracic: -8, neck: 9, head: 0 }, arm: { flex: 186, out: -128, elbow: 118, spin: 90 }, leg: { flex: 3, knee: 0, point: 66 } }
+      { spine: { lumbar: -5, thoracic: -8, neck: 9, head: 0 }, arm: { flex: 194, out: -155, elbow: 118, spin: 90 }, leg: { flex: 3, knee: 0, point: 66 } }
     ],
     shots: [
       { from: 0, to: 4.6, eye: [v(2.9, 1.3, 2.0), v(2.5, 1.1, 2.4)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
@@ -561,7 +561,7 @@
     title: 'Przysiad bułgarski bez obciążenia', kind: 'keyed', matX: 1.0, poster: 2.2, standing: true, split: 'L', boxes: CHAIR(-0.34, 0.45), seat: 0.45,
     tempo: [2, 0.4, 1.2, 0.5], reps: 2, muscles: musclesOf('sila.bulgarski', 0),
     thumb: { t: 2.2, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
-    root: { at: [v(0.47, 0.9, 0), v(0.44, 0.565, 0)], pitch: [84, 74] },
+    root: { at: [v(0.47, 0.9, 0), v(0.43, 0.514, 0)], pitch: [84, 71.5] },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -6, head: 0 }, arm: lungeArm, leg: splitLeg },
       { spine: { lumbar: 2, thoracic: 2, neck: -16, head: -2 }, arm: { flex: 14, out: 8, elbow: 14 }, leg: { L: {}, R: {} } }
@@ -1317,7 +1317,7 @@
     title: 'Płytki wykrok w bok z podporą', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sideLunge: 'L', boxes: CHAIR_FRONT(1.04, 0.48), railTop: 0.93,
     tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kon', 0),
     thumb: { t: 2.6, eye: v(4.4, 1.1, 1.6), look: v(0.8, 0.75, 0), fov: 28 },
-    root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.87, 0.12)], pitch: [90, 86] },
+    root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.8745, 0.12)], pitch: [90, 86] },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: { wrist: v(1.0, 0.972, 0.04), pole: v(-0.3, -1, 0.6), fwd: v(1, 0, 0), palm: v(0, -1, 0) } }, leg: lungeFoot },
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: {} }, leg: {} }
@@ -1338,7 +1338,7 @@
     tempo: [2.5, 1.5, 2, 0.5], reps: 2, muscles: musclesOf('rozciaganie.k_kon', 2),
     thumb: { t: 2.8, eye: v(4.6, 1.0, 0.8), look: v(0.7, 0.5, 0), fov: 28 },
     root: { at: [KOZ.top, KOZ.low], pitch: KOZ.pitch },
-    after(D, J) { const s = D.moving === 'L' ? 1 : -1, O = D.moving === 'L' ? 'R' : 'L', k = D.k, e = k * k * (3 - 2 * k), reach = 0.853;
+    after(D, J) { const s = D.moving === 'L' ? 1 : -1, O = D.moving === 'L' ? 'R' : 'L', k = D.k, e = k * k * (3 - 2 * k), reach = 0.858;
       /* the straight leg: its heel stays where it was, the sole ends square to the leg and the toes point up */
       const a0 = [0.75, 0.108, -s * KOZ.z], a1 = [0.75 - 0.03, KOZ.heelY, -s * (KOZ.z + 0.035)]; let an = mix(a0, a1, e);
       /* the hips go down as far as that leg, kept straight, lets them */
