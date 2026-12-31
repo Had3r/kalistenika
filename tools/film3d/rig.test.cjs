@@ -1,4 +1,5 @@
-/* node tools/film3d/rig.test.cjs — the skeleton keeps its bone lengths, planted points stay planted, the timing follows the tempo */
+/* node tools/film3d/rig.test.cjs — the skeleton keeps its bone lengths, planted points stay planted, joints stay within their limits,
+   nothing goes through the mat, the timing follows the tempo */
 const R = require('./rig.js'); const assert = require('assert'); let n = 0;
 const ok = (c, m) => { n++; assert(c, m); };
 const near = (a, b, e, m) => ok(Math.abs(a - b) <= e, m + ' (' + a + ' vs ' + b + ')');
@@ -15,11 +16,67 @@ const d = (a, b) => R.len(R.sub(a, b));
   near(R.phase(0.01, T) - R.phase(0, T), 0, 1e-3, 'eases in'); }
 const deg = x => x * 180 / Math.PI;
 const angle = (a, b, c) => deg(Math.acos(Math.max(-1, Math.min(1, R.dot(R.norm(R.sub(a, b)), R.norm(R.sub(c, b)))))));   // the angle at b
+// every frame of every exercise: bones keep their lengths and every joint stays within the table of limits
+const limits = (J, m) => { const A = R.angles(J); for (const k in A) { const L = R.LIMITS[k.replace(/[LR]$/, '')]; ok(A[k] >= L[0] - 1e-6 && A[k] <= L[1] + 1e-6, m + ' ' + k + ' within ' + L + ': ' + A[k].toFixed(1)); } return A; };
+const bones = (J, m) => { const B = R.B; for (const S of ['L', 'R']) { near(d(J['shoulder' + S], J['elbow' + S]), B.upper, 1e-9, m + ' upper arm'); near(d(J['elbow' + S], J['wrist' + S]), B.fore, 1e-9, m + ' forearm'); near(d(J['hip' + S], J['knee' + S]), B.thigh, 2e-4, m + ' thigh'); near(d(J['knee' + S], J['ankle' + S]), B.shin, 2e-4, m + ' shin'); near(d(J['hip' + S], J.pelvis), B.hipW, 1e-9, m + ' hip width'); near(d(J['shoulder' + S], J.shoulderC), B.shW, 1e-9, m + ' shoulder width'); }
+  near(d(J.pelvis, J.waist) + d(J.waist, J.chest) + d(J.chest, J.shoulderC), B.spine, 1e-9, m + ' spine'); for (const k in J.frames) { const f = J.frames[k]; near(R.dot(f.ax, f.bk), 0, 1e-9, m + ' frame square'); near(R.len(R.cross(f.ax, f.bk)), 1, 1e-9, m + ' frame unit'); near(d(R.cross(f.ax, f.bk), f.lt), 0, 1e-9, m + ' frame handed'); } };
+// the left side of a pose is the mirror image of the right side of the mirrored description
+const mirrored = (a, b, m) => { for (const [p, q] of [['hip', 'hip'], ['knee', 'knee'], ['ankle', 'ankle'], ['shoulder', 'shoulder'], ['elbow', 'elbow'], ['wrist', 'wrist'], ['heel', 'heel'], ['toe', 'toe']]) for (const [S, O] of [['L', 'R'], ['R', 'L']]) { const x = a[p + S], y = b[q + O]; near(d(x, [y[0], y[1], -y[2]]), 0, 1e-9, m + ' ' + p + S + ' mirrors'); }
+  for (const [S, O] of [['L', 'R'], ['R', 'L']]) a['hand' + S].fingers.forEach((F, i) => F.pts.forEach((q, j) => { const y = b['hand' + O].fingers[i].pts[j]; near(d(q, [y[0], y[1], -y[2]]), 0, 1e-9, m + ' finger mirrors'); })); };
+// the true surface over the mat: the least distance from the plane of the mat to the body, over a patch
+const overMat = (P, x0, x1, z0, z1, st) => { let m = 9; for (let x = x0; x <= x1 + 1e-9; x += st) for (let z = z0; z <= z1 + 1e-9; z += st) m = Math.min(m, R.dist(P, [x, 0, z])); return m; };
+
+// the general rig away from the films: a standing figure and a kneeling one, built from angles alone
+{ const up = R.frame(90, 0, 0), arm = { flex: 0, out: 8, elbow: 10 };
+  const stand = R.build({ root: { at: [0, 1, 0], f: up }, spine: { lumbar: 2, thoracic: 4, neck: -3 }, arm: { L: arm, R: arm }, leg: { L: { flex: 0, knee: 0 }, R: { flex: 0, knee: 0 } } });
+  bones(stand, 'standing'); limits(stand, 'standing');
+  ok(stand.head[1] > stand.shoulderC[1] && stand.shoulderC[1] > stand.pelvis[1] && stand.pelvis[1] > stand.kneeL[1] && stand.kneeL[1] > stand.ankleL[1], 'standing: head over shoulders over hips over knees over ankles');
+  ok(stand.wristL[1] < stand.shoulderL[1] - 0.4 && stand.wristL[2] > stand.shoulderL[2], 'standing: the arm hangs a little out from the side'); ok(stand.toeL[0] > stand.heelL[0] + 0.1 && Math.abs(stand.toeL[1] - stand.heelL[1]) < 0.02, 'standing: the foot is flat and points to the front of the body');
+  near(stand.footL.n[1], -1, 1e-9, 'standing: the sole faces the floor'); mirrored(stand, stand, 'standing');
+  const sole = Math.min(...R.prims(stand).slice(-14).map(q => Math.min(q[1] - q[6], q[4] - q[7])));
+  near(1 - sole, R.B.thigh + R.B.shin + 0.105, 0.004, 'standing: the hips are a leg and a shoe above the soles');
+  const kneel = R.build({ root: { at: [0, 0.5, 0], f: up }, spine: {}, arm: { L: { flex: 90, elbow: 0 }, R: { flex: 0 } }, leg: { L: { flex: 0, knee: 90 }, R: { flex: 90, knee: 90 } } });
+  bones(kneel, 'kneeling'); limits(kneel, 'kneeling');
+  near(kneel.kneeL[1], 0.5 - R.B.thigh, 1e-9, 'kneeling: the knee is under the hip'); near(kneel.ankleL[1], kneel.kneeL[1], 1e-9, 'kneeling: the shin lies level'); ok(kneel.ankleL[0] < kneel.kneeL[0] - 0.4, 'kneeling: the shin runs back');
+  ok(kneel.kneeR[0] > kneel.hipR[0] + 0.4 && Math.abs(kneel.kneeR[1] - kneel.hipR[1]) < 1e-9 && kneel.ankleR[1] < kneel.kneeR[1] - 0.4, 'half kneeling: the front thigh is level, its shin upright');
+  ok(kneel.wristL[0] > kneel.shoulderL[0] + 0.5 && Math.abs(kneel.wristL[1] - kneel.shoulderL[1]) < 1e-9, 'an arm lifted to the front points to the front');
+  // mirroring by side: swapping the two sides of a description gives the mirror image
+  const flip = R.build({ root: { at: [0, 0.5, 0], f: up }, spine: {}, arm: { R: { flex: 90, elbow: 0 }, L: { flex: 0 } }, leg: { R: { flex: 0, knee: 90 }, L: { flex: 90, knee: 90 } } }); mirrored(kneel, flip, 'swapped sides');
+  // a twisted and bent spine keeps its lengths; a planted limb with a pole bends to the pole
+  const twd = (armL, legL) => ({ root: { at: [0, 1, 0], f: R.frame(90, 30, 0) }, spine: { lumbar: [20, 10, 15], thoracic: [10, -5, 20], neck: [10, 0, 30], head: 5 }, arm: { L: armL, R: { flex: 120, out: 30, elbow: 90, spin: 40 } }, leg: { L: legL, R: { flex: 30, out: 20, knee: 45 } } });
+  const tw0 = R.build(twd({}, {})), wr = R.add(tw0.shoulderL, [0.25, -0.3, 0.1]), an = R.add(tw0.hipL, [0.2, -0.6, 0.05]), tw = R.build(twd({ wrist: wr, pole: [0, -1, 0] }, { ankle: an, pole: [1, 0, 0] }));
+  bones(tw, 'twisted'); limits(tw, 'twisted'); near(d(tw.wristL, wr), 0, 1e-12, 'a planted wrist is where it was put'); near(d(tw.ankleL, an), 0, 1e-12, 'a planted ankle is where it was put');
+  ok(tw.elbowL[1] < (tw.shoulderL[1] + tw.wristL[1]) / 2 - 0.02, 'the elbow bends to its pole'); ok(tw.kneeL[0] > (tw.hipL[0] + tw.ankleL[0]) / 2 + 0.02, 'the knee bends to its pole');
+  // out of reach: the limb stretches toward the target and keeps its bone lengths; the test of each film is what catches a target that is not met
+  const far = R.build(twd({ wrist: R.add(tw0.shoulderL, [2, 0, 0]), pole: [0, -1, 0] }, {})); near(d(far.shoulderL, far.elbowL), R.B.upper, 1e-9, 'out of reach: the upper arm keeps its length');
+  const A = R.angles(tw); near(A.kneeR, 45, 1e-6, 'a free knee is at the angle asked for'); near(A.elbowR, 90, 1e-6, 'a free elbow is at the angle asked for'); near(A.hipOutR, 20, 1e-6, 'a free thigh is spread as asked');
+  // a limit that is broken is reported, not corrected
+  const bad = R.angles(R.build({ root: { at: [0, 1, 0], f: up }, spine: { lumbar: 80 }, arm: { L: {}, R: {} }, leg: { L: { knee: 170 }, R: {} } })); ok(bad.lumbar > R.LIMITS.lumbar[1] && bad.kneeL > R.LIMITS.knee[1], 'angles past the limits are measured as they are'); }
+
 for (const id of Object.keys(R.EXERCISES)) {
-  const ex = R.EXERCISES[id], B = R.B, film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
+  const ex = R.EXERCISES[id], B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
+  let lumbarMin = 9, lumbarMax = -9, bodyMin = 9;
   let minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0;
   for (let i = 0; i <= 300; i++) {
-    const t = T * i / 300, J = R.pose(ex, t), P = R.prims(J), trunk = P.slice(0, P.groups[0].to);
+    const t = (lying ? film : T) * i / 300, J = R.pose(ex, t), P = R.prims(J), trunk = P.slice(0, P.groups[0].to);
+    bones(J, id + ' at ' + t); const A = limits(J, id + ' at ' + t);
+    for (const q of P) ok(q.every(Number.isFinite) && Math.min(q[1] - q[6], q[4] - q[7]) > -0.0005, id + ' nothing sinks into the mat at ' + t);
+    if (lying) {
+      // the back lies on the mat and stays there: pelvis, spine and head do not move; the lower back touches in every frame; nothing goes through the mat
+      for (const k of ['pelvis', 'waist', 'chest', 'shoulderC', 'head']) near(d(J[k], J0[k]), 0, 1e-12, id + ' ' + k + ' stays put');
+      const lum = overMat(P, J.pelvis[0] + 0.04, J.waist[0] + 0.1, -0.1, 0.1, 0.02); lumbarMin = Math.min(lumbarMin, lum); lumbarMax = Math.max(lumbarMax, lum);
+      if (i % 10 === 0) bodyMin = Math.min(bodyMin, overMat(P, -0.4, 1.8, -0.4, 0.4, 0.02));
+      // the knee stays bent at a right angle, the arms stay almost straight, the still side stays still
+      for (const S of ['L', 'R']) { near(A['knee' + S], 90, 1e-6, id + ' knee stays bent'); near(A['elbow' + S], ex.armElbow, 1e-6, id + ' arm stays long'); ok(J['wrist' + S][1] > 0.12, id + ' the hand does not rest on the mat: ' + J['wrist' + S][1]); }
+      const first = t % (2 * T) < T - 1e-9;
+      near(A[first ? 'shoulderL' : 'shoulderR'], ex.arm[0], 1e-6, id + ' the other arm stays up'); near(A[first ? 'hipR' : 'hipL'], ex.leg[0], 1e-6, id + ' the other knee stays over the hip');
+      // opposite arm and leg move together
+      const ka = (A[first ? 'shoulderR' : 'shoulderL'] - ex.arm[0]) / (ex.arm[1] - ex.arm[0]), kl = (A[first ? 'hipL' : 'hipR'] - ex.leg[0]) / (ex.leg[1] - ex.leg[0]);
+      near(ka, J.k, 1e-6, id + ' the arm follows the tempo'); near(kl, J.k, 1e-6, id + ' the opposite leg follows the tempo');
+      // the second repetition is the mirror image of the first
+      if (t < T) mirrored(J, R.pose(ex, t + T), id + ' sides swap');
+      continue;
+    }
     for (const S of ['L', 'R']) {
       const s = S === 'L' ? 1 : -1, H = J['hand' + S], H0 = J0['hand' + S], el = J['elbow' + S], w = J['wrist' + S], sh = J['shoulder' + S];
       near(d(sh, el), B.upper, 1e-9, id + ' upper arm length at ' + t); near(d(el, w), B.fore, 1e-9, id + ' forearm length at ' + t);
@@ -63,7 +120,6 @@ for (const id of Object.keys(R.EXERCISES)) {
       }
     }
     near(d(J.ankleC, J.kneeC), B.shin, 1e-9, id + ' shin'); near(d(J.kneeC, J.pelvis), B.thigh, 1e-9, id + ' thigh'); near(d(J.pelvis, J.shoulderC), B.spine, 1e-9, id + ' spine');
-    for (const q of P) ok(q.every(Number.isFinite) && Math.min(q[1] - q[6], q[4] - q[7]) > -0.0005, id + ' nothing sinks into the mat at ' + t);
     const hip = angle(J.kneeC, J.pelvis, J.shoulderC);
     if (ex.kind !== 'pike') {
       // one line: knees, hips, chest and neck lie on the line from ankles to shoulders
@@ -101,14 +157,29 @@ for (const id of Object.keys(R.EXERCISES)) {
   // the film: the look point is in the middle of the picture, cuts fall where the figure repeats, the loop closes on itself
   const cam = R.camera(ex, 0), p = R.project(cam, cam.look, 2); near(p[0], 0.5, 1e-9, 'look point in the middle x'); near(p[1], 0.5, 1e-9, 'look point in the middle y');
   near(film % T, 0, 1e-9, id + ' the film ends on a whole repetition');
-  ex.shots.forEach(s => near(s.from % T, 0, 1e-9, id + ' cuts fall on the start pose'));
+  if (lying) {
+    const Jb = R.pose(ex, ex.tempo[0] + ex.tempo[1] / 2), Pb = R.prims(Jb), Ab = R.angles(Jb), foot = Pb.slice(Pb.groups[3].from, Pb.groups[3].to);
+    ok(lumbarMin > -0.0005 && lumbarMax < 0.003, id + ' the lower back lies on the mat in every frame: ' + lumbarMin + ' .. ' + lumbarMax); ok(bodyMin > -0.0005, id + ' the true surface never goes through the mat: ' + bodyMin);
+    ok(overMat(R.prims(J0), J0.head[0] - 0.05, J0.head[0] + 0.12, -0.04, 0.04, 0.02) < 0.004, id + ' the head rests on the mat');
+    near(J0.kneeL[0], J0.hipL[0], 0.05, id + ' knees over the hips at the start'); ok(J0.wristL[1] > 0.6 && Math.abs(J0.wristL[0] - J0.shoulderL[0]) < 0.06, id + ' arms point at the ceiling at the start');
+    const heel = overMat(foot, Jb.heelL[0] - 0.12, Jb.heelL[0] + 0.2, Jb.heelL[2] - 0.05, Jb.heelL[2] + 0.05, 0.005);
+    ok(heel > 0.0002 && heel < 0.003, id + ' the heel only touches the mat: ' + heel); ok(Jb.toeL[1] > Jb.heelL[1] + 0.03, id + ' it is the heel that touches, the toes stay up');
+    ok(Ab.shoulderR > 150 && Jb.wristR[0] > Jb.head[0] + 0.25 && Jb.wristR[1] < 0.3, id + ' the arm ends beside the head, low: ' + Ab.shoulderR.toFixed(1));
+    near(film % (2 * T), 0, 1e-9, id + ' the film shows both sides'); near(R.pose(ex, ex.tempo[0]).k, 1, 1e-9, id + ' down after the first span of the tempo'); near(R.pose(ex, T - ex.tempo[3]).k, 0, 1e-9, id + ' back up after the third');
+    ok(R.pose(ex, 1).k < 0.25, id + ' the way down is the slow part');
+    console.log(id, 'lower back over the mat', lumbarMin.toFixed(4), '..', lumbarMax.toFixed(4), 'whole body', bodyMin.toFixed(4), 'heel', heel.toFixed(4), 'hip angle', Ab.hipL.toFixed(1));
+  } else ex.shots.forEach(s => near(s.from % T, 0, 1e-9, id + ' cuts fall on the start pose'));
   { const a = R.prims(R.pose(ex, 0)), b = R.prims(R.pose(ex, film)); let worst = 0; a.forEach((q, i) => q.forEach((x, j) => { worst = Math.max(worst, Math.abs(x - b[i][j])); })); near(worst, 0, 1e-9, id + ' the last frame meets the first'); }
-  // muscles: known region keys, lit only in the shot marked for them, main stronger than helping
+  // muscles: known region keys, lit in every shot, main stronger than helping, brighter at the hard end of the repetition; one shot carries the caption
   const M = ex.muscles; ok(M && M.main.length > 0 && M.main.concat(M.also).every(k => R.REGIONS.indexOf(k) >= 0), id + ' muscle keys are known regions');
-  const ms = ex.shots.filter(s => s.muscles); near(ms.length, 1, 0, id + ' one shot shows the muscles');
-  { const mid = (ms[0].from + ms[0].to) / 2, g = R.glow(ex, mid), other = ex.shots.find(s => !s.muscles), g0 = R.glow(ex, (other.from + other.to) / 2);
-    ok(M.main.every(k => g[R.REGIONS.indexOf(k) + 1] > 0.8) && M.also.every(k => { const w = g[R.REGIONS.indexOf(k) + 1]; return w > 0.1 && w < 0.5; }), id + ' main muscles strong, helping ones faint');
-    ok(g0.every(w => w === 0) && R.glow(ex, ms[0].from).every(w => w === 0), id + ' no glow outside its shot or on the cut');
+  { const app = require('../../miesnie.js').of(M.key, M.level); ok(JSON.stringify(app.main) === JSON.stringify(M.main) && JSON.stringify(app.also) === JSON.stringify(M.also), id + ' the film lights what the app names for ' + M.key); }
+  const ms = ex.shots.filter(s => s.muscles); near(ms.length, 1, 0, id + ' one shot carries the muscle caption');
+  { const mid = (ms[0].from + ms[0].to) / 2, W = k => R.REGIONS.indexOf(k) + 1, lit = M.main.concat(M.also).map(W);
+    for (let i = 0; i <= 90; i++) { const t = film * i / 90, g = R.glow(ex, t), top = Math.max(...M.main.map(k => g[W(k)]));
+      ok(M.main.every(k => g[W(k)] === top) && top >= 0.39 && top <= 1 + 1e-9, id + ' main muscles lit in every shot: ' + top); ok(M.also.every(k => g[W(k)] > 0.1 && g[W(k)] < top * 0.5), id + ' helping muscles fainter');
+      ok(g.every((w, r) => w === 0 || lit.indexOf(r) >= 0), id + ' nothing else is lit'); }
+    if (ex.hold) ok(R.glow(ex, ex.breath / 2)[W(M.main[0])] > R.glow(ex, 0)[W(M.main[0])], id + ' the light swells with the breath');
+    else { near(R.glow(ex, ex.tempo[0] + ex.tempo[1] / 2)[W(M.main[0])], 1, 1e-9, id + ' full light at the hard end'); near(R.glow(ex, 0)[W(M.main[0])], 0.4, 1e-9, id + ' dim at the easy end'); }
     const P = R.prims(R.pose(ex, mid)); M.main.concat(M.also).forEach(k => ok(P.some(q => q[10] === R.REGIONS.indexOf(k) + 1), id + ' the figure has a surface for ' + k));
     ok(R.muscleNames(ex).length >= 1 && ms[0].to - ms[0].from - 1 >= 1.8, id + ' the caption stays long enough to read'); }
 }

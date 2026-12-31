@@ -11,6 +11,7 @@
 body{margin:0;background:#333}canvas{display:block;max-width:100%}
 </style>
 <canvas id="out"></canvas>
+<script src="../../miesnie.js"></script>
 <script src="rig.js"></script>
 <script>
 const MAXP = 160, MAXG = 4, NREG = 19;
@@ -24,7 +25,7 @@ uniform vec3 eye, fwd, rgt, upv; uniform float tanf;
 uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform vec3 PM[${MAXP}]; uniform int nb; uniform float RGW[${NREG}]; uniform vec3 glowCol; uniform float glowOn;
 uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
 uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
-uniform float glossK, poolK, slashK, sheenK, matX, glowMix;
+uniform float glossK, poolK, slashK, sheenK, matX, glowMix; uniform vec4 BS;
 const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
 
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
@@ -39,7 +40,7 @@ float rcone(vec3 p, vec3 a, vec3 b, float r1, float r2){
 }
 /* the figure alone: distance and the material of the nearest part. Hands and feet are only looked at near their spheres. */
 vec2 fig(vec3 p){
-  float bd = length(p - vec3(.72, .32, 0.)) - 1.06;
+  float bd = length(p - BS.xyz) - BS.w;
   if (bd > .25) return vec2(bd, 0.);
   float d = 1e9, m = 0., best = 1e9;
   for (int i = 0; i < ${MAXP}; i++){ if (i >= nb) break;
@@ -74,12 +75,14 @@ vec2 map(vec3 p){
 /* how much the muscle regions around the point are lit: the parts nearest to the surface decide, with a soft border between them */
 float glowAt(vec3 p){
   if (glowOn < .001) return 0.;
-  float a = 0., b = 0.;
+  /* a region reaches a little past the part that carries it and fades out there, so it lies on the surface whatever part is on top */
+  float g = 0.;
   for (int i = 0; i < ${MAXP}; i++){ if (i >= nb) break;
-    float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w), w = exp(-max(di, -.004) / .002);
-    a += w * RGW[int(PM[i].z + .5)]; b += w;
+    float w = RGW[int(PM[i].z + .5)]; if (w < .001) continue;
+    float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
+    g = max(g, w * (1. - smoothstep(.002, .02, di)));
   }
-  return a / max(b, 1e-6);
+  return g;
 }
 vec3 nrm(vec3 p){ vec2 e = vec2(.0005, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
 float shadow(vec3 ro, vec3 rd, float k){
@@ -225,10 +228,13 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
   gl.uniform2f(U.lens, lx * cam.lens, ly * cam.lens); gl.uniform1f(U.focus, cam.focus);
   gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.fwd, f); gl.uniform3fv(U.rgt, r); gl.uniform3fv(U.upv, u); gl.uniform1f(U.tanf, Math.tan(cam.fov * Math.PI / 360));
   gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform3fv(U['PM[0]'], M);
-  const gw = view ? new Array(NREG).fill(0).map((x, i) => (view.glow || []).indexOf(RIG.REGIONS[i - 1]) >= 0 ? 1 : 0) : RIG.glow(ex, t); gl.uniform1fv(U['RGW[0]'], new Float32Array(gw)); gl.uniform1f(U.glowOn, Math.max.apply(null, gw)); gl.uniform1i(U.nb, P.groups[0].to);
+  const gw = view && view.glow !== 'film' ? new Array(NREG).fill(0).map((x, i) => (view.glow || []).indexOf(RIG.REGIONS[i - 1]) >= 0 ? 1 : 0) : RIG.glow(ex, t); gl.uniform1fv(U['RGW[0]'], new Float32Array(gw)); gl.uniform1f(U.glowOn, Math.max.apply(null, gw)); gl.uniform1i(U.nb, P.groups[0].to);
   gl.uniform4fv(U['GS[0]'], GS); gl.uniform2iv(U['GR[0]'], GR);
   COLS.forEach(k => gl.uniform3fv(U[k], hex(T[k])));
   ['glossK', 'poolK', 'slashK', 'sheenK', 'glowMix'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX);
+  /* a sphere round the whole figure: rays far from it skip the body */
+  { let lo = [9, 9, 9], hi = [-9, -9, -9]; P.forEach(q => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k] - q[6], q[k + 3] - q[7]); hi[k] = Math.max(hi[k], q[k] + q[6], q[k + 3] + q[7]); } });
+    const cc = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]; gl.uniform4f(U.BS, cc[0], cc[1], cc[2], Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + .02); }
   gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
 }
 
@@ -310,15 +316,21 @@ function overlay(c, ex, t, theme, W, H) {
     const h = J.pelvis, a = P([h[0], 0.003, 0.2]), b = P([h[0], h[1], 0.2]);
     c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
   }
+  if (s.cue === 'press') {
+    /* the lower back on the mat: a line along the mat under it, on the camera's side of the trunk */
+    const w = J.waist, z = s.cueZ == null ? 0.21 : s.cueZ, a = P([w[0] - 0.17, 0.003, z]), b = P([w[0] + 0.15, 0.003, z]);
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
+  }
   c.restore();
   if (s.title) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, tout);
   if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, tout);
   if (s.muscles && ex.muscles) {
     /* which muscles work: a smaller line above the cue, shown while they glow on the figure */
-    const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .05) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;
+    const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .3) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;
     c.save(); c.globalAlpha = a; c.font = `700 condensed ${size}px Archivo`; try { c.letterSpacing = (size * .07) + 'px'; } catch (e) {}
-    const x = 40 * S + (1 - a) * -10 * S, w1 = c.measureText('PRACUJĄ: ').width;
-    c.fillStyle = T.accent; c.fillText('PRACUJĄ:', x, y); c.fillStyle = T.ink; c.fillText(names, x + w1, y); c.restore();
+    /* the verb agrees with one name or several */
+    const verb = RIG.muscleNames(ex).length === 1 ? 'PRACUJE:' : 'PRACUJĄ:', x = 40 * S + (1 - a) * -10 * S, w1 = c.measureText(verb + ' ').width;
+    c.fillStyle = T.accent; c.fillText(verb, x, y); c.fillStyle = T.ink; c.fillText(names, x + w1, y); c.restore();
   }
 }
 
@@ -327,7 +339,7 @@ function overlay(c, ex, t, theme, W, H) {
 async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view) {
   if (out.width !== w || out.height !== h || !prog) init(w, h);
   await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ');
-  const ex = RIG.EXERCISES[exId], c = out.getContext('2d'), T = THEMES[theme];
+  const ex = RIG.EXERCISES[exId] || RIG.DEMOS[exId], c = out.getContext('2d'), T = THEMES[theme];
   if (view) { const f = RIG.norm(RIG.sub(view.look, view.eye)); view = Object.assign({ lens: 0, fov: 30 }, view); view.focus = RIG.dot(RIG.sub(view.focusAt || view.look, view.eye), f); }
   c.globalCompositeOperation = 'source-over'; c.filter = 'none';
   for (let i = 0; i < samples; i++) {
