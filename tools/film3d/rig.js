@@ -747,6 +747,32 @@
       { from: 6, to: 9, eye: [v(4.6, 1.0, 0.6), v(4.6, 0.95, -0.2)], look: [v(0.75, 0.8, 0), v(0.75, 0.78, 0)], fov: 27, focus: v(0.9, 0.8, 0), lens: 0.005, cue: 'text', text: 'ŁOKCIE W DÓŁ, GUMA NIE LEŻY NA SZYI' }
     ]
   });
+  /* Bent-over row with a band (sila.wioslo2 level 1): standing on the middle of the band, hips back, back straight, trunk leaning; elbows pull to the hips. */
+  const bentSpine = { lumbar: 1, thoracic: 1, neck: -22, head: -8 };
+  E.wioslo2 = {
+    title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: underFeet, stoodOn: true,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo2', 1),
+    thumb: { t: 1.45, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
+    root: { at: v(0.62, 0.9, 0), pitch: 42 },
+    poses: [
+      { spine: bentSpine, arm: { flex: 48, out: 4, elbow: 6, curl: 82 }, leg: standLeg },
+      { spine: bentSpine, arm: { flex: -22, out: 10, elbow: 104, curl: 82 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.7, 1.4, 3.1), v(3.4, 1.3, 3.4)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE', muscles: true },
+      { from: 3, to: 6, eye: [v(0.6, 0.85, 5.0), v(1.0, 0.8, 4.9)], look: [v(0.85, 0.78, 0), v(0.88, 0.76, 0)], fov: 23, focus: v(0.8, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W TYŁ, PLECY PROSTE' },
+      { from: 6, to: 9, eye: [v(-2.2, 1.5, 2.4), v(-2.0, 1.4, 2.7)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE CIĄGNIJ DO BIODER' }
+    ]
+  };
+  /* The same with two seconds held at the top (sila.wioslo2 level 2). */
+  E['wioslo2-t11-20-11-04'] = lvl(E.wioslo2, {
+    title: 'Wiosłowanie w opadzie, 2 sekundy na górze', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo2', 2),
+    thumb: { t: 2, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(3.7, 1.4, 3.1), v(3.3, 1.25, 3.5)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-2.2, 1.5, 2.4), v(-1.9, 1.4, 2.8)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {

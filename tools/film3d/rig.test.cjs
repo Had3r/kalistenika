@@ -233,6 +233,15 @@ for (const id of Object.keys(R.EXERCISES)) {
         ok(Math.abs(fl[0][0] - J.ballL[0]) < 0.06 && Math.abs(fl[1][0] - J.ballR[0]) < 0.06, id + ' band under the feet');
         band.filter(q => Math.max(q[1], q[4]) > 0.05).slice(1, -1).forEach(q => { for (const u of [0.3, 0.5, 0.7]) { const c = R.dist(body, R.mix(q.slice(0, 3), q.slice(3, 6), u)) - q[6]; ok(c > -0.006, id + ' band clear of the body: ' + c); } });
       }
+      if (ex.bentRow) {
+        // a bent-over row: the trunk leans and stays, the back straight, both feet flat; the elbows travel back to the hips
+        for (const Sd of ['L', 'R']) { const low = lowOf(Sd === 'L' ? 3 : 4); ok(low > -0.0005 && low < 0.004, id + ' feet flat: ' + low); ok(A['knee' + Sd] > 8 && A['knee' + Sd] < 45, id + ' knees a little bent: ' + A['knee' + Sd]); }
+        near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk does not swing'); ok(Math.abs(A.lumbar) < 6 && Math.abs(A.thoracic) < 6, id + ' back straight'); near(J.wristL[1], J.wristR[1], 1e-9, id + ' both arms together');
+        const lean = deg(Math.asin(R.norm(R.sub(J.shoulderC, J.pelvis))[1])); ok(lean > 25 && lean < 55, id + ' trunk leaning: ' + lean); ok(J.pelvis[0] < J.ankleL[0] - 0.05, id + ' hips back');
+        const cx = J.shoulderC[0] * 0.4 + J.pelvis[0] * 0.6; ok(cx > J.heelL[0] - 0.02 && cx < J.toeL[0] + 0.02, id + ' weight over the feet: ' + cx);
+        if (start) ok(A.elbowL < 12 && Math.abs(J.wristL[0] - J.shoulderL[0]) < 0.08, id + ' arms hang under the shoulders at the start');
+        if (top) { keyTop++; ok(A.elbowL > 85, id + ' elbows bent at the top'); ok(d(J.elbowL, J.hipL) < 0.3 && J.elbowL[1] > J.shoulderL[1] - 0.12, id + ' elbows drawn back to the hips: ' + d(J.elbowL, J.hipL)); ok(Math.abs(J.elbowL[2]) < B.shW + 0.12, id + ' elbows close to the trunk'); }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {
