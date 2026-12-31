@@ -301,3 +301,12 @@ node tools/film3d/make.mjs pompki --still 1.3 --eye 1.6,0.32,0.62 --look 1.33,0.
 ```
 
 To add an exercise: describe it in `EXERCISES` (joint heights, planted points, tempo, shots, cues), extend `pose()` if the movement needs joints the push-up does not move, add checks to `rig.test.cjs`, render, list the four files in `sw.js` and the key in `film3d.js`.
+
+## Muscles
+
+Every exercise says which muscles it works: a small body seen from the front and from the back, with the leading regions in the programme's colour and the helping ones lighter, and the names written next to it.
+
+- `miesnie.js` holds the data and the drawing. An entry is keyed `<programme>.<exercise>` and lists `main` (one to three regions that do most of the work) and `also` (up to three that help). `levels` overrides a level that works something else, `mode: "s"` marks a held stretch (the text then says what is being stretched) and `stretch` names what lengthens while other muscles work.
+- The region keys are fixed and shared with the exercise films. Four more (`szyja`, `przepona`, `brzuch_gleboki`, `dno_miednicy`) exist for the neck stretch and for „Po porodzie".
+- It shows inside the description fold of an exercise, in the open rows of „Wszystkie ćwiczenia", as one short line in the editor's picker, on the static exercise pages and once on the summary, for the whole session.
+- A new exercise in a plan file needs an entry here. `node tools/miesnie.test.cjs` fails until every exercise and level of the programmes, the library and the starters has one.

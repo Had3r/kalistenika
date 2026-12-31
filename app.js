@@ -1470,12 +1470,13 @@
     const ban = el('section', 'card hero endhero'); ban.append(done0, tl); L.put(L.main, 2, ban);
     if (EXT && EXT.end) EXT.end(API, ban, { mins: mins, sets: nSets, records: nPr, session: W[session.t].name, streak: stats().streak });
     L.put(L.side, 4, c);
-    // one body for the whole session: every region that led in an exercise that was done (strength programmes only)
+    // one body for the whole session: every region that led in an exercise that was done (strength programmes only).
+    // It sits in the main column: on a phone that is right after the list of results, on a wide window under the banner.
     if (MZ && !POS) {
       const u = MZ.union(W[session.t].ex.filter(id => nums(session.reps[id]).length).map(id => muscles(id)));
-      if (u.main.length) { const mc = el('section', 'card mzend'), t = document.createElement('template'); t.innerHTML = MZ.html(u).replace('<b>Pracują</b>', '<b>W tej sesji pracowały</b>'); mc.append(t.content.firstChild); L.put(L.side, 4, mc); }
+      if (u.main.length) { const mc = el('section', 'card mzend'), t = document.createElement('template'); t.innerHTML = MZ.html(u).replace('<b>Pracują</b>', '<b>W tej sesji pracowały</b>'); mc.append(t.content.firstChild); L.put(L.main, 5, mc); }
     }
-    L.put(L.main, 5, el('p', 'muted', 'Data zapisze się sama.'));
+    L.put(L.main, 6, el('p', 'muted', 'Data zapisze się sama.'));
     app.append(el('div', 'spacer'), dock);
   }
   function finish() {
