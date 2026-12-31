@@ -1392,6 +1392,53 @@
     ]
   });
 
+  /* Side knee raise at a wall (rozciaganie.k_odwodzenie level 1): standing side-on to a wall with the near hand on it; the far knee rises out to the side
+     to hip height, as before a kick, and stays there for 5 seconds. The standing leg is tall, the trunk stays upright and the lower back does not arch. */
+  const WALL_SIDE = { c: v(0.75, 1.0, -0.55), h: v(0.6, 1.0, 0.03), r: 0.012 };   // a wall along the figure's right side
+  const wallHand = { wrist: v(0.86, 1.12, 0.479), pole: v(-0.6, -1, -0.4), fwd: v(0.26, 0.966, 0), palm: v(0, 0, 1) };   // right-side specs give z outward
+  E.k_komora = {
+    title: 'Kolano w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 3, standing: true, sides: true, chamber: 'L', boxes: [WALL_SIDE],
+    limits: { hipOut: [-30, 90] },   // the knee comes out to the side as high as the hip
+    tempo: [1.5, 5, 1.5, 1], reps: 2, muscles: musclesOf('rozciaganie.k_odwodzenie', 1),
+    thumb: { t: 3, eye: v(4.6, 1.1, 0.9), look: v(0.75, 0.85, 0.1), fov: 28 },
+    root: { at: [v(0.75, 0.958, -0.02), v(0.75, 0.958, -0.07)], pitch: 90 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 8, out: 14, elbow: 70, spin: 30 }, R: wallHand },
+        leg: { L: { flex: 8.75, out: 2, knee: 17.5, point: -9 }, R: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.2), foot: { flat: v(0.98, 0, 0.2) } } } },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 8, out: 14, elbow: 70, spin: 30 }, R: {} },
+        leg: { L: { flex: 10, out: 86, knee: 100, point: 10 }, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 9, eye: [v(4.6, 1.3, 1.5), v(4.4, 1.2, 1.9)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 31, focus: v(0.8, 0.9, 0.1), lens: 0.006, title: 'KOLANO W BOK PRZY ŚCIANIE', muscles: true },
+      { from: 9, to: 18, eye: [v(3.6, 1.0, 3.0), v(3.2, 0.95, 3.3)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 29, focus: v(0.8, 0.9, 0.1), lens: 0.004, cue: 'text', text: 'KOLANO NA WYSOKOŚĆ BIODRA, TUŁÓW PROSTO' }
+    ]
+  };
+
+  /* Slow side kick at a wall (rozciaganie.k_kopniecia): side-on to a wall with the near hand on it. The knee comes up to the side, the hip and the standing foot
+     turn, then the leg straightens slowly, stays out for 2 seconds and comes back the same way. The trunk stays upright. */
+  const kickLeg = k => { const sm = x => x * x * (3 - 2 * x), u = sm(Math.min(1, k / 0.5)), w = sm(Math.max(0, (k - 0.5) / 0.5));   // first half: the knee comes up; second half: the leg straightens
+    return { flex: 8.75 + (10 - 8.75) * u - 4 * w, out: 2 + 84 * u - 8 * w, knee: 17.5 + 82.5 * u - 94 * w, point: -9 + 19 * u - 24 * w, turn: 24 * w }; };
+  E.k_kopniecie = {
+    title: 'Wolne kopnięcie w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 3.5, standing: true, sides: true, sideKick: 'L', boxes: [WALL_SIDE],
+    limits: { hipOut: [-30, 90] },
+    tempo: [2.5, 2, 2, 0.8], reps: 2, muscles: musclesOf('rozciaganie.k_kopniecia', 0),
+    thumb: { t: 3.5, eye: v(4.8, 1.1, 0.9), look: v(0.75, 0.85, 0.3), fov: 30 },
+    root: { at: [v(0.75, 0.958, -0.02), v(0.75, 0.958, -0.09)], pitch: 90 },
+    after(D, J) { const k = D.k, w = Math.max(0, (k - 0.35) / 0.65), e = w * w * (3 - 2 * w), th = 50 * e * Math.PI / 180;
+      const q = kickLeg(k); D.leg.L = { flex: q.flex, out: q.out, knee: q.knee, turn: q.turn, foot: { point: q.point } };
+      /* the standing foot turns on the spot, its heel toward the kick */
+      D.leg.R = { ankle: [0.75, 0.108, -0.1], pole: [Math.cos(th + 0.2), 0, -Math.sin(th + 0.2)], foot: { flat: [Math.cos(th + 0.2), 0, -Math.sin(th + 0.2)] } }; },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 20, out: 12, elbow: 95, spin: 30 }, R: { wrist: v(0.86, 1.12, 0.479), pole: v(-0.6, -1, -0.4), fwd: v(0.26, 0.966, 0), palm: v(0, 0, 1) } },
+        leg: { L: kickLeg(0), R: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.2), foot: { flat: v(0.98, 0, 0.2) } } } },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 20, out: 12, elbow: 95, spin: 30 }, R: {} }, leg: { L: kickLeg(1), R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 7.3, eye: [v(4.9, 1.3, 1.6), v(4.7, 1.2, 2.0)], look: [v(0.75, 0.85, 0.3), v(0.75, 0.83, 0.3)], fov: 32, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true },
+      { from: 7.3, to: 14.6, eye: [v(3.4, 1.0, 3.6), v(3.0, 0.95, 3.8)], look: [v(0.75, 0.85, 0.3), v(0.75, 0.83, 0.3)], fov: 30, focus: v(0.8, 0.9, 0.2), lens: 0.004, cue: 'text', text: 'KOLANO W GÓRĘ, OBRÓT BIODRA, WOLNY WYPROST' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
