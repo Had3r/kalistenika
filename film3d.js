@@ -5,7 +5,9 @@
    A film is rendered at one pace: `tempo` when the level it shows sets its own four numbers, none when it moves at the standard pace.
    A level at a pace no film has keeps the drawing. A key may have several films, one per pace; the first film of a key is named after the key,
    a later one adds its tempo in tenths of a second (pompki-t30-10-08-05).
-   `rep` is the length of one repetition in seconds; `hold` marks a position that is held still. */
+   `rep` is the length of one repetition in seconds; `hold` marks a position that is held still.
+   Two levels that move differently but share a figure key and a pace cannot be told apart that way. LEVELS names such a level outright,
+   as programme id, exercise id and the level's tag, and is looked up before the figure key. It holds those collisions only. */
 (function () {
   'use strict';
   const FILMS = {
@@ -17,28 +19,44 @@
     plank_kolana: [{ base: 'wideo/3d/plank_kolana', hold: true }],
     plank_noga: [{ base: 'wideo/3d/plank_noga', rep: 6, tempo: [1, 2, 1, 2] }],
     deadbug: [{ base: 'wideo/3d/deadbug', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
-    deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }]
+    deadbug_prosta: [{ base: 'wideo/3d/deadbug_prosta', rep: 6, tempo: [3.5, 0.5, 1.5, 0.5] }],
+    triceps: [{ base: 'wideo/3d/triceps', rep: 3 }],
+    triceps_kolana: [{ base: 'wideo/3d/triceps_kolana', rep: 3 }],
+    brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }]
   };
+  const LEVELS = {
+  };
+  const SRC = 'sila.';   /* the programme whose figures the films show */
   const W = 960, H = 480;
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* api: { label, cap, on(): is the motion switched on, set(v): remember the choice } */
   /* the film of a figure key at the pace of a level, or nothing */
-  function match(key, tempo) {
+  function match(key, tempo, level) {
+    /* an own programme (custom.js) names the figures of its exercises with the programme they come from: "sila.pompki".
+       Such an exercise shows the films of its source; the tag of its level still tells two levels with one key apart. */
+    const src = typeof key === 'string' && key.indexOf(SRC) === 0;
+    if (src) {
+      key = key.slice(SRC.length);
+      /* "w1abc.sila.lydki.Trudniej" or "w1abc.sila.lydki~2.Trudniej" names the level "sila.lydki.Trudniej" */
+      const at = level ? level.indexOf('.' + SRC) : -1; if (at > 0) level = level.slice(at + 1).replace(/~[^.]*\./, '.');
+    }
+    if (level && Object.prototype.hasOwnProperty.call(LEVELS, level)) return LEVELS[level];
     const L = FILMS[key]; if (!L) return null;
     const own = tempo && tempo.length === 4 ? tempo : null;
     return L.find(F => own ? !!F.tempo && F.tempo.every((x, i) => x === own[i]) : !F.tempo) || null;
   }
-  const look = F => F.base + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
+  /* a one-sided exercise (`sides`) has a second film, <base>-m: the mirror image, shown for the right side */
+  const look = (F, mirror) => F.base + (mirror && F.sides ? '-m' : '') + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
   /* A small still of the film for lists and previews (360 x 240, shown at 84 x 56 and up), so an exercise looks the same wherever it stands.
      Nothing when the level has no film: the caller then draws as before. */
-  function still(key, tempo) {
-    const F = match(key, tempo); if (!F) return null;
+  function still(key, tempo, level) {
+    const F = match(key, tempo, level); if (!F) return null;
     const i = el('img', 'f3s'); i.src = look(F) + '-s.jpg'; i.alt = ''; i.width = 360; i.height = 240; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true');
     return i;
   }
   function build(key, tempo, api) {
-    const F = match(key, tempo); if (!F) return null;
-    const own = tempo && tempo.length === 4 ? tempo : null, src = look(F);
+    const F = match(key, tempo, api.level); if (!F) return null;
+    const own = tempo && tempo.length === 4 ? tempo : null, src = look(F, api.mirror);
     let still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     const box = el('div', 'fig film3d'), v = el('video'), cap = el('div', 'figcap', api.cap || '');
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = still ? 'none' : 'auto';
@@ -67,5 +85,5 @@
     return box;
   }
   /* files: every base path, for the checks that compare this list with what the service worker keeps */
-  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k].map(F => F.base)), []) };
+  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k]), []).concat(Object.keys(LEVELS).map(k => LEVELS[k])).reduce((a, F) => a.concat(F.sides ? [F.base, F.base + '-m'] : [F.base]), []) };
 })();

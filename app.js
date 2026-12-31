@@ -100,7 +100,7 @@
     return {
       n: l.what || x.name, tag: l.tag, time: x.time, sets: pairs ? l.sets * 2 : l.sets, pairs: pairs, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
       side: sides ? '' : l.side != null ? l.side : (x.side || ''), sides: sides, grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
+      videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig, film: D.id + '.' + id + '.' + l.tag
     };
   }
   /* muscles (miesnie.js): what the exercise works at a level. An own programme keeps the library id, a built-in one adds its programme. */
@@ -280,7 +280,7 @@
       const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
       // a small still drawing of the position; the stylesheet shows it in the main card of the home screen
       const box = el('i', 'fig sfig'); li.append(box);
-      if (P && !filmStill(box, x.fig, x.tempo)) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
+      if (P && !filmStill(box, x.fig, x.tempo, x.film)) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
       const ds = el('span', '', dose(x));
       // on the home screen: what was done last time on this level
       const last = withLast ? pastFor(id, lvOf(id), 1)[0] : null;
@@ -416,7 +416,7 @@
   /* The figure: every limb is drawn twice (a darker copy below, a lighter one on top), the far
      arm and leg are darker, and a mat and a shadow sit under it. That is the whole 3D effect. */
   /* an exercise whose level has a rendered film shows a small still of it where a small drawing would stand (film3d.js) */
-  function filmStill(box, key, tempo) { const i = window.FORMA_FILM3D && window.FORMA_FILM3D.still && window.FORMA_FILM3D.still(key, tempo); if (i) { box.classList.add('f3box'); box.append(i); } return !!i; }
+  function filmStill(box, key, tempo, level) { const i = window.FORMA_FILM3D && window.FORMA_FILM3D.still && window.FORMA_FILM3D.still(key, tempo, level); if (i) { box.classList.add('f3box'); box.append(i); } return !!i; }
   function buildFig(P, label) {
     const A = P[0], B = P[1];
     const moves = !!(B && A.l.length === B.l.length && A.l.every((l, i) => l.p.length === B.l[i].p.length));
@@ -448,10 +448,10 @@
     return { svg: svg, draw: draw, moves: moves };
   }
   PLANS.forEach(p => { p.buildFig = buildFig; });
-  function figure(key, label, tempo, mirror) {
+  function figure(key, label, tempo, mirror, level) {
     const P = D.figures[key]; if (!P) return null;
     /* an exercise with a rendered film (film3d.js) shows it in the drawing's place */
-    const F3 = window.FORMA_FILM3D && window.FORMA_FILM3D.build(key, tempo, { label: label, cap: P[0].cap || '', on: () => figOn, set: v => { figOn = v; lsSet(FKEY, figOn); } });
+    const F3 = window.FORMA_FILM3D && window.FORMA_FILM3D.build(key, tempo, { level: level, mirror: mirror, label: label, cap: P[0].cap || '', on: () => figOn, set: v => { figOn = v; lsSet(FKEY, figOn); } });
     if (F3) return F3;
     const A = P[0], B = P[1], box = el('div', 'fig' + (mirror ? ' mirror' : '')), f = buildFig(P, label);
     // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space.
@@ -851,7 +851,7 @@
     w.ex.forEach((id, i) => {
       const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
       const P = D.figures[x.fig];
-      if (P) { const box = el('div', 'fig thumb'); sm.append(box); if (!filmStill(box, x.fig, x.tempo)) { const f = buildFig(P, x.n); box.append(f.svg); figs.push(f); } }
+      if (P) { const box = el('div', 'fig thumb'); sm.append(box); if (!filmStill(box, x.fig, x.tempo, x.film)) { const f = buildFig(P, x.n); box.append(f.svg); figs.push(f); } }
       const txt = el('div', 'xtxt');
       txt.append(el('b', '', (i + 1) + '. ' + x.n), el('small', '', dose(x) + (EX[id].levels.length > 1 ? ' · ' + x.tag.toLowerCase() : '')));
       if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
@@ -1243,7 +1243,7 @@
     const sideNow = x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) : '';
     if (sideNow) { H.append(el('p', 'sidenow', sideNow)); C.classList.add('hasside'); }
     if (split) dz.append(el('span', 'sidenow keep', split[2].replace(/^./, c => c.toUpperCase())));
-    const fg = x.fig ? figure(x.fig, x.n, x.tempo, /^praw/i.test(split ? split[2] : sideNow)) : null; if (fg) M.append(fg); else C.classList.add('nofig');
+    const fg = x.fig ? figure(x.fig, x.n, x.tempo, /^praw/i.test(split ? split[2] : sideNow), x.film) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     // the film button stays in sight next to the drawing, in every programme
     if (x.videos.length) M.append(films(x));
     const sets = el('div', 'sets');
@@ -1398,7 +1398,7 @@
     if (NP || needBand) {
       const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
       more.open = GUIDED ? lsGet(VKEY) !== false : lsGet(VKEY) === true; more.append(sm);
-      if (NP) { const nf = el('div', 'fig thumb nextfig'); if (!filmStill(nf, x.fig, x.tempo)) nf.append(buildFig(NP, x.n).svg); more.append(nf); }
+      if (NP) { const nf = el('div', 'fig thumb nextfig'); if (!filmStill(nf, x.fig, x.tempo, x.film)) nf.append(buildFig(NP, x.n).svg); more.append(nf); }
       if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), (x.band || x.gear) + '.'); more.append(pb); }
       if (GUIDED && x.note && session.s === 0) more.append(el('p', 'nextband', x.note));
       more.addEventListener('toggle', () => lsSet(VKEY, more.open));

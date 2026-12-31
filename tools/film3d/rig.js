@@ -67,7 +67,9 @@
   /* Which muscles an exercise works comes from the app's own data (miesnie.js), for the programme, exercise and level the film shows,
      so the film and the app cannot disagree. Regions the figure has no surface for are left out. */
   const MUSCLE_UI = typeof window !== 'undefined' && window.KALISTENIKA_MUSCLE_UI ? window.KALISTENIKA_MUSCLE_UI : (typeof require === 'function' ? require('../../miesnie.js') : null);
-  const musclesOf = (key, level) => { const m = MUSCLE_UI.of(key, level); return { key: key, level: level, main: m.main.filter(k => RG[k]), also: (m.also || []).filter(k => RG[k]) }; };
+  const musclesOf = (key, level) => { const m = MUSCLE_UI.of(key, level); return { key: key, level: level, mode: m.mode || '', main: m.main.filter(k => RG[k]), also: (m.also || []).filter(k => RG[k]) }; };
+  /* the same for a stretch of one side: only that side lights up */
+  const musclesSide = (key, level, side) => Object.assign(musclesOf(key, level), { side: side });
 
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
@@ -123,7 +125,7 @@
       wrist: v(1.13, HAND.wristY, 0.27), handYaw: 4,
       elbowPole: [v(-0.3, 0.3, 0.9), v(-0.8, 0.3, 0.6)],
       shots: [
-        { from: 0, to: 3, eye: [v(-1.5, 1.0, 2.5), v(-1.15, 0.85, 2.75)], look: [v(0.4, 0.3, 0), v(0.4, 0.27, 0)], fov: 27, focus: v(0.6, 0.4, 0.15), lens: 0.007, title: 'POMPKI PIKE', muscles: true },
+        { from: 0, to: 3, eye: [v(0.3, 0.1, 2.1), v(0.6, 0.09, 2.15)], look: [v(0.62, 0.3, 0.05), v(0.66, 0.28, 0.05)], fov: 34, focus: v(0.9, 0.3, 0.2), lens: 0.005, title: 'POMPKI PIKE', muscles: true },
         { from: 3, to: 6, eye: [v(0.4, 0.5, 3.7), v(0.8, 0.44, 3.6)], look: [v(0.58, 0.43, 0), v(0.62, 0.41, 0)], fov: 25, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'hips', text: 'BIODRA WYSOKO NAD BARKAMI' },
         { from: 6, to: 9, eye: [v(1.98, 0.12, 1.68), v(1.76, 0.1, 1.9)], look: [v(0.96, 0.31, 0.0), v(0.94, 0.28, 0.0)], fov: 30, follow: 0.3, focus: v(1.1, 0.25, 0.25), lens: 0.009, cue: 'text', text: 'GŁOWA MIĘDZY RĘKAMI' }
       ]
@@ -160,7 +162,7 @@
     shots: [
       { from: 0, to: 5.3, eye: [v(2.95, 1.12, 2.15), v(2.4, 0.76, 2.65)], look: [v(0.8, 0.24, 0), v(0.8, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI WOLNE' },
       { from: 5.3, to: 10.6, eye: [v(0.45, 0.36, 3.5), v(1.0, 0.27, 3.4)], look: [v(0.7, 0.17, 0), v(0.78, 0.15, 0)], fov: 23, follow: 0.3, focus: v(0.75, 0.2, 0.1), lens: 0.004, cue: 'text', text: '3 SEKUNDY W DÓŁ' },
-      { from: 10.6, to: 15.9, eye: [v(2.36, 0.22, 1.3), v(2.02, 0.13, 1.56)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'gap', text: 'SEKUNDA ZATRZYMANIA NA DOLE', muscles: true }
+      { from: 10.6, to: 15.9, eye: [v(2.36, 0.22, 1.3), v(2.02, 0.13, 1.56)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'gap', text: 'NA DOLE ZATRZYMAJ SEKUNDĘ', muscles: true }
     ]
   });
   /* Push-up on the knees (sila.pompki level 0): knees on the floor, the body straight from the knees to the head. */
@@ -210,6 +212,703 @@
       { from: 6, to: 9, eye: [v(2.5, 0.11, 1.25), v(2.3, 0.08, 1.5)], look: [v(1.05, 0.2, 0.05), v(1.0, 0.19, 0.05)], fov: 30, focus: v(1.45, 0.1, 0.2), lens: 0.009, cue: 'text', text: 'NA PRZEDRAMIONACH', muscles: true }
     ]
   });
+  /* Triceps push-up (sila.triceps level 1): from the support on the forearms the arms press to straight and go back down; the hands stay where they are. */
+  E.triceps = lvl(E.plank, {
+    title: 'Pompki tricepsowe', hold: 0, breath: 0, sway: 0, poster: 1.3,
+    tempo: [1.15, 0.35, 1.15, 0.35], reps: 3, muscles: musclesOf('sila.triceps', 1),
+    thumb: { t: 1.3, eye: v(1.9, 0.55, 3.0), look: v(0.98, 0.24, 0), fov: 24.5 },
+    shoulderY: [0.3462, 0.515],             // the repetition starts on the forearms and ends on arms that are almost straight
+    elbowPole: [v(-0.5, -1, 0.02), v(-0.5, -1, 0.02)],   // the elbows point down and back, so the back of the upper arm is known when it stands upright
+    shots: [
+      { from: 0, to: 3, eye: [v(3.0, 1.0, 2.0), v(2.65, 0.78, 2.4)], look: [v(0.85, 0.25, 0), v(0.85, 0.22, 0)], fov: 23.5, focus: v(1.1, 0.3, 0.1), lens: 0.007, title: 'POMPKI TRICEPSOWE' },
+      { from: 3, to: 6, eye: [v(0.5, 0.34, 3.5), v(0.95, 0.28, 3.4)], look: [v(0.74, 0.22, 0), v(0.8, 0.2, 0)], fov: 23, focus: v(0.75, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'Z PODPORU NA PRZEDRAMIONACH' },
+      { from: 6, to: 9, eye: [v(2.55, 0.16, 1.3), v(2.35, 0.12, 1.55)], look: [v(1.05, 0.28, 0.05), v(1.0, 0.27, 0.05)], fov: 31, focus: v(1.45, 0.15, 0.2), lens: 0.009, cue: 'text', text: 'DO PROSTYCH RĄK', muscles: true }
+    ]
+  });
+  /* Triceps push-up on the knees (sila.triceps level 0): the same press with the knees on the floor. */
+  E.triceps_kolana = lvl(E.triceps, {
+    title: 'Pompki tricepsowe na kolanach', kind: 'kneeline', muscles: musclesOf('sila.triceps', 0),
+    knee: v(0.4496, 0.0605, 0), shoulderY: [0.3462, 0.497],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.0, 1.0, 2.0), v(2.65, 0.78, 2.4)], look: [v(0.9, 0.25, 0), v(0.9, 0.22, 0)], fov: 23.5, focus: v(1.1, 0.3, 0.1), lens: 0.007, title: 'POMPKI TRICEPSOWE NA KOLANACH' },
+      { from: 3, to: 6, eye: [v(-1.25, 0.46, 1.75), v(-1.0, 0.38, 1.95)], look: [v(0.6, 0.22, 0), v(0.6, 0.2, 0)], fov: 31, focus: v(0.45, 0.06, 0.1), lens: 0.008, cue: 'text', text: 'KOLANA NA PODŁODZE' },
+      { from: 6, to: 9, eye: [v(2.55, 0.16, 1.3), v(2.35, 0.12, 1.55)], look: [v(1.05, 0.28, 0.05), v(1.0, 0.27, 0.05)], fov: 31, focus: v(1.45, 0.15, 0.2), lens: 0.009, cue: 'text', text: 'Z PRZEDRAMION DO PROSTYCH RĄK', muscles: true }
+    ]
+  });
+  /* Crunch with the knees in the air (sila.brzuszki, both levels): shins level with the floor, only the shoulder blades come up, a short stop at the top. */
+  E.brzuszki = {
+    title: 'Brzuszki', kind: 'crunch', matX: 0.6,
+    tempo: [1.1, 0.7, 1.1, 0.3], reps: 3, poster: 1.4, muscles: musclesOf('sila.brzuszki', 0),
+    thumb: { t: 1.4, eye: v(-0.2, 0.75, 3.1), look: v(0.66, 0.3, 0), fov: 25 },
+    pelvis: v(0.45, 0.1172, 0), tilt: 5, leg: 90, knee: 90,
+    spine: [{ lumbar: 8, thoracic: -5, neck: 9, head: 0 }, { lumbar: 9, thoracic: 32, neck: 10, head: 2 }],   // the head is held just off the mat between repetitions
+    hands: { up: 0.1, front: -0.85, crown: 0.15, back: 0, medial: 1, gap: 0.006, reach: 0.07, lift: 0.35, curl: 24 },   // where on the skull the palm lies, how the fingers run, how far the elbows come forward
+    shots: [
+      { from: 0, to: 3.2, eye: [v(-1.6, 1.25, 2.3), v(-1.3, 1.08, 2.5)], look: [v(0.62, 0.2, 0), v(0.62, 0.18, 0)], fov: 26, focus: v(0.5, 0.2, 0.1), lens: 0.007, title: 'BRZUSZKI', muscles: true },
+      { from: 3.2, to: 6.4, eye: [v(0.35, 0.34, 3.7), v(0.7, 0.3, 3.6)], look: [v(0.6, 0.25, 0), v(0.62, 0.24, 0)], fov: 25, focus: v(0.6, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'ŁYDKI RÓWNOLEGLE DO PODŁOGI' },
+      { from: 6.4, to: 9.6, eye: [v(2.3, 0.55, 1.5), v(2.1, 0.45, 1.7)], look: [v(0.85, 0.2, 0.0), v(0.85, 0.19, 0.0)], fov: 30, focus: v(1.0, 0.15, 0.1), lens: 0.009, cue: 'text', text: 'UNOSISZ TYLKO ŁOPATKI' }
+    ]
+  };
+  /* Side plank (sila.boczna level 1): on the forearm, feet one on the other, elbow under the shoulder, hips high, the body in one line, the free hand on the hip. */
+  E.boczna = {
+    title: 'Deska boczna', kind: 'sideplank', matX: 0.75, poster: 1.5,
+    hold: 9, breath: 3, tempo: [1.5, 0, 1.5, 0], muscles: musclesOf('sila.boczna', 1),
+    thumb: { t: 1.5, eye: v(0.9, 0.55, 3.2), look: v(0.8, 0.3, 0), fov: 25 },
+    support: v(0.0, 0.057, 0), stack: 6.5,       // the lower ankle over the mat, how far the upper leg leans onto the lower one
+    forearm: [0.1, 0.995],
+    hand: { up: 0.112, along: 0.04, front: 0.02, back: 0.6, turn: 0.2, tilt: 0.2, curl: 12 },
+    shots: [
+      { from: 0, to: 3, eye: [v(2.7, 1.0, 2.4), v(2.4, 0.85, 2.7)], look: [v(0.75, 0.25, 0), v(0.75, 0.22, 0)], fov: 24, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'DESKA BOCZNA' },
+      { from: 3, to: 6, eye: [v(0.45, 0.4, 3.7), v(0.85, 0.34, 3.6)], look: [v(0.7, 0.26, 0), v(0.74, 0.24, 0)], fov: 23, focus: v(0.7, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA WYSOKO, CIAŁO W JEDNEJ LINII', muscles: true },
+      { from: 6, to: 9, eye: [v(2.6, 0.3, 1.6), v(2.4, 0.24, 1.8)], look: [v(1.1, 0.25, 0.1), v(1.08, 0.24, 0.1)], fov: 30, focus: v(1.35, 0.1, 0.15), lens: 0.009, cue: 'text', text: 'ŁOKIEĆ POD BARKIEM' }
+    ]
+  };
+  /* Side plank on the knees (sila.boczna level 0): knees bent on the floor, hips lifted to the line from the shoulder to the knee. */
+  E.boczna_kolana = lvl(E.boczna, {
+    title: 'Deska boczna na kolanach', muscles: musclesOf('sila.boczna', 0), matX: 0.75,
+    knees: true, kneeBend: 90, support: v(0.42, 0.0605, 0), stack: 10.5,
+    thumb: { t: 1.5, eye: v(1.1, 0.55, 3.2), look: v(1.0, 0.3, 0), fov: 25 },
+    shots: [
+      { from: 0, to: 3, eye: [v(2.9, 1.0, 2.4), v(2.6, 0.85, 2.7)], look: [v(0.95, 0.25, 0), v(0.95, 0.22, 0)], fov: 24, focus: v(1.1, 0.3, 0.1), lens: 0.007, title: 'DESKA BOCZNA NA KOLANACH' },
+      { from: 3, to: 6, eye: [v(0.65, 0.4, 3.7), v(1.05, 0.34, 3.6)], look: [v(0.9, 0.26, 0), v(0.94, 0.24, 0)], fov: 23, focus: v(0.9, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA', muscles: true },
+      { from: 6, to: 9, eye: [v(-0.7, 0.5, 1.9), v(-0.5, 0.42, 2.1)], look: [v(0.75, 0.22, 0), v(0.75, 0.2, 0)], fov: 30, focus: v(0.45, 0.08, 0.0), lens: 0.008, cue: 'text', text: 'KOLANA ZGIĘTE NA PODŁODZE' }
+    ]
+  });
+  /* Side plank with the upper leg lifted (sila.boczna level 2). */
+  E.boczna_noga = lvl(E.boczna, {
+    title: 'Deska boczna z uniesioną nogą', muscles: musclesOf('sila.boczna', 2), lift: 24,
+    hand: { up: 0.117, along: 0.16, front: 0.02, back: 0.6, turn: 0.4, tilt: 0.4, curl: 12 },   // the hand sits on the waist, clear of the lifted thigh
+    shots: [
+      { from: 0, to: 3, eye: [v(2.7, 1.05, 2.4), v(2.4, 0.9, 2.7)], look: [v(0.75, 0.32, 0), v(0.75, 0.29, 0)], fov: 26, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'DESKA BOCZNA Z UNIESIONĄ NOGĄ' },
+      { from: 3, to: 6, eye: [v(0.45, 0.42, 3.8), v(0.85, 0.36, 3.7)], look: [v(0.68, 0.33, 0), v(0.72, 0.31, 0)], fov: 24, focus: v(0.7, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'GÓRNA NOGA UNIESIONA', muscles: true },
+      { from: 6, to: 9, eye: [v(2.6, 0.3, 1.6), v(2.4, 0.24, 1.8)], look: [v(1.1, 0.27, 0.1), v(1.08, 0.26, 0.1)], fov: 31, focus: v(1.35, 0.1, 0.15), lens: 0.009, cue: 'text', text: 'ŁOKIEĆ POD BARKIEM' }
+    ]
+  });
+  /* Glute bridge on both legs (sila.bridge level 0): feet under the knees, hip width apart; one second at the top, the seat only brushes the mat at the bottom. */
+  E.bridge2 = {
+    title: 'Glute bridge obunóż', kind: 'bridge', matX: 0.55, poster: 1.6,
+    tempo: [1.1, 1, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.bridge', 0),
+    thumb: { t: 1.6, eye: v(0.2, 0.6, 3.1), look: v(0.5, 0.25, 0), fov: 25 },
+    shoulder: v(0.95, 0.107, 0), ankle: v(0.1, 0.108, 0.095), seatY: 0.121,    // the shoulder line resting on the mat, the feet, how high the hip joints are when the seat touches
+    neck: 6, neckShare: 0.85, hand: [0.553, 0.27], handOut: 0.12,
+    shots: [
+      { from: 0, to: 3.5, eye: [v(-1.5, 1.05, 2.4), v(-1.2, 0.9, 2.65)], look: [v(0.55, 0.22, 0), v(0.55, 0.2, 0)], fov: 25, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE OBUNÓŻ', muscles: true },
+      { from: 3.5, to: 7, eye: [v(0.3, 0.36, 3.6), v(0.7, 0.3, 3.5)], look: [v(0.52, 0.24, 0), v(0.56, 0.22, 0)], fov: 24, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ SEKUNDĘ' },
+      { from: 7, to: 10.5, eye: [v(-1.3, 0.3, 1.5), v(-1.05, 0.24, 1.75)], look: [v(0.3, 0.26, 0), v(0.3, 0.24, 0)], fov: 32, focus: v(0.1, 0.1, 0.1), lens: 0.009, cue: 'text', text: 'STOPY POD KOLANAMI' }
+    ]
+  };
+  /* Glute bridge on one leg (sila.bridge level 1): one leg up and straight at the knee, both thighs parallel; the hips rise to the line of trunk and thigh and stay level. */
+  E.bridge = lvl(E.bridge2, {
+    title: 'Glute bridge na jednej nodze', tempo: [1.1, 0.4, 1.1, 0.4], reps: 3, poster: 1.3, muscles: musclesOf('sila.bridge', 1), single: 'L',
+    thumb: { t: 1.3, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 3, eye: [v(-1.6, 1.1, 2.5), v(-1.3, 0.95, 2.75)], look: [v(0.42, 0.44, 0), v(0.42, 0.42, 0)], fov: 32, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE NA JEDNEJ NODZE', muscles: true },
+      { from: 3, to: 6, eye: [v(0.2, 0.38, 3.7), v(0.6, 0.32, 3.6)], look: [v(0.42, 0.3, 0), v(0.46, 0.28, 0)], fov: 26, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'OBA UDA RÓWNOLEGLE' },
+      { from: 6, to: 9, eye: [v(-1.5, 0.34, 1.6), v(-1.25, 0.28, 1.85)], look: [v(0.25, 0.47, 0), v(0.25, 0.45, 0)], fov: 39, focus: v(0.1, 0.1, 0.1), lens: 0.009, cue: 'text', text: 'BIODRA RÓWNO' }
+    ]
+  });
+  /* The same with three seconds held at the top (sila.bridge level 2). */
+  E['bridge-t11-30-11-04'] = lvl(E.bridge, {
+    title: 'Glute bridge na jednej nodze, 3 sekundy na górze', tempo: [1.1, 3, 1.1, 0.4], reps: 3, poster: 2.5, muscles: musclesOf('sila.bridge', 2),
+    thumb: { t: 2.5, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 5.6, eye: [v(-1.6, 1.1, 2.5), v(-1.2, 0.9, 2.8)], look: [v(0.42, 0.44, 0), v(0.42, 0.42, 0)], fov: 32, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE NA JEDNEJ NODZE', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(0.2, 0.38, 3.7), v(0.75, 0.32, 3.6)], look: [v(0.42, 0.3, 0), v(0.48, 0.28, 0)], fov: 26, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NOGA W GÓRZE WYPROSTOWANA W KOLANIE' },
+      { from: 11.2, to: 16.8, eye: [v(-1.5, 0.34, 1.6), v(-1.15, 0.26, 1.95)], look: [v(0.25, 0.47, 0), v(0.25, 0.45, 0)], fov: 39, focus: v(0.1, 0.1, 0.1), lens: 0.009, cue: 'text', text: 'BIODRA RÓWNO, POŚLADKI TYLKO MUSKAJĄ PODŁOGĘ' }
+    ]
+  });
+  /* Glute bridge on one leg with a dumbbell (sila.bridge level 3): the dumbbell lies on the hip of the supporting leg, held by the hand; two seconds at the top. */
+  E.bridge_hantla = lvl(E.bridge, {
+    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: musclesOf('sila.bridge', 3),
+    weight: { along: 0.085, up: 0.128, side: 0.0, turn: 0.15, grip: 0.075, gap: 0.004, curl: 38 },
+    thumb: { t: 2.0, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(-1.6, 1.1, 2.5), v(-1.25, 0.92, 2.8)], look: [v(0.42, 0.44, 0), v(0.42, 0.42, 0)], fov: 32, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE Z HANTLĄ', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(0.2, 0.38, 3.7), v(0.7, 0.32, 3.6)], look: [v(0.42, 0.3, 0), v(0.47, 0.28, 0)], fov: 26, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'HANTLA NA BIODRZE NOGI PODPOROWEJ' },
+      { from: 9.2, to: 13.8, eye: [v(1.95, 0.8, 1.75), v(1.75, 0.7, 2.0)], look: [v(0.42, 0.42, 0.05), v(0.42, 0.4, 0.05)], fov: 35, focus: v(0.5, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* Knees to the chest (sila.kolana levels 0 and 1): lying on the back, hands on the mat; the knees come to the chest, then the legs straighten slanting upward, slowly. */
+  E.kolana = {
+    title: 'Przyciąganie kolan do klatki', kind: 'supine', matX: 0.6, poster: 2.2,
+    tempo: [2, 0.4, 2, 0.4], reps: 3, muscles: musclesOf('sila.kolana', 0),
+    thumb: { t: 2.2, eye: v(0.0, 0.65, 3.2), look: v(0.45, 0.3, 0), fov: 27 },
+    pelvis: v(0.45, 0.1172, 0), tilt: 5, arms: 'floor', hands: { along: -0.05, wide: 0.28, out: 0.1 },
+    spine: [{ lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }, { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }],
+    legs: [{ flex: 112, knee: 108 }, { flex: 40, knee: 0 }],
+    shots: [
+      { from: 0, to: 4.8, eye: [v(-1.7, 1.15, 2.5), v(-1.4, 1.0, 2.75)], look: [v(0.4, 0.3, 0), v(0.4, 0.28, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'PRZYCIĄGANIE KOLAN DO KLATKI', muscles: true },
+      { from: 4.8, to: 9.6, eye: [v(0.0, 0.4, 3.9), v(0.4, 0.34, 3.8)], look: [v(0.3, 0.3, 0), v(0.34, 0.28, 0)], fov: 28, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NOGI PROSTUJ SKOSEM W GÓRĘ' },
+      { from: 9.6, to: 14.4, eye: [v(2.3, 0.6, 1.8), v(2.1, 0.5, 2.05)], look: [v(0.5, 0.25, 0), v(0.5, 0.23, 0)], fov: 30, focus: v(0.6, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'WOLNO, BEZ SZARPANIA' }
+    ]
+  };
+  /* The gentler version (sila.kolana level 2): the knees stay bent all the way, only the feet move away and come back. */
+  E.kolana_zgiete = lvl(E.kolana, {
+    title: 'Przyciąganie kolan na zgiętych nogach', muscles: musclesOf('sila.kolana', 2),
+    legs: [{ flex: 112, knee: 108 }, { flex: 52, knee: 64 }],
+    shots: [
+      { from: 0, to: 4.8, eye: [v(-1.7, 1.15, 2.5), v(-1.4, 1.0, 2.75)], look: [v(0.4, 0.26, 0), v(0.4, 0.24, 0)], fov: 28, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'PRZYCIĄGANIE KOLAN NA ZGIĘTYCH NOGACH', muscles: true },
+      { from: 4.8, to: 9.6, eye: [v(0.1, 0.4, 3.8), v(0.5, 0.34, 3.7)], look: [v(0.36, 0.26, 0), v(0.4, 0.24, 0)], fov: 26, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'KOLANA ZOSTAJĄ ZGIĘTE' },
+      { from: 9.6, to: 14.4, eye: [v(2.3, 0.6, 1.8), v(2.1, 0.5, 2.05)], look: [v(0.5, 0.22, 0), v(0.5, 0.2, 0)], fov: 29, focus: v(0.6, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'LĘDŹWIE DOCIŚNIĘTE DO PODŁOGI' }
+    ]
+  });
+  /* Reaching for the ankles (sila.kostki): knees bent, shoulder blades off the floor, one hand to its heel, then the other. */
+  E.kostki = {
+    title: 'Sięganie do kostek', kind: 'supine', matX: 0.55, poster: 0.9, alternate: true,
+    tempo: [0.75, 0.25, 0.75, 0.25], reps: 6, muscles: musclesOf('sila.kostki', 0),
+    thumb: { t: 0.9, eye: v(0.2, 1.3, 2.6), look: v(0.45, 0.2, 0), fov: 27 },
+    pelvis: v(0.45, 0.1172, 0), tilt: 5, arms: 'reach', hands: { along: -0.02, high: 0.1, wide: 0.27, short: 0.15, over: 0.04, beside: 0.075 },
+    spine: [{ lumbar: 9, thoracic: 24, neck: 10, head: 2 }, { lumbar: [9, 9, 0], thoracic: [24, 14, 0], neck: [10, 4, 0], head: 2 }],
+    legs: [{ ankle: v(0.06, 0.108, 0.12) }, {}],
+    shots: [
+      { from: 0, to: 4, eye: [v(-1.3, 1.5, 2.0), v(-1.1, 1.4, 2.2)], look: [v(0.5, 0.15, 0), v(0.5, 0.13, 0)], fov: 27, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'SIĘGANIE DO KOSTEK', muscles: true },
+      { from: 4, to: 8, eye: [v(0.4, 2.6, 1.3), v(0.5, 2.6, 1.2)], look: [v(0.5, 0.1, 0), v(0.55, 0.1, 0)], fov: 30, focus: v(0.5, 0.2, 0), lens: 0.004, cue: 'text', text: 'RAZ W LEWO, RAZ W PRAWO' },
+      { from: 8, to: 12, eye: [v(0.1, 0.4, 3.6), v(0.5, 0.34, 3.5)], look: [v(0.5, 0.22, 0), v(0.54, 0.2, 0)], fov: 25, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'ŁOPATKI NAD PODŁOGĄ' }
+    ]
+  };
+  /* Bicycle crunch (sila.rowerek levels 0 and 1): the elbow goes to the opposite knee, slowly; the other leg straightens high, not low over the floor. */
+  E.rowerek = {
+    title: 'Brzuszki rowerek', kind: 'supine', matX: 0.6, poster: 1.1, alternate: true,
+    tempo: [1.0, 0.3, 1.0, 0], reps: 6, muscles: musclesOf('sila.rowerek', 0),
+    thumb: { t: 1.1, eye: v(0.1, 0.9, 3.0), look: v(0.5, 0.3, 0), fov: 27 },
+    pelvis: v(0.45, 0.1172, 0), tilt: 5, arms: 'head', hands: { up: 0.1, front: -0.85, crown: 0.15, back: 0, medial: 1, gap: 0.006, reach: 0.07, lift: 0.35, curl: 24 },
+    spine: [{ lumbar: 9, thoracic: 22, neck: 10, head: 2 }, { lumbar: 9, thoracic: [32, 0, 17], neck: [10, 0, 6], head: 2 }],
+    legs: [{ flex: 90, knee: 90 }, { in: { flex: 123, knee: 112 }, out: { flex: 46, knee: 4 } }], elbowIn: 1,
+    shots: [
+      { from: 0, to: 4.6, eye: [v(-1.6, 1.25, 2.4), v(-1.3, 1.1, 2.65)], look: [v(0.45, 0.3, 0), v(0.45, 0.28, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'BRZUSZKI ROWEREK', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(0.0, 0.45, 3.9), v(0.4, 0.4, 3.8)], look: [v(0.4, 0.32, 0), v(0.44, 0.3, 0)], fov: 28, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NOGĘ PROSTUJ WYSOKO' },
+      { from: 9.2, to: 13.8, eye: [v(2.3, 0.9, 1.7), v(2.1, 0.8, 1.95)], look: [v(0.6, 0.3, 0), v(0.6, 0.28, 0)], fov: 30, focus: v(0.8, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'ŁOKIEĆ DO PRZECIWNEGO KOLANA, WOLNO' }
+    ]
+  };
+  /* The version for the back (sila.rowerek level 2): the knee stays bent, the heel only touches the floor and comes back; the lower back stays pressed down. */
+  E.rowerek_lekki = lvl(E.rowerek, {
+    title: 'Rowerek na zgiętych kolanach', tempo: [1.4, 0.4, 1.4, 0.4], reps: 4, poster: 1.6, muscles: musclesOf('sila.rowerek', 2), heelTouch: true,
+    thumb: { t: 1.6, eye: v(0.1, 0.9, 3.0), look: v(0.5, 0.25, 0), fov: 27 },
+    legs: [{ flex: 90, knee: 90 }, { in: { flex: 120, knee: 104 }, out: { flex: 38.71, knee: 90 } }],
+    shots: [
+      { from: 0, to: 7.2, eye: [v(-1.6, 1.25, 2.4), v(-1.15, 1.02, 2.8)], look: [v(0.45, 0.26, 0), v(0.45, 0.24, 0)], fov: 28, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'ROWEREK NA ZGIĘTYCH KOLANACH', muscles: true },
+      { from: 7.2, to: 14.4, eye: [v(0.0, 0.42, 3.8), v(0.65, 0.34, 3.7)], look: [v(0.42, 0.26, 0), v(0.5, 0.24, 0)], fov: 26, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'PIĘTA TYLKO DOTYKA PODŁOGI' }
+    ]
+  });
+  /* Lying face down, from "Y" to "W" (sila.yw): arms forward in a Y, the elbows come back to the ribs into a W and stay there two seconds;
+     the hands stay over the floor all the time, the forehead stays low. */
+  E.yw = {
+    title: 'Z „Y” do „W”', kind: 'keyed', matX: 0.72, poster: 2.0,
+    tempo: [1.1, 2, 1.1, 0.4], reps: 2, muscles: musclesOf('sila.yw', 0),
+    thumb: { t: 2.0, eye: v(0.9, 1.5, 2.6), look: v(0.85, 0.1, 0), fov: 28 },
+    root: { at: v(0.6, 0.0985, 0), pitch: 0 }, prone: true,
+    poses: [
+      { spine: { lumbar: -4, thoracic: -5, neck: 6, head: 0 }, arm: { flex: 179, out: -32, elbow: 8, palm: [0, -1, 0] }, leg: { flex: 3, knee: 0, point: 66 } },
+      { spine: { lumbar: -5, thoracic: -8, neck: 9, head: 0 }, arm: { flex: 186, out: -128, elbow: 118, spin: 90 }, leg: { flex: 3, knee: 0, point: 66 } }
+    ],
+    shots: [
+      { from: 0, to: 4.6, eye: [v(2.9, 1.3, 2.0), v(2.5, 1.1, 2.4)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(0.9, 3.4, 0.9), v(1.0, 3.4, 0.8)], look: [v(0.9, 0.1, 0), v(0.95, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: 'ŁOKCIE DO ŻEBER, RĘCE NAD PODŁOGĄ' },
+      { from: 9.2, to: 13.8, eye: [v(0.6, 0.3, 3.6), v(1.0, 0.26, 3.5)], look: [v(0.85, 0.14, 0), v(0.9, 0.13, 0)], fov: 23, focus: v(0.9, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'CZOŁO NISKO' }
+    ]
+  };
+  /* The same with four seconds held in the W (sila.yw level 1). The plan gives this level no tempo of its own, so the app picks this film by the level (film3d.js). */
+  E['yw-t11-40-11-04'] = lvl(E.yw, {
+    title: 'Z „Y” do „W”, 4 sekundy w „W”', tempo: [1.1, 4, 1.1, 0.4], reps: 2, poster: 3.0, muscles: musclesOf('sila.yw', 1),
+    thumb: { t: 3.0, eye: v(0.9, 1.5, 2.6), look: v(0.85, 0.1, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 6.6, eye: [v(2.9, 1.3, 2.0), v(2.4, 1.05, 2.5)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
+      { from: 6.6, to: 13.2, eye: [v(0.9, 3.4, 0.9), v(1.05, 3.4, 0.75)], look: [v(0.9, 0.1, 0), v(0.97, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: '4 SEKUNDY W „W”, RĘCE NAD PODŁOGĄ' }
+    ]
+  });
+  /* Superman twists (sila.superman level 1): lying face down, hands at the head; the chest comes up and the trunk turns to one side, two seconds there,
+     back to the middle and down; the next one to the other side. A small range. */
+  E.superman = {
+    title: 'Skręty supermana', kind: 'keyed', matX: 0.72, poster: 2.0, alternate: true, prone: true,
+    tempo: [1.1, 2, 1.1, 0.4], reps: 2, muscles: musclesOf('sila.superman', 1),
+    thumb: { t: 2.0, eye: v(1.9, 0.6, 2.9), look: v(0.8, 0.18, 0), fov: 25 },
+    root: { at: v(0.6, 0.1002, 0), pitch: 0 }, arms: 'head', hands: { up: 0.1, front: -0.85, crown: 0.15, back: 0, medial: 1, gap: 0.006, reach: 0.07, lift: 0.2, curl: 24 },
+    poses: [
+      { spine: { lumbar: -3, thoracic: -4, neck: 2, head: 0 }, leg: { flex: 3, knee: 0, point: 66 } },
+      { spine: { lumbar: -9, thoracic: [-17, 0, 13], neck: [-2, 0, 5], head: 0 }, leg: { flex: 3, knee: 0, point: 66 } }
+    ],
+    shots: [
+      { from: 0, to: 4.6, eye: [v(2.9, 1.2, 2.0), v(2.5, 1.0, 2.4)], look: [v(0.9, 0.16, 0), v(0.9, 0.14, 0)], fov: 25, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'SKRĘTY SUPERMANA', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(0.6, 0.34, 3.6), v(1.0, 0.3, 3.5)], look: [v(0.85, 0.17, 0), v(0.9, 0.16, 0)], fov: 23, focus: v(0.9, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'KLATKA W GÓRĘ I SKRĘT W BOK' },
+      { from: 9.2, to: 13.8, eye: [v(2.6, 0.45, 0.9), v(2.5, 0.4, 1.2)], look: [v(1.0, 0.2, 0), v(1.0, 0.19, 0)], fov: 28, focus: v(1.2, 0.2, 0), lens: 0.008, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  };
+  /* Bird-dog (sila.superman level 0): on hands and knees, one arm and the opposite leg go up level with the back, which does not move; two seconds there. */
+  E.birddog = {
+    title: 'Bird-dog', kind: 'keyed', matX: 0.6, poster: 2.0, alternate: true,
+    tempo: [1.1, 2, 1.1, 0.4], reps: 2, muscles: musclesOf('sila.superman', 0),
+    thumb: { t: 2.0, eye: v(0.8, 0.7, 3.4), look: v(0.75, 0.38, 0), fov: 28 },
+    root: { at: v(0.5, 0.5005, 0), pitch: 11.5 },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 0, neck: -9, head: -4 }, arm: { wrist: v(0.99, HAND.wristY, 0.19), pole: v(-1, 0.2, 0), fwd: v(Math.cos(HAND.yaw * Math.PI / 180), 0, Math.sin(HAND.yaw * Math.PI / 180)) }, leg: { flex: 78.5, knee: 90, point: 75 } },
+      { spine: { lumbar: 0, thoracic: 0, neck: -9, head: -4 }, arm: { opp: true, in: { wrist: v(1.553, 0.62, 0.19), pole: v(-1, -0.6, 0), fwd: v(1, 0.04, 0), arc: 0.03 }, out: {} }, leg: { in: { flex: -11.5, knee: 0, point: 35 }, out: { flex: 78.5, knee: 90, point: 75 } } }
+    ],
+    shots: [
+      { from: 0, to: 4.6, eye: [v(2.9, 1.25, 2.3), v(2.5, 1.05, 2.7)], look: [v(0.7, 0.38, 0), v(0.7, 0.36, 0)], fov: 28, focus: v(0.8, 0.4, 0.1), lens: 0.007, title: 'BIRD-DOG', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(0.5, 0.5, 4.0), v(0.9, 0.46, 3.9)], look: [v(0.7, 0.36, 0), v(0.74, 0.35, 0)], fov: 27, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'PRZECIWNA RĘKA I NOGA W GÓRĘ' },
+      { from: 9.2, to: 13.8, eye: [v(-1.6, 0.9, 2.2), v(-1.3, 0.8, 2.45)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 30, focus: v(0.4, 0.4, 0.1), lens: 0.008, cue: 'text', text: 'PLECY NIERUCHOMO, 2 SEKUNDY NA GÓRZE' }
+    ]
+  };
+  /* Squat (sila.przysiady level 1): feet shoulder width apart, heels on the floor, the back straight; down until the thighs are level. */
+  E.przysiady = {
+    title: 'Przysiady', kind: 'keyed', matX: 0.72, poster: 1.45,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.przysiady', 1),
+    thumb: { t: 1.45, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    root: { at: [v(0.75, 0.958, 0), v(0.492, 0.5, 0)], pitch: [90, 58] }, standing: true, depth: 'level',
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 6, out: 7, elbow: 10 }, leg: { ankle: v(0.75, 0.108, 0.15), pole: v(1, 0, 0.1), foot: { flat: v(0.99, 0, 0.14) } } },
+      { spine: { lumbar: 3, thoracic: 2, neck: -22, head: -6 }, arm: { flex: 120, out: 4, elbow: 6 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.6, 1.5, 3.1), v(3.3, 1.35, 3.4)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'PRZYSIADY', muscles: true },
+      { from: 3, to: 6, eye: [v(0.5, 0.85, 5.0), v(0.9, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.76, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'PLECY PROSTE' },
+      { from: 6, to: 9, eye: [v(3.4, 0.5, 2.3), v(3.2, 0.42, 2.55)], look: [v(0.75, 0.7, 0), v(0.75, 0.68, 0)], fov: 37, focus: v(0.9, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'PIĘTY NA PODŁODZE' }
+    ]
+  };
+  /* Slow squat (sila.przysiady level 2): three seconds down, two seconds held at the bottom. */
+  E['przysiady-t30-20-11-05'] = lvl(E.przysiady, {
+    title: 'Przysiady wolne', tempo: [3, 2, 1.1, 0.5], reps: 2, poster: 4, muscles: musclesOf('sila.przysiady', 2),
+    thumb: { t: 4, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 6.6, eye: [v(3.6, 1.5, 3.1), v(3.1, 1.25, 3.6)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'PRZYSIADY WOLNE', muscles: true },
+      { from: 6.6, to: 13.2, eye: [v(0.5, 0.85, 5.0), v(1.1, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.78, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: '3 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* Squat with dumbbells held at the shoulders (sila.przysiady level 4): three seconds down, a second held at the bottom. */
+  const rackArm = { flex: 27, out: 26, elbow: 147, curl: 82 };
+  E.przysiady_hantle = lvl(E.przysiady, {
+    title: 'Przysiady z hantlami', tempo: [3, 1, 1.1, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('sila.przysiady', 4), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }], rack: true,
+    thumb: { t: 3.5, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    poses: [
+      { spine: E.przysiady.poses[0].spine, arm: rackArm, leg: E.przysiady.poses[0].leg },
+      { spine: { lumbar: 3, thoracic: 2, neck: -22, head: -6 }, arm: rackArm, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5.6, eye: [v(3.6, 1.5, 3.1), v(3.1, 1.25, 3.6)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z HANTLAMI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(0.5, 0.85, 5.0), v(1.1, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.78, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'HANTLE PRZY BARKACH, NA DOLE ZATRZYMAJ SEKUNDĘ' }
+    ]
+  });
+  /* Half squat (sila.przysiady level 0): down to half the range, the back straight. */
+  E.polprzysiad = lvl(E.przysiady, {
+    title: 'Półprzysiady', muscles: musclesOf('sila.przysiady', 0), depth: 'half', poster: 1.45,
+    root: { at: [v(0.75, 0.958, 0), v(0.615, 0.745, 0)], pitch: [90, 72] },
+    poses: [
+      E.przysiady.poses[0],
+      { spine: { lumbar: 2, thoracic: 2, neck: -12, head: -4 }, arm: { flex: 102, out: 4, elbow: 6 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.6, 1.5, 3.1), v(3.3, 1.35, 3.4)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'PÓŁPRZYSIADY', muscles: true },
+      { from: 3, to: 6, eye: [v(0.5, 0.85, 5.0), v(0.9, 0.8, 4.9)], look: [v(0.72, 0.86, 0), v(0.76, 0.84, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'DO POŁOWY ZAKRESU' },
+      { from: 6, to: 9, eye: [v(-1.9, 1.2, 3.0), v(-1.6, 1.1, 3.25)], look: [v(0.7, 0.85, 0), v(0.7, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.008, cue: 'text', text: 'PLECY PROSTE' }
+    ]
+  });
+  /* Reverse lunges (sila.wykroki level 0): a step back, down until the back knee is just over the floor, and back up. All repetitions on one leg, then the other. */
+  const lungeArm = { flex: 4, out: 8, elbow: 14 };
+  E.wykroki = {
+    title: 'Wykroki w tył', kind: 'keyed', matX: 0.42, poster: 1.45, standing: true, lunge: 'L',
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wykroki', 0),
+    thumb: { t: 1.45, eye: v(0.5, 0.8, 4.3), look: v(0.42, 0.66, 0), fov: 27 },
+    root: { at: [v(0.75, 0.966, 0), v(0.4, 0.552, 0)], pitch: [90, 86] },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: lungeArm,
+        leg: { L: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0.2, 0.04), foot: { flat: v(1, 0, 0.05) } }, R: { ball: v(0.8315, 0, 0.1), raise: 0, pole: v(1, 0, 0.02) } } },
+      { spine: { lumbar: 2, thoracic: 2, neck: -6, head: 0 }, arm: lungeArm,
+        leg: { L: {}, R: { ball: v(-0.075, 0, 0.1), raise: 68, arc: 0.07, pole: v(0.5, -1, 0.02) } } }
+    ],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.4, 1.4, 3.3), v(3.1, 1.25, 3.6)], look: [v(0.3, 0.8, 0), v(0.3, 0.78, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'WYKROKI W TYŁ', muscles: true },
+      { from: 3, to: 6, eye: [v(0.2, 0.8, 5.0), v(0.6, 0.75, 4.9)], look: [v(0.4, 0.84, 0), v(0.44, 0.82, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'TUŁÓW PROSTO' },
+      { from: 6, to: 9, eye: [v(-2.0, 0.6, 2.6), v(-1.75, 0.52, 2.8)], look: [v(0.35, 0.6, 0), v(0.35, 0.58, 0)], fov: 33, focus: v(0.2, 0.4, 0.1), lens: 0.008, cue: 'text', text: 'KOLANO TUŻ NAD PODŁOGĄ' }
+    ]
+  };
+  /* The same with two seconds held at the bottom (sila.wykroki level 1). */
+  E['wykroki-t12-20-12-04'] = lvl(E.wykroki, {
+    title: 'Wykroki w tył, 2 sekundy na dole', tempo: [1.2, 2, 1.2, 0.4], reps: 2, poster: 2.2, muscles: musclesOf('sila.wykroki', 1),
+    thumb: { t: 2.2, eye: v(0.5, 0.8, 4.3), look: v(0.42, 0.66, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 4.8, eye: [v(3.4, 1.4, 3.3), v(3.0, 1.2, 3.7)], look: [v(0.3, 0.8, 0), v(0.3, 0.78, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'WYKROKI W TYŁ', muscles: true },
+      { from: 4.8, to: 9.6, eye: [v(-2.0, 0.6, 2.6), v(-1.65, 0.5, 2.85)], look: [v(0.35, 0.6, 0), v(0.35, 0.58, 0)], fov: 33, focus: v(0.2, 0.4, 0.1), lens: 0.008, cue: 'text', text: 'NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* With dumbbells in the lowered hands (sila.wykroki level 2): the trunk upright, a second held at the bottom. */
+  const hangArm = { flex: 2, out: 9, elbow: 6, curl: 82 };
+  E.wykroki_hantle = lvl(E.wykroki, {
+    title: 'Wykroki w tył z hantlami', tempo: [1.5, 1, 1.2, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wykroki', 2), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 2, eye: v(0.5, 0.8, 4.3), look: v(0.42, 0.66, 0), fov: 27 },
+    poses: [
+      { spine: E.wykroki.poses[0].spine, arm: hangArm, leg: E.wykroki.poses[0].leg },
+      { spine: E.wykroki.poses[1].spine, arm: hangArm, leg: E.wykroki.poses[1].leg }
+    ],
+    shots: [
+      { from: 0, to: 4.1, eye: [v(3.4, 1.4, 3.3), v(3.0, 1.2, 3.7)], look: [v(0.3, 0.8, 0), v(0.3, 0.78, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'WYKROKI Z HANTLAMI', muscles: true },
+      { from: 4.1, to: 8.2, eye: [v(0.2, 0.8, 5.0), v(0.7, 0.75, 4.9)], look: [v(0.4, 0.84, 0), v(0.45, 0.82, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'HANTLE W OPUSZCZONYCH RĘKACH, TUŁÓW PROSTO' },
+      { from: 8.2, to: 12.3, eye: [v(-2.0, 0.6, 2.6), v(-1.7, 0.5, 2.85)], look: [v(0.35, 0.6, 0), v(0.35, 0.58, 0)], fov: 33, focus: v(0.2, 0.4, 0.1), lens: 0.008, cue: 'text', text: 'NA DOLE ZATRZYMAJ SEKUNDĘ' }
+    ]
+  });
+  /* Bulgarian split squat (sila.bulgarski level 0): the back foot lies on a chair, down on the front leg until the back knee comes near the floor;
+     the back straight, the trunk leaning a little, the front heel on the floor. */
+  const CHAIR = (x, top) => [
+    { c: v(x, top - 0.02, 0), h: v(0.215, 0.02, 0.215), r: 0.012 }, { c: v(x - 0.2, top + 0.235, 0), h: v(0.015, 0.215, 0.2), r: 0.012 },
+    { c: v(x - 0.19, (top - 0.04) / 2, 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(x - 0.19, (top - 0.04) / 2, -0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 },
+    { c: v(x + 0.19, (top - 0.04) / 2, 0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(x + 0.19, (top - 0.04) / 2, -0.19), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }
+  ];
+  const splitLeg = { L: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0.2, 0.04), foot: { flat: v(1, 0, 0.05) } }, R: { ankle: v(-0.105, 0.486, 0.1), pole: v(0.4, -1, 0.02), foot: { set: { e1: v(-0.809, -0.588, 0), n: v(-0.588, 0.809, 0), toe: v(-1, 0, 0) } } } };   /* the back foot lies on its instep */
+  E.bulgarski = {
+    title: 'Przysiad bułgarski bez obciążenia', kind: 'keyed', matX: 1.0, poster: 2.2, standing: true, split: 'L', boxes: CHAIR(-0.34, 0.45), seat: 0.45,
+    tempo: [2, 0.4, 1.2, 0.5], reps: 2, muscles: musclesOf('sila.bulgarski', 0),
+    thumb: { t: 2.2, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
+    root: { at: [v(0.47, 0.9, 0), v(0.44, 0.565, 0)], pitch: [84, 74] },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -6, head: 0 }, arm: lungeArm, leg: splitLeg },
+      { spine: { lumbar: 2, thoracic: 2, neck: -16, head: -2 }, arm: { flex: 14, out: 8, elbow: 14 }, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 4.1, eye: [v(3.5, 1.4, 3.5), v(3.1, 1.2, 3.9)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'PRZYSIAD BUŁGARSKI', muscles: true },
+      { from: 4.1, to: 8.2, eye: [v(0.1, 0.8, 5.2), v(0.6, 0.75, 5.1)], look: [v(0.33, 0.82, 0), v(0.38, 0.8, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'TYLNA STOPA NA KRZEŚLE, PLECY PROSTE' },
+      { from: 8.2, to: 12.3, eye: [v(3.0, 0.5, 2.3), v(2.8, 0.42, 2.55)], look: [v(0.5, 0.5, 0), v(0.5, 0.48, 0)], fov: 34, focus: v(0.8, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'PIĘTA PRZEDNIEJ NOGI NA PODŁODZE' }
+    ]
+  };
+  /* With dumbbells in the lowered hands (sila.bulgarski level 1): three seconds down, a second held at the bottom. */
+  E.bulgarski_hantle = lvl(E.bulgarski, {
+    title: 'Przysiad bułgarski z hantlami', tempo: [3, 1, 1.2, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('sila.bulgarski', 1), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 3.5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
+    poses: [
+      { spine: E.bulgarski.poses[0].spine, arm: hangArm, leg: splitLeg },
+      { spine: E.bulgarski.poses[1].spine, arm: { flex: 14, out: 9, elbow: 6, curl: 82 }, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5.7, eye: [v(3.5, 1.4, 3.5), v(3.0, 1.15, 4.0)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'BUŁGARSKI Z HANTLAMI', muscles: true },
+      { from: 5.7, to: 11.4, eye: [v(0.1, 0.8, 5.2), v(0.8, 0.75, 5.1)], look: [v(0.33, 0.82, 0), v(0.4, 0.8, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: '3 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ SEKUNDĘ' }
+    ]
+  });
+  /* The slow one (sila.bulgarski level 2): four seconds down, two seconds held at the bottom. */
+  E['bulgarski_hantle-t40-20-12-05'] = lvl(E.bulgarski_hantle, {
+    title: 'Przysiad bułgarski wolny', tempo: [4, 2, 1.2, 0.5], reps: 2, poster: 5, muscles: musclesOf('sila.bulgarski', 2),
+    thumb: { t: 5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 7.7, eye: [v(3.5, 1.4, 3.5), v(2.9, 1.1, 4.1)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'BUŁGARSKI WOLNY', muscles: true },
+      { from: 7.7, to: 15.4, eye: [v(0.1, 0.8, 5.2), v(0.9, 0.75, 5.1)], look: [v(0.33, 0.82, 0), v(0.42, 0.8, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: '4 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* One-leg deadlift with a support (sila.rdl level 0): no weight, one hand on the back of a chair. The bend is in the hip only,
+     the free leg goes back as the continuation of the back, the back stays straight as a board. */
+  const CHAIR_SIDE = (x, zb, top) => [   /* a chair standing beside the figure, its back (the nearest part, at z = zb) along the figure's way */
+    { c: v(x, top - 0.02, zb - 0.2), h: v(0.215, 0.02, 0.215), r: 0.012 }, { c: v(x, top + 0.235, zb), h: v(0.2, 0.215, 0.015), r: 0.012 },
+    { c: v(x - 0.19, (top - 0.04) / 2, zb - 0.01), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(x + 0.19, (top - 0.04) / 2, zb - 0.01), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 },
+    { c: v(x - 0.19, (top - 0.04) / 2, zb - 0.39), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(x + 0.19, (top - 0.04) / 2, zb - 0.39), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }
+  ];
+  const hingeLeg = [{ L: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0.1, 0.03), foot: { flat: v(1, 0, 0.04) } }, R: { flex: 16, knee: 36, point: -18 } }, { L: {}, R: { flex: -2, knee: 4, point: 28 } }];
+  E.rdl = {
+    title: 'Martwy ciąg na jednej nodze z podporą', kind: 'keyed', matX: 0.72, poster: 2.2, standing: true, hinge: 'L', boxes: CHAIR_SIDE(0.95, -0.4, 0.48), rail: 0.93,
+    tempo: [2, 0.5, 1.5, 0.5], reps: 2, muscles: musclesOf('sila.rdl', 0),
+    thumb: { t: 2.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
+    root: { at: [v(0.752, 0.955, 0), v(0.69, 0.945, 0)], pitch: [90, 20] },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 1, neck: -3, head: 0 }, arm: { L: { flex: 3, out: 7, elbow: 10 }, R: { wrist: v(0.9, 0.972, 0.385), pole: v(-0.4, 0.3, 1), fwd: v(1, 0, 0.1), palm: v(0, -1, 0) } }, leg: hingeLeg[0] },
+      { spine: { lumbar: 1, thoracic: 1, neck: -14, head: -6 }, arm: { L: { flex: 70, out: 5, elbow: 8 }, R: {} }, leg: hingeLeg[1] }
+    ],
+    shots: [
+      { from: 0, to: 4.5, eye: [v(3.6, 1.4, 3.6), v(3.2, 1.25, 3.9)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG NA JEDNEJ NODZE', muscles: true },
+      { from: 4.5, to: 9, eye: [v(0.3, 0.9, 5.4), v(0.8, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.6, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'PLECY PROSTE, NOGA W TYŁ' }
+    ]
+  };
+  /* With one dumbbell in the hand opposite the standing leg (sila.rdl level 1): three seconds down, the weight hangs under the shoulder. */
+  const hangA = { flex: 2, out: 9, elbow: 6, curl: 82 }, hangB = { flex: 70, out: 6, elbow: 6, curl: 82 };
+  E.rdl_hantla = lvl(E.rdl, {
+    title: 'Martwy ciąg na jednej nodze z hantlą', tempo: [3, 0.5, 1.5, 0.5], reps: 2, poster: 3.2, muscles: musclesOf('sila.rdl', 1), boxes: null, rail: null, holds: [{ type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 3.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
+    poses: [
+      { spine: E.rdl.poses[0].spine, arm: { L: { flex: 3, out: 7, elbow: 10 }, R: hangA }, leg: hingeLeg[0] },
+      { spine: E.rdl.poses[1].spine, arm: { L: { flex: 70, out: 5, elbow: 8 }, R: hangB }, leg: hingeLeg[1] }
+    ],
+    shots: [
+      { from: 0, to: 5.5, eye: [v(3.6, 1.4, 3.6), v(3.1, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG Z HANTLĄ', muscles: true },
+      { from: 5.5, to: 11, eye: [v(2.2, 0.9, 5.0), v(2.8, 0.85, 4.7)], look: [v(0.55, 0.85, 0), v(0.6, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'HANTLA PO PRZECIWNEJ STRONIE NIŻ NOGA' }
+    ]
+  });
+  /* With a dumbbell in each hand and a second held at the bottom (sila.rdl level 2). */
+  E.rdl_hantle = lvl(E.rdl_hantla, {
+    title: 'Martwy ciąg na jednej nodze z dwiema hantlami', tempo: [3, 1, 1.5, 0.5], reps: 2, poster: 3.4, muscles: musclesOf('sila.rdl', 2), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 3.4, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
+    poses: [
+      { spine: E.rdl.poses[0].spine, arm: hangA, leg: hingeLeg[0] },
+      { spine: E.rdl.poses[1].spine, arm: hangB, leg: hingeLeg[1] }
+    ],
+    shots: [
+      { from: 0, to: 6, eye: [v(3.6, 1.4, 3.6), v(3.1, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z DWIEMA HANTLAMI', muscles: true },
+      { from: 6, to: 12, eye: [v(0.3, 0.9, 5.4), v(1.0, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.62, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'NA DOLE ZATRZYMAJ SEKUNDĘ, PLECY PROSTE' }
+    ]
+  });
+  /* Dumbbell press overhead (sila.pike level 3): standing, dumbbells at the shoulders, up to straight arms, three seconds down. */
+  const standLeg = { ankle: v(0.75, 0.108, 0.13), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, standSpine = { lumbar: 1, thoracic: 2, neck: -3, head: 0 };
+  E.wyciskanie = {
+    title: 'Wyciskanie hantli nad głowę', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, press: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.pike', 3),
+    thumb: { t: 1.7, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 186, out: -128, elbow: 118, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 180, out: -10, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5.6, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'WYCISKANIE HANTLI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(4.9, 1.3, -0.5), v(4.9, 1.25, 0.5)], look: [v(0.75, 1.25, 0), v(0.75, 1.22, 0)], fov: 27, focus: v(0.8, 1.4, 0), lens: 0.005, cue: 'text', text: 'DO PROSTYCH RĄK, 3 SEKUNDY W DÓŁ' }
+    ]
+  };
+  /* Curls with dumbbells (sila.biceps level 2): elbows at the trunk, up at a normal pace, a second of tension at the top, three seconds down. */
+  E.biceps_hantle = {
+    title: 'Uginanie rąk z hantlami', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, curl: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.biceps', 2),
+    thumb: { t: 1.7, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 2, out: 9, elbow: 8, curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 6, out: 9, elbow: 138, curl: 82 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5.6, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'Z HANTLAMI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(0.6, 1.1, 4.6), v(1.2, 1.05, 4.5)], look: [v(0.8, 1.12, 0), v(0.84, 1.1, 0)], fov: 24, focus: v(0.8, 1.1, 0.1), lens: 0.004, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, 3 SEKUNDY W DÓŁ' }
+    ]
+  };
+  /* the middle of a closed hand, where it holds a band, and a short loose end past it */
+  const grip = (J, S) => { const H = J['hand' + S]; return add(add(H.wrist, mul(H.fwd, 0.075)), mul(H.palm, HAND.wristY + 0.012)); };
+  const tail = (J, S, l) => add(grip(J, S), mul(J['hand' + S].out, l == null ? 0.07 : l));
+  /* Band pull-apart (sila.guma level 0): the band held shoulder width apart on straight arms in front; open it to the sides until it touches the chest. */
+  E.guma = {
+    title: 'Rozciąganie taśmy przed klatką', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, apart: true,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.guma', 0),
+    thumb: { t: 1.45, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 88, yaw: 0, elbow: 4, palm: v(0, -1, 0), curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 88, yaw: 81, elbow: 4, palm: v(0, -1, 0), curl: 82 }, leg: {} }
+    ],
+    band: J => [tail(J, 'L'), grip(J, 'L'), grip(J, 'R'), tail(J, 'R')],
+    shots: [
+      { from: 0, to: 3, eye: [v(4.2, 1.6, 2.4), v(3.9, 1.5, 2.8)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY', muscles: true },
+      { from: 3, to: 6, eye: [v(2.6, 4.3, 0.25), v(2.6, 4.3, -0.25)], look: [v(0.95, 1.2, 0), v(0.95, 1.2, 0)], fov: 30, focus: v(0.9, 1.4, 0), lens: 0.004, cue: 'text', text: 'RĘCE PROSTE, TAŚMA DO KLATKI' },
+      { from: 6, to: 9, eye: [v(-2.6, 1.5, 2.2), v(-2.4, 1.45, 2.5)], look: [v(0.75, 1.25, 0), v(0.75, 1.23, 0)], fov: 28, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'ŚCIĄGNIJ ŁOPATKI' }
+    ]
+  };
+  /* The same with two seconds held at the chest (sila.guma level 1). */
+  E['guma-t11-20-11-04'] = lvl(E.guma, {
+    title: 'Rozciąganie taśmy, 2 sekundy zatrzymania', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.guma', 1),
+    thumb: { t: 2, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(4.2, 1.6, 2.4), v(3.8, 1.45, 2.9)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-2.6, 1.5, 2.2), v(-2.3, 1.45, 2.6)], look: [v(0.75, 1.25, 0), v(0.75, 1.23, 0)], fov: 28, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'PRZY KLATCE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* Band pulldown from overhead (sila.sciaganie levels 0 and 1): the band over the head, the grip a little wider than the shoulders;
+     elbows down and out until the band touches the top of the chest, slowly back. */
+  E.sciaganie = {
+    title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true,
+    tempo: [1.1, 0.4, 2, 0.4], reps: 2, muscles: musclesOf('sila.sciaganie', 1),
+    thumb: { t: 1.3, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90 },
+    poses: [
+      { spine: standSpine, arm: { flex: 176, out: -16, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 160, out: -150, elbow: 125, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+    ],
+    band: J => [tail(J, 'L'), grip(J, 'L'), grip(J, 'R'), tail(J, 'R')],
+    shots: [
+      { from: 0, to: 3.9, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY', muscles: true },
+      { from: 3.9, to: 7.8, eye: [v(-2.9, 1.6, 2.0), v(-2.7, 1.55, 2.3)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE W DÓŁ I NA BOKI' },
+      { from: 7.8, to: 11.7, eye: [v(4.9, 1.3, -0.4), v(4.9, 1.25, 0.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 27, focus: v(0.8, 1.4, 0), lens: 0.005, cue: 'text', text: 'TAŚMA DO GÓRY KLATKI, WRACAJ WOLNO' }
+    ]
+  };
+  /* The same with two seconds held at the chest (sila.sciaganie level 2). */
+  E['sciaganie-t11-20-11-04'] = lvl(E.sciaganie, {
+    title: 'Ściąganie taśmy, 2 sekundy na dole', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.sciaganie', 2),
+    thumb: { t: 2, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(4.3, 1.5, 2.6), v(3.9, 1.35, 3.1)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-2.9, 1.6, 2.0), v(-2.6, 1.55, 2.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* a band the figure stands on: from one hand down under both feet and up to the other hand */
+  const underFeet = J => [tail(J, 'L', 0.05), grip(J, 'L'), [J.ballL[0] - 0.03, 0.012, J.ballL[2] + 0.03], [J.ballR[0] - 0.03, 0.012, J.ballR[2] - 0.03], grip(J, 'R'), tail(J, 'R', 0.05)];
+  /* the same in a squat: the band passes outside the knees */
+  const outsideKnees = J => { const b = underFeet(J), k = (S, s) => add(mix(J['knee' + S], J['hip' + S], 0.12), [0.02, 0, s * 0.1]); return [b[0], b[1], k('L', 1), b[2], b[3], k('R', -1), b[4], b[5]]; };
+  /* Curls with a band (sila.biceps levels 0 and 1): standing on the middle of the band, its ends in the hands, elbows at the trunk, slowly back. */
+  E.biceps = lvl(E.biceps_hantle, {
+    title: 'Uginanie rąk z taśmą', tempo: [1.1, 0.4, 2, 0.4], reps: 2, poster: 1.3, muscles: musclesOf('sila.biceps', 0), holds: null, band: underFeet, stoodOn: true,
+    thumb: { t: 1.3, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 3.9, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'UGINANIE RĄK Z TAŚMĄ', muscles: true },
+      { from: 3.9, to: 7.8, eye: [v(0.6, 1.1, 4.6), v(1.1, 1.05, 4.5)], look: [v(0.8, 0.86, 0), v(0.84, 0.85, 0)], fov: 26, focus: v(0.8, 1.1, 0.1), lens: 0.004, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, WRACAJ WOLNO' }
+    ]
+  });
+  /* Squat with a band (sila.przysiady level 3): standing on the band, the other end of the loop in the hands at the shoulders, elbows down. */
+  E.przysiady_guma = lvl(E.przysiady_hantle, {
+    title: 'Przysiady z gumą', tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, poster: 1.45, muscles: musclesOf('sila.przysiady', 3), holds: null, rack: false, band: outsideKnees, stoodOn: true,
+    thumb: { t: 1.45, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 3, eye: [v(3.6, 1.5, 3.1), v(3.3, 1.35, 3.4)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z GUMĄ', muscles: true },
+      { from: 3, to: 6, eye: [v(0.5, 0.85, 5.0), v(0.9, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.76, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'STOPY NA GUMIE, DŁONIE PRZY BARKACH' },
+      { from: 6, to: 9, eye: [v(4.6, 1.0, 0.6), v(4.6, 0.95, -0.2)], look: [v(0.75, 0.8, 0), v(0.75, 0.78, 0)], fov: 27, focus: v(0.9, 0.8, 0), lens: 0.005, cue: 'text', text: 'ŁOKCIE W DÓŁ, GUMA NIE LEŻY NA SZYI' }
+    ]
+  });
+  /* Bent-over row with a band (sila.wioslo2 level 1): standing on the middle of the band, hips back, back straight, trunk leaning; elbows pull to the hips. */
+  const bentSpine = { lumbar: 1, thoracic: 1, neck: -22, head: -8 };
+  E.wioslo2 = {
+    title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: underFeet, stoodOn: true,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo2', 1),
+    thumb: { t: 1.45, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
+    root: { at: v(0.62, 0.9, 0), pitch: 42 },
+    poses: [
+      { spine: bentSpine, arm: { flex: 48, out: 4, elbow: 6, curl: 82 }, leg: standLeg },
+      { spine: bentSpine, arm: { flex: -22, out: 10, elbow: 104, curl: 82 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.7, 1.4, 3.1), v(3.4, 1.3, 3.4)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE', muscles: true },
+      { from: 3, to: 6, eye: [v(0.6, 0.85, 5.0), v(1.0, 0.8, 4.9)], look: [v(0.85, 0.78, 0), v(0.88, 0.76, 0)], fov: 23, focus: v(0.8, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W TYŁ, PLECY PROSTE' },
+      { from: 6, to: 9, eye: [v(-2.2, 1.5, 2.4), v(-2.0, 1.4, 2.7)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE CIĄGNIJ DO BIODER' }
+    ]
+  };
+  /* The same with two seconds held at the top (sila.wioslo2 level 2). */
+  E['wioslo2-t11-20-11-04'] = lvl(E.wioslo2, {
+    title: 'Wiosłowanie w opadzie, 2 sekundy na górze', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo2', 2),
+    thumb: { t: 2, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(3.7, 1.4, 3.1), v(3.3, 1.25, 3.5)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-2.2, 1.5, 2.4), v(-1.9, 1.4, 2.8)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* Seated row with a band (sila.wioslo levels 0 and 1): sitting with the legs out and the knees a little bent, the band round the middle of the feet,
+     its ends in the hands; elbows travel back along the trunk, which stays straight and leans back a little. */
+  const sole = (J, S) => { const F = J['foot' + S] || {}, a = J['ankle' + S]; return add(add(add(a, mul(F.e1 || [0, 1, 0], 0.035)), mul(F.n || [1, 0, 0], 0.0645 + 0.042)), [0, 0, S === 'L' ? 0.035 : -0.035]); };
+  const seatFoot = { set: { e1: v(0.2588, 0.9659, 0), n: v(0.9659, -0.2588, 0), toe: v(0.2588, 0.9659, 0) } };
+  E.wioslo = {
+    title: 'Wiosłowanie gumą siedząc', kind: 'keyed', matX: 0.85, poster: 1.45, seatedRow: true,
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo', 1),
+    thumb: { t: 1.45, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
+    root: { at: v(0.45, 0.127, 0), pitch: 98 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: 62, out: 4, elbow: 8, curl: 82 }, leg: { ankle: v(1.262, 0.098, 0.1), pole: v(0, 1, 0.05), foot: seatFoot } },
+      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: -24, out: 10, elbow: 100, curl: 82 }, leg: {} }
+    ],
+    band: J => [tail(J, 'L', 0.05), grip(J, 'L'), sole(J, 'L'), sole(J, 'R'), grip(J, 'R'), tail(J, 'R', 0.05)],
+    shots: [
+      { from: 0, to: 3, eye: [v(3.3, 1.2, 2.6), v(3.0, 1.05, 2.9)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC', muscles: true },
+      { from: 3, to: 6, eye: [v(0.6, 0.6, 4.2), v(1.0, 0.55, 4.1)], look: [v(0.85, 0.5, 0), v(0.88, 0.48, 0)], fov: 23, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'TUŁÓW PROSTY, LEKKO ODCHYLONY' },
+      { from: 6, to: 9, eye: [v(-1.6, 1.3, 2.0), v(-1.4, 1.2, 2.3)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE PRZY TUŁOWIU, ŚCIĄGNIJ ŁOPATKI' }
+    ]
+  };
+  /* The same with two seconds held at the trunk (sila.wioslo level 2). */
+  E['wioslo-t11-20-11-04'] = lvl(E.wioslo, {
+    title: 'Wiosłowanie siedząc, 2 sekundy przy tułowiu', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo', 2),
+    thumb: { t: 2, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 4.6, eye: [v(3.3, 1.2, 2.6), v(2.9, 1.0, 3.0)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC', muscles: true },
+      { from: 4.6, to: 9.2, eye: [v(-1.6, 1.3, 2.0), v(-1.3, 1.2, 2.4)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'PRZY TUŁOWIU ZATRZYMAJ 2 SEKUNDY' }
+    ]
+  });
+  /* Push-up with a band (sila.pompki level 3): the band lies across the back at the shoulder blades, its ends pressed to the floor under the palms. */
+  /* a rounded path through the given points (Catmull-Rom), n pieces per span */
+  const smooth = (q, n) => { const out = [q[0]], at = i => q[Math.max(0, Math.min(q.length - 1, i))];
+    for (let i = 0; i < q.length - 1; i++) for (let k = 1; k <= n; k++) { const u = k / n, a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+      out.push(b.map((_, m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * u + (2 * a[m] - 5 * b[m] + 4 * c[m] - e[m]) * u * u + (3 * b[m] - a[m] - 3 * c[m] + e[m]) * u * u * u))); }
+    return out; };
+  const overBackWith = p => J => {
+    const a = norm(sub(J.shoulderC, J.pelvis)), side = norm(sub(J.shoulderL, J.shoulderR)), back = cross(side, a);
+    const rel = (o, q, s) => add(add(add(o, mul(a, q[0])), mul(back, q[1])), mul(side, s * q[2]));
+    const one = (S, s) => { const sh = J['shoulder' + S], w = J['wrist' + S]; return [[w[0] + p.palm, 0.012, w[2] + s * p.palmZ], rel(sh, p.front, s), rel(sh, p.top, s), rel(sh, p.blade, s)]; };
+    const L = one('L', 1), Rr = one('R', -1).reverse(), wl = J.wristL, wr = J.wristR;
+    return [[wl[0] + 0.01, 0.012, wl[2]]].concat(smooth(L.concat([rel(J.shoulderC, p.spine, 1)], Rr), 3), [[wr[0] + 0.01, 0.012, wr[2]]]);
+  };
+  const overBack = overBackWith({ palm: 0.07, palmZ: 0, front: [0.07, 0.02, 0.06], top: [0.02, 0.09, 0.03], blade: [-0.1, 0.113, -0.06], spine: [-0.1, 0.122, 0] });
+  E.pompki_guma = lvl(E.pompki, {
+    title: 'Pompki z gumą na plecach', muscles: musclesOf('sila.pompki', 3), band: overBack, bandBack: true,
+    shots: [
+      { from: 0, to: 3, eye: [v(2.95, 1.12, 2.15), v(2.5, 0.8, 2.6)], look: [v(0.8, 0.24, 0), v(0.8, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI Z GUMĄ', muscles: true },
+      { from: 3, to: 6, eye: [v(-0.9, 1.25, 2.2), v(-0.6, 1.1, 2.45)], look: [v(0.95, 0.3, 0), v(0.98, 0.27, 0)], fov: 26, focus: v(1.0, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'GUMA NA WYSOKOŚCI ŁOPATEK' },
+      { from: 6, to: 9, eye: [v(2.36, 0.22, 1.3), v(2.1, 0.14, 1.5)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'text', text: 'KOŃCE DOCIŚNIJ DŁOŃMI DO PODŁOGI' }
+    ]
+  });
+  /* One-arm row with a dumbbell (sila.wioslo2 level 3): one hand and the knee of the same side rest on a bed or bench, the back is flat;
+     the other elbow travels along the trunk to the hip, two seconds held at the top, slowly down. */
+  const BENCH = [{ c: v(0.72, 0.225, -0.36), h: v(0.62, 0.225, 0.26), r: 0.03 }];
+  E.wioslo_hantla = {
+    title: 'Wiosłowanie hantlą w opadzie', kind: 'keyed', matX: 0.72, matZ: 0.22, poster: 2, standing: true, benchRow: 'L', boxes: BENCH, seat: 0.45,
+    tempo: [1.1, 2, 2, 0.4], reps: 2, muscles: musclesOf('sila.wioslo2', 3), holds: [{ type: 'dumbbell', hand: 'L' }],
+    thumb: { t: 2, eye: v(1.0, 0.9, 4.2), look: v(0.72, 0.7, 0), fov: 27 },
+    root: { at: v(0.5, 0.93, 0), pitch: 12 },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 },
+        arm: { L: { flex: 78, out: 3, elbow: 5, curl: 82 }, R: { wrist: v(1.13, 0.45 + HAND.wristY, 0.24), pole: v(-0.3, 0.2, 1), fwd: v(1, 0, 0.05), palm: v(0, -1, 0) } },
+        leg: { L: { ankle: v(0.3, 0.108, 0.18), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, R: { ankle: v(0.2, 0.505, 0.2), pole: v(1, -0.3, 0), foot: { set: { e1: v(-0.809, -0.588, 0), n: v(-0.588, 0.809, 0), toe: v(-1, 0, 0) } } } } },
+      { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 }, arm: { L: { flex: -10, out: 12, elbow: 95, curl: 82 }, R: {} }, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5.5, eye: [v(3.2, 1.4, 3.2), v(2.8, 1.25, 3.6)], look: [v(0.72, 0.72, 0), v(0.72, 0.7, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE HANTLĄ', muscles: true },
+      { from: 5.5, to: 11, eye: [v(-1.7, 1.45, 2.5), v(-1.3, 1.35, 2.8)], look: [v(0.7, 0.75, 0), v(0.72, 0.73, 0)], fov: 28, focus: v(0.6, 0.9, 0.1), lens: 0.006, cue: 'text', text: 'PLECY PŁASKO, ŁOKIEĆ DO BIODRA' }
+    ]
+  };
+  /* Pull-up (sila.sciaganie level 3): a bar in a door frame, the grip a little wider than the shoulders; the elbows pull down until the chin is over the bar,
+     then three seconds down. No swinging: the legs stay as they are. */
+  const BAR_Y = 2.2, BAR_X = 0.75, BAR_R = 0.014;
+  const DOORBAR = [{ c: v(BAR_X, BAR_Y, 0), h: v(BAR_R, BAR_R, 0.6), r: BAR_R }, { c: v(BAR_X, 1.2, 0.62), h: v(0.045, 1.2, 0.03), r: 0.008 }, { c: v(BAR_X, 1.2, -0.62), h: v(0.045, 1.2, 0.03), r: 0.008 }, { c: v(BAR_X, 2.43, 0), h: v(0.045, 0.03, 0.65), r: 0.008 }];
+  const barHand = { wrist: v(BAR_X - (HAND.wristY + 0.0135 + 0.004), BAR_Y - 0.075, 0.31), fwd: v(0, 1, 0), palm: v(1, 0, 0), curl: 82 };
+  const hangLeg = { flex: -6, knee: 62, point: 28 };
+  E.podciaganie = {
+    title: 'Podciąganie na drążku', kind: 'keyed', matX: 0.75, poster: 1.8, pullUp: true, boxes: DOORBAR, bar: BAR_Y,
+    tempo: [1.5, 0.5, 3, 0.5], reps: 2, muscles: musclesOf('sila.sciaganie', 3),
+    thumb: { t: 1.8, eye: v(4.2, 1.5, 1.9), look: v(0.7, 1.35, 0), fov: 36 },
+    root: { at: [v(0.72, 1.078, 0), v(0.57, 1.64, 0)], pitch: [90, 96] },
+    poses: [
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: Object.assign({ pole: v(0.2, -0.3, 1) }, barHand), leg: hangLeg },
+      { spine: { lumbar: 3, thoracic: 3, neck: -8, head: -2 }, arm: { pole: v(0.15, -1, 0.55), curl: 82 }, leg: hangLeg }
+    ],
+    shots: [
+      { from: 0, to: 5.5, eye: [v(4.3, 1.55, 1.6), v(4.1, 1.5, 2.1)], look: [v(0.7, 1.28, 0), v(0.7, 1.26, 0)], fov: 38, focus: v(0.8, 1.5, 0.1), lens: 0.006, title: 'PODCIĄGANIE NA DRĄŻKU', muscles: true },
+      { from: 5.5, to: 11, eye: [v(-2.9, 1.7, 1.5), v(-2.7, 1.65, 2.0)], look: [v(0.7, 1.3, 0), v(0.7, 1.28, 0)], fov: 38, focus: v(0.6, 1.6, 0.1), lens: 0.006, cue: 'text', text: 'ŁOKCIE W DÓŁ, OPUSZCZAJ SIĘ 3 SEKUNDY' }
+    ]
+  };
+  /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
+  const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
+  E.lydki = {
+    title: 'Wspięcia na palce', kind: 'keyed', matX: 0.72, poster: 1.5, standing: true, calf: 'both',
+    tempo: [1, 1, 2, 0.4], reps: 2, muscles: musclesOf('sila.lydki', 0),
+    thumb: { t: 1.5, eye: v(-0.9, 0.9, 3.9), look: v(0.78, 0.82, 0), fov: 27 },
+    root: { at: v(0.75, 0.966, 0), pitch: 90, onBall: 'L', ankle: v(0.75, 0.108, 0) },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 5, out: 7, elbow: 12 }, leg: { ball: v(0.8315, 0, 0.105), raise: 0, pole: v(1, 0, 0.05) } },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 5, out: 7, elbow: 12 }, leg: { raise: 40 } }
+    ],
+    shots: [
+      { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'WSPIĘCIA NA PALCE', muscles: true },
+      { from: 4.4, to: 8.8, eye: [v(0.2, 0.4, 2.1), v(0.45, 0.36, 2.15)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'WYSOKO NA PALCE, WOLNO W DÓŁ' }
+    ]
+  };
+  /* On one leg (sila.lydki level 1): the other foot over the floor, a hand on the wall for balance. Same key and pace as the level before:
+     the app picks this film by the level (film3d.js). */
+  const calfLeg = { L: { ball: v(0.8315, 0, 0.06), raise: 0, pole: v(1, 0, 0.03) }, R: { flex: 8, knee: 78, point: 30 } };
+  const wallArm = { wrist: v(1.274, 1.33, 0.2), pole: v(0, -1, 0.35), fwd: v(0, 1, -0.12), palm: v(1, 0, 0) };
+  E.lydki_jedna = lvl(E.lydki, {
+    title: 'Wspięcia na palce na jednej nodze', muscles: musclesOf('sila.lydki', 1), calf: 'L', boxes: [WALL],
+    root: { at: v(0.75, 0.966, 0), pitch: 90, onBall: 'L', ankle: v(0.75, 0.108, 0) },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 5, out: 7, elbow: 12 }, R: wallArm }, leg: calfLeg },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 5, out: 7, elbow: 12 }, R: wallArm }, leg: { L: { raise: 40 }, R: { flex: 8, knee: 78, point: 30 } } }
+    ],
+    shots: [
+      { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'NA JEDNEJ NODZE', muscles: true },
+      { from: 4.4, to: 8.8, eye: [v(0.2, 0.4, 2.1), v(0.45, 0.36, 2.15)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'DRUGA STOPA NAD PODŁOGĄ' }
+    ]
+  });
+  /* The same with a dumbbell in the hand on the side of the working leg (sila.lydki level 2). */
+  E.lydki_hantla = lvl(E.lydki_jedna, {
+    title: 'Wspięcia na jednej nodze z hantlą', muscles: musclesOf('sila.lydki', 2), holds: [{ type: 'dumbbell', hand: 'L' }],
+    poses: [
+      { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 82 }, R: wallArm }, leg: calfLeg },
+      { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 82 }, R: wallArm }, leg: { L: { raise: 40 }, R: { flex: 8, knee: 78, point: 30 } } }
+    ],
+    shots: [
+      { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'Z HANTLĄ W RĘCE', muscles: true },
+      { from: 4.4, to: 8.8, eye: [v(0.2, 0.4, 2.1), v(0.45, 0.36, 2.15)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ SEKUNDĘ, 2 SEKUNDY W DÓŁ' }
+    ]
+  });
   /* Plank with a leg lift (sila.plank level 2): every few seconds one foot comes off the floor, the hips stay where they are. */
   E.plank_noga = lvl(E.plank, {
     title: 'Plank z unoszeniem nogi', kind: 'legline', hold: 0, breath: 4, effort: 0.8, poster: 2,
@@ -227,7 +926,7 @@
     ankle: v(0.13, 0.135, 0), shoulder: [v(0.8, 0.47, 0), v(0.95, 0.29, 0)],
     thumb: { t: 0.5, eye: v(1.5, 0.6, 3.0), look: v(0.66, 0.42, 0), fov: 24 },
     shots: [
-      { from: 0, to: 4.9, eye: [v(-1.4, 1.0, 2.5), v(-0.95, 0.82, 2.8)], look: [v(0.45, 0.32, 0), v(0.45, 0.29, 0)], fov: 27, focus: v(0.6, 0.4, 0.15), lens: 0.007, title: 'POMPKI PIKE WOLNE', muscles: true },
+      { from: 0, to: 4.9, eye: [v(0.25, 0.1, 2.1), v(0.7, 0.09, 2.15)], look: [v(0.62, 0.3, 0.05), v(0.68, 0.28, 0.05)], fov: 34, focus: v(0.9, 0.3, 0.2), lens: 0.005, title: 'POMPKI PIKE WOLNE', muscles: true },
       { from: 4.9, to: 9.8, eye: [v(0.4, 0.5, 3.7), v(0.95, 0.44, 3.6)], look: [v(0.62, 0.45, 0), v(0.66, 0.43, 0)], fov: 25, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'STOPY BLIŻEJ RĄK' },
       { from: 9.8, to: 14.7, eye: [v(1.98, 0.12, 1.68), v(1.68, 0.1, 1.96)], look: [v(0.96, 0.31, 0.0), v(0.94, 0.28, 0.0)], fov: 30, follow: 0.3, focus: v(1.1, 0.25, 0.25), lens: 0.009, cue: 'text', text: '3 SEKUNDY W DÓŁ' }
     ]
@@ -251,6 +950,114 @@
   };
 
   /* Poses that show what the general skeleton does outside the films: node tools/film3d/make.mjs stoi --still 0. They are not exercises of the app. */
+  /* ---- Rozciąganie ----
+     The ids are the figure keys of plan-rozciaganie.js. A one-sided position is posed once: `sides: true` when the rig shows the left side
+     (left knee down, left leg up, lying on the left side), `sides: 'R'` when it shows the right one; make.mjs writes the other side as the mirror image.
+     Each position follows the text of its exercise: which leg, bent or straight, where the roller or the band is. */
+  /* Glute bridge (rozciaganie.r_most): pelvis tucked at the top and held three seconds. */
+  E.r_most = lvl(E.bridge2, {
+    title: 'Mostek biodrowy', tempo: [1.2, 3, 1.2, 0.5], reps: 2, poster: 2.6, muscles: musclesOf('rozciaganie.r_most', 0),
+    thumb: { t: 2.6, eye: v(0.2, 0.6, 3.1), look: v(0.5, 0.25, 0), fov: 25 },
+    shots: [
+      { from: 0, to: 5.9, eye: [v(-1.5, 1.05, 2.4), v(-1.1, 0.88, 2.7)], look: [v(0.55, 0.22, 0), v(0.55, 0.2, 0)], fov: 25, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'MOSTEK BIODROWY', muscles: true },
+      { from: 5.9, to: 11.8, eye: [v(0.3, 0.36, 3.6), v(0.8, 0.3, 3.5)], look: [v(0.52, 0.24, 0), v(0.56, 0.22, 0)], fov: 24, focus: v(0.5, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NA GÓRZE PODWIŃ MIEDNICĘ, 3 SEKUNDY' }
+    ]
+  });
+  /* Bird dog (rozciaganie.r_ptak): arm and opposite leg out, no higher than the trunk, five seconds held; sides in turn. */
+  E.r_ptak = lvl(E.birddog, {
+    title: 'Bird dog', tempo: [1.2, 5, 1.2, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('rozciaganie.r_ptak', 0),
+    thumb: { t: 3.5, eye: v(0.8, 0.7, 3.4), look: v(0.75, 0.38, 0), fov: 28 },
+    shots: [
+      { from: 0, to: 7.9, eye: [v(2.9, 1.25, 2.3), v(2.4, 1.0, 2.8)], look: [v(0.7, 0.38, 0), v(0.7, 0.36, 0)], fov: 28, focus: v(0.8, 0.4, 0.1), lens: 0.007, title: 'BIRD DOG', muscles: true },
+      { from: 7.9, to: 15.8, eye: [v(0.4, 0.5, 4.0), v(1.0, 0.46, 3.9)], look: [v(0.7, 0.36, 0), v(0.74, 0.35, 0)], fov: 27, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'PLECY JAK STÓŁ, 5 SEKUND NA GÓRZE' }
+    ]
+  });
+  /* Side support on the knees (rozciaganie.r_bok_l, r_bok_p): knees at a right angle, elbow under the shoulder, hips in line from shoulder to knee, the free hand on the hip.
+     The rig lies on its right side. */
+  E.r_bok = lvl(E.boczna_kolana, {
+    title: 'Podpór bokiem na kolanach', muscles: musclesOf('rozciaganie.r_bok_l', 0), sides: 'R',
+    shots: [
+      { from: 0, to: 3, eye: [v(2.9, 1.0, 2.4), v(2.6, 0.85, 2.7)], look: [v(0.95, 0.25, 0), v(0.95, 0.22, 0)], fov: 24, focus: v(1.1, 0.3, 0.1), lens: 0.007, title: 'PODPÓR BOKIEM NA KOLANACH', muscles: true },
+      { from: 3, to: 6, eye: [v(0.65, 0.4, 3.7), v(1.05, 0.34, 3.6)], look: [v(0.9, 0.26, 0), v(0.94, 0.24, 0)], fov: 23, focus: v(0.9, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA' },
+      { from: 6, to: 9, eye: [v(-0.7, 0.5, 1.9), v(-0.5, 0.42, 2.1)], look: [v(0.75, 0.22, 0), v(0.75, 0.2, 0)], fov: 30, focus: v(0.45, 0.08, 0.0), lens: 0.008, cue: 'text', text: 'KOLANA POD KĄTEM PROSTYM, DŁOŃ NA BIODRZE' }
+    ]
+  });
+
+  /* a held position: the body moves slowly into it, stays and comes a little out; one such cycle per shot */
+  const HOLD = [1.6, 2.2, 0.8, 0.4];
+  const hipHand = (x, y) => ({ wrist: v(x + 0.035, y + 0.105, 0.172), pole: v(-0.9, 0.1, 1), fwd: v(0.7, -0.6, -0.38), palm: v(0.1, -0.2, -1), curl: 20 });
+  /* Hip flexors, half kneeling (rozciaganie.r_klek and s_zginacz): the left knee on the floor, the right foot in front; the pelvis tucks under and the hips move forward,
+     the trunk stays upright and the lower back does not arch. The left side is the one stretched. */
+  const instep = { set: { e1: v(-0.9903, -0.1392, 0), n: v(-0.1392, 0.9903, 0), toe: v(-1, 0, 0) } };   /* the top of the foot lies on the floor, toes pointing back */
+  E.s_zginacz = {
+    title: 'Zginacze bioder w klęku', kind: 'keyed', matX: 0.5, poster: 2.6, sides: true, halfKneel: 'L',
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.r_klek', 0, 'L'),
+    thumb: { t: 2.6, eye: v(0.7, 0.75, 4.0), look: v(0.55, 0.5, 0), fov: 27 },
+    root: { at: [v(0.42, 0.5, 0), v(0.56, 0.4775, 0)], pitch: [90, 91], arc: 0.0057 },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 1, neck: -3, head: 0 }, arm: hipHand(0.42, 0.5),
+        leg: { L: { ankle: v(0.0, 0.04, 0.1), pole: v(1, -0.6, 0), foot: instep }, R: { ankle: v(1.02, 0.108, 0.11), pole: v(0.3, 1, 0.02), foot: { flat: v(1, 0, 0.06) } } } },
+      { spine: { lumbar: 2, thoracic: 1, neck: -3, head: 0 }, arm: hipHand(0.56, 0.4775), leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.1, 1.15, 2.9), v(2.8, 1.0, 3.2)], look: [v(0.55, 0.52, 0), v(0.55, 0.5, 0)], fov: 27, focus: v(0.6, 0.5, 0.1), lens: 0.007, title: 'ZGINACZE BIODER W KLĘKU', muscles: true },
+      { from: 5, to: 10, eye: [v(0.3, 0.6, 4.3), v(0.75, 0.55, 4.2)], look: [v(0.52, 0.5, 0), v(0.56, 0.49, 0)], fov: 25, focus: v(0.5, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PODWIŃ MIEDNICĘ, BIODRA W PRZÓD' }
+    ]
+  };
+
+  /* Calf at the wall (rozciaganie.s_lydka): both hands on the wall, the left leg behind and straight, its heel pressed into the floor; the body leans in as one line. */
+  const wallHands = { wrist: v(1.274, 1.38, 0.2), pole: v(-0.2, -1, 0.5), fwd: v(0, 1, -0.12), palm: v(1, 0, 0) };
+  const calfBack = { ankle: v(0.37, 0.108, 0.1), pole: v(1, 0.2, 0.02), foot: { flat: v(1, 0, 0.03) } }, calfFront = { ankle: v(0.9, 0.108, 0.1), pole: v(1, 0.2, 0.04), foot: { flat: v(1, 0, 0.05) } };
+  const calfSpine = { lumbar: 0, thoracic: 1, neck: -8, head: -2 };
+  E.s_lydka = {
+    title: 'Łydka przy ścianie', kind: 'keyed', matX: 0.72, poster: 2.6, sides: true, wallCalf: 'L', boxes: [WALL],
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_lydka', 1, 'L'),
+    thumb: { t: 2.6, eye: v(0.8, 1.0, 4.6), look: v(0.8, 0.8, 0), fov: 27 },
+    root: { at: [v(0.636, 0.925, 0), v(0.76, 0.8736, 0)], pitch: [78, 70], arc: 0.0026 },
+    poses: [
+      { spine: calfSpine, arm: wallHands, leg: { L: calfBack, R: calfFront } },
+      { spine: calfSpine, arm: {}, leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(-1.7, 1.2, 3.5), v(-1.4, 1.1, 3.75)], look: [v(0.75, 0.8, 0), v(0.78, 0.78, 0)], fov: 29, focus: v(0.6, 0.6, 0.1), lens: 0.007, title: 'ŁYDKA PRZY ŚCIANIE', muscles: true },
+      { from: 5, to: 10, eye: [v(0.4, 0.75, 4.6), v(0.85, 0.7, 4.5)], look: [v(0.78, 0.74, 0), v(0.82, 0.72, 0)], fov: 26, focus: v(0.6, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'TYLNA NOGA PROSTA, PIĘTA W PODŁOGĘ' }
+    ]
+  };
+  /* The same as the sessions in use do it (rozciaganie.r_lydka_l, r_lydka_p): the first hold with the back knee straight, the second with it bent, the heel down both times. */
+  E.r_lydka = lvl(E.s_lydka, {
+    title: 'Łydka przy ścianie, kolano proste i ugięte', tempo: [1.2, 2.3, 1.2, 2.3], reps: 2, poster: 0.1, wallCalf: 'L', bentSecond: true, muscles: musclesSide('rozciaganie.r_lydka_l', 0, 'L'),
+    thumb: { t: 0.1, eye: v(0.8, 1.0, 4.6), look: v(0.8, 0.8, 0), fov: 27 },
+    root: { at: [v(0.76, 0.8736, 0), v(0.72, 0.862, 0)], pitch: [70, 72] },
+    shots: [
+      { from: 0, to: 7, eye: [v(-1.7, 1.2, 3.5), v(-1.3, 1.05, 3.8)], look: [v(0.75, 0.8, 0), v(0.78, 0.76, 0)], fov: 29, focus: v(0.6, 0.6, 0.1), lens: 0.007, title: 'ŁYDKA PRZY ŚCIANIE', muscles: true },
+      { from: 7, to: 14, eye: [v(0.4, 0.75, 4.6), v(0.95, 0.7, 4.45)], look: [v(0.78, 0.74, 0), v(0.82, 0.72, 0)], fov: 26, focus: v(0.6, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'NAJPIERW KOLANO PROSTE, POTEM UGIĘTE' }
+    ]
+  });
+
+  /* Hamstrings with a band, lying (rozciaganie.r_uda_l, r_uda_p): on the back, the band round the middle of the left foot, its ends in the hands.
+     The other leg lies straight on the floor, heel and the back of the knee pressed down. The raised knee stays straight; only the hip moves.
+     The plan's own tempo: seven seconds pressing the leg down against the band, then two seconds deeper and five held there. */
+  const SUPINE = { at: v(0.45, 0.1172, 0), pitch: -5, roll: 180 }, supSpine = { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 };
+  const footBand = S => J => { const F = J['foot' + S], a = J['ankle' + S], m = add(add(a, mul(F.e1, 0.035)), mul(F.n, 0.0645 + 0.042)), lt = norm(cross(F.e1, F.n)), o = S === 'L' ? 'R' : 'L';
+    const near = d(add(m, mul(lt, 0.05)), J['wrist' + S]) < d(add(m, mul(lt, -0.05)), J['wrist' + S]) ? 1 : -1;
+    return [tail(J, S, 0.05), grip(J, S), add(m, mul(lt, near * 0.05)), add(m, mul(lt, -near * 0.05)), grip(J, o), tail(J, o, 0.05)]; };
+  const d = (a, b) => len(sub(a, b));
+  const strapHand = (x, y) => ({ wrist: v(x, y, 0.12), pole: v(-0.2, -1, 0.9), fwd: v(-0.5, 0.86, 0), palm: v(0, 0, -1), curl: 82 });
+  E.r_uda = {
+    title: 'Tylne uda z gumą', kind: 'keyed', matX: 0.45, poster: 4, sides: true, hamBand: 'L', band: footBand('L'), cutOnHold: true,
+    tempo: [2, 5, 1, 7], reps: 1, effort: 0.8, muscles: musclesSide('rozciaganie.r_uda_l', 0, 'L'),
+    thumb: { t: 4, eye: v(0.2, 0.9, 3.6), look: v(0.35, 0.42, 0), fov: 28 },
+    root: SUPINE,
+    poses: [
+      { spine: supSpine, arm: strapHand(0.62, 0.36), leg: { L: { flex: 60, knee: 0, point: 0 }, R: { flex: -6.4, knee: 0, point: 10 } } },
+      { spine: supSpine, arm: strapHand(0.68, 0.33), leg: { L: { flex: 74, knee: 0, point: 0 }, R: { flex: -6.4, knee: 0, point: 10 } } }
+    ],
+    shots: [
+      { from: 0, to: 8, eye: [v(-1.5, 1.35, 2.7), v(-1.0, 1.15, 3.0)], look: [v(0.35, 0.4, 0), v(0.35, 0.38, 0)], fov: 30, focus: v(0.4, 0.4, 0.1), lens: 0.007, title: 'TYLNE UDA Z GUMĄ', muscles: true },
+      { from: 8, to: 15, eye: [v(0.0, 0.5, 3.9), v(0.6, 0.45, 3.8)], look: [v(0.3, 0.42, 0), v(0.36, 0.4, 0)], fov: 27, focus: v(0.4, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'NAPNIJ NOGĘ W DÓŁ PRZECIW GUMIE, POTEM GŁĘBIEJ' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
@@ -295,7 +1102,7 @@
 
   /* The joints of one hand. w is the wrist, s is 1 for the left hand and -1 for the right; fwd is where the fingers point and
      palm where the palm faces. A hand planted on the mat points along the floor with the palm down (fwd may then be its yaw in degrees). */
-  function hand(w, s, fwd, palm) {
+  function hand(w, s, fwd, palm, curl) {
     if (fwd == null || typeof fwd === 'number') { const a = (fwd == null ? HAND.yaw : fwd) * rad; fwd = [Math.cos(a), 0, s * Math.sin(a)]; palm = [0, -1, 0]; }
     const f = fwd, n = palm, o = mul(cross(f, n), -s), base = add(w, mul(n, HAND.wristY));
     const at = (p, q, h) => add(add(add(base, mul(f, p)), mul(o, q)), mul(n, -h));
@@ -306,7 +1113,10 @@
     HAND.fingers.forEach(F => {
       const d = ray(F.fan), k = at(F.at[0], F.at[1], F.r + 0.0035), hs = [F.r + 0.0015, F.r * 0.9 + 0.0005, F.r * 0.8];
       const pts = [k]; let p = k;
-      F.bones.forEach((l, i) => { p = step(p, d, l, hs[i]); pts.push(p); });
+      if (curl) {
+        /* a free hand that holds something round: every joint of the finger bends toward the palm by curl degrees */
+        let dir = d, nn = n; F.bones.forEach((l, i) => { const a = curl * rad * (i ? 1 : 0.6), d2 = add(mul(dir, Math.cos(a)), mul(nn, Math.sin(a))); nn = sub(mul(nn, Math.cos(a)), mul(dir, Math.sin(a))); dir = d2; p = add(p, mul(dir, l)); pts.push(p); });
+      } else F.bones.forEach((l, i) => { p = step(p, d, l, hs[i]); pts.push(p); });
       H.fingers.push({ name: F.name, r: F.r, pts: pts, meta: at(0.014, F.at[1] * 0.6, 0.0235) });
     });
     const T = HAND.thumb, hs = [0.0165, 0.0135, 0.011]; let p = at(T.at[0], T.at[1], 0.0205); const tp = [p];
@@ -401,6 +1211,150 @@
     D.arm[m.S] = { wrist: wr, pole: mix(D.arm[m.S].pole, [G.pole[0], G.pole[1], s * G.pole[2]], e), hand: { fwd: fwd, palm: palm }, free: true };
     return D;
   };
+  /* the crunch: lying on the back, thighs upright and shins level, the fingertips at the temples and the elbows out to the sides;
+     the upper back curls off the mat and goes back down, the pelvis and the legs stay where they are. The hands are placed from the head,
+     so they travel with it and never pull it. */
+  SOLVERS.crunch = function (ex, t, k) {
+    const lerp = (a, b) => a + (b - a) * k, sp = {}; ['lumbar', 'thoracic', 'neck', 'head'].forEach(n => { sp[n] = lerp(ex.spine[0][n], ex.spine[1][n]); });
+    const D = { k: k, root: { at: ex.pelvis, f: frame(-ex.tilt, 0, 180) }, spine: sp, arm: { L: { flex: 0 }, R: { flex: 0 } }, leg: {} };
+    ['L', 'R'].forEach(S => { D.leg[S] = { flex: ex.leg, knee: ex.knee }; });
+    headHands(D, ex.hands);
+    return D;
+  };
+  /* both hands behind the head, the elbows out to the sides: placed from the head, so they travel with it and never pull it */
+  function headHands(D, G, fwdOf) {
+    const J = build(D), F = J.frames.head, C = add(add(J.head, mul(F.ax, 0.027)), mul(F.bk, 0.013));   // the middle of the skull
+    ['L', 'R'].forEach(S => {
+      /* the hand holds the back of the skull behind the ear: u is where on the skull the palm lies, the fingers run along it toward the middle */
+      const s = S === 'L' ? 1 : -1, u = norm(add(add(mul(F.lt, s), mul(F.ax, G.up)), mul(F.bk, -G.front)));
+      const t0 = add(add(mul(F.ax, G.crown), mul(F.bk, G.back)), mul(F.lt, -s * G.medial)), fwd = norm(sub(t0, mul(u, dot(t0, u)))), wr = sub(add(C, mul(u, 0.082 + HAND.wristY + G.gap)), mul(fwd, G.reach));
+      const q = fwdOf ? fwdOf(S) : 0;   // how far this elbow swings to the front and inward, 0 to 1
+      D.arm[S] = { wrist: wr, pole: add(mul(J.frames.chest.lt, s * (1 - 1.5 * q)), mul(J.frames.chest.bk, -G.lift - 1.6 * q)), hand: { fwd: fwd, palm: mul(u, -1), curl: G.curl }, free: true };
+    });
+  }
+  /* Lying on the back, the pelvis resting on the mat: the spine and the legs go from a first pose to a second one and back.
+     ex.spine = [first, second], each { lumbar, thoracic, neck, head } with a number or [flex, side, twist] per joint;
+     ex.legs = [first, second], each { flex, knee } for both legs, or with ex.alternate { in: the leg of the side that works, out: the other leg };
+     a leg given as { ankle } stands on the mat with a flat foot.
+     ex.alternate: the repetitions go side by side, and the side bend and twist of the second pose change sign with the side.
+     ex.arms: 'floor' (palms on the mat beside the body), 'head' (ex.hands, as in the crunch) or 'reach' (the hand of the working side goes to its heel). */
+  SOLVERS.supine = function (ex, t, k0) {
+    const m = ex.alternate ? sides(ex, t) : { k: k0, s: 1, S: 'L', o: 'R' }, k = m.k, lerp = (a, b, q) => a + (b - a) * q, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
+    /* sg: the sign of sideways things, so that the figure bends and turns toward the side that works */
+    const sg = m.s, sp = {}; ['lumbar', 'thoracic', 'neck', 'head'].forEach(n => { const a = b3(ex.spine[0][n]), b = b3(ex.spine[1][n]); sp[n] = [lerp(a[0], b[0], k), lerp(a[1], b[1] * sg, k), lerp(a[2], -b[2] * sg, k)]; });
+    const f = frame(-ex.tilt, 0, 180), D = { k: k, root: { at: ex.pelvis, f: f }, spine: sp, arm: { L: { flex: 0 }, R: { flex: 0 } }, leg: {} };
+    const legOf = (a, b, q) => a.ankle ? null : { flex: lerp(a.flex, b.flex, q), knee: lerp(a.knee, b.knee, q), out: lerp(a.out || 0, b.out || 0, q), foot: { point: lerp(a.point == null ? 20 : a.point, b.point == null ? 20 : b.point, q) } };
+    ['L', 'R'].forEach(S => {
+      const s = S === 'L' ? 1 : -1, A = ex.legs[0], Bq = ex.legs[1], second = ex.alternate && Bq.in ? (S === m.S ? Bq.in : Bq.out) : Bq;
+      D.leg[S] = A.ankle ? { ankle: [A.ankle[0], A.ankle[1], f.lt[2] * s * A.ankle[2]], pole: [0, 1, 0], foot: { flat: [-1, 0, 0] } } : legOf(A, second, k);
+    });
+    if (ex.alternate) D.moving = m.S;
+    /* in a movement done side by side the elbow opposite the working leg swings forward, toward that knee */
+    if (ex.arms === 'head') headHands(D, ex.hands, ex.alternate && ex.elbowIn ? S => S === m.o ? ex.elbowIn * k : 0 : null);
+    else {
+      const J = build(D), G = ex.hands;
+      ['L', 'R'].forEach(S => {
+        const s = S === 'L' ? 1 : -1, z = f.lt[2] * s, sh = J['shoulder' + S];
+        if (ex.arms === 'floor') D.arm[S] = { wrist: [ex.pelvis[0] + G.along, HAND.wristY, z * G.wide], pole: [0.2, -0.25, z], hand: { fwd: norm([-1, 0, z * G.out]), palm: [0, -1, 0] } };
+        else {
+          /* reach: the hands hover beside the hips; the hand of the working side goes on to its heel, as far as the arm allows */
+          const rest = [ex.pelvis[0] + G.along, G.high, z * G.wide], heel = J['heel' + S], goal = [heel[0] + G.short, heel[1] + G.over, heel[2] + z * G.beside];
+          let w = S === m.S ? mix(rest, goal, k) : rest; const dv = sub(w, sh), far = (B.upper + B.fore) * 0.995; if (len(dv) > far) w = add(sh, mul(norm(dv), far));
+          D.arm[S] = { wrist: w, pole: [0.1, -0.3, z], hand: { fwd: norm(sub(w, sh)), palm: norm([0, -0.3, -z]) }, free: true };
+        }
+      });
+    }
+    return D;
+  };
+  /* the side plank: the figure lies on its right side with the chest to the camera, held up by the right forearm (elbow under the shoulder, forearm
+     pointing forward) and by the outer edge of the lower foot, or by the lower knee when ex.knees is set; the upper hand rests on the hip, or the upper arm points at the ceiling when ex.armUp is set.
+     The body is one line from the support to the head; the upper leg lies on the lower one, or is held lifted by ex.lift degrees. A hold: it only breathes. */
+  SOLVERS.sideplank = function (ex, t, k, breath) {
+    const reach = (ex.knees ? 0 : B.shin) + B.thigh + B.spine, P0 = ex.support, elY = 0.0455, sy = elY + B.upper;   // the upper arm stands upright on the elbow
+    /* the angle of the body: the lower shoulder ends at the height the upright upper arm gives it */
+    let th = 0.2; for (let i = 0; i < 30; i++) th = Math.asin((sy - P0[1] + (B.shW - B.hipW) * Math.cos(th)) / reach);
+    const f = frame(th / rad, 0, -90), hipR = add(P0, mul(f.ax, reach - B.spine)), pelvis = add(hipR, mul(f.lt, B.hipW));
+    const D = { root: { at: pelvis, f: f }, spine: ex.spine || {}, arm: {}, leg: {} }, shR = add(add(pelvis, mul(f.ax, B.spine)), mul(f.lt, -B.shW));
+    /* the supporting arm: the elbow on the mat under the shoulder, the forearm and the flat hand pointing the way the chest faces */
+    const el = [shR[0], elY, shR[2]], fl = Math.sqrt(B.fore * B.fore - (elY - HAND.wristY) * (elY - HAND.wristY)) / Math.hypot(ex.forearm[0], ex.forearm[1]), wr = [el[0] + ex.forearm[0] * fl, HAND.wristY, el[2] + ex.forearm[1] * fl];
+    D.arm.R = { wrist: wr, elbowAt: el, pole: [0, -1, 0.3], hand: -Math.atan2(ex.forearm[1], ex.forearm[0]) / rad };
+    /* the free hand on the upper hip, the elbow pointing up and a little back */
+    const hipL = add(pelvis, mul(f.lt, B.hipW)), G = ex.hand;
+    if (ex.armUp) D.arm.L = { flex: 0, out: ex.armUp, elbow: 6 }; else
+    D.arm.L = { wrist: add(add(add(hipL, mul(f.lt, G.up)), mul(f.ax, G.along)), mul(f.bk, -G.front)), pole: add(mul(f.lt, 1), mul(f.bk, G.back)), hand: { fwd: norm(add(mul(f.ax, -1), mul(f.bk, -G.turn))), palm: norm(add(mul(f.lt, -1), mul(f.bk, G.tilt))), curl: G.curl }, free: true };
+    if (ex.knees) { D.leg.R = { flex: 0, knee: ex.kneeBend, foot: { point: 70 } }; D.leg.L = { flex: 0, out: -ex.stack, knee: ex.kneeBend, foot: { point: 70 } }; }
+    else { D.leg.R = { flex: 0, knee: 0 }; D.leg.L = { flex: 0, out: ex.lift ? ex.lift : -ex.stack, knee: 0 }; }
+    return D;
+  };
+  /* A movement between two poses given outright. The hips stay where they are (ex.root { at, pitch, yaw, roll }) or travel between two places
+     (at: [first, second], pitch: [first, second]), or go up with the ankle of a leg that stands on the ball of its foot (onBall: 'L', ankle: where that ankle starts).
+     ex.poses = [first, second]; a pose is { spine, arm, leg }. An arm or a leg is one description for both sides, or { L, R }, or, in a movement
+     done side by side (ex.alternate), { in: the limb of the side that works, out: the other one, opp: true when the arm of the opposite side works }.
+     A limb is free ({ flex, out, elbow, spin } or { flex, out, knee, point }) or placed by its end ({ wrist, pole, palm } or { ankle, pole }; z is given
+     for the left side and mirrored); an end that moves travels on an arc lifted by `arc` metres. A leg { ball, raise } stands on the ball of its foot
+     with the heel lifted by raise degrees; a second ball with an arc is a step to that place. ex.arms 'head' puts both hands behind the head instead. ex.holds lists what the hands hold
+     ({ type: 'dumbbell', hand: 'L' | 'R' }): the thing follows the palm.
+     The sideways bend and the twist of the second pose change sign with the side. */
+  SOLVERS.keyed = function (ex, t, k0) {
+    const m = ex.alternate ? sides(ex, t) : { k: k0, s: 1, S: 'L', o: 'R' }, k = m.k, lerp = (a, b, q) => a + (b - a) * q, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
+    const P0 = ex.poses[0], P1 = ex.poses[1], R0 = ex.root, pitch = Array.isArray(R0.pitch) ? lerp(R0.pitch[0], R0.pitch[1], k) : R0.pitch || 0, rootAt = Array.isArray(R0.at[0]) ? add(mix(R0.at[0], R0.at[1], k), [0, (R0.arc || 0) * Math.sin(Math.PI * k), 0]) : R0.at;   /* arc: the hips travel on a curve lifted by that much half way */
+    const f = frame(pitch, R0.yaw || 0, R0.roll || 0), zl = R0.roll ? -1 : 1, sp = {};
+    ['lumbar', 'thoracic', 'neck', 'head'].forEach(n => { const a = b3((P0.spine || {})[n]), b = b3((P1.spine || {})[n]); sp[n] = [lerp(a[0], b[0], k), lerp(a[1], b[1] * m.s, k), lerp(a[2], b[2] * m.s * (ex.twistSign || 1), k)]; });
+    const D = { k: k, root: { at: rootAt, f: f }, spine: sp, arm: {}, leg: {} };
+    const pick = (o, S, arm) => !o ? {} : o.in ? (S === (arm && o.opp ? m.o : m.S) ? o.in : o.out) : o[S] || o;
+    const NUM = ['flex', 'out', 'yaw', 'elbow', 'spin', 'knee', 'point'];
+    ['L', 'R'].forEach(S => {
+      const s = S === 'L' ? 1 : -1, z = zl * s, mir = q => [q[0], q[1], z * q[2]];
+      [['arm', 'wrist'], ['leg', 'ankle']].forEach(([kind, end]) => {
+        const a = pick(P0[kind], S, kind === 'arm'), b = pick(P1[kind], S, kind === 'arm'), o = {};
+        if (a.ball) {
+          /* on the ball of the foot: the ball and the toes stay on the floor, the heel comes up and takes the ankle with it */
+          const r = lerp(a.raise || 0, b.raise == null ? a.raise || 0 : b.raise, k) * rad, bl = add(mix(mir(a.ball), mir(b.ball || a.ball), k), [0, (b.arc || 0) * Math.sin(Math.PI * k), 0]), e1 = [Math.cos(r), -Math.sin(r), 0], n = [-Math.sin(r), -Math.cos(r), 0];
+          /* (the rounded sole would leave the floor by a few millimetres as the foot tips: the ball is set that much lower) */
+          o.ankle = add(add([bl[0], 0.0435 + bl[1] - 0.0048 * Math.pow(Math.sin(r), 1.7), bl[2]], mul(e1, -FOOT.ball[0])), mul(n, -FOOT.ball[1])); o.pole = mir(mix(a.pole || [1, 0, 0], b.pole || a.pole || [1, 0, 0], k)); o.foot = { set: { e1: e1, n: n, toe: [1, 0, 0] } };
+        } else if (a[end]) {
+          const e0 = mir(a[end]), e1 = mir(b[end] || a[end]), moves = len(sub(e0, e1)) > 1e-9, e = add(mix(e0, e1, k), [0, (b.arc || 0) * Math.sin(Math.PI * k), 0]);
+          o[end] = e; o.pole = mir(mix(a.pole || [0, 1, 0], b.pole || a.pole || [0, 1, 0], k));
+          if (kind === 'arm') { if (moves || a.palm) { const f0 = mir(a.fwd || [1, 0, 0]), f1 = mir(b.fwd || a.fwd || [1, 0, 0]), p0 = mir(a.palm || [0, -1, 0]), p1 = mir(b.palm || a.palm || [0, -1, 0]), fw = norm(mix(f0, f1, k)); let pm = mix(p0, p1, k); pm = norm(sub(pm, mul(fw, dot(pm, fw)))); o.hand = { fwd: fw, palm: pm, curl: lerp(a.curl || 0, b.curl || 0, k) || undefined }; o.free = true; } else o.hand = a.yaw == null ? HAND.yaw : a.yaw; }
+          else o.foot = a.foot || { flat: [-1, 0, 0] };
+        } else {
+          NUM.forEach(n => { if (a[n] != null || b[n] != null) o[n] = lerp(a[n] == null ? (b[n] || 0) : a[n], b[n] == null ? (a[n] || 0) : b[n], k); });
+          if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: lerp(a.curl || 0, b.curl == null ? a.curl || 0 : b.curl, k) };
+        }
+        D[kind][S] = o;
+      });
+    });
+    /* standing on the balls of the feet the hips go up with the ankles, so the legs stay as they were */
+    if (R0.onBall) { const g = D.leg[R0.onBall].ankle; D.root.at = add(R0.at, [(g[0] - R0.ankle[0]) * 0.8, g[1] - R0.ankle[1], 0]); }
+    if (ex.alternate) D.moving = m.S;
+    if (ex.arms === 'head') headHands(D, ex.hands);
+    if (ex.holds) { const J = build(D); D.props = ex.holds.map(h => { const H = J['hand' + h.hand]; return { type: h.type, at: add(add(H.wrist, mul(H.fwd, h.grip == null ? 0.075 : h.grip)), mul(H.palm, HAND.wristY + 0.0135 + (h.gap || 0.004))), axis: H.out }; }); }
+    return D;
+  };
+  /* the glute bridge: lying on the back with the feet flat on the mat; the hips go up until the trunk and the thigh are one line and the knees stand
+     over the feet, then down until the seat just brushes the mat. The shoulders stay where they are, the arms lie beside the body, the head rests.
+     With ex.single one leg is held off the mat, straight at the knee, its thigh beside the other thigh all the way. */
+  SOLVERS.bridge = function (ex, t, k) {
+    const S = ex.shoulder, A = ex.ankle, reach = B.spine + B.thigh, lt = [0, 0, -1];
+    /* the top: the knee is where a straight line of trunk and thigh from the shoulders meets the shin */
+    const K = ik2(S, [A[0], A[1], 0], reach, B.shin, [0, 1, 0]), top = Math.asin((K[1] - S[1]) / reach) / rad, low = Math.asin((ex.seatY - S[1]) / B.spine) / rad;
+    const a = low + (top - low) * k, f = frame(-a, 0, 180), pelvis = sub(S, mul(f.ax, B.spine));
+    const D = { k: k, root: { at: pelvis, f: f }, spine: { lumbar: 0, thoracic: 0, neck: ex.neck + a * ex.neckShare, head: ex.head || 0 }, arm: {}, leg: {} };
+    ['L', 'R'].forEach(Sd => {
+      const s = Sd === 'L' ? 1 : -1, z = lt[2] * s;
+      D.arm[Sd] = { wrist: [S[0] - ex.hand[0], HAND.wristY, z * ex.hand[1]], pole: [0.2, -0.25, z], hand: { fwd: norm([-1, 0, z * ex.handOut]), palm: [0, -1, 0] } };
+      D.leg[Sd] = { ankle: [A[0], A[1], z * A[2]], pole: [0, 1, 0], foot: { flat: [-1, 0, 0] } };
+    });
+    if (ex.single) { const up = ex.single, J = build(D), Ag = angles(J); D.leg[up] = { flex: Ag['hip' + (up === 'L' ? 'R' : 'L')], knee: 0, foot: { point: 12 } }; D.moving = up; }
+    if (ex.weight) {
+      /* a dumbbell lies across the hip of the supporting leg and that side's hand holds it there by the handle */
+      const W = ex.weight, Sd = ex.single === 'L' ? 'R' : 'L', s = Sd === 'L' ? 1 : -1, hip = add(pelvis, mul(f.lt, s * B.hipW));
+      const at = add(add(add(hip, mul(f.ax, W.along)), mul(f.bk, -W.up)), mul(f.lt, s * W.side)), fwd = norm(add(mul(f.ax, -1), mul(f.lt, -s * W.turn))), palm = f.bk;
+      D.props = [{ type: 'dumbbell', at: at, axis: f.lt }];
+      D.arm[Sd] = { wrist: add(add(at, mul(fwd, -W.grip)), mul(palm, -(HAND.wristY + 0.0135 + W.gap))), pole: add(mul(f.lt, s), mul(f.bk, 0.5)), hand: { fwd: fwd, palm: palm, curl: W.curl }, free: true };
+    }
+    return D;
+  };
   /* hands on the mat and feet on their toes, legs straight: what the push-up, the plank and the pike share */
   function planted(ex, k, pelvis, f, lax, lbk) {
     const D = { root: { at: pelvis, f: f }, spine: {}, arm: {}, leg: {} }, A = ex.ankle || [0, 0, 0], p0 = ex.elbowPole[0], p1 = ex.elbowPole[1];
@@ -418,7 +1372,9 @@
     /* breathing: 0 breathed out, 1 breathed in */
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
-    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D;
+    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || []; J.glowSide = (ex.muscles || {}).side || null;
+    /* a rubber band runs through points taken from the finished pose (ex.band(J) gives them) */
+    if (ex.band) J.props = J.props.concat([{ type: 'band', pts: ex.band(J), r: ex.bandR || 0.011 }]);
     return J;
   }
 
@@ -472,22 +1428,27 @@
         /* a free foot: at a right angle to the shin unless told otherwise (point: degrees the toes are pointed away), the sole away from the knee */
         const lt = norm(cross(lbk, shin)), e1 = turn(mul(lbk, -1), lt, (lg.foot && lg.foot.point) || 0);
         let n = norm(cross(lt, e1)); if (dot(n, shin) > 0) n = mul(n, -1);
-        F = foot(ank, e1, n); F.toeN = n;
+        /* flat: the whole sole stands on the floor, the toes pointing the given way, whatever the shin does */
+        if (lg.foot && lg.foot.flat) { F = foot(ank, lg.foot.flat, [0, -1, 0]); F.toeN = [0, -1, 0]; }
+        else if (lg.foot && lg.foot.set) { F = foot(ank, lg.foot.set.e1, lg.foot.set.n, lg.foot.set.toe); F.toeN = [0, -1, 0]; }
+        else { F = foot(ank, e1, n); F.toeN = n; }
       }
       J['foot' + S] = F; J['ball' + S] = F.ball; J['toe' + S] = F.toe; J['heel' + S] = F.heel;
       /* the arm */
       /* armBack: the side of the upper arm the elbow points to (where the triceps lies), from the description, for the same reason */
       let el, wr, hd, aback;
-      if (ar.wrist) { wr = ar.wrist; el = ar.elbowAt || ik2(sh, wr, B.upper, B.fore, ar.pole || f2.bk); aback = perpTo(ar.pole || f2.bk, sub(el, sh)) || f2.bk; hd = ar.hand && ar.hand.fwd ? hand(wr, s, ar.hand.fwd, ar.hand.palm) : hand(wr, s, ar.hand); }
+      if (ar.wrist) { wr = ar.wrist; el = ar.elbowAt || ik2(sh, wr, B.upper, B.fore, ar.pole || f2.bk); aback = perpTo(ar.pole || f2.bk, sub(el, sh)) || f2.bk; hd = ar.hand && ar.hand.fwd ? hand(wr, s, ar.hand.fwd, ar.hand.palm, ar.hand.curl) : hand(wr, s, ar.hand); }
       else {
         let ud = turn(mul(f2.ax, -1), f2.lt, ar.flex || 0), hinge = f2.lt;
         if (ar.out) { ud = turn(ud, f2.bk, s * ar.out); hinge = turn(hinge, f2.bk, s * ar.out); }
+        /* yaw swings the lifted arm round the long axis of the trunk: an arm held out in front opens to the side */
+        if (ar.yaw) { ud = turn(ud, f2.ax, -s * ar.yaw); hinge = turn(hinge, f2.ax, -s * ar.yaw); }
         /* the elbow folds the forearm to the front of the body; spin rolls that fold about the upper arm (positive: inward) */
         if (ar.spin) hinge = turn(hinge, ud, -s * ar.spin);
         el = add(sh, mul(ud, B.upper)); const fd = turn(ud, hinge, ar.elbow || 0); wr = add(el, mul(fd, B.fore)); aback = mul(cross(hinge, ud), -1);
         /* a free hand continues the forearm, the palm facing the midline unless the description turns it */
-        const inw = mul(f2.lt, -s), palm = ar.hand && ar.hand.palm ? ar.hand.palm : norm(sub(inw, mul(fd, dot(inw, fd))));
-        hd = hand(wr, s, fd, palm);
+        const inw = mul(f2.lt, -s), palm = ar.hand && ar.hand.palm ? norm(sub(ar.hand.palm, mul(fd, dot(ar.hand.palm, fd)))) : norm(sub(inw, mul(fd, dot(inw, fd))));
+        hd = hand(wr, s, fd, palm, ar.hand && ar.hand.curl);
       }
       J['elbow' + S] = el; J['wrist' + S] = wr; J['hand' + S] = hd; J['armBack' + S] = aback;
     });
@@ -509,7 +1470,8 @@
       /* the thigh is lifted forward first and spread second, so the spread is read from its share along the pelvis and to the side */
       const along = -dot(td, f0.ax), side = s * dot(td, f0.lt), flat = Math.abs(along) < 1e-6;
       A['hip' + S] = deg(Math.atan2(-dot(td, f0.bk), flat ? 0 : (along < 0 ? -1 : 1) * Math.hypot(along, side)));
-      A['hipOut' + S] = flat ? 0 : deg(Math.atan(side / along));
+      /* (with the thigh near a right angle to the pelvis that share along it vanishes: there the spread is how far the thigh leaves the plane straight ahead) */
+      A['hipOut' + S] = flat ? 0 : Math.abs(along) > 0.5 ? deg(Math.atan(side / along)) : deg(Math.asin(Math.max(-1, Math.min(1, side))));
     });
     return A;
   }
@@ -580,17 +1542,19 @@
       c(add(mix(hip, knee, 0.42), mul(kf, -0.014)), add(mix(hip, knee, 0.85), mul(kf, -0.01)), 0.064, 0.049, 0, 0.03, 'dwuglowe', { V: cross(sub(knee, hip), kf) });
       c(add(mix(hip, knee, 0.42), mul(inner, 0.014)), add(mix(hip, knee, 0.68), mul(inner, 0.01)), 0.064, 0.054, 0, 0.03, 'przywodziciele', { V: cross(sub(knee, hip), inner) });
       c(add(knee, mul(lbk, 0.004)), add(mix(knee, ank, 0.32), mul(lbk, 0.012)), 0.047, 0.056, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) });
-      c(add(mix(knee, ank, 0.32), mul(lbk, 0.012)), ank, 0.056, 0.035, 0);
+      /* (the calf muscle runs on to the middle of the lower leg: the same cone in two pieces, the upper one carrying the muscle) */
+      { const top = add(mix(knee, ank, 0.32), mul(lbk, 0.012)), mid = mix(top, ank, 0.36); c(top, mid, 0.056, 0.04844, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) }); c(mid, ank, 0.04844, 0.035, 0); }
       const sh = J['shoulder' + S], el = J['elbow' + S], wr = J['wrist' + S];
       /* the shoulder muscle: its front, its side and its back */
       const cap = mix(sh, el, 0.3);
       c(sh, cap, 0.066, 0.055, 0);
       c(add(sh, mul(bk, -0.022)), add(cap, mul(bk, -0.016)), 0.062, 0.05, 0, 0.03);
       c(add(sh, mul(bk, 0.022)), add(cap, mul(bk, 0.016)), 0.062, 0.05, 0, 0.03);
+      /* (the side head takes its cross direction from the back of the arm too: the arm may point straight out to the side, where the trunk gives none) */
       /* its three heads are small parts inside the rounded cap of the joint, so each lights its own share of the cap and none runs down the arm */
       const ua = norm(sub(el, sh)), sd = mul(F.chest.lt, s), tf0 = J['armBack' + S], at3 = (o, k, a) => add(add(sh, mul(o, k)), mul(ua, a));
       c(at3(bk, -0.036, -0.012), at3(bk, -0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_przod', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
-      c(at3(sd, 0.024, -0.008), at3(sd, 0.02, 0.03), 0.04, 0.035, 0, 0.004, 'barki_bok', { U: ua, V: cross(ua, sd), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
+      c(at3(sd, 0.024, -0.008), at3(sd, 0.02, 0.03), 0.04, 0.035, 0, 0.004, 'barki_bok', { U: ua, V: tf0, kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       c(at3(bk, 0.036, -0.012), at3(bk, 0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_tyl', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       c(sh, mix(sh, el, 0.5), 0.054, 0.051, 0);
       c(mix(sh, el, 0.5), el, 0.051, 0.037, 0);
@@ -644,6 +1608,24 @@
         c(add(add(ball, mul(td, 0.006)), mul(tn, 0.0105)), add(add(toe, mul(td, 0.004)), mul(tn, 0.0095)), 0.0285, 0.0205, 5, 0.002);
       });
     });
+    /* things the figure holds or leans on (J.props), each a group of its own:
+       dumbbell { at: the middle of the handle, axis: along it }, a handle with a weight at each end;
+       band { pts, r }: a rubber band as a chain of round pieces through the points */
+    (J.props || []).forEach(pr => {
+      if (pr.type === 'dumbbell') { const u = norm(pr.axis), at = k => add(pr.at, mul(u, k)), r = pr.r || 0.043;
+        group(pr.at, 0.17, () => { c(at(-0.075), at(0.075), 0.0135, 0.0135, 6, 0.001); [-1, 1].forEach(e => c(at(e * 0.078), at(e * 0.112), r, r, 7, 0.001)); }); }
+      if (pr.type === 'band') { const mid = mul(pr.pts.reduce((a, q) => add(a, q), [0, 0, 0]), 1 / pr.pts.length), rad = Math.max(...pr.pts.map(q => len(sub(q, mid)))) + pr.r + 0.01;
+        group(mid, rad, () => { for (let i = 1; i < pr.pts.length; i++) c(pr.pts[i - 1], pr.pts[i], pr.r, pr.r, 8, 0.001); }); }
+    });
+    /* a stretch of one side lights the muscles of that side only (muscles.side): a part of the other side loses its region.
+       A part belongs to the limb it lies along; a part of the trunk to the side of the spine it is on. */
+    if (J.glowSide) {
+      const seg = (p, a, b) => { const ab = sub(b, a), u = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1))); return len(sub(p, add(a, mul(ab, u)))); };
+      const limb = (p, S) => Math.min(seg(p, J['hip' + S], J['knee' + S]), seg(p, J['knee' + S], J['ankle' + S]), seg(p, J['shoulder' + S], J['elbow' + S]), seg(p, J['elbow' + S], J['wrist' + S]));
+      P.slice(0, groups[0].to).forEach(q => { if (!q[10]) return; const m = mix(q.slice(0, 3), q.slice(3, 6), 0.5), dl = limb(m, 'L'), dr = limb(m, 'R');
+        const side = Math.min(dl, dr) < 0.1 && Math.abs(dl - dr) > 0.02 ? (dl < dr ? 'L' : 'R') : dot(sub(m, J.pelvis), F.pelvis.lt) >= 0 ? 'L' : 'R';
+        if (side !== J.glowSide) { q[10] = 0; q[11] = -1; } });
+    }
     P.groups = groups;
     return P;
   }
@@ -688,6 +1670,9 @@
     return w;
   }
   /* the caption for the lit muscles: the main ones, each name once */
+  /* the word before the names, as the app writes it: muscles that work, that are stretched (mode "s") or rolled on a foam roller (mode "r") */
+  const SINGULAR = ['KLATKA', 'TRICEPS', 'BICEPS', 'GÓRA PLECÓW', 'NAJSZERSZY GRZBIETU', 'BRZUCH'];   /* the other names are plural: ŁYDKI, POŚLADKI, BARKI... */
+  function muscleVerb(ex) { const m = ex.muscles || {}; const n = muscleNames(ex), one = n.length === 1 && SINGULAR.indexOf(n[0]) >= 0; return m.mode === 's' ? (one ? 'ROZCIĄGA SIĘ:' : 'ROZCIĄGAJĄ SIĘ:') : m.mode === 'r' ? 'ROZLUŹNIASZ:' : one ? 'PRACUJE:' : 'PRACUJĄ:'; }
   function muscleNames(ex) { const out = []; ((ex.muscles || {}).main || []).forEach(k => { const n = REGION_NAMES[k]; if (out.indexOf(n) < 0) out.push(n); }); return out; }
 
   /* a world point on the picture: x and y in 0..1 from the top left corner, as the renderer draws it */
@@ -697,5 +1682,5 @@
     return [0.5 + dot(d, r) / (z * tn * aspect) / 2, 0.5 - dot(d, u) / (z * tn) / 2, z];
   }
 
-  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, dist: dist, under: under, EXERCISES: EXERCISES, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
+  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, muscleVerb: muscleVerb, dist: dist, under: under, EXERCISES: EXERCISES, overBackWith: overBackWith, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
 });
