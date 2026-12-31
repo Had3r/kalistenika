@@ -179,7 +179,7 @@ for (const id of Object.keys(R.EXERCISES)) {
       ok(M.main.every(k => g[W(k)] === top) && top >= 0.39 && top <= 1 + 1e-9, id + ' main muscles lit in every shot: ' + top); ok(M.also.every(k => g[W(k)] > 0.1 && g[W(k)] < top * 0.5), id + ' helping muscles fainter');
       ok(g.every((w, r) => w === 0 || lit.indexOf(r) >= 0), id + ' nothing else is lit'); }
     if (ex.hold) ok(R.glow(ex, ex.breath / 2)[W(M.main[0])] > R.glow(ex, 0)[W(M.main[0])], id + ' the light swells with the breath');
-    else { near(R.glow(ex, ex.tempo[0] + ex.tempo[1] / 2)[W(M.main[0])], 1, 1e-9, id + ' full light at the hard end'); near(R.glow(ex, 0)[W(M.main[0])], 0.4, 1e-9, id + ' dim at the easy end'); }
+    else { near(R.glow(ex, ex.tempo[0] + ex.tempo[1] / 2)[W(M.main[0])], 1, 1e-9, id + ' full light at the hard end'); near(R.glow(ex, 0)[W(M.main[0])], 0.55, 1e-9, id + ' dim at the easy end'); }
     const P = R.prims(R.pose(ex, mid)); M.main.concat(M.also).forEach(k => ok(P.some(q => q[10] === R.REGIONS.indexOf(k) + 1), id + ' the figure has a surface for ' + k));
     ok(R.muscleNames(ex).length >= 1 && ms[0].to - ms[0].from - 1 >= 1.8, id + ' the caption stays long enough to read'); }
 }

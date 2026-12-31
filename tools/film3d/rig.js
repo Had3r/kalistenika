@@ -381,10 +381,13 @@
     both(s => c(off(J.pelvis, -0.01, 0.034, s * 0.056), off(J.pelvis, -0.045, 0.03, s * 0.06), 0.082, 0.078, 1, 0.03, 'posladki'));
     both(s => c(off(J.pelvis, 0.0, -0.036, s * 0.07), off(J.pelvis, 0.05, -0.034, s * 0.062), 0.056, 0.05, 1, 0.03, 'zginacze_bioder'));
     /* waist, rib cage, chest and shoulder blades */
-    pair([J.waist, -0.045, 0.003], [J.waist, 0.07, 0.002], 0.048, 0.052, 0.086, 0.088, 0, null, 'skosne');
-    pair([J.waist, 0.07, 0.002], [J.chest, 0.0, -0.002], 0.052, 0.072, 0.088, 0.1 * br, 0, null, 'skosne');
+    pair([J.waist, -0.045, 0.003], [J.waist, 0.07, 0.002], 0.048, 0.052, 0.086, 0.088, 0);
+    pair([J.waist, 0.07, 0.002], [J.chest, 0.0, -0.002], 0.052, 0.072, 0.088, 0.1 * br, 0);
     pair([J.chest, 0.0, -0.002], [J.shoulderC, -0.06, 0.004], 0.072, 0.082, 0.1 * br, 0.09 * br, 0);
-    both(s => c(off(J.waist, -0.03, -0.03, s * 0.03), off(J.chest, -0.02, -0.036 * br, s * 0.034), 0.062, 0.068, 0, 0.03, 'brzuch'));
+    /* the obliques sit on the flanks only, so their fill never reaches round to the lower back */
+    both(s => c(off(J.waist, -0.03, -0.02, s * 0.078), off(J.chest, -0.03, -0.022, s * 0.098), 0.05, 0.056, 0, 0.03, 'skosne'));
+    both(s => c(off(J.waist, -0.03, -0.034, s * 0.044), off(J.chest, -0.02, -0.04 * br, s * 0.05), 0.057, 0.063, 0, 0.03, 'brzuch'));
+    c(off(J.waist, -0.03, -0.046, 0), off(J.chest, -0.02, -0.052 * br, 0), 0.05, 0.055, 0, 0.03, 'brzuch');
     both(s => c(off(J.waist, -0.05, 0.034, s * 0.03), off(J.waist, 0.06, 0.036, s * 0.034), 0.056, 0.058, 0, 0.03, 'ledzwie'));
     both(s => c(off(J.waist, 0.09, 0.03, s * 0.075), off(J.shoulderC, -0.12, 0.03, s * 0.105), 0.058, 0.066, 0, 0.035, 'najszerszy'));
     both(s => c(off(J.shoulderC, -0.125, -0.042 * br, s * 0.074), off(J.shoulderC, -0.105, -0.04 * br, s * 0.096), 0.06, 0.054, 0, 0.04, 'klatka'));
@@ -498,7 +501,7 @@
   function glow(ex, t) {
     const w = new Array(REGIONS.length + 1).fill(0), M = ex.muscles;
     if (!M) return w;
-    const J = pose(ex, t), effort = ex.hold ? 0.8 + 0.2 * J.breath : 0.4 + 0.6 * J.k;
+    const J = pose(ex, t), effort = ex.hold ? 0.8 + 0.2 * J.breath : 0.55 + 0.45 * J.k;
     (M.also || []).forEach(k => { w[RG[k]] = 0.46 * effort; }); (M.main || []).forEach(k => { w[RG[k]] = effort; });
     return w;
   }
