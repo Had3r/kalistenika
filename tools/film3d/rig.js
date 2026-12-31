@@ -1349,6 +1349,49 @@
     ]
   };
 
+  /* 90/90 sit with transitions (rozciaganie.k_9090): sitting with both knees bent at right angles and dropped to one side, one leg in front and one to the side.
+     The feet stay where they are and turn on their heels; both knees go slowly over to the other side and back. The trunk stays tall: the hips do the moving.
+     Level 0 leans on the hands behind the body, level 1 does it without them. */
+  const NN = { hip: v(0.4, 0.1248, 0), foot: v(0.94, 0.07, 0.435), drop: 95 };   // where the hips sit, where a heel rests, how far from upright the knees swing
+  const nnAfter = (D, J) => { const th = (2 * D.k - 1) * NN.drop * Math.PI / 180;   // from all the way to the left to all the way to the right
+    for (const S of ['L', 'R']) { const s = S === 'L' ? 1 : -1, hip = add(D.root.at, [0, 0, s * B.hipW]); let an = [NN.foot[0], NN.foot[1], s * NN.foot[2]];
+      const ax = norm(sub(an, hip)), side = norm(cross(ax, [0, 1, 0])), upp = cross(side, ax), pole = add(mul(upp, Math.cos(th)), mul(side, Math.sin(th)));
+      for (let i = 0; i < 3; i++) { const knee = ik2(hip, an, B.thigh, B.shin, pole), sh = norm(sub(an, knee)), t = norm(sub(knee, hip)), h = norm(cross(t, sh)); let e1 = norm(cross(h, sh)); if (dot(e1, t) < 0) e1 = mul(e1, -1);
+        D.leg[S] = { ankle: an, pole: pole, foot: { set: { e1: e1, n: sh, toe: e1 } } };
+        /* each foot is set down exactly: whatever part of it is lowest touches the floor */
+        const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[S === 'L' ? 3 : 4], low = Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); an = add(an, [0, 0.0005 - low, 0]); }
+      D.leg[S].ankle = an; } };
+  E.k_9090 = {
+    title: 'Siad 90/90 z przejściami', kind: 'keyed', matX: 0.6, poster: 0.1, sit9090: true,
+    /* each thigh swings from lying out to one side, over the top, to lying across the front: the general measure, made for a thigh that lifts forward first, reads those places as large angles */
+    limits: { hip: [-20, 165], hipOut: [-55, 75] },
+    tempo: [2.5, 0.5, 2.5, 0.5], reps: 2, muscles: musclesOf('rozciaganie.k_9090', 1),
+    thumb: { t: 0.1, eye: v(3.4, 1.3, 2.2), look: v(0.6, 0.35, 0), fov: 28 },
+    root: { at: NN.hip, pitch: 93 }, after: nnAfter,
+    poses: [
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 62, out: 6, elbow: 24 }, leg: { ankle: NN.foot, pole: v(0, 1, 0), foot: { flat: v(1, 0, 0) } } },
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 62, out: 6, elbow: 24 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 6, eye: [v(3.5, 1.6, 2.2), v(3.2, 1.45, 2.6)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, title: 'SIAD 90/90 Z PRZEJŚCIAMI', muscles: true },
+      { from: 6, to: 12, eye: [v(4.3, 0.75, 0.3), v(4.3, 0.7, -0.3)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 28, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'TUŁÓW WYSOKO, RUCH ROBIĄ BIODRA' }
+    ]
+  };
+
+  /* Level 0: the same with the hands on the floor behind the body, the trunk leaning back on them a little. */
+  E.k_9090_rece = lvl(E.k_9090, {
+    title: 'Siad 90/90 z dłońmi na podłodze', muscles: musclesOf('rozciaganie.k_9090', 0), handsBehind: true,
+    root: { at: v(NN.hip[0], NN.hip[1] + 0.0066, 0), pitch: 112 },
+    poses: [
+      { spine: { lumbar: 2, thoracic: 2, neck: 14, head: 6 }, arm: { wrist: v(0.19, HAND.wristY, 0.23), pole: v(-1, 0.3, 0.4), fwd: v(-0.5, 0, 0.87), palm: v(0, -1, 0) }, leg: { ankle: NN.foot, pole: v(0, 1, 0), foot: { flat: v(1, 0, 0) } } },
+      { spine: { lumbar: 2, thoracic: 2, neck: 14, head: 6 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 6, eye: [v(3.5, 1.6, 2.2), v(3.2, 1.45, 2.6)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, title: 'SIAD 90/90 Z DŁOŃMI NA PODŁODZE', muscles: true },
+      { from: 6, to: 12, eye: [v(0.2, 0.9, 4.0), v(0.7, 0.85, 3.95)], look: [v(0.55, 0.38, 0), v(0.6, 0.36, 0)], fov: 28, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'DŁONIE ZA SOBĄ, KOLANA WOLNO NA DRUGĄ STRONĘ' }
+    ]
+  });
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
