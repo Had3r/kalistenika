@@ -503,6 +503,13 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(J.pelvis[1] < R.pose(ex, T * 0.4).pelvis[1] - 0.04, id + ' starts with the hips lower');
         if (top) { keyTop++; const tr = R.norm(R.sub(J.pelvis, J.shoulderC)), th = R.norm(R.sub(J.kneeL, J.hipL)); ok(R.dot(tr, th) > 0.975, id + ' hips in the line from shoulder to knee: ' + R.dot(tr, th)); ok(J.pelvis[1] > 0.42, id + ' hips up: ' + J.pelvis[1]); }
       }
+      if (ex.child) {
+        // child's pose: knees, feet and hands stay where they are; the hips go back to sit on the heels, the arms end long in front and the forehead comes near the floor
+        for (const k of ['kneeL', 'kneeR', 'ankleL', 'ankleR', 'wristL', 'wristR']) near(d(J[k], J0[k]), 0, 1e-4, id + ' ' + k + ' stays put');
+        for (const Sd of ['L', 'R']) { const kn = R.under(body, J['knee' + Sd][0], J['knee' + Sd][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); ok(J['ankle' + Sd][1] < 0.07, id + ' shin on the floor'); const h = lowOf(Sd === 'L' ? 1 : 2); ok(h > -0.0005 && h < 0.006, id + ' palm on the floor: ' + h); }
+        if (top) { keyTop++; ok(Math.abs(J.pelvis[0] - J.ankleL[0]) < 0.09 && J.pelvis[1] < 0.33, id + ' hips sit back over the heels: ' + (J.pelvis[0] - J.ankleL[0])); ok(A.kneeL > 140, id + ' knees folded: ' + A.kneeL); ok(A.elbowL < 25, id + ' arms long: ' + A.elbowL); ok(J.wristL[0] > J.shoulderL[0] + 0.45, id + ' hands far in front');
+          const hd = R.under(body, J.head[0] + 0.03, 0); ok(hd < 0.08, id + ' forehead near the floor: ' + hd); ok(J.head[1] < J.pelvis[1] - 0.1, id + ' head below the hips'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);

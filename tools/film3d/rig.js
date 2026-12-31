@@ -1484,6 +1484,28 @@
     ]
   });
 
+  /* Child's pose (rozciaganie.s_dziecko): kneeling with the hands far in front; the hips go back to sit on the heels, the arms stay long and the forehead comes toward the floor.
+     The knees, the feet and the hands stay where they are. */
+  const CHILD = { knee: v(0.5, 0.0605, 0.1), back: [24, 56], pitch: [9, 1], wristX: 1.14 };
+  const childRoot = k => { const a = (CHILD.back[0] + (CHILD.back[1] - CHILD.back[0]) * k) * Math.PI / 180; return v(CHILD.knee[0] - B.thigh * Math.sin(a), CHILD.knee[1] + B.thigh * Math.cos(a), 0); };
+  E.s_dziecko = {
+    title: 'Pozycja dziecka', kind: 'keyed', matX: 0.6, poster: 2.6, child: true,
+    limits: { hip: [-20, 150] },   // the trunk folds right down onto the thighs
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_dziecko', 1),
+    thumb: { t: 2.6, eye: v(0.6, 0.7, 3.3), look: v(0.6, 0.2, 0), fov: 28 },
+    root: { at: [childRoot(0), childRoot(1)], pitch: CHILD.pitch },
+    after(D) { D.root.at = childRoot(D.k); for (const S of ['L', 'R']) { const z = S === 'L' ? 1 : -1; D.leg[S].pole = sub([CHILD.knee[0], CHILD.knee[1], z * CHILD.knee[2]], add(D.root.at, [0, 0, z * B.hipW])); } },
+    poses: [
+      { spine: { lumbar: 6, thoracic: 8, neck: 4, head: 0 }, arm: { wrist: v(CHILD.wristX, HAND.wristY, 0.17), pole: v(-0.3, 1, 0.5), fwd: v(1, 0, 0), palm: v(0, -1, 0) },
+        leg: { ankle: v(CHILD.knee[0] - 0.4195, 0.04, 0.1), pole: v(1, -0.6, 0), foot: instep } },
+      { spine: { lumbar: 8, thoracic: 10, neck: 14, head: 4 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(2.6, 1.2, 2.8), v(2.2, 1.05, 3.1)], look: [v(0.6, 0.2, 0), v(0.6, 0.18, 0)], fov: 30, focus: v(0.6, 0.25, 0.1), lens: 0.006, title: 'POZYCJA DZIECKA', muscles: true },
+      { from: 5, to: 10, eye: [v(0.3, 0.45, 3.9), v(0.8, 0.4, 3.85)], look: [v(0.55, 0.2, 0), v(0.6, 0.18, 0)], fov: 27, focus: v(0.6, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA NA PIĘTY, RĘCE DALEKO W PRZÓD' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
