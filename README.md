@@ -284,7 +284,7 @@ own interface font.
 
 An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The table lists them, one film per level whose movement differs:
 
-„Po porodzie" shows no film at any level, also where an exercise shares its figure with another programme: `NOFILM` in `film3d.js` names the programmes left out, and their exercises keep the drawing. The film `pompki_kolana-t18-04-18-05` (knee push-up at that programme's pace) stays in the repository unused until that changes.
+„Po porodzie" shows no film at any level, also where an exercise shares its figure with another programme: `NOFILM` in `film3d.js` names the programmes left out, and their exercises keep the drawing. The film `pompki_kolana-t18-04-18-05` (knee push-up at that programme's pace) stays in the repository, but it is not listed in `film3d.js` or in the precache of `sw.js` until that changes.
 
 | Exercise | Level | Film |
 |---|---|---|
@@ -308,6 +308,8 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | | for the back: knees stay bent | `rowerek_lekki` |
 | Side plank (`sila.boczna`) | easier: on the knees | `boczna_kolana` |
 | | harder: upper leg lifted | `boczna_noga` |
+| Prone Y to W (`sila.yw`) | standard: 2 s in the W | `yw` |
+| | harder: 4 s in the W | `yw-t11-40-11-04` |
 
 A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 

@@ -12,7 +12,7 @@
   'use strict';
   const FILMS = {
     pompki: [{ base: 'wideo/3d/pompki', rep: 3 }, { base: 'wideo/3d/pompki-t30-10-08-05', rep: 5.3, tempo: [3, 1, 0.8, 0.5] }],
-    pompki_kolana: [{ base: 'wideo/3d/pompki_kolana', rep: 3 }, { base: 'wideo/3d/pompki_kolana-t18-04-18-05', rep: 4.5, tempo: [1.8, 0.4, 1.8, 0.5] }],
+    pompki_kolana: [{ base: 'wideo/3d/pompki_kolana', rep: 3 }],
     pike: [{ base: 'wideo/3d/pike', rep: 3 }, { base: 'wideo/3d/pike-t30-04-10-05', rep: 4.9, tempo: [3, 0.4, 1, 0.5] }],
     klep: [{ base: 'wideo/3d/klep', rep: 3 }],
     plank: [{ base: 'wideo/3d/plank', hold: true }],
@@ -26,9 +26,11 @@
     rowerek: [{ base: 'wideo/3d/rowerek', rep: 2.3 }],
     rowerek_lekki: [{ base: 'wideo/3d/rowerek_lekki', rep: 3.6, tempo: [1.4, 0.4, 1.4, 0.4] }],
     boczna_kolana: [{ base: 'wideo/3d/boczna_kolana', hold: true }],
-    boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }]
+    boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }],
+    yw: [{ base: 'wideo/3d/yw', rep: 4.6 }]
   };
   const LEVELS = {
+    'sila.yw.Trudniej': { base: 'wideo/3d/yw-t11-40-11-04', rep: 6.6, tempo: [1.1, 4, 1.1, 0.4] }   /* the level's text asks for the longer hold, its data gives no pace */
   };
   const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
   const SRC = 'sila.';   /* the programme whose figures the films show */
