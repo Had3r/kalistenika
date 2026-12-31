@@ -574,6 +574,55 @@
       { from: 7.7, to: 15.4, eye: [v(0.1, 0.8, 5.2), v(0.9, 0.75, 5.1)], look: [v(0.33, 0.82, 0), v(0.42, 0.8, 0)], fov: 24, focus: v(0.5, 0.7, 0.1), lens: 0.004, cue: 'text', text: '4 SEKUNDY W DÓŁ, NA DOLE ZATRZYMAJ 2 SEKUNDY' }
     ]
   });
+  /* One-leg deadlift with a support (sila.rdl level 0): no weight, one hand on the back of a chair. The bend is in the hip only,
+     the free leg goes back as the continuation of the back, the back stays straight as a board. */
+  const CHAIR_SIDE = (x, zb, top) => [   /* a chair standing beside the figure, its back (the nearest part, at z = zb) along the figure's way */
+    { c: v(x, top - 0.02, zb - 0.2), h: v(0.215, 0.02, 0.215), r: 0.012 }, { c: v(x, top + 0.235, zb), h: v(0.2, 0.215, 0.015), r: 0.012 },
+    { c: v(x - 0.19, (top - 0.04) / 2, zb - 0.01), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(x + 0.19, (top - 0.04) / 2, zb - 0.01), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 },
+    { c: v(x - 0.19, (top - 0.04) / 2, zb - 0.39), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }, { c: v(x + 0.19, (top - 0.04) / 2, zb - 0.39), h: v(0.016, (top - 0.04) / 2, 0.016), r: 0.006 }
+  ];
+  const hingeLeg = [{ L: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0.1, 0.03), foot: { flat: v(1, 0, 0.04) } }, R: { flex: 16, knee: 36, point: -18 } }, { L: {}, R: { flex: -2, knee: 4, point: 28 } }];
+  E.rdl = {
+    title: 'Martwy ciąg na jednej nodze z podporą', kind: 'keyed', matX: 0.72, poster: 2.2, standing: true, hinge: 'L', boxes: CHAIR_SIDE(0.95, -0.4, 0.48), rail: 0.93,
+    tempo: [2, 0.5, 1.5, 0.5], reps: 2, muscles: musclesOf('sila.rdl', 0),
+    thumb: { t: 2.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
+    root: { at: [v(0.752, 0.955, 0), v(0.69, 0.945, 0)], pitch: [90, 20] },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 1, neck: -3, head: 0 }, arm: { L: { flex: 3, out: 7, elbow: 10 }, R: { wrist: v(0.9, 0.972, 0.385), pole: v(-0.4, 0.3, 1), fwd: v(1, 0, 0.1), palm: v(0, -1, 0) } }, leg: hingeLeg[0] },
+      { spine: { lumbar: 1, thoracic: 1, neck: -14, head: -6 }, arm: { L: { flex: 70, out: 5, elbow: 8 }, R: {} }, leg: hingeLeg[1] }
+    ],
+    shots: [
+      { from: 0, to: 4.5, eye: [v(3.6, 1.4, 3.6), v(3.2, 1.25, 3.9)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG NA JEDNEJ NODZE', muscles: true },
+      { from: 4.5, to: 9, eye: [v(0.3, 0.9, 5.4), v(0.8, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.6, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'PLECY PROSTE, NOGA W TYŁ' }
+    ]
+  };
+  /* With one dumbbell in the hand opposite the standing leg (sila.rdl level 1): three seconds down, the weight hangs under the shoulder. */
+  const hangA = { flex: 2, out: 9, elbow: 6, curl: 82 }, hangB = { flex: 70, out: 6, elbow: 6, curl: 82 };
+  E.rdl_hantla = lvl(E.rdl, {
+    title: 'Martwy ciąg na jednej nodze z hantlą', tempo: [3, 0.5, 1.5, 0.5], reps: 2, poster: 3.2, muscles: musclesOf('sila.rdl', 1), boxes: null, rail: null, holds: [{ type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 3.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
+    poses: [
+      { spine: E.rdl.poses[0].spine, arm: { L: { flex: 3, out: 7, elbow: 10 }, R: hangA }, leg: hingeLeg[0] },
+      { spine: E.rdl.poses[1].spine, arm: { L: { flex: 70, out: 5, elbow: 8 }, R: hangB }, leg: hingeLeg[1] }
+    ],
+    shots: [
+      { from: 0, to: 5.5, eye: [v(3.6, 1.4, 3.6), v(3.1, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG Z HANTLĄ', muscles: true },
+      { from: 5.5, to: 11, eye: [v(2.2, 0.9, 5.0), v(2.8, 0.85, 4.7)], look: [v(0.55, 0.85, 0), v(0.6, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'HANTLA PO PRZECIWNEJ STRONIE NIŻ NOGA' }
+    ]
+  });
+  /* With a dumbbell in each hand and a second held at the bottom (sila.rdl level 2). */
+  E.rdl_hantle = lvl(E.rdl_hantla, {
+    title: 'Martwy ciąg na jednej nodze z dwiema hantlami', tempo: [3, 1, 1.5, 0.5], reps: 2, poster: 3.4, muscles: musclesOf('sila.rdl', 2), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    thumb: { t: 3.4, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
+    poses: [
+      { spine: E.rdl.poses[0].spine, arm: hangA, leg: hingeLeg[0] },
+      { spine: E.rdl.poses[1].spine, arm: hangB, leg: hingeLeg[1] }
+    ],
+    shots: [
+      { from: 0, to: 6, eye: [v(3.6, 1.4, 3.6), v(3.1, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z DWIEMA HANTLAMI', muscles: true },
+      { from: 6, to: 12, eye: [v(0.3, 0.9, 5.4), v(1.0, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.62, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'NA DOLE ZATRZYMAJ SEKUNDĘ, PLECY PROSTE' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {

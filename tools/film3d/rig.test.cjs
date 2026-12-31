@@ -190,6 +190,20 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (top) { keyTop++; const kc = R.under(body, J['knee' + Bk][0], J['knee' + Bk][2]); ok(kc > 0.04 && kc < 0.2, id + ' back knee near the floor: ' + kc); ok(A['knee' + Fr] > 85 && A['knee' + Fr] < 115, id + ' front knee about a right angle: ' + A['knee' + Fr]); }
         if (ex.holds) weightsHeld();
       }
+      if (ex.hinge) {
+        // a one-leg deadlift: the standing foot stays flat, the bend is in the hip, the back stays straight and the free leg continues it
+        const St = ex.hinge, Fr = St === 'L' ? 'R' : 'L', gS = St === 'L' ? 3 : 4, gF = St === 'L' ? 4 : 3;
+        near(d(J['ankle' + St], J0['ankle' + St]), 0, 1e-9, id + ' standing foot stays'); { const low = lowOf(gS); ok(low > -0.0005 && low < 0.004, id + ' standing foot flat: ' + low); }
+        ok(lowOf(gF) > -0.0005, id + ' free foot not in the floor'); ok(Math.abs(A.lumbar) < 6 && Math.abs(A.thoracic) < 6, id + ' back straight'); ok(A['knee' + St] > 8 && A['knee' + St] < 30, id + ' standing knee a little bent: ' + A['knee' + St]);
+        ok(Math.abs(J.pelvis[0] - J['ankle' + St][0]) < 0.12, id + ' hips over the standing foot'); ok(Math.abs(J.frames.pelvis.lt[1]) < 1e-6, id + ' hips level');
+        if (start) ok(J.frames.pelvis.ax[1] > 0.99, id + ' upright at the start');
+        if (top) { keyTop++; const tr = R.norm(R.sub(J.shoulderC, J.pelvis)), lg = R.norm(R.sub(J['hip' + Fr], J['ankle' + Fr])), lean = deg(Math.asin(tr[1])), off = deg(Math.acos(Math.min(1, R.dot(tr, lg))));
+          ok(lean > 8 && lean < 32, id + ' trunk near level at the bottom: ' + lean); ok(off < 12, id + ' free leg continues the back: ' + off); ok(A['knee' + Fr] < 15, id + ' free leg straight'); ok(J['ankle' + Fr][1] > 0.45, id + ' free foot high behind'); }
+        if (ex.rail) { const Sd = Fr, W = ex.boxes[1]; near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hand stays on the chair'); const pm = R.add(J['wrist' + Sd], R.mul(J['hand' + Sd].fwd, 0.06)); ok(Math.abs(pm[2] - W.c[2]) < 0.04 && Math.abs(pm[0] - W.c[0]) < W.h[0] && pm[1] - ex.rail > 0.005 && pm[1] - ex.rail < 0.06, id + ' palm on the back of the chair: ' + (pm[1] - ex.rail));
+          ok(A['elbow' + Sd] < 125, id + ' supporting elbow within its range: ' + A['elbow' + Sd]);
+          body.forEach((q, n) => ex.boxes.forEach(Bx => { for (const u of [0, 0.5, 1]) { const c = R.mix(q.slice(0, 3), q.slice(3, 6), u), r = q[6] + (q[7] - q[6]) * u; ok(!(Math.abs(c[0] - Bx.c[0]) < Bx.h[0] + r - 0.012 && Math.abs(c[1] - Bx.c[1]) < Bx.h[1] + r - 0.012 && Math.abs(c[2] - Bx.c[2]) < Bx.h[2] + r - 0.012), id + ' the body does not pass through the chair (part ' + n + ')'); } })); }
+        if (ex.holds) { weightsHeld(); ex.holds.forEach((h, n) => { const hd = P[P.groups[5 + n].from]; ok(Math.abs(J['wrist' + h.hand][0] - J['shoulder' + h.hand][0]) < 0.09, id + ' the weight hangs under the shoulder'); }); }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {
