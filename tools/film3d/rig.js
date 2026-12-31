@@ -561,7 +561,7 @@
     title: 'Przysiad bułgarski bez obciążenia', kind: 'keyed', matX: 1.0, poster: 2.2, standing: true, split: 'L', boxes: CHAIR(-0.34, 0.45), seat: 0.45,
     tempo: [2, 0.4, 1.2, 0.5], reps: 2, muscles: musclesOf('sila.bulgarski', 0),
     thumb: { t: 2.2, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
-    root: { at: [v(0.47, 0.9, 0), v(0.44, 0.565, 0)], pitch: [84, 74] },
+    root: { at: [v(0.47, 0.9, 0), v(0.43, 0.514, 0)], pitch: [84, 71.5] },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -6, head: 0 }, arm: lungeArm, leg: splitLeg },
       { spine: { lumbar: 2, thoracic: 2, neck: -16, head: -2 }, arm: { flex: 14, out: 8, elbow: 14 }, leg: { L: {}, R: {} } }

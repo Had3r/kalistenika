@@ -212,7 +212,7 @@ for (const id of Object.keys(R.EXERCISES)) {
         body.forEach((q, n) => { for (const u of [0, 0.5, 1]) { const c = R.mix(q.slice(0, 3), q.slice(3, 6), u), r = q[6] + (q[7] - q[6]) * u; ok(!(c[0] < seat.c[0] + seat.h[0] - 0.01 && c[0] > seat.c[0] - seat.h[0] && Math.abs(c[2]) < seat.h[2] && c[1] - r < ex.seat - 0.012), id + ' the leg does not pass through the seat (part ' + n + ')'); } });
         ok(J['knee' + Fr][0] < J['toe' + Fr][0] + 0.03, id + ' front knee not past the toes'); ok(Math.abs(A.lumbar) < 8 && Math.abs(A.thoracic) < 8, id + ' back straight'); ok(J.frames.pelvis.ax[1] > 0.94, id + ' trunk leans only a little');
         if (start) ok(A['knee' + Fr] < 35, id + ' front leg nearly straight at the top: ' + A['knee' + Fr]);
-        if (top) { keyTop++; const kc = R.under(body, J['knee' + Bk][0], J['knee' + Bk][2]); ok(kc > 0.04 && kc < 0.2, id + ' back knee near the floor: ' + kc); ok(A['knee' + Fr] > 85 && A['knee' + Fr] < 115, id + ' front knee about a right angle: ' + A['knee' + Fr]); }
+        if (top) { keyTop++; const kc = R.under(body, J['knee' + Bk][0], J['knee' + Bk][2]); ok(kc > 0.04 && kc < 0.12, id + ' back knee near the floor: ' + kc); ok(A['knee' + Fr] > 85 && A['knee' + Fr] < 115, id + ' front knee about a right angle: ' + A['knee' + Fr]); }
         if (ex.holds) weightsHeld();
       }
       if (ex.hinge) {
