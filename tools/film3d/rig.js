@@ -802,6 +802,28 @@
       { from: 4.6, to: 9.2, eye: [v(-1.6, 1.3, 2.0), v(-1.3, 1.2, 2.4)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'PRZY TUŁOWIU ZATRZYMAJ 2 SEKUNDY' }
     ]
   });
+  /* Push-up with a band (sila.pompki level 3): the band lies across the back at the shoulder blades, its ends pressed to the floor under the palms. */
+  /* a rounded path through the given points (Catmull-Rom), n pieces per span */
+  const smooth = (q, n) => { const out = [q[0]], at = i => q[Math.max(0, Math.min(q.length - 1, i))];
+    for (let i = 0; i < q.length - 1; i++) for (let k = 1; k <= n; k++) { const u = k / n, a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+      out.push(b.map((_, m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * u + (2 * a[m] - 5 * b[m] + 4 * c[m] - e[m]) * u * u + (3 * b[m] - a[m] - 3 * c[m] + e[m]) * u * u * u))); }
+    return out; };
+  const overBackWith = p => J => {
+    const a = norm(sub(J.shoulderC, J.pelvis)), side = norm(sub(J.shoulderL, J.shoulderR)), back = cross(side, a);
+    const rel = (o, q, s) => add(add(add(o, mul(a, q[0])), mul(back, q[1])), mul(side, s * q[2]));
+    const one = (S, s) => { const sh = J['shoulder' + S], w = J['wrist' + S]; return [[w[0] + p.palm, 0.012, w[2] + s * p.palmZ], rel(sh, p.front, s), rel(sh, p.top, s), rel(sh, p.blade, s)]; };
+    const L = one('L', 1), Rr = one('R', -1).reverse(), wl = J.wristL, wr = J.wristR;
+    return [[wl[0] + 0.01, 0.012, wl[2]]].concat(smooth(L.concat([rel(J.shoulderC, p.spine, 1)], Rr), 3), [[wr[0] + 0.01, 0.012, wr[2]]]);
+  };
+  const overBack = overBackWith({ palm: 0.07, palmZ: 0, front: [0.07, 0.02, 0.06], top: [0.02, 0.09, 0.03], blade: [-0.1, 0.113, -0.06], spine: [-0.1, 0.122, 0] });
+  E.pompki_guma = lvl(E.pompki, {
+    title: 'Pompki z gumą na plecach', muscles: musclesOf('sila.pompki', 3), band: overBack, bandBack: true,
+    shots: [
+      { from: 0, to: 3, eye: [v(2.95, 1.12, 2.15), v(2.5, 0.8, 2.6)], look: [v(0.8, 0.24, 0), v(0.8, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI Z GUMĄ', muscles: true },
+      { from: 3, to: 6, eye: [v(-0.9, 1.25, 2.2), v(-0.6, 1.1, 2.45)], look: [v(0.95, 0.3, 0), v(0.98, 0.27, 0)], fov: 26, focus: v(1.0, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'GUMA NA WYSOKOŚCI ŁOPATEK' },
+      { from: 6, to: 9, eye: [v(2.36, 0.22, 1.3), v(2.1, 0.14, 1.5)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'text', text: 'KOŃCE DOCIŚNIJ DŁOŃMI DO PODŁOGI' }
+    ]
+  });
   /* Calf raises (sila.lydki level 0): standing straight, high onto the toes, a second there, heels slowly down. */
   const WALL = { c: v(1.345, 1.0, 0), h: v(0.03, 1.0, 0.55), r: 0.012 };
   E.lydki = {
@@ -1499,5 +1521,5 @@
     return [0.5 + dot(d, r) / (z * tn * aspect) / 2, 0.5 - dot(d, u) / (z * tn) / 2, z];
   }
 
-  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, dist: dist, under: under, EXERCISES: EXERCISES, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
+  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, dist: dist, under: under, EXERCISES: EXERCISES, overBackWith: overBackWith, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
 });

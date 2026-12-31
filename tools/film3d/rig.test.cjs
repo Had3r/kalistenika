@@ -66,6 +66,15 @@ for (const id of Object.keys(R.EXERCISES)) {
     const t = (lying || sided || ex.alternate ? film : T) * i / 300, J = R.pose(ex, t), P = R.prims(J), trunk = P.slice(0, P.groups[0].to);
     bones(J, id + ' at ' + t); const A = limits(J, id + ' at ' + t);
     for (const q of P) ok(q.every(Number.isFinite) && Math.min(q[1] - q[6], q[4] - q[7]) > -0.0005, id + ' nothing sinks into the mat at ' + t);
+    if (ex.bandBack) {
+      // a band across the back: its ends lie on the floor under the palms, it crosses the back at the shoulder blades and never cuts through the body
+      const bodyB = P.slice(0, P.groups[0].to), bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, n = pts.length;
+      ok(band.every(q => q[8] === 8) && n > 12 && n % 2 === 1, id + ' a band over the back'); const midI = (n - 1) / 2;
+      for (const [i, S] of [[0, 'L'], [1, 'L'], [n - 1, 'R'], [n - 2, 'R']]) ok(pts[i][1] < 0.02 && Math.hypot(pts[i][0] - J['wrist' + S][0], pts[i][2] - J['wrist' + S][2]) < 0.09, id + ' band ends under the palms');
+      for (let i = midI - 3; i <= midI + 3; i++) { const c = R.dist(bodyB, pts[i]) - 0.011; ok(c > -0.004 && c < 0.035, id + ' band lies on the back: ' + c); ok(Math.abs(pts[i][0] - J.shoulderC[0]) < 0.16 && pts[i][1] > J.shoulderC[1], id + ' at the shoulder blades'); }
+      near(pts[midI][2], 0, 1e-9, id + ' band centred on the back'); for (let i = 0; i < n; i++) near(pts[i][2], -pts[n - 1 - i][2], 1e-9, id + ' band the same on both sides');
+      for (let i = 3; i < n - 4; i++) { const c = R.dist(bodyB, R.mix(pts[i], pts[i + 1], 0.5)) - 0.011; ok(c > -0.004, id + ' band clear of the body: ' + c); }
+    }
     if (lying) {
       // the back lies on the mat and stays there: pelvis, spine and head do not move; the lower back touches in every frame; nothing goes through the mat
       for (const k of ['pelvis', 'waist', 'chest', 'shoulderC', 'head']) near(d(J[k], J0[k]), 0, 1e-12, id + ' ' + k + ' stays put');
