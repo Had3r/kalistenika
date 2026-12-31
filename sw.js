@@ -7,7 +7,10 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   // the rendered exercise films (film3d.js) are small and kept whole, so they play without a network
   "wideo/3d/pompki-light.mp4", "wideo/3d/pompki-light.jpg", "wideo/3d/pompki-dark.mp4", "wideo/3d/pompki-dark.jpg",
   "wideo/3d/plank-light.mp4", "wideo/3d/plank-light.jpg", "wideo/3d/plank-dark.mp4", "wideo/3d/plank-dark.jpg",
-  "wideo/3d/pike-light.mp4", "wideo/3d/pike-light.jpg", "wideo/3d/pike-dark.mp4", "wideo/3d/pike-dark.jpg"]
+  "wideo/3d/pike-light.mp4", "wideo/3d/pike-light.jpg", "wideo/3d/pike-dark.mp4", "wideo/3d/pike-dark.jpg",
+  "wideo/3d/deadbug-light.mp4", "wideo/3d/deadbug-light.jpg", "wideo/3d/deadbug-dark.mp4", "wideo/3d/deadbug-dark.jpg",
+  "wideo/3d/pompki-light-s.jpg", "wideo/3d/pompki-dark-s.jpg", "wideo/3d/plank-light-s.jpg", "wideo/3d/plank-dark-s.jpg",
+  "wideo/3d/pike-light-s.jpg", "wideo/3d/pike-dark-s.jpg", "wideo/3d/deadbug-light-s.jpg", "wideo/3d/deadbug-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

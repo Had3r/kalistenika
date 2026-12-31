@@ -280,7 +280,7 @@
       const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
       // a small still drawing of the position; the stylesheet shows it in the main card of the home screen
       const box = el('i', 'fig sfig'); li.append(box);
-      if (P) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
+      if (P && !filmStill(box, x.fig, x.tempo)) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
       const ds = el('span', '', dose(x));
       // on the home screen: what was done last time on this level
       const last = withLast ? pastFor(id, lvOf(id), 1)[0] : null;
@@ -415,6 +415,8 @@
   if (figOn == null) figOn = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   /* The figure: every limb is drawn twice (a darker copy below, a lighter one on top), the far
      arm and leg are darker, and a mat and a shadow sit under it. That is the whole 3D effect. */
+  /* an exercise whose level has a rendered film shows a small still of it where a small drawing would stand (film3d.js) */
+  function filmStill(box, key, tempo) { const i = window.FORMA_FILM3D && window.FORMA_FILM3D.still && window.FORMA_FILM3D.still(key, tempo); if (i) { box.classList.add('f3box'); box.append(i); } return !!i; }
   function buildFig(P, label) {
     const A = P[0], B = P[1];
     const moves = !!(B && A.l.length === B.l.length && A.l.every((l, i) => l.p.length === B.l[i].p.length));
@@ -849,7 +851,7 @@
     w.ex.forEach((id, i) => {
       const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
       const P = D.figures[x.fig];
-      if (P) { const f = buildFig(P, x.n), box = el('div', 'fig thumb'); box.append(f.svg); sm.append(box); figs.push(f); }
+      if (P) { const box = el('div', 'fig thumb'); sm.append(box); if (!filmStill(box, x.fig, x.tempo)) { const f = buildFig(P, x.n); box.append(f.svg); figs.push(f); } }
       const txt = el('div', 'xtxt');
       txt.append(el('b', '', (i + 1) + '. ' + x.n), el('small', '', dose(x) + (EX[id].levels.length > 1 ? ' · ' + x.tag.toLowerCase() : '')));
       if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
@@ -1396,7 +1398,7 @@
     if (NP || needBand) {
       const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
       more.open = GUIDED ? lsGet(VKEY) !== false : lsGet(VKEY) === true; more.append(sm);
-      if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
+      if (NP) { const nf = el('div', 'fig thumb nextfig'); if (!filmStill(nf, x.fig, x.tempo)) nf.append(buildFig(NP, x.n).svg); more.append(nf); }
       if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), (x.band || x.gear) + '.'); more.append(pb); }
       if (GUIDED && x.note && session.s === 0) more.append(el('p', 'nextband', x.note));
       more.addEventListener('toggle', () => lsSet(VKEY, more.open));
@@ -1500,7 +1502,7 @@
   /* what ext-ui.js may use of the app: the builders of the page, the navigation and a few values */
   const API = {
     app: app, el: el, btn: btn, sv: sv, icon: icon, sheet: sheet, linkRow: linkRow, topNav: topNav, cols: cols, go: go, sub: sub, goHome: goHome, render: render,
-    usePlan: usePlan, buildFig: buildFig, tap: tap, lsGet: lsGet, lsSet: lsSet, exCount: exCount, freeName: freeName, lvOf: lvOf, stats: stats, longDay: longDay,
+    usePlan: usePlan, buildFig: buildFig, filmStill: filmStill, tap: tap, lsGet: lsGet, lsSet: lsSet, exCount: exCount, freeName: freeName, lvOf: lvOf, stats: stats, longDay: longDay,
     PLANS: PLANS, D: D, CUSTOM: CUSTOM, PKEY: PKEY, HKEY: HKEY, LKEY: LKEY, isRoot: isRoot,
     get view() { return view; }, set view(v) { view = v; },
     get flash() { return flash; }, set flash(v) { flash = v; },
