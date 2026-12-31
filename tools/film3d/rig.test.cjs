@@ -588,6 +588,17 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (top) { keyTop++; ok(-sg * J.head[2] > 0.07, id + ' head tilts away from the stretched side: ' + J.head[2]); ok(Math.abs(J.head[0] - J0.head[0]) < 0.02, id + ' straight to the side, not forward'); ok(J.head[1] > J.shoulderC[1] + 0.12, id + ' not pressed down');
           ok(A['elbow' + St] < 5 && sg * (J['wrist' + St][2] - J['shoulder' + St][2]) > 0.1, id + ' the arm of the stretched side reaches down and a little out'); ok(d(J['wrist' + Ot], J0['wrist' + Ot]) < 1e-9, id + ' the other arm hangs'); }
       }
+      if (ex.crossArm) {
+        // shoulder across the chest: standing tall and still; one arm lies across the chest at shoulder height, nearly straight; the other hand holds it at the elbow from the front
+        const St = ex.crossArm, Ot = St === 'L' ? 'R' : 'L', sg = St === 'L' ? 1 : -1, part = g => P.slice(P.groups[g].from, P.groups[g].to);
+        const seg = (p, a, b) => { const ab = R.sub(b, a), t = Math.max(0, Math.min(1, R.dot(R.sub(p, a), ab) / R.dot(ab, ab))); return R.len(R.sub(p, R.add(a, R.mul(ab, t)))); }, mid = q => R.mix(q.slice(0, 3), q.slice(3, 6), 0.5);
+        const arm = body.filter(q => Math.min(seg(mid(q), J['shoulder' + St], J['elbow' + St]), seg(mid(q), J['elbow' + St], J['wrist' + St])) < 0.06 && R.len(R.sub(mid(q), J['shoulder' + St])) > 0.1);
+        const hold = Math.min(...part(Ot === 'L' ? 1 : 2).map(q => Math.min(R.dist(arm, [q[0], q[1], q[2]]) - q[6], R.dist(arm, [q[3], q[4], q[5]]) - q[7]))); ok(hold > -0.01 && hold < 0.012, id + ' the hand holds the arm: ' + hold);
+        ok(d(J['wrist' + Ot], J['elbow' + St]) < 0.14, id + ' at the elbow'); ok(J['wrist' + Ot][0] > J['elbow' + St][0], id + ' from the front');
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' stands still'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, id + ' trunk still, shoulders level'); for (const g of [3, 4]) { const f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot flat: ' + f); }
+        ok(Math.abs(J['wrist' + St][1] - J['shoulder' + St][1]) < 0.09 && Math.abs(J['elbow' + St][1] - J['shoulder' + St][1]) < 0.09, id + ' arm at shoulder height, shoulder not lifted');
+        if (top) { keyTop++; ok(-sg * J['wrist' + St][2] > 0.25, id + ' the arm reaches across the chest: ' + J['wrist' + St][2]); ok(A['elbow' + St] < 35, id + ' nearly straight: ' + A['elbow' + St]); ok(J['elbow' + St][0] - J.shoulderC[0] < 0.22, id + ' drawn in to the chest: ' + (J['elbow' + St][0] - J.shoulderC[0])); ok(J['elbow' + St][0] < J0['elbow' + St][0] - 0.03, id + ' closer than at the start'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);

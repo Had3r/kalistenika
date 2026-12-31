@@ -1674,6 +1674,28 @@
     ]
   };
 
+  /* Shoulder across the chest (rozciaganie.s_bark): standing tall; one arm goes across the chest at shoulder height and the other hand draws it in at the elbow.
+     The shoulder stays low. The left shoulder is the one stretched. */
+  const BARK = { w0: v(1.03, 1.4, -0.22), w1: v(1.0, 1.41, -0.3) };   // the left wrist: in front of the chest, then across it
+  E.s_bark = {
+    title: 'Bark w poprzek klatki', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sides: true, crossArm: 'L',
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.s_bark', 1, 'L'),
+    thumb: { t: 2.6, eye: v(3.4, 1.45, 0.6), look: v(0.8, 1.3, 0), fov: 26 },
+    root: { at: v(0.75, 0.96, 0), pitch: 90 },
+    after(D) { const e = D.k * D.k * (3 - 2 * D.k), w = mix(BARK.w0, BARK.w1, e);
+      D.arm.L = { wrist: w, pole: [1, -0.25, 0.2], hand: { fwd: norm([0.25 - 0.45 * e, 0, -1]), palm: [-1, 0, 0], curl: 10 } };
+      const EL = build(D).elbowL;   /* the other hand holds the arm just above the elbow, from the front, and draws it to the chest */
+      D.arm.R = { wrist: add(EL, [0.09, -0.085, 0.035]), pole: [0.2, -1, -0.5], hand: { fwd: norm([-0.12, 1, 0]), palm: [-1, 0, 0], curl: 18 } }; },
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { wrist: BARK.w0, pole: v(1, -0.25, 0.2), fwd: v(0.25, 0, -1), palm: v(-1, 0, 0) }, R: { wrist: v(1.0, 1.3, 0.0), pole: v(0.2, -1, 0.5), fwd: v(0, 1, 0), palm: v(-1, 0, 0) } }, leg: standFoot },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: {}, R: {} }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.6, 1.5, 1.0), v(3.5, 1.45, 0.5)], look: [v(0.8, 1.28, 0), v(0.8, 1.28, 0)], fov: 26, focus: v(0.9, 1.4, 0), lens: 0.006, title: 'BARK W POPRZEK KLATKI' },   // the back of the shoulder shows from behind, so the second shot lights it
+      { from: 5, to: 10, eye: [v(-1.6, 1.6, 1.7), v(-1.3, 1.55, 2.0)], look: [v(0.8, 1.3, 0), v(0.8, 1.28, 0)], fov: 28, focus: v(0.8, 1.4, 0.1), lens: 0.004, cue: 'text', text: 'PROSTA RĘKA DO KLATKI, BARK NISKO', muscles: true }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
