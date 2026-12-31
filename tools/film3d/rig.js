@@ -2341,6 +2341,41 @@
   /* how high over the floor the underside of the figure is above the point (x, z) */
   function under(P, x, z) { let y = 0; for (let i = 0; i < 80; i++) { const d = dist(P, [x, y, z]); if (d < 0.0005) break; y += d; if (y > 2) return Infinity; } return y; }
 
+  /* In a standing exercise the feet are part of the instruction, so the caption must not lie over them. These shots look a little lower and, where needed, wider than
+     they were first drawn: film: { shot: [how much lower the camera looks, picture angle] }. */
+  const FEET_FREE = {
+    biceps: { 0: [0.22, 35.4], 1: [0.12, 27.6] },
+    biceps_hantle: { 0: [0.04, 30] },
+    bulgarski: { 0: [0.1, 30], 1: [0.08, 24] },
+    bulgarski_hantle: { 0: [0.1, 30], 1: [0.08, 24] },
+    'bulgarski_hantle-t40-20-12-05': { 0: [0.1, 30], 1: [0.08, 24] },
+    guma: { 0: [0.2, 33] },
+    'guma-t11-20-11-04': { 0: [0.2, 33] },
+    k_komora: { 0: [0.14, 31], 1: [0.08, 30.2] },
+    k_kon: { 0: [0.14, 34.2] },
+    k_kopniecie: { 0: [0.08, 32], 1: [0.06, 30] },
+    k_kozak: { 0: [0.04, 33.5] },
+    k_wykrok: { 0: [0.28, 36.6] },
+    przysiady_guma: { 1: [0.1, 25.2], 2: [0.06, 32.4] },
+    przysiady_hantle: { 1: [0.1, 25.2] },
+    'przysiady-t30-20-11-05': { 0: [0.28, 33.6], 1: [0.1, 25.2] },
+    r_hinge: { 0: [0.02, 37.8] },
+    r_lydka: { 0: [0.18, 29], 1: [0.04, 26] },
+    rdl: { 0: [0.1, 31], 1: [0.06, 25] },
+    rdl_hantla: { 0: [0.1, 31], 1: [0.1, 25] },
+    rdl_hantle: { 0: [0.1, 31], 1: [0.06, 25] },
+    sciaganie: { 0: [0.12, 35.7] },
+    'sciaganie-t11-20-11-04': { 0: [0.12, 35.7] },
+    wioslo_hantla: { 0: [0.04, 28], 1: [0.4, 29.7] },
+    wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
+    'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
+    wyciskanie: { 0: [0.14, 37.1] },
+    wykroki: { 0: [0.14, 30.6] },
+    wykroki_hantle: { 0: [0.14, 30.6], 1: [0.08, 25.4] },
+    'wykroki-t12-20-12-04': { 0: [0.14, 30.6] }
+  };
+  for (const id in FEET_FREE) EXERCISES[id].shots = EXERCISES[id].shots.map((s, i) => { const c = FEET_FREE[id][i]; return c ? Object.assign({}, s, { look: s.look.map(q => [q[0], q[1] - c[0], q[2]]), fov: c[1] }) : s; });
+
   /* the camera of the film at time t: shots cut on the beat, inside a shot the camera drifts slowly */
   function camera(ex, t) {
     const T = ex.shots[ex.shots.length - 1].to; const u = ((t % T) + T) % T;

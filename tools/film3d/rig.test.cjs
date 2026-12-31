@@ -866,6 +866,16 @@ for (const id of Object.keys(R.EXERCISES)) {
   // muscles: known region keys, lit in every shot, main stronger than helping, brighter at the hard end of the repetition; one shot carries the caption
   const M = ex.muscles; ok(M && M.main.length > 0 && M.main.concat(M.also).every(k => R.REGIONS.indexOf(k) >= 0), id + ' muscle keys are known regions');
   { const app = require('../../miesnie.js').of(M.key, M.level); ok(JSON.stringify(app.main) === JSON.stringify(M.main) && JSON.stringify(app.also) === JSON.stringify(M.also), id + ' the film lights what the app names for ' + M.key); }
+  if (ex.standing && !['s_szyja', 's_bark', 's_triceps'].includes(id)) {   // these three stretch the neck and the arms, and no film is made of them
+    // the feet are part of the instruction: at least one shot shows both of them whole, clear of the caption
+    const clear = ex.shots.filter(s => { const cap = s.title || s.text || '', z = s.title ? 58 : 40, y = s.title ? 442 : 440, x1 = 40 + z * 0.66 + Math.min(cap.length * 0.575 * z, 766 - z * 0.66), boxes = cap ? [[36, y - z * 0.8, x1, y + z * 0.12]] : [];
+      if (s.muscles) boxes.push([36, s.title ? 350 : 368, 40 + (R.muscleVerb(ex) + ' ' + R.muscleNames(ex).join(', ')).length * 12.2, s.title ? 374 : 392]);
+      for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(ex, t), cam = R.camera(ex, t);
+        for (const Sd of ['L', 'R']) for (const n of ['heel', 'ball', 'toe']) for (const dy of [0.02, -0.03]) { const q = J[n + Sd], c = R.project(cam, [q[0], Math.max(0, q[1] + dy), q[2]], 2), x = c[0] * 960, py = c[1] * 480;
+          if (x < 4 || x > 956 || py > 476 || boxes.some(b => x > b[0] && x < b[2] && py > b[1] && py < b[3])) return false; } }
+      return true; });
+    ok(clear.length > 0, id + ' shows its feet clear of the caption in at least one shot');
+  }
   const ms = ex.shots.filter(s => s.muscles); near(ms.length, 1, 0, id + ' one shot carries the muscle caption');
   { const mid = (ms[0].from + ms[0].to) / 2, W = k => R.REGIONS.indexOf(k) + 1, lit = M.main.concat(M.also).map(W);
     for (let i = 0; i <= 90; i++) { const t = film * i / 90, g = R.glow(ex, t), top = Math.max(...M.main.map(k => g[W(k)]));
