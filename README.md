@@ -282,25 +282,34 @@ own interface font.
 
 ## Exercise films (3D)
 
-An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. The first one is the standard push-up.
+An exercise can show a short film rendered from the app's own 3D figure in place of its drawing. Four have one so far: the standard push-up, the standard pike push-up, the standard plank and the dead bug with a bent knee. Only the level a film shows gets it; the other levels of the same exercise keep their drawings.
 
-- `film3d.js` lists the exercises that have a film, by the figure key of the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched.
-- `wideo/3d/<exercise>-light.mp4`, `-dark.mp4` and their `.jpg` stills are the rendered films (960 × 480, 30 frames a second, 9 s, under 450 KB each). They are precached and the service worker answers range requests for them, so they play offline.
+- `film3d.js` lists the exercises that have a film, by the figure key of the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched. An entry says how long one repetition lasts (`rep`), or that the position is held (`hold`), and the four tempo numbers the film was rendered at when its level sets its own (`tempo`). A level at any other pace keeps the drawing.
+- `wideo/3d/<exercise>-light.mp4`, `-dark.mp4` and their `.jpg` stills are the rendered films (960 × 480, 30 frames a second, 9 or 12 s, under 450 KB each). They are precached and the service worker answers range requests for them, so they play offline.
 - `tools/film3d/` is the renderer. It is not part of the app.
-  - `rig.js`: the skeleton in metres, two-bone inverse kinematics for planted limbs, the timing from the plan's four tempo numbers, the body as rounded cones (trunk, head with jaw and ears, ball joints at elbows and knees, hands with four three-bone fingers and a thumb, shoes with a sole), the shots and cues. An exercise is one entry in `EXERCISES`; the hand is described in `HAND`. The top of the mat is y = 0.
+  - `rig.js`: the figure in metres; the top of the mat is y = 0.
+    - The skeleton is built from a description (`build()`): a root (the hip centre and the frame of the pelvis), a spine of four joints (lumbar, thoracic, neck, head, each bent forward, to the side and twisted), and for each side an arm and a leg. A limb is either planted (its wrist or ankle is given and two-bone inverse kinematics finds the elbow or knee on the side its pole points to) or free (given by its joint angles). The two sides take the same numbers, so swapping them mirrors the pose.
+    - A solver per kind of movement (`SOLVERS`) turns an exercise's data and the time into that description: `line` (push-up, plank), `pike`, `deadbug` (lying on the back), `still` (a fixed pose). The timing comes from the plan's four tempo numbers.
+    - `LIMITS` says how far each joint may go and `angles()` measures a built skeleton against it. Nothing is corrected silently: the tests fail when a frame leaves the limits.
+    - The body is rounded cones (trunk, head with jaw and ears, ball joints at elbows and knees, hands with four three-bone fingers and a thumb, shoes with a sole) placed in the frames of the spine, so it follows a bent or lying trunk. The hand is described in `HAND`, the foot in `FOOT`.
+    - The surface carries named muscle regions (`REGIONS`). Which of them an exercise works is read from `miesnie.js`, the app's own data, for the programme, exercise and level the film shows. They are filled in a warm orange in every shot, with a clear edge: the main ones in the full colour, the helping ones in a lighter tone of it, a little brighter at the hard end of the repetition. Nothing else on the figure is coloured (neutral body, shorts and soles; teal is kept for the mat and the titles), so the fill cannot be mistaken for clothing. The shot marked `muscles: true` adds a caption with the names of the main ones.
+    - An exercise is one entry in `EXERCISES` with its shots and cues. A held position (`hold`) breathes and gets a ring in the corner that fills once per loop. `DEMOS` holds a standing and a kneeling pose that only show what the skeleton does away from the mat.
   - `render.html`: the picture. The body is a signed distance field that is ray-marched with key, fill and rim light, soft shadows, ambient occlusion, a floor reflection, a shallow depth of field and motion blur (twelve moments and lens points per frame). A soft glow and the animated titles in Archivo are added on a 2D canvas.
   - `make.mjs`: one command renders and encodes both versions. It needs the repository served locally, Chrome through Playwright and ffmpeg.
-  - `rig.test.cjs`: bone lengths, planted hands and feet, flat palms and fingers, the wrist angle, the body line, the gap under the chest, the tempo.
+  - `rig.test.cjs`: the skeleton itself (a standing, a kneeling and a twisted pose, mirroring, planted limbs, limits that are reported); for every exercise and every frame bone lengths, joint limits, nothing below the mat, the tempo, a loop that closes, the muscles of the app lit in every shot; and per exercise what its text stresses (the body line and the gap under the chest for the push-up, forearms on the mat and elbows under the shoulders for the plank, hips over the shoulders and the head between the hands for the pike, the lower back on the mat in every frame, opposite arm and leg and a heel that only touches for the dead bug).
 
 ```bash
 python3 -m http.server 3082 &          # in the repository root
 node tools/film3d/rig.test.cjs
 node tools/film3d/make.mjs pompki      # writes wideo/3d/pompki-{light,dark}.{mp4,jpg}
+node tools/film3d/make.mjs pompki --thumb   # writes wideo/3d/pompki-{light,dark}-s.jpg, the small still for lists
 node tools/film3d/make.mjs pompki --still 0.3,1.3 --out /tmp/stills   # single frames while posing
 node tools/film3d/make.mjs pompki --still 1.3 --eye 1.6,0.32,0.62 --look 1.33,0.02,0.28 --tag hand --out /tmp/stills   # a close look from any point
 ```
 
-To add an exercise: describe it in `EXERCISES` (joint heights, planted points, tempo, shots, cues), extend `pose()` if the movement needs joints the push-up does not move, add checks to `rig.test.cjs`, render, list the four files in `sw.js` and the key in `film3d.js`.
+Where the app shows a small picture of an exercise (the step list on the home screen, the list of all exercises, the preview on the rest screen, the editor and its picker) and the shown level has a film, it shows the film's small still (`-s.jpg`, 360 × 240, framed by `thumb` in the exercise's description) instead of the drawing. Covers of programmes and sessions keep their drawings.
+
+To add an exercise: describe it in `EXERCISES` (planted points or joint angles, tempo, shots, cues, the key of its muscles), write a solver in `SOLVERS` if no existing kind fits the movement, add checks to `rig.test.cjs`, render, list the four files in `sw.js` and the key in `film3d.js`.
 
 ## Muscles
 

@@ -22,6 +22,7 @@
     var it = A.CUSTOM.library()[libId], box = A.el("span", "fig " + (cls || "edthumb"));
     if (!it) return box;
     var x = it.x, l = x.levels[level == null ? x.std : level] || x.levels[x.std], P = it.plan.figures[l.fig != null ? l.fig : x.fig];
+    if (P && cls !== "stfig" && A.filmStill && A.filmStill(box, l.fig != null ? l.fig : x.fig, l.tempo)) return box;
     if (P) { var f = A.buildFig(P, l.what || x.name); f.draw(P[1] ? 1 : 0); f.svg.setAttribute("aria-hidden", "true"); f.svg.removeAttribute("role"); box.append(f.svg); }
     return box;
   }
