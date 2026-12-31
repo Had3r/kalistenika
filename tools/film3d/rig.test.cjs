@@ -231,6 +231,11 @@ for (const id of Object.keys(R.EXERCISES)) {
   }
   if (knees) { const A0 = R.angles(J0); console.log(id, 'knee bend at the start', A0.kneeL.toFixed(1), 'hips over the mat', J0.pelvis[1].toFixed(3)); }
   { const a = R.prims(R.pose(ex, 0)), b = R.prims(R.pose(ex, film)); let worst = 0; a.forEach((q, i) => q.forEach((x, j) => { worst = Math.max(worst, Math.abs(x - b[i][j])); })); near(worst, 0, 1e-9, id + ' the last frame meets the first'); }
+  // the fibres drawn on a muscle are fixed to its body part: no fibre frame jumps between two frames of the film, each is a unit pair at right angles
+  { let prev = null, worst = 0; for (let i = 0; i <= Math.round(film * 30); i++) { const f = R.prims(R.pose(ex, i / 30)).fib;
+      f.forEach((a, j) => { near(Math.hypot(a[0], a[1], a[2]), 1, 1e-9, id + ' fibre direction is a unit'); near(Math.hypot(a[4], a[5], a[6]), 1, 1e-9, id + ' fibre cross direction is a unit'); near(a[0] * a[4] + a[1] * a[5] + a[2] * a[6], 0, 1e-9, id + ' fibre frame square');
+        if (prev) worst = Math.max(worst, Math.hypot(a[0] - prev[j][0], a[1] - prev[j][1], a[2] - prev[j][2]), Math.hypot(a[4] - prev[j][4], a[5] - prev[j][5], a[6] - prev[j][6])); }); prev = f; }
+    ok(worst < 0.25, id + ' fibre frames turn smoothly with the limbs: ' + worst); }
   // muscles: known region keys, lit in every shot, main stronger than helping, brighter at the hard end of the repetition; one shot carries the caption
   const M = ex.muscles; ok(M && M.main.length > 0 && M.main.concat(M.also).every(k => R.REGIONS.indexOf(k) >= 0), id + ' muscle keys are known regions');
   { const app = require('../../miesnie.js').of(M.key, M.level); ok(JSON.stringify(app.main) === JSON.stringify(M.main) && JSON.stringify(app.also) === JSON.stringify(M.also), id + ' the film lights what the app names for ' + M.key); }
