@@ -855,7 +855,7 @@
       if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
       sm.append(txt); d.append(sm);
       if (x.note) d.append(el('p', 'xnote', x.note));
-      const mzb = muscleBlock(id, cur); if (mzb) d.append(mzb);
+
       if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
       if (x.gear) { const b = el('p', 'band'); b.append(el('b', '', 'Sprzęt: '), x.gear); d.append(b); }
       d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
@@ -1265,7 +1265,7 @@
     if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else more.append(el('p', 'how', x.note));
     // on a phone the pace sentence leaves the drawing box and is kept with the description
     const ft = fg && fg.querySelector('.figtempo'); if (ft) more.append(el('p', 'how tempocopy', ft.textContent));
-    const mzb = muscleBlock(id, lv); if (mzb) more.append(mzb);
+
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
