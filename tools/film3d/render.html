@@ -243,9 +243,9 @@ void main(){
 const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
 /* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
 const THEMES = {
-  dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', propCol: '#586870', bandCol: '#8f7fd6', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
+  dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', propCol: '#586870', bandCol: '#8f7fd6', blackBand: '#596168', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
     glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,' },
-  light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', propCol: '#3d484e', bandCol: '#6a58c4', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
+  light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', propCol: '#3d484e', bandCol: '#6a58c4', blackBand: '#1f2427', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
     glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, ink: '#15171b', accent: '#0b7a6f', warm: '#c94f00', veil: 'rgba(240,245,243,' }
 };
 
@@ -284,7 +284,7 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
   { const bx = (typeof ex.boxes === 'function' ? ex.boxes(J) : ex.boxes) || [], C = new Float32Array(MAXB * 4), Hh = new Float32Array(MAXB * 4); if (bx.length > MAXB) throw new Error('too many boxes for the shader');
     bx.forEach((b, i) => { C.set([b.c[0], b.c[1], b.c[2], b.m == null ? 7 : b.m], i * 4); Hh.set([b.h[0], b.h[1], b.h[2], b.cyl ? -(b.r == null ? .006 : b.r) : b.r == null ? .006 : b.r], i * 4); });   /* cyl: a cylinder along z (h: radius, radius, half length) */
     gl.uniform4fv(U['BXC[0]'], C); gl.uniform4fv(U['BXH[0]'], Hh); gl.uniform1i(U.nbx, bx.length); }
-  COLS.forEach(k => gl.uniform3fv(U[k], hex(T[k])));
+  COLS.forEach(k => gl.uniform3fv(U[k], hex(k === 'bandCol' && ex.blackBand ? T.blackBand : T[k])));
   ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX);
   /* a sphere round the whole figure: rays far from it skip the body */
   { let lo = [9, 9, 9], hi = [-9, -9, -9]; P.forEach(q => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k] - q[6], q[k + 3] - q[7]); hi[k] = Math.max(hi[k], q[k] + q[6], q[k + 3] + q[7]); } });
