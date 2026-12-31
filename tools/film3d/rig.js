@@ -1277,6 +1277,24 @@
     ]
   };
 
+  /* Horse stance (rozciaganie.k_kon level 1): feet very wide and turned a little out; the hips sink low, the knees go out over the feet, the back stays straight. Then a hold. */
+  const wideFoot = z => ({ ankle: v(0.75, 0.108, z), pole: v(0.55, 0, 1), foot: { flat: v(0.94, 0, 0.34) } });
+  E.k_kon = {
+    title: 'Pozycja jeźdźca', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, horse: true,
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kon', 1),
+    thumb: { t: 2.6, eye: v(4.6, 1.0, 1.2), look: v(0.7, 0.62, 0), fov: 27 },
+    root: { at: [v(0.75, 0.89, 0), v(0.66, 0.56, 0)], pitch: [90, 80] },
+    limits: { hipOut: [-30, 63] },   // a very wide stance: the knees stay out over the feet only if the hips open this far
+    poses: [
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 8, out: 9, elbow: 10 }, leg: wideFoot(0.45) },
+      { spine: { lumbar: 2, thoracic: 2, neck: -10, head: -2 }, arm: { flex: 84, out: 4, elbow: 12 }, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(4.3, 1.35, 2.4), v(4.0, 1.2, 2.8)], look: [v(0.7, 0.62, 0), v(0.7, 0.6, 0)], fov: 30, focus: v(0.8, 0.7, 0.1), lens: 0.006, title: 'POZYCJA JEŹDŹCA', muscles: true },
+      { from: 5, to: 10, eye: [v(5.0, 0.75, 0.3), v(5.0, 0.7, -0.3)], look: [v(0.7, 0.6, 0), v(0.7, 0.58, 0)], fov: 27, focus: v(0.8, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'KOLANA NAD STOPY, PLECY PROSTE' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
@@ -1535,7 +1553,7 @@
           const e0 = mir(a[end]), e1 = mir(b[end] || a[end]), moves = len(sub(e0, e1)) > 1e-9, e = add(mix(e0, e1, k), [0, (b.arc || 0) * Math.sin(Math.PI * k), 0]);
           o[end] = e; o.pole = mir(mix(a.pole || [0, 1, 0], b.pole || a.pole || [0, 1, 0], k));
           if (kind === 'arm') { if (moves || a.palm) { const f0 = mir(a.fwd || [1, 0, 0]), f1 = mir(b.fwd || a.fwd || [1, 0, 0]), p0 = mir(a.palm || [0, -1, 0]), p1 = mir(b.palm || a.palm || [0, -1, 0]), fw = norm(mix(f0, f1, k)); let pm = mix(p0, p1, k); pm = norm(sub(pm, mul(fw, dot(pm, fw)))); o.hand = { fwd: fw, palm: pm, curl: lerp(a.curl || 0, b.curl || 0, k) || undefined }; o.free = true; } else o.hand = a.yaw == null ? HAND.yaw : a.yaw; }
-          else o.foot = a.foot || { flat: [-1, 0, 0] };
+          else o.foot = a.foot && a.foot.flat ? { flat: mir(a.foot.flat) } : a.foot || { flat: [-1, 0, 0] };   /* the direction of a flat foot is given for the left side, like its place */
         } else {
           NUM.forEach(n => { if (a[n] != null || b[n] != null) o[n] = lerp(a[n] == null ? (b[n] || 0) : a[n], b[n] == null ? (a[n] || 0) : b[n], k); });
           if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: lerp(a.curl || 0, b.curl == null ? a.curl || 0 : b.curl, k) };
