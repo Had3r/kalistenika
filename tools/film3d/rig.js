@@ -1540,6 +1540,32 @@
     ]
   };
 
+  /* Butterfly (rozciaganie.s_motyl): sitting with the soles of the feet together; the knees fall out to the sides, the back stays straight. The hands hold the feet. */
+  const MOT = { foot: v(0.78, 0.05, 0.108), up: [48, 22] };   // where an ankle rests (the soles meet in the middle), how far above the floor the knees are held, in degrees
+  E.s_motyl = {
+    title: 'Motyl', kind: 'keyed', matX: 0.6, poster: 2.6, butterfly: true,
+    /* both thighs lie far out to the sides; the general measure, made for a thigh that lifts forward first, reads that as large angles */
+    limits: { hip: [-20, 165], hipOut: [-55, 80] },
+    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.s_motyl', 1),
+    thumb: { t: 2.6, eye: v(3.6, 1.2, 1.4), look: v(0.6, 0.35, 0), fov: 28 },
+    root: { at: v(NN.hip[0], NN.hip[1], 0), pitch: 90 },
+    after(D) { const a = (MOT.up[0] + (MOT.up[1] - MOT.up[0]) * D.k) * Math.PI / 180;
+      for (const S of ['L', 'R']) { const s = S === 'L' ? 1 : -1, hip = add(D.root.at, [0, 0, s * B.hipW]); let an = [MOT.foot[0], MOT.foot[1], s * MOT.foot[2]];
+        const ax = norm(sub(an, hip)), side = norm(cross(ax, [0, 1, 0])), upp = cross(side, ax), pole = add(mul(upp, Math.sin(a)), mul(side, s * Math.cos(a)));
+        /* each foot lies on its outer edge, its sole toward the other foot, and is set down exactly */
+        for (let i = 0; i < 3; i++) { D.leg[S] = { ankle: an, pole: pole, foot: { set: { e1: [1, 0, 0], n: [0, 0, -s], toe: [1, 0, 0] } } };
+          const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[S === 'L' ? 3 : 4], low = Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); an = add(an, [0, 0.0005 - low, 0]); }
+        D.leg[S].ankle = an; } },
+    poses: [
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: { wrist: v(0.7, 0.228, 0.1), pole: v(-0.3, -0.3, 1), fwd: v(0.85, -0.5, -0.1), palm: v(0.3, -0.95, 0) }, leg: { ankle: MOT.foot, pole: v(0, 1, 1), foot: { flat: v(1, 0, 0) } } },
+      { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: {}, leg: {} }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.6, 1.5, 1.9), v(3.4, 1.35, 2.3)], look: [v(0.6, 0.36, 0), v(0.6, 0.34, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, title: 'MOTYL', muscles: true },
+      { from: 5, to: 10, eye: [v(4.3, 0.75, 0.3), v(4.3, 0.7, -0.3)], look: [v(0.6, 0.36, 0), v(0.6, 0.34, 0)], fov: 28, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'STOPY RAZEM, KOLANA OPADAJĄ NA BOKI, PLECY PROSTE' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },

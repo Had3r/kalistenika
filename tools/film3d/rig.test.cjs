@@ -527,6 +527,17 @@ for (const id of Object.keys(R.EXERCISES)) {
           for (const Sd of ['L', 'R']) { ok(Math.hypot(J['wrist' + Sd][0] - J['shoulder' + Sd][0], J['wrist' + Sd][2] - J['shoulder' + Sd][2]) < 0.07, id + ' arm hangs straight down from the shoulder'); ok(J['wrist' + Sd][1] < J['shoulder' + Sd][1] - 0.45, id + ' arm long'); }
           ok(J.pelvis[0] < J.ankleL[0], id + ' hips go back a little for balance'); }
       }
+      if (ex.butterfly) {
+        // butterfly: sitting still and tall; the feet lie on their outer edges with the soles together in the middle; the knees fall out to the sides; the hands rest on the feet
+        near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' sits still'); const lowB = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lowB > -0.0005 && lowB < 0.004, id + ' sits on the floor: ' + lowB);
+        ok(R.norm(R.sub(J.shoulderC, J.pelvis))[1] > 0.995 && Math.abs(A.lumbar) < 4, id + ' back straight and tall');
+        const part = g => P.slice(P.groups[g].from, P.groups[g].to), fl = part(3), fr = part(4), feetTop = Math.max(...fl.concat(fr).map(q => Math.max(q[1] + q[6], q[4] + q[7])));
+        const inL = Math.min(...fl.map(q => Math.min(q[2] - q[6], q[5] - q[7]))), inR = Math.max(...fr.map(q => Math.max(q[2] + q[6], q[5] + q[7]))); ok(Math.abs(inL) < 0.004 && Math.abs(inR) < 0.004, id + ' soles meet in the middle: ' + inL + ' ' + inR);
+        for (const Sd of ['L', 'R']) { const g = Sd === 'L' ? 3 : 4, f = lowOf(g); ok(f > -0.0005 && f < 0.004, id + ' foot on the floor: ' + f); ok(Math.hypot(J['ankle' + Sd][0] - J0['ankle' + Sd][0], J['ankle' + Sd][2] - J0['ankle' + Sd][2]) < 1e-9, id + ' feet stay');
+          near(d(J['wrist' + Sd], J0['wrist' + Sd]), 0, 1e-9, id + ' hands stay'); const feet = fl.concat(fr), h = Math.min(...part(Sd === 'L' ? 1 : 2).map(q => Math.min(R.dist(feet, [q[0], q[1], q[2]]) - q[6], R.dist(feet, [q[3], q[4], q[5]]) - q[7]))); ok(h > -0.002 && h < 0.012, id + ' hand rests on the feet: ' + h); ok(J['ankle' + Sd][0] - J.pelvis[0] < 0.45, id + ' heels drawn in'); }
+        near(J.kneeL[1], J.kneeR[1], 1e-6, id + ' both knees alike'); ok(J.kneeL[2] > 0.3 && J.kneeR[2] < -0.3, id + ' knees out to the sides');
+        if (top) { keyTop++; ok(J.kneeL[1] < J0.kneeL[1] - 0.1, id + ' knees fall: ' + J.kneeL[1]); ok(J.kneeL[1] < 0.26 && J.kneeL[2] > 0.42, id + ' knees low and wide'); ok(R.under(body, J.kneeL[0], J.kneeL[2]) > 0.05, id + ' not forced down to the floor'); }
+      }
       if (ex.halfKneel) {
         // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
