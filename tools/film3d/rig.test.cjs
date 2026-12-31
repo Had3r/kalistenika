@@ -289,6 +289,17 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (start) ok(A.elbowL < 18 && J.shoulderC[1] < bar.c[1] - 0.5, id + ' hangs on straight arms at the start');
         if (top) { keyTop++; ok(J.head[1] - 0.105 > bar.c[1], id + ' chin over the bar: ' + (J.head[1] - 0.105 - bar.c[1])); ok(A.elbowL > 120, id + ' elbows bent at the top'); ok(J.elbowL[1] < J.shoulderL[1] - 0.15, id + ' elbows point down'); ok(J.shoulderC[1] - J0.shoulderC[1] > 0.45, id + ' the body comes up: ' + (J.shoulderC[1] - J0.shoulderC[1])); }
       }
+      if (ex.halfKneel) {
+        // half kneeling hip flexor stretch: that knee and shin stay on the floor, the other foot stands flat in front, the trunk is upright; the hips travel forward so that the kneeling hip opens
+        const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
+        const kn = R.under(body, J['knee' + K][0], J['knee' + K][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); near(d(J['knee' + K], J0['knee' + K]), 0, 0.012, id + ' knee does not slide');
+        ok(lowOf(gK) > -0.0005 && lowOf(gK) < 0.006 && J['ankle' + K][0] < J['knee' + K][0] - 0.35, id + ' back foot lies on the floor behind the knee'); ok(lowOf(gF) > -0.0005 && lowOf(gF) < 0.004 && J['ankle' + Fr][0] > J['knee' + K][0] + 0.45, id + ' front foot flat, well in front');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' trunk upright: ' + tr[1]); ok(Math.abs(A.lumbar) < 5, id + ' lower back does not arch: ' + A.lumbar);
+        ok(A['knee' + Fr] > 55 && A['knee' + Fr] < 100 && J['knee' + Fr][0] < J['toe' + Fr][0], id + ' front knee bent, not past the toes: ' + A['knee' + Fr]);
+        for (const Sd of ['L', 'R']) { const w = J['wrist' + Sd], h = J['hip' + Sd]; ok(d(w, h) < 0.16 && w[1] > h[1] && Math.abs(w[2]) > Math.abs(h[2]), id + ' hands on the hips: ' + d(w, h)); }
+        if (start) ok(Math.abs(A['hip' + K]) < 5, id + ' starts with the thigh upright');
+        if (top) { keyTop++; ok(A['hip' + K] < -14 && A['hip' + K] > -30, id + ' kneeling hip opens: ' + A['hip' + K]); ok(J.pelvis[0] - J0.pelvis[0] > 0.1, id + ' hips move forward'); ok(J.pelvis[0] > J['knee' + K][0] + 0.08, id + ' hips in front of the knee'); }
+      }
       if (ex.calf) {
         // calf raises: the body stays straight and upright and goes up on the balls of the feet, the toes stay on the floor
         for (const Sd of ex.calf === 'both' ? ['L', 'R'] : [ex.calf]) {

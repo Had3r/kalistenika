@@ -68,6 +68,8 @@
      so the film and the app cannot disagree. Regions the figure has no surface for are left out. */
   const MUSCLE_UI = typeof window !== 'undefined' && window.KALISTENIKA_MUSCLE_UI ? window.KALISTENIKA_MUSCLE_UI : (typeof require === 'function' ? require('../../miesnie.js') : null);
   const musclesOf = (key, level) => { const m = MUSCLE_UI.of(key, level); return { key: key, level: level, mode: m.mode || '', main: m.main.filter(k => RG[k]), also: (m.also || []).filter(k => RG[k]) }; };
+  /* the same for a stretch of one side: only that side lights up */
+  const musclesSide = (key, level, side) => Object.assign(musclesOf(key, level), { side: side });
 
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
@@ -981,6 +983,28 @@
     ]
   });
 
+  /* a held position: the body moves slowly into it, stays and comes a little out; one such cycle per shot */
+  const HOLD = [1.6, 2.2, 0.8, 0.4];
+  const hipHand = (x, y) => ({ wrist: v(x + 0.035, y + 0.105, 0.172), pole: v(-0.9, 0.1, 1), fwd: v(0.7, -0.6, -0.38), palm: v(0.1, -0.2, -1), curl: 20 });
+  /* Hip flexors, half kneeling (rozciaganie.r_klek and s_zginacz): the left knee on the floor, the right foot in front; the pelvis tucks under and the hips move forward,
+     the trunk stays upright and the lower back does not arch. The left side is the one stretched. */
+  const instep = { set: { e1: v(-0.9903, -0.1392, 0), n: v(-0.1392, 0.9903, 0), toe: v(-1, 0, 0) } };   /* the top of the foot lies on the floor, toes pointing back */
+  E.s_zginacz = {
+    title: 'Zginacze bioder w klęku', kind: 'keyed', matX: 0.5, poster: 2.6, sides: true, halfKneel: 'L',
+    tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.r_klek', 0, 'L'),
+    thumb: { t: 2.6, eye: v(0.7, 0.75, 4.0), look: v(0.55, 0.5, 0), fov: 27 },
+    root: { at: [v(0.42, 0.5, 0), v(0.56, 0.4775, 0)], pitch: [90, 91], arc: 0.0057 },
+    poses: [
+      { spine: { lumbar: 0, thoracic: 1, neck: -3, head: 0 }, arm: hipHand(0.42, 0.5),
+        leg: { L: { ankle: v(0.0, 0.04, 0.1), pole: v(1, -0.6, 0), foot: instep }, R: { ankle: v(1.02, 0.108, 0.11), pole: v(0.3, 1, 0.02), foot: { flat: v(1, 0, 0.06) } } } },
+      { spine: { lumbar: 2, thoracic: 1, neck: -3, head: 0 }, arm: hipHand(0.56, 0.4775), leg: { L: {}, R: {} } }
+    ],
+    shots: [
+      { from: 0, to: 5, eye: [v(3.1, 1.15, 2.9), v(2.8, 1.0, 3.2)], look: [v(0.55, 0.52, 0), v(0.55, 0.5, 0)], fov: 27, focus: v(0.6, 0.5, 0.1), lens: 0.007, title: 'ZGINACZE BIODER W KLĘKU', muscles: true },
+      { from: 5, to: 10, eye: [v(0.3, 0.6, 4.3), v(0.75, 0.55, 4.2)], look: [v(0.52, 0.5, 0), v(0.56, 0.49, 0)], fov: 25, focus: v(0.5, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PODWIŃ MIEDNICĘ, BIODRA W PRZÓD' }
+    ]
+  };
+
   const DEMOS = {
     stoi: { kind: 'still', tempo: [1, 0, 1, 0], pitch: 90, at: v(0.7, 0.967, 0), spine: { lumbar: 2, thoracic: 4, neck: -3 },
       arm: { L: { flex: 4, out: 9, elbow: 12 }, R: { flex: 4, out: 9, elbow: 12 } }, leg: { L: { flex: 0, out: 2, knee: 0 }, R: { flex: 0, out: 2, knee: 0 } },
@@ -1220,7 +1244,7 @@
      The sideways bend and the twist of the second pose change sign with the side. */
   SOLVERS.keyed = function (ex, t, k0) {
     const m = ex.alternate ? sides(ex, t) : { k: k0, s: 1, S: 'L', o: 'R' }, k = m.k, lerp = (a, b, q) => a + (b - a) * q, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
-    const P0 = ex.poses[0], P1 = ex.poses[1], R0 = ex.root, pitch = Array.isArray(R0.pitch) ? lerp(R0.pitch[0], R0.pitch[1], k) : R0.pitch || 0, rootAt = Array.isArray(R0.at[0]) ? mix(R0.at[0], R0.at[1], k) : R0.at;
+    const P0 = ex.poses[0], P1 = ex.poses[1], R0 = ex.root, pitch = Array.isArray(R0.pitch) ? lerp(R0.pitch[0], R0.pitch[1], k) : R0.pitch || 0, rootAt = Array.isArray(R0.at[0]) ? add(mix(R0.at[0], R0.at[1], k), [0, (R0.arc || 0) * Math.sin(Math.PI * k), 0]) : R0.at;   /* arc: the hips travel on a curve lifted by that much half way */
     const f = frame(pitch, R0.yaw || 0, R0.roll || 0), zl = R0.roll ? -1 : 1, sp = {};
     ['lumbar', 'thoracic', 'neck', 'head'].forEach(n => { const a = b3((P0.spine || {})[n]), b = b3((P1.spine || {})[n]); sp[n] = [lerp(a[0], b[0], k), lerp(a[1], b[1] * m.s, k), lerp(a[2], b[2] * m.s * (ex.twistSign || 1), k)]; });
     const D = { k: k, root: { at: rootAt, f: f }, spine: sp, arm: {}, leg: {} };
@@ -1295,7 +1319,7 @@
     /* breathing: 0 breathed out, 1 breathed in */
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
-    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || [];
+    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || []; J.glowSide = (ex.muscles || {}).side || null;
     /* a rubber band runs through points taken from the finished pose (ex.band(J) gives them) */
     if (ex.band) J.props = J.props.concat([{ type: 'band', pts: ex.band(J), r: ex.bandR || 0.011 }]);
     return J;
@@ -1540,6 +1564,15 @@
       if (pr.type === 'band') { const mid = mul(pr.pts.reduce((a, q) => add(a, q), [0, 0, 0]), 1 / pr.pts.length), rad = Math.max(...pr.pts.map(q => len(sub(q, mid)))) + pr.r + 0.01;
         group(mid, rad, () => { for (let i = 1; i < pr.pts.length; i++) c(pr.pts[i - 1], pr.pts[i], pr.r, pr.r, 8, 0.001); }); }
     });
+    /* a stretch of one side lights the muscles of that side only (muscles.side): a part of the other side loses its region.
+       A part belongs to the limb it lies along; a part of the trunk to the side of the spine it is on. */
+    if (J.glowSide) {
+      const seg = (p, a, b) => { const ab = sub(b, a), u = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1))); return len(sub(p, add(a, mul(ab, u)))); };
+      const limb = (p, S) => Math.min(seg(p, J['hip' + S], J['knee' + S]), seg(p, J['knee' + S], J['ankle' + S]), seg(p, J['shoulder' + S], J['elbow' + S]), seg(p, J['elbow' + S], J['wrist' + S]));
+      P.slice(0, groups[0].to).forEach(q => { if (!q[10]) return; const m = mix(q.slice(0, 3), q.slice(3, 6), 0.5), dl = limb(m, 'L'), dr = limb(m, 'R');
+        const side = Math.min(dl, dr) < 0.1 && Math.abs(dl - dr) > 0.02 ? (dl < dr ? 'L' : 'R') : dot(sub(m, J.pelvis), F.pelvis.lt) >= 0 ? 'L' : 'R';
+        if (side !== J.glowSide) { q[10] = 0; q[11] = -1; } });
+    }
     P.groups = groups;
     return P;
   }
