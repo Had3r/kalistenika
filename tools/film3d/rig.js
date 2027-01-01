@@ -2478,7 +2478,8 @@
       for (let k = 0; k <= n; k++) { const a = a0 + (turnTo - a0) * k / n, u = k / n, sh = (q.planted ? [-0.008, 0.008] : [-0.005, 0.009]);
         const up = RIB.lie + 0.003 * Math.max(0, 1 - u * 1.5), p = settle(q.skin, q.h.at(a, up, (sh[0] + (sh[1] - sh[0]) * u) * (dot(q.h.N, q.H.fwd) > 0 ? 1 : -1)), q.h.u(a), up); w.push({ p: q.planted ? low(p) : p, n: q.h.u(a), hw: q.planted || mate ? 0.013 : 0.0125 - 0.003 * u, on: 'hand' + q.r.hand }); }
       /* the loose end: it leaves the hand straight on and falls (a loop has none: it runs on to the other hand) */
-      if (!mate) { const L = w[w.length - 1], M = w[w.length - 2]; let dir = norm(sub(L.p, M.p)), p = L.p, nn = L.n; const m = 7, l = (spec.tail || 0.07) / m;
+      if (!mate) { const L = w[w.length - 1], M = w[w.length - 2]; let dir = norm(sub(L.p, M.p)); if (dir[1] > 0) dir = norm([dir[0], -0.25, dir[2]]);   /* the loose end hangs: it never leaves the fist upwards */
+        let p = L.p, nn = L.n; const m = 7, l = (spec.tail || 0.07) / m;
         if (q.planted) { dir = mul(q.H.out, q.sg); dir = norm([dir[0], -0.5, dir[2]]); }
         for (let k = 1; k <= m; k++) { const d2 = norm(add(dir, [0, -0.42, 0])); p = low(add(p, mul(d2, l))); const c = body(p); if (!q.planted && c < RIB.lie) p = add(p, mul(body.up(p), RIB.lie - c)); if (len(sub(p, w[w.length - 1].p)) < 1e-4) continue; const t = norm(sub(p, w[w.length - 1].p)); dir = q.planted && p[1] <= floor + 1e-6 ? norm([dir[0], 0, dir[2]]) : d2; nn = flat(nn, t) || nn; w.push({ p: p, n: nn, hw: 0.009, on: 'tail' }); } }
       if (q.r.flip) w.forEach(x => { x.n = mul(x.n, -1); });   /* (both sides of the band look the same: the one that needs the smaller twist) */
