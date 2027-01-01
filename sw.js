@@ -37,7 +37,10 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/polprzysiad-light.mp4", "wideo/3d/polprzysiad-light.jpg", "wideo/3d/polprzysiad-light-s.jpg", "wideo/3d/polprzysiad-dark.mp4", "wideo/3d/polprzysiad-dark.jpg", "wideo/3d/polprzysiad-dark-s.jpg",
   "wideo/3d/kolana-light.mp4", "wideo/3d/kolana-light.jpg", "wideo/3d/kolana-light-s.jpg", "wideo/3d/kolana-dark.mp4", "wideo/3d/kolana-dark.jpg", "wideo/3d/kolana-dark-s.jpg",
   "wideo/3d/kolana_zgiete-light.mp4", "wideo/3d/kolana_zgiete-light.jpg", "wideo/3d/kolana_zgiete-light-s.jpg", "wideo/3d/kolana_zgiete-dark.mp4", "wideo/3d/kolana_zgiete-dark.jpg", "wideo/3d/kolana_zgiete-dark-s.jpg",
-  "wideo/3d/kostki-light.mp4", "wideo/3d/kostki-light.jpg", "wideo/3d/kostki-light-s.jpg", "wideo/3d/kostki-dark.mp4", "wideo/3d/kostki-dark.jpg", "wideo/3d/kostki-dark-s.jpg"]
+  "wideo/3d/kostki-light.mp4", "wideo/3d/kostki-light.jpg", "wideo/3d/kostki-light-s.jpg", "wideo/3d/kostki-dark.mp4", "wideo/3d/kostki-dark.jpg", "wideo/3d/kostki-dark-s.jpg",
+  "wideo/3d/lydki-light.mp4", "wideo/3d/lydki-light.jpg", "wideo/3d/lydki-light-s.jpg", "wideo/3d/lydki-dark.mp4", "wideo/3d/lydki-dark.jpg", "wideo/3d/lydki-dark-s.jpg",
+  "wideo/3d/lydki_hantla-light.mp4", "wideo/3d/lydki_hantla-light.jpg", "wideo/3d/lydki_hantla-light-s.jpg", "wideo/3d/lydki_hantla-dark.mp4", "wideo/3d/lydki_hantla-dark.jpg", "wideo/3d/lydki_hantla-dark-s.jpg",
+  "wideo/3d/lydki_jedna-light.mp4", "wideo/3d/lydki_jedna-light.jpg", "wideo/3d/lydki_jedna-light-s.jpg", "wideo/3d/lydki_jedna-dark.mp4", "wideo/3d/lydki_jedna-dark.jpg", "wideo/3d/lydki_jedna-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
