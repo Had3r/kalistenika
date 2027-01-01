@@ -128,6 +128,23 @@
     }
     return out;
   }
+  /* When to move to a harder level: every set at the upper bound of the dose in two workouts in a row. It only reads the
+     results; the level changes when the user says so. Strength exercises only: a programme in stages, timed positions and
+     the exercises for the time after childbirth follow their own pace and never get this advice. */
+  const STEP_UPS = 2;
+  const climbs = id => !STAGES && !POS && !/^(porod|rozciaganie)\./.test(id);
+  const nextLv = (id, lv) => { const l = EX[id].levels[lv + 1]; return l && /^(Standard|Trudniej|Z (?!drążkiem))/.test(l.tag || '') ? lv + 1 : -1; };
+  const topDose = x => (x.sides ? (x.sets > 2 ? x.sets / 2 + ' × ' : '') : x.sets + ' × ') + x.hi + (x.u === 's' ? ' s' : '') + (x.sides ? ' na stronę' : x.side ? ' ' + x.side : '');
+  const isTop = (x, v) => v.length >= x.sets && v.slice(0, x.sets).every(n => n >= x.hi);
+  function readyUp(id, lv, now) {
+    if (!climbs(id) || !EX[id]) return false;
+    const x = ex(id, lv), rows = (now ? [now] : []).concat(pastFor(id, lv, STEP_UPS).map(p => p.v)).slice(0, STEP_UPS);
+    return rows.length === STEP_UPS && rows.every(v => isTop(x, v));
+  }
+  /* the name of a level in a sentence: its own exercise name when it has one, else its tag */
+  const lvName = (id, k) => { const l = EX[id].levels[k]; return '„' + l.tag + '”' + (l.what && l.what !== ex(id).n ? ', czyli ' + lc(l.what) : ''); };
+  /* the top level has nothing above it: what to add instead */
+  const beyond = x => x.gear ? 'Następnym razem weź cięższe hantle.' : x.band ? 'Następnym razem weź mocniejszą gumę.' : x.u === 's' ? 'To najwyższy poziom, możesz wydłużać czas.' : 'To najwyższy poziom, możesz zwolnić ruch w dół do 3 sekund.';
   const DAY = 86400000;
   const weekStart = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
   const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -1250,6 +1267,15 @@
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
     const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
     Bd.append(sw0);
+    const nx = nextLv(id, lv);
+    if (session.s === 0 && !nums(session.reps[id]).length && !(session.nolv && session.nolv[id]) && readyUp(id, lv)) {
+      const up = el('div', 'levelup'), rw = el('div', 'row');
+      up.append(el('b', '', nx > 0 ? 'Pora na wyższy poziom' : 'To jest już dla Ciebie lekkie'),
+        el('p', '', 'Dwa treningi z rzędu po ' + topDose(x) + '. ' + (nx > 0 ? 'Następny poziom to ' + lvName(id, nx) + '.' + (EX[id].levels[nx].gear ? ' Sprzęt: ' + EX[id].levels[nx].gear + '.' : '') : beyond(x))));
+      const keep = btn('ghost', nx > 0 ? 'Jeszcze nie' : 'Rozumiem', () => { (session.nolv = session.nolv || {})[id] = 1; save(); tap(); render(); });
+      if (nx > 0) rw.append(btn('primary', 'Zmień poziom', () => { levels[id] = nx; lsSet(LKEY, levels); session.val = null; if (session.keep) delete session.keep[id]; session.sw = 0; openFilm = null; save(); tap(); render(); scrollTo(0, 0); }));
+      rw.append(keep); up.append(rw); H.append(up); // under the dose: on a phone the sticky dock would cover it further down
+    }
     if (x.pairs) Bd.append(el('p', 'sidehint', 'Każdą stronę odliczasz osobno: lewa, potem prawa. Dłuższa przerwa jest dopiero po obu stronach.'));
     if (x.opt) Bd.append(el('p', 'note opt', x.opt));
     if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + (x.u === 's' ? '.' : '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.')); Bd.append(gp); }
@@ -1284,6 +1310,7 @@
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
       more.append(seg, warn);
+      if (climbs(id) && nx > 0) more.append(el('p', 'muted lvrule', 'Gdy w dwóch treningach z rzędu zrobisz ' + topDose(x) + ', przejdź na poziom ' + lvName(id, nx) + '.'));
     }
     const past = pastFor(id, lv, 3);
     if (!past.length) more.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
@@ -1460,6 +1487,7 @@
       const li = el('li'), nm = el('span', '', x.n);
       nSets += v.length;
       if (v.length && hist.length && v.reduce((a, b) => a + b, 0) > bestSum(id, lvOf(id), hist) && bestSum(id, lvOf(id), hist) > 0) { nPr++; nm.append(el('em', 'badge', 'rekord')); }
+      if (v.length && readyUp(id, lvOf(id), v)) { const k = nextLv(id, lvOf(id)); nm.append(el('small', 'upnote', k > 0 ? 'Następnym razem przejdź na poziom ' + lvName(id, k) + '.' : beyond(x))); }
       li.append(nm, el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
     });
     c.append(ul);

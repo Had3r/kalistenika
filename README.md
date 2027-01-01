@@ -52,6 +52,8 @@ A timed exercise whose dose is per side (`unit: "s"` with `side: "na stronę"` o
 
 The number a set starts with is the last result for that exercise and level, but never under the lower bound of the level; a number set by hand during the workout wins for the remaining sets.
 
+When every set reaches the upper bound of the dose in two workouts in a row, the set screen offers the next level before the first set and the summary names it; the user decides. The rule is also written under the level switch. Programmes in stages, timed positions and the exercises for the time after childbirth never get this advice, and levels that are variants rather than a step up ("Dla pleców", "Jak na filmie", "Z drążkiem") are not offered.
+
 The regularity card can show one calendar for every programme ("Wszystkie programy"): a dot per session in the colour of its programme, with a legend. It only reads the histories; the choice is kept under `kalistenika-kalendarz-v1`. The streak, the ring and the totals always describe the current programme.
 
 Saved results stay in the browser. After a saved workout the app asks the browser for persistent storage, and the home screen reminds about a copy (with the button) after three workouts without one or when the last copy is over a month old.
