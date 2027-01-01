@@ -994,7 +994,7 @@
 
   /* a held position: the body moves slowly into it, stays and comes a little out; one such cycle per shot */
   const HOLD = [1.6, 2.2, 0.8, 0.4];
-  const hipHand = (x, y) => ({ wrist: v(x + 0.035, y + 0.105, 0.172), pole: v(-0.9, 0.1, 1), fwd: v(0.7, -0.6, -0.38), palm: v(0.1, -0.2, -1), curl: 20 });
+  const hipHand = (x, y) => ({ wrist: v(x - 0.02, y + 0.136, 0.172), pole: v(-0.9, 0.1, 1), fwd: v(0.8, -0.35, -0.42), palm: v(0.3, -0.1, -1), curl: 20 })   /* on the waist, clear of the hip flexor in front */;
   /* Hip flexors, half kneeling (rozciaganie.r_klek and s_zginacz): the left knee on the floor, the right foot in front; the pelvis tucks under and the hips move forward,
      the trunk stays upright and the lower back does not arch. The left side is the one stretched. */
   const instep = { set: { e1: v(-0.9903, -0.1392, 0), n: v(-0.1392, 0.9903, 0), toe: v(-1, 0, 0) } };   /* the top of the foot lies on the floor, toes pointing back */
@@ -1009,7 +1009,7 @@
       { spine: { lumbar: 2, thoracic: 1, neck: -3, head: 0 }, arm: hipHand(0.56, 0.4775), leg: { L: {}, R: {} } }
     ],
     shots: [
-      { from: 0, to: 5, eye: [v(3.1, 1.15, 2.9), v(2.8, 1.0, 3.2)], look: [v(0.55, 0.52, 0), v(0.55, 0.5, 0)], fov: 27, focus: v(0.6, 0.5, 0.1), lens: 0.007, title: 'ZGINACZE BIODER W KLĘKU', muscles: true },
+      { from: 0, to: 5, eye: [v(2.75, 0.85, 1.5), v(2.55, 0.75, 1.85)], look: [v(0.55, 0.43, 0), v(0.55, 0.42, 0)], fov: 39, focus: v(0.6, 0.5, 0.1), lens: 0.007, title: 'ZGINACZE BIODER W KLĘKU', muscles: true },
       { from: 5, to: 10, eye: [v(0.3, 0.6, 4.3), v(0.75, 0.55, 4.2)], look: [v(0.52, 0.5, 0), v(0.56, 0.49, 0)], fov: 25, focus: v(0.5, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PODWIŃ MIEDNICĘ, BIODRA W PRZÓD' }
     ]
   };
@@ -1079,7 +1079,7 @@
       { spine: { lumbar: 0, thoracic: 0, neck: 14, head: 3 }, arm: { L: {}, R: {} }, leg: { L: { flex: 125, knee: 138, point: 20 }, R: { flex: -16, knee: 12, point: 20 } } }
     ],
     shots: [
-      { from: 0, to: 5, eye: [v(-1.6, 1.25, 2.6), v(-1.2, 1.1, 2.9)], look: [v(0.4, 0.28, 0), v(0.4, 0.26, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'ZGINACZE BIODER NA WAŁKU', muscles: true },
+      { from: 0, to: 5, eye: [v(-1.25, 1.8, 1.95), v(-0.95, 1.7, 2.15)], look: [v(0.4, 0.07, 0), v(0.4, 0.06, 0)], fov: 31.5, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'ZGINACZE BIODER NA WAŁKU', muscles: true },
       { from: 5, to: 10, eye: [v(0.0, 0.42, 3.9), v(0.5, 0.38, 3.8)], look: [v(0.35, 0.3, 0), v(0.4, 0.28, 0)], fov: 26, focus: v(0.4, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'KOLANO PRZY KLATCE, DRUGA NOGA OPADA' }
     ]
   };
@@ -1108,7 +1108,7 @@
     spine: [{ lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }, { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }],
     legs: [{ flex: 90, knee: 90, point: 0 }, { in: { flex: 8, knee: 0, point: 0 }, out: { flex: 90, knee: 90, point: 0 } }],
     shots: [
-      { from: 0, to: 5.3, eye: [v(1.6, 2.4, 1.6), v(1.4, 2.3, 1.8)], look: [v(0.3, 0.2, 0), v(0.3, 0.2, 0)], fov: 30, focus: v(0.3, 0.3, 0.1), lens: 0.007, title: 'PSOAS MARCH Z GUMĄ', muscles: true },
+      { from: 0, to: 5.3, eye: [v(0.35, 2.45, -1.35), v(0.1, 2.4, -1.45)], look: [v(0.27, 0.1, 0), v(0.27, 0.1, 0)], fov: 32, focus: v(0.3, 0.3, 0.1), lens: 0.007, title: 'PSOAS MARCH Z GUMĄ', muscles: true },
       { from: 5.3, to: 10.6, eye: [v(-0.2, 0.45, 3.9), v(0.3, 0.4, 3.85)], look: [v(0.2, 0.34, 0), v(0.25, 0.32, 0)], fov: 27, focus: v(0.3, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA PROSTUJE SIĘ W DÓŁ, DRUGA TRZYMA' }
     ]
   };
@@ -1153,8 +1153,8 @@
       { spine: sideSpine, arm: sideArms, leg: { L: { flex: 0, out: 42, knee: 0, point: 28, turn: 18 }, R: { flex: 48, out: -3, knee: 85, point: 20 } } }
     ],
     shots: [
-      { from: 0, to: 7.2, eye: [v(-1.3, 1.15, 2.9), v(-0.9, 1.0, 3.15)], look: [v(0.35, 0.3, 0), v(0.35, 0.28, 0)], fov: 30, focus: v(0.3, 0.3, 0.1), lens: 0.007, title: 'UNOSZENIE NOGI BOKIEM' },
-      { from: 7.2, to: 14.4, eye: [v(-1.3, 1.25, -2.9), v(-0.9, 1.1, -3.15)], look: [v(0.3, 0.32, 0), v(0.35, 0.3, 0)], fov: 27, focus: v(0.3, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'NOGA PROSTA W LINII TUŁOWIA, PALCE LEKKO W DÓŁ', muscles: true }
+      { from: 0, to: 7.2, eye: [v(-1.3, 1.25, -2.9), v(-0.9, 1.1, -3.15)], look: [v(0.3, 0.26, 0), v(0.35, 0.24, 0)], fov: 28, focus: v(0.3, 0.3, 0), lens: 0.005, title: 'UNOSZENIE NOGI BOKIEM', muscles: true },
+      { from: 7.2, to: 14.4, eye: [v(-1.3, 1.15, 2.9), v(-0.9, 1.0, 3.15)], look: [v(0.35, 0.3, 0), v(0.35, 0.28, 0)], fov: 30, focus: v(0.3, 0.3, 0.1), lens: 0.007, cue: 'text', text: 'NOGA PROSTA W LINII TUŁOWIA, PALCE LEKKO W DÓŁ' }
     ]
   };
 
@@ -1163,8 +1163,8 @@
     title: 'Unoszenie nogi bokiem z zatrzymaniem', tempo: [1.5, 2, 1.5, 0.3], poster: 2.5, muscles: musclesSide('rozciaganie.k_odwodzenie', 0, 'L'),
     thumb: { t: 2.5, eye: v(0.4, 0.7, 3.4), look: v(0.4, 0.28, 0), fov: 28 },
     shots: [
-      { from: 0, to: 5.3, eye: [v(-1.3, 1.15, 2.9), v(-0.9, 1.0, 3.15)], look: [v(0.35, 0.3, 0), v(0.35, 0.28, 0)], fov: 30, focus: v(0.3, 0.3, 0.1), lens: 0.007, title: 'UNOSZENIE NOGI BOKIEM' },
-      { from: 5.3, to: 10.6, eye: [v(-1.3, 1.25, -2.9), v(-0.9, 1.1, -3.15)], look: [v(0.3, 0.32, 0), v(0.35, 0.3, 0)], fov: 27, focus: v(0.3, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'ZATRZYMAJ NA 2 SEKUNDY, WOLNO OPUŚĆ', muscles: true }
+      { from: 0, to: 5.3, eye: [v(-1.3, 1.25, -2.9), v(-0.9, 1.1, -3.15)], look: [v(0.3, 0.26, 0), v(0.35, 0.24, 0)], fov: 28, focus: v(0.3, 0.3, 0), lens: 0.005, title: 'UNOSZENIE NOGI BOKIEM', muscles: true },
+      { from: 5.3, to: 10.6, eye: [v(-1.3, 1.15, 2.9), v(-0.9, 1.0, 3.15)], look: [v(0.35, 0.3, 0), v(0.35, 0.28, 0)], fov: 30, focus: v(0.3, 0.3, 0.1), lens: 0.007, cue: 'text', text: 'ZATRZYMAJ NA 2 SEKUNDY, WOLNO OPUŚĆ' }
     ]
   });
 
@@ -1223,8 +1223,8 @@
       { spine: { lumbar: 0, thoracic: 0, neck: -12, head: -6 }, arm: proneArm(ROLL.hipX + 2 * ROLL.travel), leg: proneLegs(ROLL.y[1]) }
     ],
     shots: [
-      { from: 0, to: 14.5, eye: [v(-1.0, 1.9, -3.0), v(-0.5, 1.8, -3.1)], look: [v(0.65, 0.15, 0), v(0.75, 0.15, 0)], fov: 30, focus: v(0.5, 0.2, 0.1), lens: 0.006, title: 'WAŁEK POD PRZÓD UDA' },
-      { from: 14.5, to: 29, eye: [v(0.3, 0.45, 4.2), v(0.9, 0.4, 4.1)], look: [v(0.65, 0.25, 0), v(0.75, 0.23, 0)], fov: 28, focus: v(0.5, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'WOLNO OD KOLANA DO PACHWINY, DRUGIE KOLANO W BOK', muscles: true }
+      { from: 0, to: 14.5, eye: [v(0.05, 0.28, 3.2), v(0.35, 0.24, 3.2)], look: [v(0.6, 0.15, 0), v(0.62, 0.15, 0)], fov: 33, focus: v(0.5, 0.2, 0.1), lens: 0.004, title: 'WAŁEK POD PRZÓD UDA', muscles: true },
+      { from: 14.5, to: 29, eye: [v(-1.0, 1.9, -3.0), v(-0.5, 1.8, -3.1)], look: [v(0.65, 0.1, 0), v(0.72, 0.1, 0)], fov: 31, focus: v(0.5, 0.2, 0.1), lens: 0.006, cue: 'text', text: 'WOLNO OD KOLANA DO PACHWINY, DRUGIE KOLANO W BOK' }
     ]
   };
 
@@ -1293,7 +1293,7 @@
     ],
     shots: [
       { from: 0, to: 5, eye: [v(4.3, 1.35, 2.4), v(4.0, 1.2, 2.8)], look: [v(0.7, 0.62, 0), v(0.7, 0.6, 0)], fov: 30, focus: v(0.8, 0.7, 0.1), lens: 0.006, title: 'POZYCJA JEŹDŹCA', muscles: true },
-      { from: 5, to: 10, eye: [v(5.0, 0.75, 0.3), v(5.0, 0.7, -0.3)], look: [v(0.7, 0.6, 0), v(0.7, 0.58, 0)], fov: 27, focus: v(0.8, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'KOLANA NAD STOPY, PLECY PROSTE' }
+      { from: 5, to: 10, eye: [v(-3.6, 1.1, 1.4), v(-3.5, 1.0, 1.9)], look: [v(0.7, 0.6, 0), v(0.7, 0.58, 0)], fov: 27, focus: v(0.8, 0.6, 0.1), lens: 0.004, cue: 'text', text: 'KOLANA NAD STOPY, PLECY PROSTE' }
     ]
   };
 
@@ -1316,7 +1316,7 @@
     ],
     shots: [
       { from: 0, to: 5, eye: [v(2.3, 1.5, 3.7), v(1.9, 1.35, 3.9)], look: [v(0.8, 0.78, 0), v(0.8, 0.76, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.006, title: 'PŁYTKI WYKROK W BOK Z PODPORĄ', muscles: true },
-      { from: 5, to: 10, eye: [v(-3.6, 1.2, 0.5), v(-3.6, 1.1, -0.1)], look: [v(0.8, 0.76, 0.05), v(0.8, 0.74, 0.05)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA UGIĘTA PŁYTKO, DRUGA PROSTA' }
+      { from: 5, to: 10, eye: [v(-2.8, 1.25, 2.4), v(-3.0, 1.15, 1.9)], look: [v(0.8, 0.68, 0.05), v(0.8, 0.66, 0.05)], fov: 31, focus: v(0.7, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA UGIĘTA PŁYTKO, DRUGA PROSTA' }
     ]
   };
 
@@ -1347,7 +1347,7 @@
     ],
     shots: [
       { from: 0, to: 6.5, eye: [v(4.4, 1.3, 2.2), v(4.1, 1.15, 2.6)], look: [v(0.7, 0.5, 0), v(0.7, 0.48, 0)], fov: 31, focus: v(0.8, 0.6, 0.1), lens: 0.006, title: 'PRZYSIAD KOZACKI', muscles: true },
-      { from: 6.5, to: 13, eye: [v(5.0, 0.7, 0.3), v(5.0, 0.65, -0.3)], look: [v(0.7, 0.48, 0), v(0.7, 0.46, 0)], fov: 28, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PIĘTA NA PODŁODZE, DRUGA NOGA PROSTA, PALCE W GÓRĘ' }
+      { from: 6.5, to: 13, eye: [v(-3.9, 0.9, 0.4), v(-3.9, 0.85, -0.2)], look: [v(0.7, 0.48, 0), v(0.7, 0.46, 0)], fov: 28, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'PIĘTA NA PODŁODZE, DRUGA NOGA PROSTA, PALCE W GÓRĘ' }
     ]
   };
 
@@ -1375,8 +1375,8 @@
       { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: { flex: 62, out: 6, elbow: 24 }, leg: {} }
     ],
     shots: [
-      { from: 0, to: 6, eye: [v(3.5, 1.6, 2.2), v(3.2, 1.45, 2.6)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, title: 'SIAD 90/90 Z PRZEJŚCIAMI' },
-      { from: 6, to: 12, eye: [v(-2.6, 1.3, 1.6), v(-2.4, 1.2, 2.0)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 28, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'TUŁÓW WYSOKO, RUCH ROBIĄ BIODRA', muscles: true }
+      { from: 0, to: 6, eye: [v(-2.95, 1.25, 0.35), v(-2.85, 1.15, 0.85)], look: [v(0.6, 0.18, 0), v(0.6, 0.17, 0)], fov: 29.5, focus: v(0.4, 0.3, 0), lens: 0.005, title: 'SIAD 90/90 Z PRZEJŚCIAMI', muscles: true },
+      { from: 6, to: 12, eye: [v(3.5, 1.6, 2.2), v(3.2, 1.45, 2.6)], look: [v(0.6, 0.33, 0), v(0.6, 0.31, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'TUŁÓW WYSOKO, RUCH ROBIĄ BIODRA' }
     ]
   };
 
@@ -1389,8 +1389,8 @@
       { spine: { lumbar: 2, thoracic: 2, neck: 14, head: 6 }, arm: {}, leg: {} }
     ],
     shots: [
-      { from: 0, to: 6, eye: [v(3.5, 1.6, 2.2), v(3.2, 1.45, 2.6)], look: [v(0.6, 0.38, 0), v(0.6, 0.36, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, title: 'SIAD 90/90 Z DŁOŃMI NA PODŁODZE' },
-      { from: 6, to: 12, eye: [v(-2.6, 1.3, 1.6), v(-2.4, 1.2, 2.0)], look: [v(0.55, 0.38, 0), v(0.6, 0.36, 0)], fov: 28, focus: v(0.7, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'DŁONIE ZA SOBĄ, KOLANA WOLNO NA DRUGĄ STRONĘ', muscles: true }
+      { from: 0, to: 6, eye: [v(-2.95, 1.25, 0.35), v(-2.85, 1.15, 0.85)], look: [v(0.6, 0.18, 0), v(0.6, 0.17, 0)], fov: 29.5, focus: v(0.4, 0.3, 0), lens: 0.005, title: 'SIAD 90/90 Z DŁOŃMI NA PODŁODZE', muscles: true },
+      { from: 6, to: 12, eye: [v(3.5, 1.6, 2.2), v(3.2, 1.45, 2.6)], look: [v(0.6, 0.33, 0), v(0.6, 0.31, 0)], fov: 30, focus: v(0.7, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'DŁONIE ZA SOBĄ, KOLANA WOLNO NA DRUGĄ STRONĘ' }
     ]
   });
 
@@ -1411,8 +1411,8 @@
         leg: { L: { flex: 10, out: 86, knee: 100, point: 10, turn: -45 }, R: {} } }
     ],
     shots: [
-      { from: 0, to: 9, eye: [v(4.6, 1.3, 1.5), v(4.4, 1.2, 1.9)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 31, focus: v(0.8, 0.9, 0.1), lens: 0.006, title: 'KOLANO W BOK PRZY ŚCIANIE' },
-      { from: 9, to: 18, eye: [v(-2.9, 1.3, 2.0), v(-2.6, 1.2, 2.4)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 29, focus: v(0.8, 0.9, 0.1), lens: 0.004, cue: 'text', text: 'KOLANO NA WYSOKOŚĆ BIODRA, TUŁÓW PROSTO', muscles: true }
+      { from: 0, to: 9, eye: [v(-3.3, 1.2, 1.3), v(-3.1, 1.1, 1.8)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 31, focus: v(0.8, 0.9, 0.1), lens: 0.005, title: 'KOLANO W BOK PRZY ŚCIANIE', muscles: true },
+      { from: 9, to: 18, eye: [v(4.6, 1.3, 1.5), v(4.4, 1.2, 1.9)], look: [v(0.75, 0.85, 0.1), v(0.75, 0.83, 0.1)], fov: 31, focus: v(0.8, 0.9, 0.1), lens: 0.006, cue: 'text', text: 'KOLANO NA WYSOKOŚĆ BIODRA, TUŁÓW PROSTO' }
     ]
   };
 
@@ -1436,8 +1436,8 @@
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 20, out: 12, elbow: 95, spin: 30 }, R: {} }, leg: { L: kickLeg(1), R: {} } }
     ],
     shots: [
-      { from: 0, to: 7.3, eye: [v(4.9, 1.3, 1.6), v(4.7, 1.2, 2.0)], look: [v(0.75, 0.85, 0.3), v(0.75, 0.83, 0.3)], fov: 32, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true },
-      { from: 7.3, to: 14.6, eye: [v(3.4, 1.0, 3.6), v(3.0, 0.95, 3.8)], look: [v(0.75, 0.85, 0.3), v(0.75, 0.83, 0.3)], fov: 30, focus: v(0.8, 0.9, 0.2), lens: 0.004, cue: 'text', text: 'KOLANO W GÓRĘ, OBRÓT BIODRA, WOLNY WYPROST' }
+      { from: 0, to: 7.3, eye: [v(3.5, 0.95, 1.15), v(3.35, 0.85, 1.5)], look: [v(0.75, 0.9, 0.25), v(0.75, 0.88, 0.25)], fov: 38, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true },
+      { from: 7.3, to: 14.6, eye: [v(-3.4, 1.15, 1.5), v(-3.2, 1.05, 2.0)], look: [v(0.75, 0.85, 0.3), v(0.75, 0.83, 0.3)], fov: 30, focus: v(0.8, 0.9, 0.2), lens: 0.004, cue: 'text', text: 'KOLANO W GÓRĘ, OBRÓT BIODRA, WOLNY WYPROST' }
     ]
   };
 
@@ -1456,6 +1456,8 @@
   const kopFit = (D, pitch, footDown) => { D.root.f = frame(pitch, 0, -90); D.root.at = [0, 0, 0]; D.root.at = sub(KOP.sh, build(D).shoulderR);
     const hip = build(D).hipL, dy = KOP.kneeY - hip[1], knee = [hip[0] - Math.sqrt(B.thigh * B.thigh - dy * dy), KOP.kneeY, 0], an = add(knee, [0, -0.006, -Math.sqrt(B.shin * B.shin - 0.006 * 0.006)]);
     D.leg.L = Object.assign({}, D.leg.L, { ankle: an, pole: sub(knee, mix(hip, an, 0.5)) });
+    /* the free hand lies on the upper hip, as in the side plank */
+    const f = D.root.f, G = E.boczna.hand; D.arm.L = { wrist: add(add(add(hip, mul(f.lt, G.up)), mul(f.ax, G.along)), mul(f.bk, -G.front)), pole: add(mul(f.lt, 1), mul(f.bk, G.back)), hand: { fwd: norm(add(mul(f.ax, -1), mul(f.bk, -G.turn))), palm: norm(add(mul(f.lt, -1), mul(f.bk, G.tilt))), curl: G.curl }, free: true };
     /* level 0: the lower leg is bent forward and its foot stands flat on the floor in front of the chair; it is set down exactly */
     if (footDown) { let a = [0.36, 0.108, 0.24]; for (let i = 0; i < 3; i++) { D.leg.R = { ankle: a, pole: [-0.35, 0.5, 1], foot: { flat: [-0.25, 0, 1] } };
       const J2 = build(D); J2.props = []; const P2 = prims(J2), g = P2.groups[4], low = Math.min(...P2.slice(g.from, g.to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); a = add(a, [0, 0.0005 - low, 0]); } D.leg.R.ankle = a; } };
@@ -1472,8 +1474,8 @@
       { spine: { lumbar: 0, thoracic: 0, neck: [0, -8, 0], head: [0, -4, 0] }, arm: { L: { flex: 10, out: 6, elbow: 100, spin: 20 }, R: {} }, leg: { L: {}, R: { flex: 0, out: 0, knee: 4, point: 20 } } }
     ],
     shots: [
-      { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA NA KOLANIE' },
-      { from: 5, to: 10, eye: [v(0.25, 0.07, 2.35), v(0.6, 0.06, 2.3)], look: [v(0.55, 0.38, 0), v(0.6, 0.36, 0)], fov: 42, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA', muscles: true }
+      { from: 0, to: 5, eye: [v(0.4, 0.12, 1.75), v(0.1, 0.1, 1.75)], look: [v(0.5, 0.28, 0), v(0.5, 0.27, 0)], fov: 48, focus: v(0.5, 0.45, 0.1), lens: 0.004, title: 'DESKA KOPENHASKA NA KOLANIE', muscles: true },
+      { from: 5, to: 10, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.36, 0), v(0.6, 0.34, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA' }
     ]
   };
 
@@ -1481,8 +1483,8 @@
     title: 'Deska kopenhaska z dolną stopą na podłodze', muscles: faintly(musclesSide('rozciaganie.k_kopenhaga', 0, 'L'), ['skosne']), copenhagen: 'foot',
     after(D) { kopFit(D, KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * D.k, true); },
     shots: [
-      { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA, DOLNA STOPA NA PODŁODZE' },
-      { from: 5, to: 10, eye: [v(0.25, 0.07, 2.35), v(0.6, 0.06, 2.3)], look: [v(0.55, 0.38, 0), v(0.6, 0.36, 0)], fov: 42, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'DOLNA STOPA BIERZE CZĘŚĆ CIĘŻARU', muscles: true }
+      { from: 0, to: 5, eye: [v(-0.1, 0.24, 1.75), v(-0.3, 0.2, 1.75)], look: [v(0.5, 0.28, 0), v(0.5, 0.27, 0)], fov: 48, focus: v(0.5, 0.45, 0.1), lens: 0.004, title: 'DESKA KOPENHASKA, DOLNA STOPA NA PODŁODZE', muscles: true },
+      { from: 5, to: 10, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.36, 0), v(0.6, 0.34, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'DOLNA STOPA BIERZE CZĘŚĆ CIĘŻARU' }
     ]
   });
 
@@ -2615,9 +2617,9 @@
     'bulgarski_hantle-t40-20-12-05': { 0: [0.1, 30], 1: [0.08, 24] },
     guma: { 0: [0.2, 33] },
     'guma-t11-20-11-04': { 0: [0.2, 33] },
-    k_komora: { 0: [0.14, 31], 1: [0.08, 30.2] },
+    k_komora: { 0: [0.2, 34], 1: [0.1, 31] },
     k_kon: { 0: [0.14, 34.2], 1: [-0.12, 27.8] },
-    k_kopniecie: { 0: [0.08, 32], 1: [0.06, 30] },
+    k_kopniecie: { 0: [0.12, 41], 1: [0.06, 30] },
     k_kozak: { 0: [0.04, 33.5], 1: [-0.16, 28.6] },
     k_wykrok: { 0: [0.28, 36.6] },
     polprzysiad: { 0: [0.16, 32], 1: [0.1, 25.4] },
