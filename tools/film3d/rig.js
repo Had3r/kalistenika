@@ -72,6 +72,8 @@
   const faintly = (m, keys) => Object.assign(m, { faint: keys });
   /* the same for a stretch of one side: only that side lights up */
   const musclesSide = (key, level, side) => Object.assign(musclesOf(key, level), { side: side });
+  /* an exercise on one leg: only the leg that works is lit; the lower back and the belly work on both sides */
+  const musclesLeg = (key, level, side) => Object.assign(musclesSide(key, level, side), { both: ['ledzwie', 'brzuch'] });
 
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
@@ -303,7 +305,7 @@
   };
   /* Glute bridge on one leg (sila.bridge level 1): one leg up and straight at the knee, both thighs parallel; the hips rise to the line of trunk and thigh and stay level. */
   E.bridge = lvl(E.bridge2, {
-    title: 'Glute bridge na jednej nodze', tempo: [1.1, 0.4, 1.1, 0.4], reps: 3, poster: 1.3, muscles: musclesOf('sila.bridge', 1), single: 'L',
+    title: 'Glute bridge na jednej nodze', tempo: [1.1, 0.4, 1.1, 0.4], reps: 3, poster: 1.3, muscles: musclesLeg('sila.bridge', 1, 'R'), single: 'L',
     thumb: { t: 1.3, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
     shots: [
       { from: 0, to: 3, eye: [v(-1.6, 1.1, 2.5), v(-1.3, 0.95, 2.75)], look: [v(0.42, 0.44, 0), v(0.42, 0.42, 0)], fov: 32, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE NA JEDNEJ NODZE', muscles: true },
@@ -313,7 +315,7 @@
   });
   /* The same with three seconds held at the top (sila.bridge level 2). */
   E['bridge-t11-30-11-04'] = lvl(E.bridge, {
-    title: 'Glute bridge na jednej nodze, 3 sekundy na górze', tempo: [1.1, 3, 1.1, 0.4], reps: 3, poster: 2.5, muscles: musclesOf('sila.bridge', 2),
+    title: 'Glute bridge na jednej nodze, 3 sekundy na górze', tempo: [1.1, 3, 1.1, 0.4], reps: 3, poster: 2.5, muscles: musclesLeg('sila.bridge', 2, 'R'),
     thumb: { t: 2.5, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
     shots: [
       { from: 0, to: 5.6, eye: [v(-1.6, 1.1, 2.5), v(-1.2, 0.9, 2.8)], look: [v(0.42, 0.44, 0), v(0.42, 0.42, 0)], fov: 32, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE NA JEDNEJ NODZE', muscles: true },
@@ -323,7 +325,7 @@
   });
   /* Glute bridge on one leg with a dumbbell (sila.bridge level 3): the dumbbell lies on the hip of the supporting leg, held by the hand; two seconds at the top. */
   E.bridge_hantla = lvl(E.bridge, {
-    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: faintly(musclesOf('sila.bridge', 3), ['brzuch']),
+    title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: faintly(musclesLeg('sila.bridge', 3, 'R'), ['brzuch']),
     weight: { along: 0.085, up: 0.128, side: 0.0, turn: 0.15, grip: 0.075, gap: 0.004, curl: 38 },
     thumb: { t: 2.0, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
     shots: [
@@ -559,7 +561,7 @@
   const splitLeg = { L: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0.2, 0.04), foot: { flat: v(1, 0, 0.05) } }, R: { ankle: v(-0.105, 0.486, 0.1), pole: v(0.4, -1, 0.02), foot: { set: { e1: v(-0.809, -0.588, 0), n: v(-0.588, 0.809, 0), toe: v(-1, 0, 0) } } } };   /* the back foot lies on its instep */
   E.bulgarski = {
     title: 'Przysiad bułgarski bez obciążenia', kind: 'keyed', matX: 1.0, poster: 2.2, standing: true, split: 'L', boxes: CHAIR(-0.34, 0.45), seat: 0.45,
-    tempo: [2, 0.4, 1.2, 0.5], reps: 2, muscles: musclesOf('sila.bulgarski', 0),
+    tempo: [2, 0.4, 1.2, 0.5], reps: 2, muscles: musclesLeg('sila.bulgarski', 0, 'L'),
     thumb: { t: 2.2, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
     root: { at: [v(0.47, 0.9, 0), v(0.43, 0.514, 0)], pitch: [84, 71.5] },
     poses: [
@@ -574,7 +576,7 @@
   };
   /* With dumbbells in the lowered hands (sila.bulgarski level 1): three seconds down, a second held at the bottom. */
   E.bulgarski_hantle = lvl(E.bulgarski, {
-    title: 'Przysiad bułgarski z hantlami', tempo: [3, 1, 1.2, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('sila.bulgarski', 1), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    title: 'Przysiad bułgarski z hantlami', tempo: [3, 1, 1.2, 0.5], reps: 2, poster: 3.5, muscles: musclesLeg('sila.bulgarski', 1, 'L'), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
     thumb: { t: 3.5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
     poses: [
       { spine: E.bulgarski.poses[0].spine, arm: hangArm, leg: splitLeg },
@@ -587,7 +589,7 @@
   });
   /* The slow one (sila.bulgarski level 2): four seconds down, two seconds held at the bottom. */
   E['bulgarski_hantle-t40-20-12-05'] = lvl(E.bulgarski_hantle, {
-    title: 'Przysiad bułgarski wolny', tempo: [4, 2, 1.2, 0.5], reps: 2, poster: 5, muscles: musclesOf('sila.bulgarski', 2),
+    title: 'Przysiad bułgarski wolny', tempo: [4, 2, 1.2, 0.5], reps: 2, poster: 5, muscles: musclesLeg('sila.bulgarski', 2, 'L'),
     thumb: { t: 5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
     shots: [
       { from: 0, to: 7.7, eye: [v(3.5, 1.4, 3.5), v(2.9, 1.1, 4.1)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'BUŁGARSKI WOLNY', muscles: true },
@@ -604,7 +606,7 @@
   const hingeLeg = [{ L: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0.1, 0.03), foot: { flat: v(1, 0, 0.04) } }, R: { flex: 16, knee: 36, point: -18 } }, { L: {}, R: { flex: -2, knee: 4, point: 28 } }];
   E.rdl = {
     title: 'Martwy ciąg na jednej nodze z podporą', kind: 'keyed', matX: 0.72, poster: 2.2, standing: true, hinge: 'L', boxes: CHAIR_SIDE(0.95, -0.4, 0.48), rail: 0.93,
-    tempo: [2, 0.5, 1.5, 0.5], reps: 2, muscles: musclesOf('sila.rdl', 0),
+    tempo: [2, 0.5, 1.5, 0.5], reps: 2, muscles: musclesLeg('sila.rdl', 0, 'L'),
     thumb: { t: 2.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
     root: { at: [v(0.752, 0.955, 0), v(0.69, 0.945, 0)], pitch: [90, 20] },
     poses: [
@@ -619,7 +621,7 @@
   /* With one dumbbell in the hand opposite the standing leg (sila.rdl level 1): three seconds down, the weight hangs under the shoulder. */
   const hangA = { flex: 2, out: 9, elbow: 6, curl: 82 }, hangB = { flex: 70, out: 6, elbow: 6, curl: 82 };
   E.rdl_hantla = lvl(E.rdl, {
-    title: 'Martwy ciąg na jednej nodze z hantlą', tempo: [3, 0.5, 1.5, 0.5], reps: 2, poster: 3.2, muscles: musclesOf('sila.rdl', 1), boxes: null, rail: null, holds: [{ type: 'dumbbell', hand: 'R' }],
+    title: 'Martwy ciąg na jednej nodze z hantlą', tempo: [3, 0.5, 1.5, 0.5], reps: 2, poster: 3.2, muscles: musclesLeg('sila.rdl', 1, 'L'), boxes: null, rail: null, holds: [{ type: 'dumbbell', hand: 'R' }],
     thumb: { t: 3.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
     poses: [
       { spine: E.rdl.poses[0].spine, arm: { L: { flex: 3, out: 7, elbow: 10 }, R: hangA }, leg: hingeLeg[0] },
@@ -632,7 +634,7 @@
   });
   /* With a dumbbell in each hand and a second held at the bottom (sila.rdl level 2). */
   E.rdl_hantle = lvl(E.rdl_hantla, {
-    title: 'Martwy ciąg na jednej nodze z dwiema hantlami', tempo: [3, 1, 1.5, 0.5], reps: 2, poster: 3.4, muscles: musclesOf('sila.rdl', 2), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    title: 'Martwy ciąg na jednej nodze z dwiema hantlami', tempo: [3, 1, 1.5, 0.5], reps: 2, poster: 3.4, muscles: musclesLeg('sila.rdl', 2, 'L'), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
     thumb: { t: 3.4, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
     poses: [
       { spine: E.rdl.poses[0].spine, arm: hangA, leg: hingeLeg[0] },
@@ -891,7 +893,7 @@
   const calfLeg = { L: { ball: v(0.8315, 0, 0.06), raise: 0, pole: v(1, 0, 0.03) }, R: { flex: 8, knee: 78, point: 30 } };
   const wallArm = { wrist: v(1.274, 1.33, 0.2), pole: v(0, -1, 0.35), fwd: v(0, 1, -0.12), palm: v(1, 0, 0) };
   E.lydki_jedna = lvl(E.lydki, {
-    title: 'Wspięcia na palce na jednej nodze', muscles: musclesOf('sila.lydki', 1), calf: 'L', boxes: [WALL],
+    title: 'Wspięcia na palce na jednej nodze', muscles: musclesLeg('sila.lydki', 1, 'L'), calf: 'L', boxes: [WALL],
     root: { at: v(0.75, 0.966, 0), pitch: 90, onBall: 'L', ankle: v(0.75, 0.108, 0) },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 5, out: 7, elbow: 12 }, R: wallArm }, leg: calfLeg },
@@ -904,7 +906,7 @@
   });
   /* The same with a dumbbell in the hand on the side of the working leg (sila.lydki level 2). */
   E.lydki_hantla = lvl(E.lydki_jedna, {
-    title: 'Wspięcia na jednej nodze z hantlą', muscles: musclesOf('sila.lydki', 2), holds: [{ type: 'dumbbell', hand: 'L' }],
+    title: 'Wspięcia na jednej nodze z hantlą', muscles: musclesLeg('sila.lydki', 2, 'L'), holds: [{ type: 'dumbbell', hand: 'L' }],
     poses: [
       { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 82 }, R: wallArm }, leg: calfLeg },
       { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 82 }, R: wallArm }, leg: { L: { raise: 40 }, R: { flex: 8, knee: 78, point: 30 } } }
@@ -2062,7 +2064,7 @@
     /* breathing: 0 breathed out, 1 breathed in */
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
-    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || []; J.glowSide = (ex.muscles || {}).side || null;
+    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || []; J.glowSide = (ex.muscles || {}).side || null; J.glowBoth = ((ex.muscles || {}).both || []).map(k => RG[k]);
     /* a rubber band runs through points taken from the finished pose (ex.band(J) gives them) */
     if (ex.band) J.props = J.props.concat([{ type: 'band', pts: ex.band(J), r: ex.bandR || 0.011 }]);
     return J;
@@ -2234,7 +2236,9 @@
       c(add(mix(hip, knee, 0.42), mul(kf, 0.014)), add(mix(hip, knee, 0.85), mul(kf, 0.01)), 0.066, 0.051, 0, 0.03, 'czworoglowe', { V: cross(sub(knee, hip), kf) });
       c(add(mix(hip, knee, 0.42), mul(kf, -0.014)), add(mix(hip, knee, 0.85), mul(kf, -0.01)), 0.064, 0.049, 0, 0.03, 'dwuglowe', { V: cross(sub(knee, hip), kf) });
       c(add(mix(hip, knee, 0.42), mul(inner, 0.014)), add(mix(hip, knee, 0.68), mul(inner, 0.01)), 0.064, 0.054, 0, 0.03, 'przywodziciele', { V: cross(sub(knee, hip), inner) });
-      c(add(knee, mul(lbk, 0.004)), add(mix(knee, ank, 0.32), mul(lbk, 0.012)), 0.047, 0.056, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) });
+      /* (its first piece is plain: the round end of the cone shows above the bend of the knee, and the muscle must not be drawn there) */
+      { const k0 = add(knee, mul(lbk, 0.004)), k2 = add(mix(knee, ank, 0.32), mul(lbk, 0.012)), q = 0.3, k1 = mix(k0, k2, q), r1 = 0.047 + 0.009 * q;
+        c(k0, k1, 0.047, r1, 0); c(k1, k2, r1, 0.056, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) }); }
       /* (the calf muscle runs on to the middle of the lower leg: the same cone in two pieces, the upper one carrying the muscle) */
       { const top = add(mix(knee, ank, 0.32), mul(lbk, 0.012)), mid = mix(top, ank, 0.36); c(top, mid, 0.056, 0.04844, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) }); c(mid, ank, 0.04844, 0.035, 0); }
       const sh = J['shoulder' + S], el = J['elbow' + S], wr = J['wrist' + S];
@@ -2316,7 +2320,7 @@
     if (J.glowSide) {
       const seg = (p, a, b) => { const ab = sub(b, a), u = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1))); return len(sub(p, add(a, mul(ab, u)))); };
       const limb = (p, S) => Math.min(seg(p, J['hip' + S], J['knee' + S]), seg(p, J['knee' + S], J['ankle' + S]), seg(p, J['shoulder' + S], J['elbow' + S]), seg(p, J['elbow' + S], J['wrist' + S]));
-      P.slice(0, groups[0].to).forEach(q => { if (!q[10]) return; const m = mix(q.slice(0, 3), q.slice(3, 6), 0.5), dl = limb(m, 'L'), dr = limb(m, 'R');
+      P.slice(0, groups[0].to).forEach(q => { if (!q[10] || (J.glowBoth || []).indexOf(q[10]) >= 0) return; const m = mix(q.slice(0, 3), q.slice(3, 6), 0.5), dl = limb(m, 'L'), dr = limb(m, 'R');
         const side = Math.min(dl, dr) < 0.1 && Math.abs(dl - dr) > 0.02 ? (dl < dr ? 'L' : 'R') : dot(sub(m, J.pelvis), F.pelvis.lt) >= 0 ? 'L' : 'R';
         if (side !== J.glowSide) { q[10] = 0; q[11] = -1; } });
     }
@@ -2344,6 +2348,9 @@
   /* In a standing exercise the feet are part of the instruction, so the caption must not lie over them. These shots look a little lower and, where needed, wider than
      they were first drawn: film: { shot: [how much lower the camera looks, picture angle] }. */
   const FEET_FREE = {
+    lydki: { 0: [0.18, 31.3] },
+    lydki_jedna: { 0: [0.04, 29] },
+    lydki_hantla: { 0: [0.04, 29] },
     biceps: { 0: [0.22, 35.4], 1: [0.12, 27.6] },
     biceps_hantle: { 0: [0.04, 30] },
     bulgarski: { 0: [0.1, 30], 1: [0.08, 24] },
