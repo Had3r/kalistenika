@@ -392,6 +392,15 @@ function arc(c, at, angle, S, edge) {
   const e = at(1), d = at(.8), l = Math.hypot(e[0] - d[0], e[1] - d[1]) || 1, x = (e[0] - d[0]) / l, y = (e[1] - d[1]) / l, h = 15 * S * Math.min(1, angle / .35);
   c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
 }
+/* the path of a point that moves and may stop: drawn by length on the screen, so the arrowhead keeps its direction while the point rests */
+function path(c, at, len, S, edge) {
+  const q = []; for (let i = 0; i <= 48; i++) { const p = at(i / 48), w = q[q.length - 1]; if (!w || Math.hypot(p[0] - w[0], p[1] - w[1]) > 1.2 * S) q.push(p); }
+  if (q.length < 3) return;
+  const e = q[q.length - 1]; let k = q.length - 2; while (k > 0 && Math.hypot(e[0] - q[k][0], e[1] - q[k][1]) < 14 * S) k--;
+  const l = Math.hypot(e[0] - q[k][0], e[1] - q[k][1]) || 1, x = (e[0] - q[k][0]) / l, y = (e[1] - q[k][1]) / l, h = 15 * S * Math.min(1, len / (50 * S));
+  c.save(); c.lineWidth = 5.5 * S; c.lineJoin = 'round'; c.shadowColor = edge; c.shadowBlur = 7 * S; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
+}
 /* mir: the picture under it is the mirror image, so what is drawn on the figure is mirrored too; the words are not */
 function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
   const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), asp = W / H;
@@ -443,10 +452,22 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     c.globalAlpha = inout; arc(c, x => on(-.21, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
   }
   if (s.cue === 'hipturn') {
-    /* the pelvis turns: an arc round the hips, level with them, from the way the front of the pelvis pointed to the way it points now */
-    const fw = f => Math.atan2(f.bk[2], -f.bk[0]), A0 = fw(RIG.pose(ex, s.from).frames.pelvis), A = fw(J.frames.pelvis), h = J.pelvis, on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + .03, h[2] - r * Math.sin(q)]);
-    c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); { const p = on(.2, A0), q = on(.5, A0); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); } c.setLineDash([]);
-    c.globalAlpha = inout; arc(c, x => on(.42, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
+    /* the pelvis turns: a dashed line across both hip bones keeps the way it stood, a full line shows how it stands now, an arc at each end follows the turn */
+    const side = f => Math.atan2(-f.lt[2], f.lt[0]), A0 = side(RIG.pose(ex, s.from).frames.pelvis), A = side(J.frames.pelvis), h = J.pelvis, R1 = .25, on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + .04, h[2] - r * Math.sin(q)]);
+    const bar = q => { const p = on(-R1, q), e = on(R1, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .05); c.lineWidth = 5 * S; bar(A); c.restore();
+    c.globalAlpha = inout; for (const r of [.33, -.33]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
+  }
+  if (s.track) {
+    /* the way a part of the body has come since the shot began, with an arrowhead where it is now */
+    const t0 = s.from + (s.trackFrom || 0);
+    if (t > t0) for (const n of [].concat(s.track)) { const at = x => { const q = RIG.pose(ex, t0 + (t - t0) * x), o = s.trackOff || [0, 0, 0]; return P(RIG.add(q[n], o)); }; let l = 0, was = null; for (let i = 0; i <= 12; i++) { const p = at(i / 12); if (was) l += Math.hypot(p[0] - was[0], p[1] - was[1]); was = p; }
+      c.globalAlpha = inout; if (l > 16 * S) path(c, at, l, S, T.halo); }
+  }
+  if (s.cue === 'level') {
+    /* two joints at one height, or in one line: a dashed line through both, a little past each */
+    const [p0, p1] = s.between.map(n => J[n]), e = RIG.sub(p1, p0), a = P(RIG.add(p0, RIG.mul(e, -(s.past || .2)))), b = P(RIG.add(p1, RIG.mul(e, s.past || .2)));
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
   }
   if (s.cue === 'spine') {
     /* the trunk stays long: a straight line beside the back, from the pelvis to the shoulders */
@@ -455,8 +476,10 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
   }
   c.restore();
   }
-  if (s.title) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, tout);
-  if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, tout);
+  if (s.title && !(s.then && tin >= s.then[0])) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, s.then ? s.then[0] - tin : tout);
+  /* then: [seconds from the start of the shot, words]: a second instruction that takes the place of the first */
+  if (s.then && tin >= s.then[0]) label(c, s.then[1], 40 * S, H - 40 * S, 40 * S, T, tin - s.then[0], tout);
+  else if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, s.then ? s.then[0] - tin : tout);
   if (s.muscles && ex.muscles) {
     /* which muscles work: a smaller line above the cue, shown while they glow on the figure */
     const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .3) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;

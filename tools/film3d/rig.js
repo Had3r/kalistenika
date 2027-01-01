@@ -1455,10 +1455,10 @@
       { from: 0, to: 3.4, keys: [[0, 0]], eye: [v(4.3, 1.15, 1.5), v(4.1, 1.1, 1.8)], look: [v(0.75, 0.84, -0.02), v(0.75, 0.84, -0.02)], fov: 32, focus: v(0.8, 0.9, 0), lens: 0.005, text: 'STAŃ BOKIEM, DŁOŃ NA ŚCIANIE' },
       { from: 3.4, to: 6.5, keys: [[0.5, 0], [2.2, 0.36]], eye: [v(3.6, 1.1, 1.8), v(3.4, 1.05, 2.0)], look: [v(0.85, 0.64, 0), v(0.85, 0.64, 0)], fov: 33, focus: v(0.9, 0.8, 0.05), lens: 0.005, text: 'UNIEŚ ZGIĘTE KOLANO' },
       { from: 6.5, to: 10.7, keys: [[1.1, 0.36], [3, 0.66]], eye: [v(0.12, 1.02, 0.98), v(0.24, 1.0, 1.04)], look: [v(0.82, 0.01, -0.03), v(0.82, 0.01, -0.03)], fov: 25, focus: v(0.8, 0.05, -0.1), lens: 0.003, cue: 'pivot', text: 'OBRÓĆ PIĘTĘ W STRONĘ KOPNIĘCIA' },
-      { from: 10.7, to: 14.9, keys: [[1, 0.36], [3, 0.66]], eye: [v(2.55, 2.25, 0.75), v(2.5, 2.25, 0.9)], look: [v(0.9, 0.78, 0.02), v(0.9, 0.78, 0.02)], fov: 28, focus: v(0.85, 0.95, 0), lens: 0.003, cue: 'hipturn', text: 'RAZEM ZE STOPĄ OBRÓĆ BIODRO' },
+      { from: 10.7, to: 14.9, keys: [[1, 0.36], [3, 0.66]], eye: [v(-0.75, 2.35, 0.3), v(-0.7, 2.35, 0.42)], look: [v(0.84, 0.66, 0.06), v(0.84, 0.66, 0.06)], fov: 29, focus: v(0.85, 0.95, 0), lens: 0.003, cue: 'hipturn', text: 'RAZEM ZE STOPĄ OBRÓĆ BIODRO' },
       { from: 14.9, to: 18.5, keys: [[0.5, 0.64], [3, 1]], eye: [v(3.5, 1.05, 1.35), v(3.35, 1.0, 1.6)], look: [v(0.8, 0.75, 0.3), v(0.8, 0.75, 0.3)], fov: 33, focus: v(0.8, 0.8, 0.3), lens: 0.005, text: 'WOLNO WYPROSTUJ NOGĘ W BOK' },
-      { from: 18.5, to: 21.9, keys: [[0, 1]], eye: [v(-1.9, 1.3, 1.15), v(-1.8, 1.25, 1.35)], look: [v(0.78, 0.98, 0.16), v(0.78, 0.98, 0.16)], fov: 30, focus: v(0.75, 1.1, 0), lens: 0.003, cue: 'spine', text: '2 SEKUNDY Z PROSTYM KRZYŻEM' },
-      { from: 21.9, to: 29.2, eye: [v(4.1, 1.05, 1.5), v(3.9, 0.98, 1.85)], look: [v(0.75, 0.76, 0.22), v(0.75, 0.75, 0.22)], fov: 35, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true }
+      { from: 18.5, to: 21.9, keys: [[0, 1]], eye: [v(-1.9, 1.3, 1.15), v(-1.8, 1.25, 1.35)], look: [v(0.78, 0.98, 0.16), v(0.78, 0.98, 0.16)], fov: 30, focus: v(0.75, 1.1, 0), lens: 0.003, cue: 'spine', text: 'ZATRZYMAJ 2 SEKUNDY, PLECY PROSTO' },
+      { from: 21.9, to: 29.2, eye: [v(4.1, 1.05, 1.5), v(3.9, 0.98, 1.85)], look: [v(0.75, 0.76, 0.22), v(0.75, 0.75, 0.22)], fov: 35, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true, then: [4.5, 'WRÓĆ TĄ SAMĄ DROGĄ'] }
     ]
   };
 
