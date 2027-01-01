@@ -37,7 +37,9 @@
     kolana_zgiete: [{ base: 'wideo/3d/kolana_zgiete', rep: 4.8, tempo: [2, 0.4, 2, 0.4] }],
     kostki: [{ base: 'wideo/3d/kostki', rep: 2 }],
     lydki: [{ base: 'wideo/3d/lydki', rep: 4.4, tempo: [1, 1, 2, 0.4] }],
-    lydki_hantla: [{ base: 'wideo/3d/lydki_hantla', rep: 4.4, tempo: [1, 1, 2, 0.4] }]
+    lydki_hantla: [{ base: 'wideo/3d/lydki_hantla', rep: 4.4, tempo: [1, 1, 2, 0.4] }],
+    wykroki: [{ base: 'wideo/3d/wykroki', rep: 3 }, { base: 'wideo/3d/wykroki-t12-20-12-04', rep: 4.8, tempo: [1.2, 2, 1.2, 0.4] }],
+    wykroki_hantle: [{ base: 'wideo/3d/wykroki_hantle', rep: 4.1, tempo: [1.5, 1, 1.2, 0.4] }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */
