@@ -274,6 +274,13 @@ no attribution required.
 | `wideo/porod.mp4`, `wideo/porod-pion.mp4` (0.72 MB, 0.53 MB) | Mixkit video 27551, a baby's hand in an adult's hand, https://mixkit.co/free-stock-video/27551/ (2.0-3.9 s); "Fit young woman enjoying a pilates workout at home", https://mixkit.co/free-stock-video/fit-young-woman-enjoying-a-pilated-workout-at-home-45761/ (3.0-5.1 s); Mixkit video 941, a woman stretching by a round window, https://mixkit.co/free-stock-video/941/ (5.0-7.0 s); "Mother lulling her baby in her arms", https://mixkit.co/free-stock-video/mother-lulling-her-baby-in-her-arms-49971/ (0.3-3.5 s) |
 | `wideo/rozciaganie.mp4`, `wideo/rozciaganie-pion.mp4` (0.51 MB, 0.37 MB) | Pexels video 8858126, a man exercising on a pier by the sea, https://www.pexels.com/video/8858126/ (5.0-7.5 s and 12.4-14.8 s); "Man stretching at a running track", https://mixkit.co/free-stock-video/man-stretching-at-a-running-track-16381/ (0.2-3.6 s) |
 
+The photographs on the cards of the other sessions come from Pexels under the Pexels License, cropped
+to 960x640 and toned down: `zdjecia/sila-a.jpg` https://www.pexels.com/photo/15144758/, `sila-b.jpg`
+https://www.pexels.com/photo/8033009/, `sila-c.jpg` https://www.pexels.com/photo/2294360/,
+`rozciaganie-a.jpg` https://www.pexels.com/photo/7500655/, `rozciaganie-b.jpg`
+https://www.pexels.com/photo/4910120/, `rozciaganie-c.jpg` https://www.pexels.com/photo/5895884/,
+`rozciaganie-gora.jpg` https://www.pexels.com/photo/4920470/.
+
 ## Typeface
 
 Names and numbers are set in Archivo (variable weight and width), by Omnibus-Type, under the

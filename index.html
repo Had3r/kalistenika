@@ -501,6 +501,9 @@ textarea:focus{border-color:var(--accent);outline:none}
 .sesscard{flex:1 0 42%;min-width:0;display:flex;flex-direction:column;gap:10px;padding:8px 8px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:var(--shadow);scroll-snap-align:start}
 .fig.scover{width:100%;padding:6px 8px;border-radius:12px}
 .fig.scover svg{max-height:84px}
+.fig.scover.f3box{padding:0;overflow:hidden}
+.fig.scover.f3box img{transition:transform .35s ease}
+@media (hover:hover){.sesscard:hover .fig.scover.f3box img{transform:scale(1.04)}}
 .sesscard .ltxt{padding:0 4px;gap:2px}
 .sesscard .ltxt b{font-size:15px}
 .sesscard .ltxt small{font-size:13px}
@@ -562,8 +565,13 @@ dialog.sheet::backdrop{background:rgba(8,9,12,.5)}
 .xmore summary{justify-content:flex-start;gap:10px}
 .xmore summary::after{margin-left:auto}
 .xmore .xmorelbl{font-weight:600;font-size:16px}
-.xmore[open]{gap:14px}
-.xmore .how{margin:0}
+.xin{display:flex;flex-direction:column;gap:18px;padding-top:6px}
+.xin>.how{line-height:1.55;text-wrap:pretty}
+.xin>.how+.how{margin-top:-8px}
+.xin .how,.xin .muted{margin:0}
+.xpart{display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:18px;border-top:1px solid var(--line)}
+.xpart h3{margin:0;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.xpart .plain li:first-child{padding-top:0}
 /* four levels side by side do not fit inside the fold on the narrowest phones */
 @media (max-width:359px){.xmore{padding-left:12px;padding-right:12px}.xmore .seg button{font-size:13.5px;padding:4px 1px;letter-spacing:-.01em}}
 /* a calm reminder about a copy of the results, with its button */
@@ -576,6 +584,7 @@ dialog.sheet::backdrop{background:rgba(8,9,12,.5)}
   .sesscard{flex:none;flex-direction:row;align-items:center;gap:12px;padding:8px 12px 8px 8px}
   .fig.scover{flex:none;width:76px;padding:2px 4px;border-radius:10px}
   .fig.scover svg{max-height:48px}
+  .fig.scover.f3box{width:108px;padding:0}
   .sesscard .ltxt{padding:0}
 }
 .seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}
@@ -777,6 +786,7 @@ body:is([data-view="all"],[data-view="hist"]) #app>.wtop{display:none}
   .cols.home .sesscard{flex:1 1 200px;gap:12px;padding:10px 10px 16px;box-shadow:none;background:var(--bg)}
   .cols.home .fig.scover{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:150px;padding:10px;border-radius:14px}
   .cols.home .fig.scover svg{width:100%;max-height:230px}
+  .cols.home .fig.scover.f3box{flex:none;display:block;min-height:0;padding:0}
   .cols.home .sesscard .ltxt{padding:0 6px}
   .cols.home .sesscard .ltxt b{font-size:17px}
   .cols.home .sesscard .ltxt small{font-size:14px}
@@ -1166,6 +1176,18 @@ dialog.sheet:focus{outline:0}
 .mzend .mz{margin:8px 0 0}
 @media (max-width:359px){.mz{gap:11px}.mzpic{flex-basis:104px}.mztxt p{font-size:14.5px}}
 @media (min-width:900px){.xmore .mzpic{flex-basis:140px}}
+/* a session with a photograph: the picture fills the card, the words lie on its darkened lower left */
+.sessrow.photos,.cols.home .sessrow.photos{flex-flow:column nowrap;gap:12px;margin:0;padding:0;overflow:visible}
+.sesscard.photo,.cols.home .sesscard.photo{position:relative;isolation:isolate;overflow:hidden;flex:1 1 auto;display:flex;flex-direction:row;align-items:flex-end;min-height:132px;padding:16px 18px;border:0;border-radius:16px;background:#101615;color:#fff}
+.sesscard.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,12,11,.72),rgba(6,12,11,.28) 62%,transparent),linear-gradient(0deg,rgba(6,12,11,.78),transparent 72%)}
+.sesscard.photo::after{content:"";flex:none;align-self:center;width:9px;height:9px;margin-left:auto;border:solid #fff;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.scphoto{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+@media (hover:hover){.sesscard.photo:hover .scphoto{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.scphoto{transition:none}}
+.sesscard.photo .ltxt{padding:0}
+.sesscard.photo .ltxt b{font-size:19px}
+.sesscard.photo .ltxt small{color:rgba(255,255,255,.86)}
+@media (min-width:900px){.cols.home .sesscard.photo{min-height:150px;padding:20px 22px}.cols.home .sesscard.photo .ltxt b{font-size:21px}}
 </style>
 <!-- the screens of ext-ui.js keep their styles in a file of their own -->
 <link rel="stylesheet" href="ext.css">
