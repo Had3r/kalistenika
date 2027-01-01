@@ -150,6 +150,14 @@ for (const id of Object.keys(R.EXERCISES)) {
         near(A['knee' + S], 90, 1e-6, id + ' knee at a right angle'); near(A['hip' + S], 90, 1e-6, id + ' thigh upright'); near(d(J['ankle' + S], J0['ankle' + S]), 0, 1e-12, id + ' legs still');
         ok(Math.abs(J['ankle' + S][1] - J['knee' + S][1]) < 0.045, id + ' shins level with the floor: ' + (J['ankle' + S][1] - J['knee' + S][1]));
         near(d(J['shoulder' + S], J['elbow' + S]), B.upper, 1e-9, id + ' upper arm length'); near(d(J['elbow' + S], J['wrist' + S]), B.fore, 1e-9, id + ' forearm length');
+        if (ex.overhead) {
+          // straight arms past the head: one piece with the chest, upper arms beside the ears, the hands over the mat and never on it
+          const inChest = Q => { const r = R.sub(Q['wrist' + S], Q['shoulder' + S]), f = Q.frames.chest; return [R.dot(r, f.ax), R.dot(r, f.bk), R.dot(r, f.lt)]; }, a = inChest(J), b = inChest(J0);
+          near(d(a, b), 0, 1e-9, id + ' the arm keeps its angle to the trunk'); ok(A['elbow' + S] < 6, id + ' arms straight: ' + A['elbow' + S]); ok(a[0] > 0.99 * Math.hypot(...a), id + ' stretched out past the head: ' + a);
+          const ear = Math.abs(R.dot(R.sub(R.mul(R.add(J['shoulder' + S], J['elbow' + S]), 0.5), J.head), J.frames.chest.lt)); ok(ear < 0.2, id + ' upper arm beside the ear: ' + ear);
+          const g = S === 'L' ? 1 : 2, lo = Math.min(...P.slice(P.groups[g].from, P.groups[g].to).map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(lo > 0.006, id + ' nothing of the arm rests on the mat: ' + lo); if (J.k < 1e-9) ok(lo < 0.035, id + ' the hands hover just over the mat: ' + lo);
+          ok(Math.abs(H.fingers[1].pts[H.fingers[1].pts.length - 1][0] - ex.matX) < 1, id + ' the hands are over the mat'); continue;
+        }
         near(d(J['wrist' + S], J.head), d(J0['wrist' + S], J0.head), 1e-9, id + ' the hand travels with the head'); ok(A['elbow' + S] < 150, id + ' elbow within its range: ' + A['elbow' + S]);
         ok(Math.abs(J['elbow' + S][2]) > Math.abs(J['shoulder' + S][2]) + 0.12, id + ' elbows out to the sides'); ok(J['elbow' + S][1] > 0.06, id + ' elbows off the mat');
         H.fingers.forEach(F => F.pts.forEach(q => { const g = R.dist(body, q) - F.r; ok(g > -0.004 && g < 0.04, id + ' fingers lie on the head, not in it: ' + g); })); }

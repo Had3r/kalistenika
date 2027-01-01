@@ -247,7 +247,7 @@
       { from: 6, to: 9, eye: [v(2.55, 0.16, 1.3), v(2.35, 0.12, 1.55)], look: [v(1.05, 0.28, 0.05), v(1.0, 0.27, 0.05)], fov: 31, focus: v(1.45, 0.15, 0.2), lens: 0.009, cue: 'text', text: 'Z PRZEDRAMION DO PROSTYCH RĄK', muscles: true }
     ]
   });
-  /* Crunch with the knees in the air (sila.brzuszki, both levels): shins level with the floor, only the shoulder blades come up, a short stop at the top. */
+  /* Crunch with the knees in the air (sila.brzuszki level 0): shins level with the floor, only the shoulder blades come up, a short stop at the top. */
   E.brzuszki = {
     title: 'Brzuszki', kind: 'crunch', matX: 0.6,
     tempo: [1.1, 0.7, 1.1, 0.3], reps: 3, poster: 1.4, muscles: musclesOf('sila.brzuszki', 0),
@@ -261,6 +261,18 @@
       { from: 6.4, to: 9.6, eye: [v(2.3, 0.55, 1.5), v(2.1, 0.45, 1.7)], look: [v(0.85, 0.2, 0.0), v(0.85, 0.19, 0.0)], fov: 30, focus: v(1.0, 0.15, 0.1), lens: 0.009, cue: 'text', text: 'UNOSISZ TYLKO ŁOPATKI' }
     ]
   };
+  /* Crunch with straight arms (sila.brzuszki level 1): the same curl, slower, with both arms stretched out past the head. Arms, head and trunk come up as one piece:
+     the arms keep their angle to the chest and never swing forward. Between repetitions the hands hover just over the mat. */
+  E.brzuszki_dlugie = lvl(E.brzuszki, {
+    title: 'Brzuszki z prostymi rękami', matX: 0.86, tempo: [1.5, 1, 2, 0.5], poster: 2, muscles: musclesOf('sila.brzuszki', 1), hands: null,
+    overhead: { flex: 176, out: 7, elbow: 3 },
+    thumb: { t: 2, eye: v(-0.1, 0.85, 3.5), look: v(0.82, 0.32, 0), fov: 27 },
+    shots: [
+      { from: 0, to: 5, eye: [v(-1.5, 1.35, 2.7), v(-1.2, 1.18, 2.9)], look: [v(0.78, 0.2, 0), v(0.78, 0.18, 0)], fov: 28, focus: v(0.7, 0.2, 0.1), lens: 0.007, title: 'BRZUSZKI Z PROSTYMI RĘKAMI', muscles: true },
+      { from: 5, to: 10, eye: [v(0.45, 2.1, 1.6), v(0.62, 2.05, 1.7)], look: [v(0.95, 0.12, 0), v(0.95, 0.12, 0)], fov: 32, focus: v(1.1, 0.25, 0), lens: 0.007, cue: 'text', text: 'RAMIONA PRZY USZACH' },
+      { from: 10, to: 15, eye: [v(0.5, 0.36, 3.9), v(0.85, 0.32, 3.85)], look: [v(0.82, 0.25, 0), v(0.84, 0.24, 0)], fov: 27, focus: v(0.9, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'NIE ZAMACHUJ SIĘ RĘKAMI' }
+    ]
+  });
   /* The side plank works the obliques; the straight belly only helps, and its eight segments are the largest region on the figure, so it is drawn faintly. */
   const sidePlankMuscles = level => Object.assign(musclesOne('sila.boczna', level, 'R', ['skosne', 'brzuch', 'posladki']), { faint: ['brzuch'] });   // of the shoulders only the one that carries the body
   /* Side plank (sila.boczna level 1): on the forearm, feet one on the other, elbow under the shoulder, hips high, the body in one line, the free hand on the hip. */
@@ -2061,7 +2073,8 @@
     const lerp = (a, b) => a + (b - a) * k, sp = {}; ['lumbar', 'thoracic', 'neck', 'head'].forEach(n => { sp[n] = lerp(ex.spine[0][n], ex.spine[1][n]); });
     const D = { k: k, root: { at: ex.pelvis, f: frame(-ex.tilt, 0, 180) }, spine: sp, arm: { L: { flex: 0 }, R: { flex: 0 } }, leg: {} };
     ['L', 'R'].forEach(S => { D.leg[S] = { flex: ex.leg, knee: ex.knee }; });
-    headHands(D, ex.hands);
+    if (ex.overhead) { const F = build(D).frames.chest; ['L', 'R'].forEach(S => { D.arm[S] = Object.assign({ palm: mul(F.lt, S === 'L' ? -1 : 1) }, ex.overhead); }); }   // straight arms past the head, at one angle to the chest, palms facing each other
+    else headHands(D, ex.hands);
     return D;
   };
   /* both hands behind the head, the elbows out to the sides: placed from the head, so they travel with it and never pull it */
