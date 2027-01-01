@@ -323,6 +323,9 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | Calf raise (`sila.lydki`) | standard: both legs | `lydki` |
 | | harder: one leg | `lydki_jedna` |
 | | with a dumbbell | `lydki_hantla` |
+| Reverse lunge (`sila.wykroki`) | standard | `wykroki` |
+| | harder: 2 s held at the bottom | `wykroki-t12-20-12-04` |
+| | with dumbbells | `wykroki_hantle` |
 
 A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 

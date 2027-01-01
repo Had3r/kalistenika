@@ -614,7 +614,7 @@
       { spine: { lumbar: 1, thoracic: 1, neck: -14, head: -6 }, arm: { L: { flex: 70, out: 5, elbow: 8 }, R: {} }, leg: hingeLeg[1] }
     ],
     shots: [
-      { from: 0, to: 4.5, eye: [v(3.6, 1.4, 3.6), v(3.2, 1.25, 3.9)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG NA JEDNEJ NODZE', muscles: true },
+      { from: 0, to: 4.5, eye: [v(-2.5, 1.4, 3.6), v(-2.1, 1.25, 3.9)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG NA JEDNEJ NODZE', muscles: true },
       { from: 4.5, to: 9, eye: [v(0.3, 0.9, 5.4), v(0.8, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.6, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'PLECY PROSTE, NOGA W TYŁ' }
     ]
   };
@@ -628,7 +628,7 @@
       { spine: E.rdl.poses[1].spine, arm: { L: { flex: 70, out: 5, elbow: 8 }, R: hangB }, leg: hingeLeg[1] }
     ],
     shots: [
-      { from: 0, to: 5.5, eye: [v(3.6, 1.4, 3.6), v(3.1, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG Z HANTLĄ', muscles: true },
+      { from: 0, to: 5.5, eye: [v(-2.5, 1.4, 3.6), v(-2.0, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'MARTWY CIĄG Z HANTLĄ', muscles: true },
       { from: 5.5, to: 11, eye: [v(2.2, 0.9, 5.0), v(2.8, 0.85, 4.7)], look: [v(0.55, 0.85, 0), v(0.6, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'HANTLA PO PRZECIWNEJ STRONIE NIŻ NOGA' }
     ]
   });
@@ -641,7 +641,7 @@
       { spine: E.rdl.poses[1].spine, arm: hangB, leg: hingeLeg[1] }
     ],
     shots: [
-      { from: 0, to: 6, eye: [v(3.6, 1.4, 3.6), v(3.1, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z DWIEMA HANTLAMI', muscles: true },
+      { from: 0, to: 6, eye: [v(-2.5, 1.4, 3.6), v(-2.0, 1.2, 4.0)], look: [v(0.55, 0.85, 0), v(0.55, 0.83, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z DWIEMA HANTLAMI', muscles: true },
       { from: 6, to: 12, eye: [v(0.3, 0.9, 5.4), v(1.0, 0.85, 5.3)], look: [v(0.55, 0.85, 0), v(0.62, 0.83, 0)], fov: 25, focus: v(0.6, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'NA DOLE ZATRZYMAJ SEKUNDĘ, PLECY PROSTE' }
     ]
   });
@@ -885,7 +885,7 @@
     ],
     shots: [
       { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'WSPIĘCIA NA PALCE', muscles: true },
-      { from: 4.4, to: 8.8, eye: [v(0.2, 0.4, 2.1), v(0.45, 0.36, 2.15)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'WYSOKO NA PALCE, WOLNO W DÓŁ' }
+      { from: 4.4, to: 8.8, eye: [v(-0.75, 0.45, 1.75), v(-0.5, 0.41, 1.9)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'WYSOKO NA PALCE, WOLNO W DÓŁ' }
     ]
   };
   /* On one leg (sila.lydki level 1): the other foot over the floor, a hand on the wall for balance. Same key and pace as the level before:
@@ -901,7 +901,7 @@
     ],
     shots: [
       { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'NA JEDNEJ NODZE', muscles: true },
-      { from: 4.4, to: 8.8, eye: [v(0.2, 0.4, 2.1), v(0.45, 0.36, 2.15)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'DRUGA STOPA NAD PODŁOGĄ' }
+      { from: 4.4, to: 8.8, eye: [v(-0.75, 0.45, 1.75), v(-0.5, 0.41, 1.9)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'DRUGA STOPA NAD PODŁOGĄ' }
     ]
   });
   /* The same with a dumbbell in the hand on the side of the working leg (sila.lydki level 2). */
@@ -913,7 +913,7 @@
     ],
     shots: [
       { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'Z HANTLĄ W RĘCE', muscles: true },
-      { from: 4.4, to: 8.8, eye: [v(0.2, 0.4, 2.1), v(0.45, 0.36, 2.15)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ SEKUNDĘ, 2 SEKUNDY W DÓŁ' }
+      { from: 4.4, to: 8.8, eye: [v(-0.75, 0.45, 1.75), v(-0.5, 0.41, 1.9)], look: [v(0.78, 0.3, 0), v(0.8, 0.29, 0)], fov: 30, focus: v(0.8, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ SEKUNDĘ, 2 SEKUNDY W DÓŁ' }
     ]
   });
   /* Plank with a leg lift (sila.plank level 2): every few seconds one foot comes off the floor, the hips stay where they are. */
@@ -1483,7 +1483,7 @@
     ],
     shots: [
       { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA NA KOLANIE' },
-      { from: 5, to: 10, eye: [v(0.3, 0.3, 3.6), v(0.8, 0.28, 3.55)], look: [v(0.55, 0.4, 0), v(0.6, 0.38, 0)], fov: 28, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA', muscles: true }
+      { from: 5, to: 10, eye: [v(0.25, 0.07, 2.35), v(0.6, 0.06, 2.3)], look: [v(0.55, 0.38, 0), v(0.6, 0.36, 0)], fov: 42, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA', muscles: true }
     ]
   };
 
@@ -1492,7 +1492,7 @@
     after(D) { kopFit(D, KOP.pitch[0] + (KOP.pitch[1] - KOP.pitch[0]) * D.k, true); },
     shots: [
       { from: 0, to: 5, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.4, 0), v(0.6, 0.38, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, title: 'DESKA KOPENHASKA, DOLNA STOPA NA PODŁODZE' },
-      { from: 5, to: 10, eye: [v(0.3, 0.3, 3.6), v(0.8, 0.28, 3.55)], look: [v(0.55, 0.4, 0), v(0.6, 0.38, 0)], fov: 28, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'DOLNA STOPA BIERZE CZĘŚĆ CIĘŻARU', muscles: true }
+      { from: 5, to: 10, eye: [v(0.25, 0.07, 2.35), v(0.6, 0.06, 2.3)], look: [v(0.55, 0.38, 0), v(0.6, 0.36, 0)], fov: 42, focus: v(0.6, 0.4, 0.1), lens: 0.004, cue: 'text', text: 'DOLNA STOPA BIERZE CZĘŚĆ CIĘŻARU', muscles: true }
     ]
   });
 
@@ -2188,6 +2188,8 @@
       P.push([a[0], a[1], a[2], b[0], b[1], b[2], ra, rb, m || 0, k == null ? 0.02 : k, g ? RG[g] : 0, fi]);
     };
     P.fib = fibs;
+    /* a muscle head: it lies inside the limb and only says where the region is, so it never changes the outline of the figure (blend below 0: no surface of its own) */
+    const head = (a, b, ra, rb, g, fb) => c(a, b, ra, rb, 0, -1, g, fb);
     const F = J.frames, bk = J.back, br = 1 + 0.022 * (J.breath || 0);
     /* a point given from one of the joints of the spine: along that segment, out of its back, to its left */
     const anchors = [[J.pelvis, F.pelvis], [J.waist, F.waist], [J.chest, F.chest], [J.shoulderC, F.chest], [J.head, F.head]];
@@ -2231,16 +2233,27 @@
       const s = S === 'L' ? 1 : -1, hip = J['hip' + S], knee = J['knee' + S], ank = J['ankle' + S], lbk = J['legBack' + S], inner = mul(F.pelvis.lt, -s);
       c(hip, mix(hip, knee, 0.38), 0.082, 0.076, 1);
       c(mix(hip, knee, 0.38), knee, 0.0735, 0.049, 0);
-      /* front, back and inner side of the thigh, the calf */
+      /* front, back and inner side of the thigh: these parts give the shape only */
       const kf = J['legFront' + S];
-      c(add(mix(hip, knee, 0.42), mul(kf, 0.014)), add(mix(hip, knee, 0.85), mul(kf, 0.01)), 0.066, 0.051, 0, 0.03, 'czworoglowe', { V: cross(sub(knee, hip), kf) });
-      c(add(mix(hip, knee, 0.42), mul(kf, -0.014)), add(mix(hip, knee, 0.85), mul(kf, -0.01)), 0.064, 0.049, 0, 0.03, 'dwuglowe', { V: cross(sub(knee, hip), kf) });
-      c(add(mix(hip, knee, 0.42), mul(inner, 0.014)), add(mix(hip, knee, 0.68), mul(inner, 0.01)), 0.064, 0.054, 0, 0.03, 'przywodziciele', { V: cross(sub(knee, hip), inner) });
-      /* (its first piece is plain: the round end of the cone shows above the bend of the knee, and the muscle must not be drawn there) */
-      { const k0 = add(knee, mul(lbk, 0.004)), k2 = add(mix(knee, ank, 0.32), mul(lbk, 0.012)), q = 0.3, k1 = mix(k0, k2, q), r1 = 0.047 + 0.009 * q;
-        c(k0, k1, 0.047, r1, 0); c(k1, k2, r1, 0.056, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) }); }
-      /* (the calf muscle runs on to the middle of the lower leg: the same cone in two pieces, the upper one carrying the muscle) */
-      { const top = add(mix(knee, ank, 0.32), mul(lbk, 0.012)), mid = mix(top, ank, 0.36); c(top, mid, 0.056, 0.04844, 0, null, 'lydki', { V: cross(sub(ank, knee), lbk) }); c(mid, ank, 0.04844, 0.035, 0); }
+      c(add(mix(hip, knee, 0.42), mul(kf, 0.014)), add(mix(hip, knee, 0.85), mul(kf, 0.01)), 0.066, 0.051, 0, 0.03);
+      c(add(mix(hip, knee, 0.42), mul(kf, -0.014)), add(mix(hip, knee, 0.85), mul(kf, -0.01)), 0.064, 0.049, 0, 0.03);
+      c(add(mix(hip, knee, 0.42), mul(inner, 0.014)), add(mix(hip, knee, 0.68), mul(inner, 0.01)), 0.064, 0.054, 0, 0.03);
+      /* the muscles of the thigh are heads inside that shape: three in front (the inner one a drop low over the knee), two behind, two on the inner side.
+         kin points to the inner side of this thigh whatever way the leg is turned. */
+      { const ax = norm(sub(knee, hip)), kin = mul(norm(cross(ax, kf)), -s), at = (k, front, ins) => add(add(mix(hip, knee, k), mul(kf, front)), mul(kin, ins)), fb = { U: ax, V: kin };
+        head(at(0.42, 0.046, 0), at(0.86, 0.036, 0), 0.034, 0.016, 'czworoglowe', fb);
+        head(at(0.42, 0.031, -0.034), at(0.84, 0.021, -0.028), 0.036, 0.017, 'czworoglowe', fb);
+        head(at(0.5, 0.033, 0.031), at(0.87, 0.024, 0.026), 0.032, 0.021, 'czworoglowe', fb);
+        [-1, 1].forEach(h => head(at(0.42, -0.041, h * 0.021), at(0.86, -0.03, h * 0.022), 0.036, 0.015, 'dwuglowe', fb));
+        head(at(0.4, 0.026, 0.037), at(0.74, 0.016, 0.035), 0.035, 0.014, 'przywodziciele', { U: ax, V: kf });
+        head(at(0.4, -0.026, 0.037), at(0.82, -0.014, 0.032), 0.035, 0.014, 'przywodziciele', { U: ax, V: kf }); }
+      /* the lower leg: its shape */
+      c(add(knee, mul(lbk, 0.004)), add(mix(knee, ank, 0.32), mul(lbk, 0.012)), 0.047, 0.056, 0);
+      c(add(mix(knee, ank, 0.32), mul(lbk, 0.012)), ank, 0.056, 0.035, 0);
+      /* and the calf: two heads on its back, widest in the upper third, the inner one a little lower, both running out into the plain tendon above the heel; the shin stays plain */
+      { const ax = norm(sub(ank, knee)), cin = mul(norm(cross(ax, lbk)), s), at = (k, back, ins) => add(add(mix(knee, ank, k), mul(lbk, back)), mul(cin, ins)), fb = { U: ax, V: cin };
+        head(at(0.23, 0.034, -0.022), at(0.5, 0.036, -0.008), 0.034, 0.01, 'lydki', fb);
+        head(at(0.26, 0.034, 0.022), at(0.57, 0.034, 0.008), 0.034, 0.01, 'lydki', fb); }
       const sh = J['shoulder' + S], el = J['elbow' + S], wr = J['wrist' + S];
       /* the shoulder muscle: its front, its side and its back */
       const cap = mix(sh, el, 0.3);
@@ -2267,7 +2280,9 @@
       c(inArm(0.4, -0.028, 0), inArm(0.84, -0.02, 0), 0.031, 0.02, 0, 0.004, 'biceps', { U: ua, V: hg });
       c(el, mix(el, wr, 0.33), 0.036, 0.044, 0, null);
       c(mix(el, wr, 0.33), wr, 0.044, 0.0255, 0, null);
-      c(mix(el, wr, 0.1), mix(el, wr, 0.6), 0.03, 0.016, 0, 0.004, 'przedramiona', { V: hg });
+      /* the forearm: one head on the side it bends to and one on the other, full below the elbow and running out into the tendons before the wrist */
+      { const ax = norm(sub(wr, el)), pm = norm(cross(ax, hg)), sdw = cross(ax, pm);   /* (from the hinge of the elbow, which turns smoothly, and not from the hand, which may twist fast) */
+        [-1, 1].forEach(h => head(add(mix(el, wr, 0.27), mul(pm, h * 0.024)), add(mix(el, wr, 0.68), mul(pm, h * 0.018)), 0.026, 0.009, 'przedramiona', { U: ax, V: sdw })); }
     });
     /* elbows and knees are ball joints in their own colour; they come last so they stay crisp */
     ['L', 'R'].forEach(S => {
@@ -2339,7 +2354,7 @@
   }
   function dist(P, p) {
     let d = 1e9;
-    for (const q of P) { const di = rcone(p, q), k = q[9], h = Math.max(k - Math.abs(d - di), 0) / k; d = Math.min(d, di) - h * h * k * 0.25; }
+    for (const q of P) { if (q[9] < 0) continue; const di = rcone(p, q), k = q[9], h = Math.max(k - Math.abs(d - di), 0) / k; d = Math.min(d, di) - h * h * k * 0.25; }
     return d;
   }
   /* how high over the floor the underside of the figure is above the point (x, z) */
@@ -2347,21 +2362,22 @@
 
   /* In a standing exercise the feet are part of the instruction, so the caption must not lie over them. These shots look a little lower and, where needed, wider than
      they were first drawn: film: { shot: [how much lower the camera looks, picture angle] }. */
+  /* (a minus looks higher: the close shots of the same table whose top edge cut the head at the high end of the movement) */
   const FEET_FREE = {
     lydki: { 0: [0.18, 31.3] },
     lydki_jedna: { 0: [0.04, 29] },
     lydki_hantla: { 0: [0.04, 29] },
     biceps: { 0: [0.22, 35.4], 1: [0.12, 27.6] },
     biceps_hantle: { 0: [0.04, 30] },
-    bulgarski: { 0: [0.1, 30], 1: [0.08, 24] },
+    bulgarski: { 0: [0.1, 30], 1: [0.08, 24], 2: [-0.16, 35.8] },
     bulgarski_hantle: { 0: [0.1, 30], 1: [0.08, 24] },
     'bulgarski_hantle-t40-20-12-05': { 0: [0.1, 30], 1: [0.08, 24] },
     guma: { 0: [0.2, 33] },
     'guma-t11-20-11-04': { 0: [0.2, 33] },
     k_komora: { 0: [0.14, 31], 1: [0.08, 30.2] },
-    k_kon: { 0: [0.14, 34.2] },
+    k_kon: { 0: [0.14, 34.2], 1: [-0.12, 27.8] },
     k_kopniecie: { 0: [0.08, 32], 1: [0.06, 30] },
-    k_kozak: { 0: [0.04, 33.5] },
+    k_kozak: { 0: [0.04, 33.5], 1: [-0.16, 28.6] },
     k_wykrok: { 0: [0.28, 36.6] },
     przysiady_guma: { 1: [0.1, 25.2], 2: [0.06, 32.4] },
     przysiady_hantle: { 1: [0.1, 25.2] },
@@ -2377,9 +2393,12 @@
     wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
     'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
     wyciskanie: { 0: [0.14, 37.1] },
-    wykroki: { 0: [0.14, 30.6] },
-    wykroki_hantle: { 0: [0.14, 30.6], 1: [0.08, 25.4] },
-    'wykroki-t12-20-12-04': { 0: [0.14, 30.6] }
+    pompki: { 2: [-0.06, 30] },
+    pompki_guma: { 2: [-0.06, 30.4] },
+    'pompki-t30-10-08-05': { 2: [-0.02, 32] },
+    wykroki: { 0: [0.14, 30.6], 2: [-0.1, 33.2] },
+    wykroki_hantle: { 0: [0.14, 30.6], 1: [0.08, 25.4], 2: [-0.1, 33.2] },
+    'wykroki-t12-20-12-04': { 0: [0.14, 30.6], 1: [-0.1, 33.4] }
   };
   for (const id in FEET_FREE) EXERCISES[id].shots = EXERCISES[id].shots.map((s, i) => { const c = FEET_FREE[id][i]; return c ? Object.assign({}, s, { look: s.look.map(q => [q[0], q[1] - c[0], q[2]]), fov: c[1] }) : s; });
 

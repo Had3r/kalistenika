@@ -68,9 +68,9 @@ for (const id of Object.keys(R.EXERCISES)) {
   let lumbarMin = 9, lumbarMax = -9, bodyMin = 9;
   const keySide = {}; let kickMid = 0, keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;
   for (let i = 0; i <= 300; i++) {
-    const t = (lying || sided || ex.alternate ? film : T) * i / 300, J = R.pose(ex, t), P = R.prims(J), trunk = P.slice(0, P.groups[0].to);
+    const t = (lying || sided || ex.alternate ? film : T) * i / 300, J = R.pose(ex, t), P = R.prims(J), trunk = P.slice(0, P.groups[0].to).filter(q => q[9] >= 0);   /* without the muscle heads, which have no surface of their own */
     bones(J, id + ' at ' + t); const A = limits(J, id + ' at ' + t);
-    for (const q of P) ok(q.every(Number.isFinite) && Math.min(q[1] - q[6], q[4] - q[7]) > -0.0005, id + ' nothing sinks into the mat at ' + t);
+    for (const q of P) ok(q.every(Number.isFinite) && (q[9] < 0 || Math.min(q[1] - q[6], q[4] - q[7]) > -0.0005), id + ' nothing sinks into the mat at ' + t);
     if (ex.bandBack) {
       // a band across the back: its ends lie on the floor under the palms, it crosses the back at the shoulder blades and never cuts through the body
       const bodyB = P.slice(0, P.groups[0].to), bg = P.groups[P.groups.length - 1], band = P.slice(bg.from, bg.to), pts = J.props[J.props.length - 1].pts, n = pts.length;
