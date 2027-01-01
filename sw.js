@@ -58,7 +58,11 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/sciaganie-light.mp4", "wideo/3d/sciaganie-light.jpg", "wideo/3d/sciaganie-light-s.jpg", "wideo/3d/sciaganie-dark.mp4", "wideo/3d/sciaganie-dark.jpg", "wideo/3d/sciaganie-dark-s.jpg",
   "wideo/3d/sciaganie-t11-20-11-04-light.mp4", "wideo/3d/sciaganie-t11-20-11-04-light.jpg", "wideo/3d/sciaganie-t11-20-11-04-light-s.jpg", "wideo/3d/sciaganie-t11-20-11-04-dark.mp4", "wideo/3d/sciaganie-t11-20-11-04-dark.jpg", "wideo/3d/sciaganie-t11-20-11-04-dark-s.jpg",
   "wideo/3d/biceps-light.mp4", "wideo/3d/biceps-light.jpg", "wideo/3d/biceps-light-s.jpg", "wideo/3d/biceps-dark.mp4", "wideo/3d/biceps-dark.jpg", "wideo/3d/biceps-dark-s.jpg",
-  "wideo/3d/przysiady_guma-light.mp4", "wideo/3d/przysiady_guma-light.jpg", "wideo/3d/przysiady_guma-light-s.jpg", "wideo/3d/przysiady_guma-dark.mp4", "wideo/3d/przysiady_guma-dark.jpg", "wideo/3d/przysiady_guma-dark-s.jpg"]
+  "wideo/3d/przysiady_guma-light.mp4", "wideo/3d/przysiady_guma-light.jpg", "wideo/3d/przysiady_guma-light-s.jpg", "wideo/3d/przysiady_guma-dark.mp4", "wideo/3d/przysiady_guma-dark.jpg", "wideo/3d/przysiady_guma-dark-s.jpg",
+  "wideo/3d/wioslo-light.mp4", "wideo/3d/wioslo-light.jpg", "wideo/3d/wioslo-light-s.jpg", "wideo/3d/wioslo-dark.mp4", "wideo/3d/wioslo-dark.jpg", "wideo/3d/wioslo-dark-s.jpg",
+  "wideo/3d/wioslo-t11-20-11-04-light.mp4", "wideo/3d/wioslo-t11-20-11-04-light.jpg", "wideo/3d/wioslo-t11-20-11-04-light-s.jpg", "wideo/3d/wioslo-t11-20-11-04-dark.mp4", "wideo/3d/wioslo-t11-20-11-04-dark.jpg", "wideo/3d/wioslo-t11-20-11-04-dark-s.jpg",
+  "wideo/3d/wioslo2-light.mp4", "wideo/3d/wioslo2-light.jpg", "wideo/3d/wioslo2-light-s.jpg", "wideo/3d/wioslo2-dark.mp4", "wideo/3d/wioslo2-dark.jpg", "wideo/3d/wioslo2-dark-s.jpg",
+  "wideo/3d/wioslo2-t11-20-11-04-light.mp4", "wideo/3d/wioslo2-t11-20-11-04-light.jpg", "wideo/3d/wioslo2-t11-20-11-04-light-s.jpg", "wideo/3d/wioslo2-t11-20-11-04-dark.mp4", "wideo/3d/wioslo2-t11-20-11-04-dark.jpg", "wideo/3d/wioslo2-t11-20-11-04-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
