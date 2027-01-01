@@ -223,7 +223,8 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
   float fr = pow(clamp(1. + dot(n, rd), 0., 1.), 3.);
   if (body){
     /* rim light from behind in the programme's colour, widest at grazing angles */
-    c += rimCol * pow(clamp(dot(n, R), 0., 1.), 1.4) * (.3 + 1.1 * fr) * occ;
+    /* (on a working muscle it takes the muscle's own colour, or the side of the back it falls on would look washed out next to the other) */
+    c += mix(rimCol, musCol * max(rimCol.r, max(rimCol.g, rimCol.b)), .85 * mus) * pow(clamp(dot(n, R), 0., 1.), 1.4) * (.3 + 1.1 * fr) * occ;
     vec3 h = normalize(L - rd);
     float glossy = m > 1.5 && m < 2.5 ? 1. : m > 7.5 ? .3 : m > 5.5 ? .8 : m < .5 ? .45 : .0;
     /* a broad soft sheen for the matte body, a tighter highlight on shoes and joints */
