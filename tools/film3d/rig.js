@@ -1415,28 +1415,50 @@
     ]
   };
 
-  /* Slow side kick at a wall (rozciaganie.k_kopniecia): side-on to a wall with the near hand on it. The knee comes up to the side, the hip and the standing foot
-     turn, then the leg straightens slowly, stays out for 2 seconds and comes back the same way. The trunk stays upright. */
-  const kickLeg = k => { const sm = x => x * x * (3 - 2 * x), u = sm(Math.min(1, k / 0.5)), w = sm(Math.max(0, (k - 0.5) / 0.5));   // first half: the knee comes up; second half: the leg straightens
-    return { flex: 8.75 + (10 - 8.75) * u - 4 * w, out: 2 + 84 * u - 8 * w, knee: 17.5 + 82.5 * u - 94 * w, point: -9 + 19 * u - 24 * w, turn: -40 * u + 64 * w }; };
+  /* Slow side kick at a wall (rozciaganie.k_kopniecia): side-on to a wall with the near hand on it. First the bent knee comes up in front. Then the pelvis and the
+     standing foot turn together: the foot pivots on its ball, the heel travels toward the kick. Then the leg straightens slowly to the side, stays out for 2 seconds
+     and comes back the same way. The trunk stays upright, so the kick stays low. The numbers below are degrees. */
+  const KICK = { foot0: 8, foot: 50, pelvis: 28, tilt: 10, ball: [0.8307, -0.1113], up: [0, 0.38], turn: [0.34, 0.66], out: [0.62, 1] };
+  const kickPose = (D, k) => {
+    const sm = (a, b) => { const x = Math.max(0, Math.min(1, (k - a) / (b - a))); return x * x * (3 - 2 * x); }, u = sm(...KICK.up), g = sm(...KICK.turn), w = sm(...KICK.out);
+    const a = (KICK.foot0 + KICK.foot * g) * Math.PI / 180, dir = [Math.cos(a), 0, -Math.sin(a)], raise = 7 * Math.sin(Math.PI * g) * Math.PI / 180;
+    /* the standing foot: its ball stays where it is, the heel comes a little off the floor while it travels */
+    const e1 = norm(add(mul(dir, Math.cos(raise)), [0, -Math.sin(raise), 0])), n = norm(add(mul(dir, -Math.sin(raise)), [0, -Math.cos(raise), 0]));
+    const ank = add(add([KICK.ball[0], 0.0435 - 0.0048 * Math.pow(Math.sin(raise), 1.7), KICK.ball[1]], mul(e1, -FOOT.ball[0])), mul(n, -FOOT.ball[1]));
+    const yaw = KICK.pelvis * g, f = bend(frame(90, yaw, 0), 0, -KICK.tilt * w, 0);
+    D.root.f = f; D.spine.lumbar = [1, KICK.tilt * w, 0]; D.spine.neck = [-3, 0, -yaw * 0.6];   /* the eyes stay on the way ahead */
+    D.root.at = [ank[0] + 0.005, 0.958 + 0.004 * g + 0.013 * w, ank[2] + 0.08 - 0.055 * u];
+    D.leg.R = { ankle: ank, pole: norm(add(dir, mul(f.bk, -1))), foot: { set: { e1: e1, n: n, toe: dir } } };
+    /* the kicking leg: where the thigh points (degrees from straight ahead to the side, degrees under the level of the hip) and where the back of the knee faces */
+    const at = (az, el) => { const A = az * Math.PI / 180, E = el * Math.PI / 180; return [Math.cos(E) * Math.cos(A), -Math.sin(E), Math.cos(E) * Math.sin(A)]; }, lp = (q, x) => q[0] + (q[1] - q[0]) * x;
+    const az = 4 + 46 * g + 32 * w, el = 81 - 78 * u + 2 * g + 20 * w, td = at(az, el);
+    const b0 = [-1, 0, 0], b1 = [0, -1, 0], b2 = [0, -0.85, 0.5], b3 = norm(add(f.bk, [0, 0.1, 0]));
+    const back = norm(mix(mix(mix(b0, b1, u), b2, g), b3, w)), front = norm(mul(sub(back, mul(td, dot(back, td))), -1)), knee = 17 + 83 * u - 95 * w;
+    /* the same, as the joint angles of the hip */
+    const fw = -dot(td, f.bk), lt = dot(td, f.lt), dn = -dot(td, f.ax), flex = Math.asin(Math.max(-1, Math.min(1, fw))) * 180 / Math.PI, out = Math.atan2(lt, dn) * 180 / Math.PI;
+    const h0 = turn(f.lt, f.bk, out), h = cross(td, front), tw = Math.atan2(dot(cross(h0, h), td), dot(h0, h)) * 180 / Math.PI;
+    D.leg.L = { flex: flex, out: out, knee: knee, turn: -tw, foot: { point: -9 + 21 * u - 22 * w } };
+  };
   E.k_kopniecie = {
-    title: 'Wolne kopnięcie w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 3.5, standing: true, sides: true, sideKick: 'L', boxes: [WALL_SIDE],
+    title: 'Wolne kopnięcie w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 25.4, standing: true, sides: true, sideKick: 'L', guided: true, boxes: [WALL_SIDE],
     limits: { hipOut: [-30, 90] },
-    tempo: [2.5, 2, 2, 0.8], reps: 2, muscles: faintly(musclesOne('rozciaganie.k_kopniecia', 0, 'L', ['skosne']), ['czworoglowe', 'skosne']),
-    thumb: { t: 3.5, eye: v(4.8, 1.1, 0.9), look: v(0.75, 0.85, 0.3), fov: 30 },
-    root: { at: [v(0.75, 0.958, -0.02), v(0.75, 0.958, -0.09)], pitch: 90 },
-    after(D, J) { const k = D.k, w = Math.max(0, (k - 0.35) / 0.65), e = w * w * (3 - 2 * w), th = 50 * e * Math.PI / 180;
-      const q = kickLeg(k); D.leg.L = { flex: q.flex, out: q.out, knee: q.knee, turn: q.turn, foot: { point: q.point } };
-      /* the standing foot turns on the spot, its heel toward the kick */
-      D.leg.R = { ankle: [0.75, 0.108, -0.1], pole: [Math.cos(th + 0.2), 0, -Math.sin(th + 0.2)], foot: { flat: [Math.cos(th + 0.2), 0, -Math.sin(th + 0.2)] } }; },
+    tempo: [2.5, 2, 2, 0.8], reps: 1, muscles: faintly(musclesOne('rozciaganie.k_kopniecia', 0, 'L', ['skosne']), ['czworoglowe', 'skosne']),
+    thumb: { t: 19.5, eye: v(4.8, 1.1, 0.9), look: v(0.75, 0.85, 0.3), fov: 30 },
+    root: { at: v(0.75, 0.958, -0.02), pitch: 90 },
+    after(D) { kickPose(D, D.k); },
     poses: [
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 20, out: 12, elbow: 95, spin: 30 }, R: { wrist: v(0.86, 1.12, 0.479), pole: v(-0.6, -1, -0.4), fwd: v(0.26, 0.966, 0), palm: v(0, 0, 1) } },
-        leg: { L: kickLeg(0), R: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.2), foot: { flat: v(0.98, 0, 0.2) } } } },
-      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 20, out: 12, elbow: 95, spin: 30 }, R: {} }, leg: { L: kickLeg(1), R: {} } }
+        leg: { L: { flex: 9, knee: 17 }, R: { ankle: v(0.75, 0.108, 0.1), pole: v(1, 0, 0.2), foot: { flat: v(0.98, 0, 0.2) } } } },
+      { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 20, out: 12, elbow: 95, spin: 30 }, R: {} }, leg: { L: { flex: 9, knee: 17 }, R: {} } }
     ],
     shots: [
-      { from: 0, to: 7.3, eye: [v(3.5, 0.95, 1.15), v(3.35, 0.85, 1.5)], look: [v(0.75, 0.9, 0.25), v(0.75, 0.88, 0.25)], fov: 38, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true },
-      { from: 7.3, to: 14.6, eye: [v(-3.4, 1.15, 1.5), v(-3.2, 1.05, 2.0)], look: [v(0.75, 0.85, 0.3), v(0.75, 0.83, 0.3)], fov: 30, focus: v(0.8, 0.9, 0.2), lens: 0.004, cue: 'text', text: 'KOLANO W GÓRĘ, OBRÓT BIODRA, WOLNY WYPROST' }
+      { from: 0, to: 3.4, keys: [[0, 0]], eye: [v(4.3, 1.15, 1.5), v(4.1, 1.1, 1.8)], look: [v(0.75, 0.84, -0.02), v(0.75, 0.84, -0.02)], fov: 32, focus: v(0.8, 0.9, 0), lens: 0.005, text: 'STAŃ BOKIEM, DŁOŃ NA ŚCIANIE' },
+      { from: 3.4, to: 6.5, keys: [[0.5, 0], [2.2, 0.36]], eye: [v(3.6, 1.1, 1.8), v(3.4, 1.05, 2.0)], look: [v(0.85, 0.64, 0), v(0.85, 0.64, 0)], fov: 33, focus: v(0.9, 0.8, 0.05), lens: 0.005, text: 'UNIEŚ ZGIĘTE KOLANO' },
+      { from: 6.5, to: 10.7, keys: [[1.1, 0.36], [3, 0.66]], eye: [v(0.12, 1.02, 0.98), v(0.24, 1.0, 1.04)], look: [v(0.82, 0.01, -0.03), v(0.82, 0.01, -0.03)], fov: 25, focus: v(0.8, 0.05, -0.1), lens: 0.003, cue: 'pivot', text: 'OBRÓĆ PIĘTĘ W STRONĘ KOPNIĘCIA' },
+      { from: 10.7, to: 14.9, keys: [[1, 0.36], [3, 0.66]], eye: [v(2.55, 2.25, 0.75), v(2.5, 2.25, 0.9)], look: [v(0.9, 0.78, 0.02), v(0.9, 0.78, 0.02)], fov: 28, focus: v(0.85, 0.95, 0), lens: 0.003, cue: 'hipturn', text: 'RAZEM ZE STOPĄ OBRÓĆ BIODRO' },
+      { from: 14.9, to: 18.5, keys: [[0.5, 0.64], [3, 1]], eye: [v(3.5, 1.05, 1.35), v(3.35, 1.0, 1.6)], look: [v(0.8, 0.75, 0.3), v(0.8, 0.75, 0.3)], fov: 33, focus: v(0.8, 0.8, 0.3), lens: 0.005, text: 'WOLNO WYPROSTUJ NOGĘ W BOK' },
+      { from: 18.5, to: 21.9, keys: [[0, 1]], eye: [v(-1.9, 1.3, 1.15), v(-1.8, 1.25, 1.35)], look: [v(0.78, 0.98, 0.16), v(0.78, 0.98, 0.16)], fov: 30, focus: v(0.75, 1.1, 0), lens: 0.003, cue: 'spine', text: '2 SEKUNDY Z PROSTYM KRZYŻEM' },
+      { from: 21.9, to: 29.2, eye: [v(4.1, 1.05, 1.5), v(3.9, 0.98, 1.85)], look: [v(0.75, 0.76, 0.22), v(0.75, 0.75, 0.22)], fov: 35, focus: v(0.8, 0.9, 0.2), lens: 0.006, title: 'WOLNE KOPNIĘCIE W BOK PRZY ŚCIANIE', muscles: true }
     ]
   };
 
@@ -2082,9 +2104,19 @@
     return D;
   }
 
+  /* A taught film (ex.guided): each shot shows one part of the movement. A shot's keys are [seconds from its start, place in the movement 0..1],
+     eased from one to the next; a shot without keys is the whole repetition at its own tempo. */
+  function taught(ex, t) {
+    const T = ex.shots[ex.shots.length - 1].to, u = ((t % T) + T) % T, s = ex.shots.find(q => u >= q.from && u < q.to) || ex.shots[0], a = u - s.from, K = s.keys;
+    if (!K) return phase(a, ex.tempo);
+    let i = 0; while (i < K.length - 1 && a >= K[i + 1][0]) i++;
+    if (a <= K[0][0]) return K[0][1]; if (i === K.length - 1) return K[i][1];
+    const q = (a - K[i][0]) / (K[i + 1][0] - K[i][0]); return K[i][1] + (K[i + 1][1] - K[i][1]) * (1 - Math.cos(Math.PI * q)) / 2;
+  }
+
   /* every joint of the figure at time t */
   function pose(ex, t) {
-    const k = ex.hold ? 0 : phase(t, ex.tempo);
+    const k = ex.hold ? 0 : ex.guided ? taught(ex, t) : phase(t, ex.tempo);
     /* breathing: 0 breathed out, 1 breathed in */
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
