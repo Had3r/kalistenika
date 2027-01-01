@@ -733,8 +733,8 @@
     title: 'Ściąganie taśmy, 2 sekundy na dole', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: unlit(musclesOf('sila.sciaganie', 2)),
     thumb: { t: 2, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     shots: [
-      { from: 0, to: 4.6, eye: [v(4.3, 1.5, 2.6), v(3.9, 1.35, 3.1)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY', muscles: true },
-      { from: 4.6, to: 9.2, eye: [v(-2.9, 1.6, 2.0), v(-2.6, 1.55, 2.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'NA DOLE ZATRZYMAJ 2 SEKUNDY' }
+      { from: 0, to: 4.6, eye: [v(4.3, 1.5, 2.6), v(3.9, 1.35, 3.1)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY' },
+      { from: 4.6, to: 9.2, eye: [v(-2.9, 1.6, 2.0), v(-2.6, 1.55, 2.4)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'NA DOLE ZATRZYMAJ 2 SEKUNDY', muscles: true }
     ]
   });
   /* a band the figure stands on: from one hand down under both feet and up to the other hand */
@@ -818,8 +818,8 @@
     title: 'Wiosłowanie siedząc, 2 sekundy przy tułowiu', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: unlit(musclesOf('sila.wioslo', 2)),
     thumb: { t: 2, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
     shots: [
-      { from: 0, to: 4.6, eye: [v(3.3, 1.2, 2.6), v(2.9, 1.0, 3.0)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC', muscles: true },
-      { from: 4.6, to: 9.2, eye: [v(-1.6, 1.3, 2.0), v(-1.3, 1.2, 2.4)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'PRZY TUŁOWIU ZATRZYMAJ 2 SEKUNDY' }
+      { from: 0, to: 4.6, eye: [v(3.3, 1.2, 2.6), v(2.9, 1.0, 3.0)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC' },
+      { from: 4.6, to: 9.2, eye: [v(-1.6, 1.3, 2.0), v(-1.3, 1.2, 2.4)], look: [v(0.6, 0.5, 0), v(0.6, 0.48, 0)], fov: 30, focus: v(0.4, 0.6, 0.1), lens: 0.007, cue: 'text', text: 'PRZY TUŁOWIU ZATRZYMAJ 2 SEKUNDY', muscles: true }
     ]
   });
   /* Push-up with a band (sila.pompki level 3): the band lies across the back at the shoulder blades, its ends pressed to the floor under the palms. */
@@ -2635,6 +2635,7 @@
     sciaganie: { 0: [0.12, 35.7] },
     'sciaganie-t11-20-11-04': { 0: [0.12, 35.7] },
     wioslo: { 2: [0.16, 30] },   /* the small line with the muscles lay over the dark shorts */
+    'wioslo-t11-20-11-04': { 1: [0.18, 30.5] },
     wioslo_hantla: { 0: [0.04, 28], 1: [0.4, 29.7] },
     wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
     'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
