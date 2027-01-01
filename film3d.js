@@ -92,7 +92,7 @@
   }
   /* a one-sided exercise (`sides`) has a second film, <base>-m: the mirror image, shown for the right side */
   const look = (F, mirror) => F.base + (mirror && (F.sides || F.turns) ? '-m' : '') + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
-  /* A small still of the film for lists and previews (360 x 240, shown at 84 x 56 and up), so an exercise looks the same wherever it stands.
+  /* A small still of the film for lists and previews (720 x 480, shown from 84 x 56 to about 300 wide), so an exercise looks the same wherever it stands.
      Nothing when the level has no film: the caller then draws as before. */
   function still(key, tempo, level) {
     const F = match(key, tempo, level); if (!F) return null;

@@ -710,7 +710,7 @@
   E.wyciskanie = {
     title: 'Wyciskanie hantli nad głowę', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, press: true, girdle: [0.005, 0.045], rise: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
     tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: unlit(musclesOf('sila.pike', 3)),
-    thumb: { t: 1.7, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
+    thumb: { t: 1.7, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 34 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
       { spine: standSpine, arm: { flex: 186, out: -128, elbow: 118, spin: 90, palm: v(1, 0, 0), curl: 'grip' }, leg: standLeg },
