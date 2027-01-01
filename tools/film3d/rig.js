@@ -74,6 +74,8 @@
   const musclesSide = (key, level, side) => Object.assign(musclesOf(key, level), { side: side });
   /* an exercise on one leg: only the leg that works is lit; the lower back and the belly work on both sides */
   const musclesLeg = (key, level, side) => Object.assign(musclesSide(key, level, side), { both: ['ledzwie', 'brzuch'] });
+  /* one side works: its limbs are lit, the other side's are not; the trunk muscles named in both stay lit on both sides */
+  const musclesOne = (key, level, side, both) => Object.assign(musclesSide(key, level, side), { both: both || [] });
 
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
@@ -254,7 +256,7 @@
     ]
   };
   /* The side plank works the obliques; the straight belly only helps, and its eight segments are the largest region on the figure, so it is drawn faintly. */
-  const sidePlankMuscles = level => Object.assign(musclesOf('sila.boczna', level), { faint: ['brzuch'] });
+  const sidePlankMuscles = level => Object.assign(musclesOne('sila.boczna', level, 'R', ['skosne', 'brzuch', 'posladki']), { faint: ['brzuch'] });   // of the shoulders only the one that carries the body
   /* Side plank (sila.boczna level 1): on the forearm, feet one on the other, elbow under the shoulder, hips high, the body in one line, the free hand on the hip. */
   E.boczna = {
     title: 'Deska boczna', kind: 'sideplank', matX: 0.75, poster: 1.5,
@@ -409,7 +411,7 @@
     ],
     shots: [
       { from: 0, to: 4.6, eye: [v(2.9, 1.3, 2.0), v(2.5, 1.1, 2.4)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
-      { from: 4.6, to: 9.2, eye: [v(0.9, 3.4, 0.9), v(1.0, 3.4, 0.8)], look: [v(0.9, 0.1, 0), v(0.95, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: 'ŁOKCIE DO ŻEBER, RĘCE NAD PODŁOGĄ' },
+      { from: 4.6, to: 9.2, eye: [v(0.9, 3.4, 0.9), v(1.0, 3.4, 0.8)], look: [v(0.9, 0.1, 0.15), v(0.95, 0.1, 0.15)], fov: 33, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: 'ŁOKCIE DO ŻEBER, RĘCE NAD PODŁOGĄ' },
       { from: 9.2, to: 13.8, eye: [v(0.6, 0.3, 3.6), v(1.0, 0.26, 3.5)], look: [v(0.85, 0.14, 0), v(0.9, 0.13, 0)], fov: 23, focus: v(0.9, 0.2, 0.1), lens: 0.004, cue: 'text', text: 'CZOŁO NISKO' }
     ]
   };
@@ -419,7 +421,7 @@
     thumb: { t: 3.0, eye: v(0.9, 1.5, 2.6), look: v(0.85, 0.1, 0), fov: 28 },
     shots: [
       { from: 0, to: 6.6, eye: [v(2.9, 1.3, 2.0), v(2.4, 1.05, 2.5)], look: [v(0.9, 0.12, 0), v(0.9, 0.1, 0)], fov: 26, focus: v(1.1, 0.2, 0.1), lens: 0.007, title: 'Z „Y” DO „W”', muscles: true },
-      { from: 6.6, to: 13.2, eye: [v(0.9, 3.4, 0.9), v(1.05, 3.4, 0.75)], look: [v(0.9, 0.1, 0), v(0.97, 0.1, 0)], fov: 30, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: '4 SEKUNDY W „W”, RĘCE NAD PODŁOGĄ' }
+      { from: 6.6, to: 13.2, eye: [v(0.9, 3.4, 0.9), v(1.05, 3.4, 0.75)], look: [v(0.9, 0.1, 0.15), v(0.97, 0.1, 0.15)], fov: 33, focus: v(0.9, 0.2, 0), lens: 0.004, cue: 'text', text: '4 SEKUNDY W „W”, RĘCE NAD PODŁOGĄ' }
     ]
   });
   /* Superman twists (sila.superman level 1): lying face down, hands at the head; the chest comes up and the trunk turns to one side, two seconds there,
@@ -830,7 +832,7 @@
     shots: [
       { from: 0, to: 3, eye: [v(2.95, 1.12, 2.15), v(2.5, 0.8, 2.6)], look: [v(0.8, 0.24, 0), v(0.8, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI Z GUMĄ', muscles: true },
       { from: 3, to: 6, eye: [v(-0.9, 1.25, 2.2), v(-0.6, 1.1, 2.45)], look: [v(0.95, 0.3, 0), v(0.98, 0.27, 0)], fov: 26, focus: v(1.0, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'GUMA NA WYSOKOŚCI ŁOPATEK' },
-      { from: 6, to: 9, eye: [v(2.36, 0.22, 1.3), v(2.1, 0.14, 1.5)], look: [v(1.1, 0.15, 0.08), v(1.08, 0.13, 0.08)], fov: 30, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'text', text: 'KOŃCE DOCIŚNIJ DŁOŃMI DO PODŁOGI' }
+      { from: 6, to: 9, eye: [v(2.36, 0.22, 1.3), v(2.1, 0.14, 1.5)], look: [v(1.1, 0.16, 0.08), v(1.08, 0.14, 0.08)], fov: 37.5, follow: 0.42, focus: v(1.38, 0.03, 0.27), lens: 0.011, cue: 'text', text: 'KOŃCE DOCIŚNIJ DŁOŃMI DO PODŁOGI' }
     ]
   });
   /* One-arm row with a dumbbell (sila.wioslo2 level 3): one hand and the knee of the same side rest on a bed or bench, the back is flat;
@@ -838,7 +840,7 @@
   const BENCH = [{ c: v(0.72, 0.225, -0.36), h: v(0.62, 0.225, 0.26), r: 0.03 }];
   E.wioslo_hantla = {
     title: 'Wiosłowanie hantlą w opadzie', kind: 'keyed', matX: 0.72, matZ: 0.22, poster: 2, standing: true, benchRow: 'L', boxes: BENCH, seat: 0.45,
-    tempo: [1.1, 2, 2, 0.4], reps: 2, muscles: musclesOf('sila.wioslo2', 3), holds: [{ type: 'dumbbell', hand: 'L' }],
+    tempo: [1.1, 2, 2, 0.4], reps: 2, muscles: musclesOne('sila.wioslo2', 3, 'L', ['grzbiet_gora', 'ledzwie']), holds: [{ type: 'dumbbell', hand: 'L' }],
     thumb: { t: 2, eye: v(1.0, 0.9, 4.2), look: v(0.72, 0.7, 0), fov: 27 },
     root: { at: v(0.5, 0.93, 0), pitch: 12 },
     poses: [
@@ -982,7 +984,7 @@
   /* Side support on the knees (rozciaganie.r_bok_l, r_bok_p): knees at a right angle, elbow under the shoulder, hips in line from shoulder to knee, the free hand on the hip.
      The rig lies on its right side. */
   E.r_bok = lvl(E.boczna_kolana, {
-    title: 'Podpór bokiem na kolanach', muscles: musclesOf('rozciaganie.r_bok_l', 0), sides: 'R',
+    title: 'Podpór bokiem na kolanach', muscles: musclesOne('rozciaganie.r_bok_l', 0, 'R', ['skosne', 'brzuch', 'posladki']), sides: 'R',
     shots: [
       { from: 0, to: 3, eye: [v(2.9, 1.0, 2.4), v(2.6, 0.85, 2.7)], look: [v(0.95, 0.25, 0), v(0.95, 0.22, 0)], fov: 24, focus: v(1.1, 0.3, 0.1), lens: 0.007, title: 'PODPÓR BOKIEM NA KOLANACH', muscles: true },
       { from: 3, to: 6, eye: [v(0.65, 0.4, 3.7), v(1.05, 0.34, 3.6)], look: [v(0.9, 0.26, 0), v(0.94, 0.24, 0)], fov: 23, focus: v(0.9, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA' },
@@ -1183,7 +1185,7 @@
   const heldUp = { flex: 72, knee: 0, point: 0 }, heldHands = strapHand(0.67, 0.335);
   E.k_opuszczanie_zgieta = {
     title: 'Opuszczanie zgiętej nogi na leżąco', kind: 'keyed', matX: 0.45, poster: 3.1, legLower: 'R', band: footBand('L'), blackBand: true,
-    tempo: [3, 0.3, 2, 0.5], reps: 2, muscles: musclesOf('rozciaganie.k_opuszczanie', 0),
+    tempo: [3, 0.3, 2, 0.5], reps: 2, muscles: musclesOne('rozciaganie.k_opuszczanie', 0, 'R', ['brzuch']),
     thumb: { t: 3.1, eye: v(0.2, 0.9, 3.6), look: v(0.35, 0.42, 0), fov: 28 },
     root: SUPINE,
     poses: [
@@ -1196,7 +1198,7 @@
     ]
   };
   E.k_opuszczanie = lvl(E.k_opuszczanie_zgieta, {
-    title: 'Opuszczanie nogi na leżąco', muscles: musclesOf('rozciaganie.k_opuszczanie', 1),
+    title: 'Opuszczanie nogi na leżąco', muscles: musclesOne('rozciaganie.k_opuszczanie', 1, 'R', ['brzuch']),
     poses: [
       { spine: supSpine, arm: heldHands, leg: { L: heldUp, R: { flex: 72, knee: 0, point: 10 } } },
       { spine: supSpine, arm: heldHands, leg: { L: heldUp, R: { flex: -2, knee: 0, point: 10 } } }
@@ -1317,7 +1319,7 @@
   const lungeFoot = { ankle: v(0.75, 0.108, 0.36), pole: v(0.8, 0, 1), foot: { flat: v(0.97, 0, 0.24) } };
   E.k_wykrok = {
     title: 'Płytki wykrok w bok z podporą', kind: 'keyed', matX: 0.72, poster: 2.6, standing: true, sideLunge: 'L', boxes: CHAIR_FRONT(1.04, 0.48), railTop: 0.93,
-    tempo: HOLD, reps: 2, muscles: musclesOf('rozciaganie.k_kon', 0),
+    tempo: HOLD, reps: 2, muscles: musclesOne('rozciaganie.k_kon', 0, 'L'),
     thumb: { t: 2.6, eye: v(4.4, 1.1, 1.6), look: v(0.8, 0.75, 0), fov: 28 },
     root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.8745, 0.12)], pitch: [90, 86] },
     poses: [
@@ -1411,7 +1413,7 @@
   E.k_komora = {
     title: 'Kolano w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 3, standing: true, sides: true, chamber: 'L', boxes: [WALL_SIDE],
     limits: { hipOut: [-30, 90] },   // the knee comes out to the side as high as the hip
-    tempo: [1.5, 5, 1.5, 1], reps: 2, muscles: faintly(musclesOf('rozciaganie.k_odwodzenie', 1), ['zginacze_bioder']),
+    tempo: [1.5, 5, 1.5, 1], reps: 2, muscles: faintly(musclesOne('rozciaganie.k_odwodzenie', 1, 'L'), ['zginacze_bioder']),
     thumb: { t: 3, eye: v(4.6, 1.1, 0.9), look: v(0.75, 0.85, 0.1), fov: 28 },
     root: { at: [v(0.75, 0.958, -0.02), v(0.75, 0.958, -0.07)], pitch: 90 },
     poses: [
@@ -1433,7 +1435,7 @@
   E.k_kopniecie = {
     title: 'Wolne kopnięcie w bok przy ścianie', kind: 'keyed', matX: 0.72, poster: 3.5, standing: true, sides: true, sideKick: 'L', boxes: [WALL_SIDE],
     limits: { hipOut: [-30, 90] },
-    tempo: [2.5, 2, 2, 0.8], reps: 2, muscles: faintly(musclesOf('rozciaganie.k_kopniecia', 0), ['czworoglowe', 'skosne']),
+    tempo: [2.5, 2, 2, 0.8], reps: 2, muscles: faintly(musclesOne('rozciaganie.k_kopniecia', 0, 'L', ['skosne']), ['czworoglowe', 'skosne']),
     thumb: { t: 3.5, eye: v(4.8, 1.1, 0.9), look: v(0.75, 0.85, 0.3), fov: 30 },
     root: { at: [v(0.75, 0.958, -0.02), v(0.75, 0.958, -0.09)], pitch: 90 },
     after(D, J) { const k = D.k, w = Math.max(0, (k - 0.35) / 0.65), e = w * w * (3 - 2 * w), th = 50 * e * Math.PI / 180;
@@ -2402,7 +2404,6 @@
     pike: { 0: [0.02, 40, -0.02], 2: [-0.02, 32, -0.02] },
     'pike-t30-04-10-05': { 0: [0, 41.5, -0.02], 2: [-0.04, 33.5, -0.02] },
     pompki: { 2: [0.08, 38.5, -0.06] },
-    pompki_guma: { 2: [-0.06, 30.4] },
     'pompki-t30-10-08-05': { 2: [0.08, 39, -0.02] },
     wykroki: { 0: [0.14, 30.6], 2: [-0.1, 33.2] },
     wykroki_hantle: { 0: [0.14, 30.6], 1: [0.08, 25.4], 2: [-0.1, 33.2] },

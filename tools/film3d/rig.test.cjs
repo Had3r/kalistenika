@@ -871,6 +871,13 @@ for (const id of Object.keys(R.EXERCISES)) {
   const M = ex.muscles; ok(M && M.main.length > 0 && M.main.concat(M.also).every(k => R.REGIONS.indexOf(k) >= 0), id + ' muscle keys are known regions');
   { const app = require('../../miesnie.js').of(M.key, M.level); ok(JSON.stringify(app.main) === JSON.stringify(M.main) && JSON.stringify(app.also) === JSON.stringify(M.also), id + ' the film lights what the app names for ' + M.key); }
   /* on one leg only that leg is lit: the lifted leg, or the back one resting on a chair, does not do the work */
+  const oneSide = ex.benchRow || (ex.kind === 'sideplank' ? 'R' : { k_wykrok: 'L', k_opuszczanie: 'R', k_opuszczanie_zgieta: 'R', k_komora: 'L', k_kopniecie: 'L' }[id]);
+  if (oneSide) ok((ex.muscles || {}).side === oneSide, id + ' lights the limbs of the working side only: ' + (ex.muscles || {}).side);
+  /* what the caption tells the hands to do has to be seen: the hands stay above the caption for the whole shot */
+  for (const s of ex.shots.filter(q => /DŁONIE|DŁOŃMI|RĘCE|RĘKA|RĘKAMI/.test(q.text || ''))) { const x1 = 66.4 + Math.min(s.text.length * 23, 740); let low = 0;
+    for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(ex, t), cam = R.camera(ex, t);
+      for (const S of ['L', 'R']) for (const q of [J['wrist' + S]].concat(J['hand' + S].fingers.map(f => f.pts[3]))) { const c = R.project(cam, q, 2); if (c[0] * 960 < x1 + 4) low = Math.max(low, c[1] * 480); } }
+    ok(low < 404, id + ' keeps the hands above "' + s.text + '": ' + low.toFixed(0)); }
   const oneLeg = ex.calf && ex.calf !== 'both' ? ex.calf : ex.split || ex.hinge || (ex.kind === 'bridge' && ex.single ? (ex.single === 'L' ? 'R' : 'L') : null);
   if (oneLeg) ok((ex.muscles || {}).side === oneLeg, id + ' lights the muscles of the working leg only: ' + (ex.muscles || {}).side);
   if (ex.standing && !['s_szyja', 's_bark', 's_triceps'].includes(id)) {   // these three stretch the neck and the arms, and no film is made of them
