@@ -307,6 +307,7 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | Bicycle crunches (`sila.rowerek`) | standard and harder (same movement) | `rowerek` |
 | | for the back: knees stay bent | `rowerek_lekki` |
 | Side plank (`sila.boczna`) | easier: on the knees | `boczna_kolana` |
+| | standard | `boczna` |
 | | harder: upper leg lifted | `boczna_noga` |
 | Prone Y to W (`sila.yw`) | standard: 2 s in the W | `yw` |
 | | harder: 4 s in the W | `yw-t11-40-11-04` |
@@ -347,6 +348,9 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | | harder: 2 s held at the top | `wioslo2-t11-20-11-04` |
 | Bent-over row (`sila.wioslo2`) | with a dumbbell | `wioslo_hantla` |
 | Push-up (`sila.pompki`) | with a band | `pompki_guma` |
+| Superman (`sila.superman`) | easier: bird dog | `birddog` |
+| | standard | `superman` |
+| Pull-up (`sila.sciaganie`) | on a bar | `podciaganie` |
 
 A level that has no film of its own keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
