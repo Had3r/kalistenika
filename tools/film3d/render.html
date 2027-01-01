@@ -14,7 +14,7 @@ body{margin:0;background:#333}canvas{display:block;max-width:100%}
 <script src="../../miesnie.js"></script>
 <script src="rig.js"></script>
 <script>
-const MAXP = 176, MAXG = 6, MAXB = 6, NREG = 20, MAXF = 48;
+const MAXP = 196, MAXG = 6, MAXB = 6, NREG = 20, MAXF = 60;
 /* how far past its parts a muscle region reaches over the surface (metres); the belly wraps round to the flanks */
 const REACH = { brzuch: .042, skosne: .036, klatka: .032, barki_przod: .026, barki_bok: .022, barki_tyl: .026 };
 const VS = `#version 300 es
@@ -47,6 +47,7 @@ vec2 fig(vec3 p){
   if (bd > .25) return vec2(bd, 0.);
   float d = 1e9, m = 0., best = 1e9;
   for (int i = 0; i < ${MAXP}; i++){ if (i >= nb) break;
+    if (PM[i].y < 0.) continue;   /* a muscle head: no surface of its own */
     float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
     if (di < best){ best = di; m = PM[i].x; }
     d = smin(d, di, PM[i].y);
