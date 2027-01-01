@@ -25,6 +25,7 @@
     brzuszki: [{ base: 'wideo/3d/brzuszki', rep: 3.2, tempo: [1.1, 0.7, 1.1, 0.3] }],
     rowerek: [{ base: 'wideo/3d/rowerek', rep: 2.3 }],
     rowerek_lekki: [{ base: 'wideo/3d/rowerek_lekki', rep: 3.6, tempo: [1.4, 0.4, 1.4, 0.4] }],
+    boczna: [{ base: 'wideo/3d/boczna', hold: true }],
     boczna_kolana: [{ base: 'wideo/3d/boczna_kolana', hold: true }],
     boczna_noga: [{ base: 'wideo/3d/boczna_noga', hold: true }],
     yw: [{ base: 'wideo/3d/yw', rep: 4.6 }],
@@ -55,7 +56,10 @@
     wioslo: [{ base: 'wideo/3d/wioslo', rep: 3 }, { base: 'wideo/3d/wioslo-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
     wioslo2: [{ base: 'wideo/3d/wioslo2', rep: 3 }, { base: 'wideo/3d/wioslo2-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
     wioslo_hantla: [{ base: 'wideo/3d/wioslo_hantla', rep: 5.5, tempo: [1.1, 2, 2, 0.4] }],
-    pompki_guma: [{ base: 'wideo/3d/pompki_guma', rep: 3 }]
+    pompki_guma: [{ base: 'wideo/3d/pompki_guma', rep: 3 }],
+    superman: [{ base: 'wideo/3d/superman', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
+    birddog: [{ base: 'wideo/3d/birddog', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
+    podciaganie: [{ base: 'wideo/3d/podciaganie', rep: 5.5, tempo: [1.5, 0.5, 3, 0.5] }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */
