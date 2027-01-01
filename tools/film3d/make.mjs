@@ -34,7 +34,7 @@ if (process.argv.includes('--thumb')) {
 }
 if (arg('still')) {
   const out = arg('out') || path.join(root, 'tools/film3d/out'); fs.mkdirSync(out, { recursive: true });
-  for (const theme of themes) for (const t of arg('still').split(',')) { const f = path.join(out, `${exId}-${theme}-${t}${arg('tag') ? '-' + arg('tag') : ''}.png`); const t0 = Date.now(); await shot(theme, +t, f, process.argv.includes('--plain')); console.log(f, Date.now() - t0, 'ms'); }
+  for (const theme of themes) for (const t of arg('still').split(',')) { const f = path.join(out, `${exId}-${theme}-${t}${arg('tag') ? '-' + arg('tag') : ''}.png`); const t0 = Date.now(); if (process.argv.includes('--mirror')) { const d = await p.evaluate(([e, t, tm, w, h, s, f]) => window.frame(e, tm, t, w, h, s, f, false, null, true), [exId, +t, theme, W * SS, H * SS, SAMPLES, FPS]); fs.writeFileSync(f, Buffer.from(d[1].split(',')[1], 'base64')); } else await shot(theme, +t, f, process.argv.includes('--plain')); console.log(f, Date.now() - t0, 'ms'); }
   await b.close(); process.exit(0);
 }
 const outDir = (process.env.FILM3D_OUT || path.join(root, 'wideo/3d')); fs.mkdirSync(outDir, { recursive: true });

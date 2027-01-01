@@ -392,9 +392,10 @@ function arc(c, at, angle, S, edge) {
   const e = at(1), d = at(.8), l = Math.hypot(e[0] - d[0], e[1] - d[1]) || 1, x = (e[0] - d[0]) / l, y = (e[1] - d[1]) / l, h = 15 * S * Math.min(1, angle / .35);
   c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
 }
-function overlay(c, ex, t, theme, W, H, wordsOnly) {
+/* mir: the picture under it is the mirror image, so what is drawn on the figure is mirrored too; the words are not */
+function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
   const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), asp = W / H;
-  const P = p => { const q = RIG.project(cam, p, asp); return [q[0] * W, q[1] * H]; };
+  const P = p => { const q = RIG.project(cam, p, asp); return [(mir ? 1 - q[0] : q[0]) * W, q[1] * H]; };
   const tin = cam.u - s.from, tout = s.to - cam.u, inout = ease(tin / .3) * ease(tout / .3);
   const S = H / 480; marksN = ex.shots.length;
   if (!wordsOnly) {
@@ -492,7 +493,7 @@ async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view, mirror
   /* mirror: the same picture seen in a mirror, for the other side of a one-sided exercise; the captions are written on it the right way round */
   let other = null;
   if (mirror) { if (!flip) flip = document.createElement('canvas'); flip.width = w; flip.height = h; const m = flip.getContext('2d'); m.setTransform(-1, 0, 0, 1, w, 0); m.drawImage(out, 0, 0); m.setTransform(1, 0, 0, 1, 0, 0);
-    if (!noOverlay && !view) overlay(m, ex, t + .25 / fps, theme, w, h); other = flip.toDataURL('image/png'); }
+    if (!noOverlay && !view) overlay(m, ex, t + .25 / fps, theme, w, h, false, true); other = flip.toDataURL('image/png'); }
   if (!noOverlay && !view) overlay(c, ex, t + .25 / fps, theme, w, h);
   return mirror ? [out.toDataURL('image/png'), other] : out.toDataURL('image/png');
 }
