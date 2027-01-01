@@ -866,6 +866,9 @@ for (const id of Object.keys(R.EXERCISES)) {
   // muscles: known region keys, lit in every shot, main stronger than helping, brighter at the hard end of the repetition; one shot carries the caption
   const M = ex.muscles; ok(M && M.main.length > 0 && M.main.concat(M.also).every(k => R.REGIONS.indexOf(k) >= 0), id + ' muscle keys are known regions');
   { const app = require('../../miesnie.js').of(M.key, M.level); ok(JSON.stringify(app.main) === JSON.stringify(M.main) && JSON.stringify(app.also) === JSON.stringify(M.also), id + ' the film lights what the app names for ' + M.key); }
+  /* on one leg only that leg is lit: the lifted leg, or the back one resting on a chair, does not do the work */
+  const oneLeg = ex.calf && ex.calf !== 'both' ? ex.calf : ex.split || ex.hinge || (ex.kind === 'bridge' && ex.single ? (ex.single === 'L' ? 'R' : 'L') : null);
+  if (oneLeg) ok((ex.muscles || {}).side === oneLeg, id + ' lights the muscles of the working leg only: ' + (ex.muscles || {}).side);
   if (ex.standing && !['s_szyja', 's_bark', 's_triceps'].includes(id)) {   // these three stretch the neck and the arms, and no film is made of them
     // the feet are part of the instruction: at least one shot shows both of them whole, clear of the caption
     const clear = ex.shots.filter(s => { const cap = s.title || s.text || '', z = s.title ? 58 : 40, y = s.title ? 442 : 440, x1 = 40 + z * 0.66 + Math.min(cap.length * 0.575 * z, 766 - z * 0.66), boxes = cap ? [[36, y - z * 0.8, x1, y + z * 0.12]] : [];
