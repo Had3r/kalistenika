@@ -28,7 +28,7 @@ uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform vec4 PM[${MAXP}]; un
 uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
 uniform vec4 BXC[${MAXB}]; uniform vec4 BXH[${MAXB}]; uniform int nbx;   /* furniture: boxes with rounded edges (centre and material, half size and edge radius) */
 uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, propCol, bandCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
-uniform float hazeK, glossK, poolK, slashK, sheenK, bandK, matX, helpK, helpS; uniform vec4 BS;
+uniform float hazeK, glossK, poolK, slashK, sheenK, bandK, matX, helpK, helpS, shortsK; uniform vec4 BS;
 uniform vec3 CUT[6];   /* the edges of the shorts: a point and a direction for the waistband and for each leg */
 uniform sampler2D RIBT; uniform vec4 RS[${MAXR}]; uniform int nrs, nrp;   /* the rubber band: its points and half width, the direction of its flat side; a sphere round every run of ${RUN} pieces */
 const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
@@ -187,7 +187,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
     if (g.y > 0.){
       bool lead = g.x > .5; float e = lead ? clamp((g.x - .55) / .45, 0., 1.) : clamp((g.x - .25) / .21, 0., 1.);
       /* helpers: one strength on the body and one on the darker shorts, set per theme so that both read alike and stay well under the main muscle */
-      float amt = (lead ? (.8 + .2 * e) * (m < .5 ? 1. : .4) : m < .5 ? helpK + .12 * e : helpS * (1. + .2 * e)) * g.y * (lead ? 1. : clamp(g.x / .25, 0., 1.)), line = 0., seam = (lead ? .36 : .16) * g.w, edge = lead ? smoothstep(-.016, -.003, g.z) : 0.;
+      float amt = (lead ? (.8 + .2 * e) * (m < .5 ? 1. : shortsK) : m < .5 ? helpK + .12 * e : helpS * (1. + .2 * e)) * g.y * (lead ? 1. : clamp(g.x / .25, 0., 1.)), line = 0., seam = (lead ? .36 : .16) * g.w, edge = lead ? smoothstep(-.016, -.003, g.z) : 0.;
       if (fi >= 0 && m < .5){
         vec4 fu = FU[fi], fv = FV[fi], fw = FW[fi];
         float x = dot(q, fu.xyz), y = dot(q, fv.xyz), cc = fu.w > .5 && fu.w < 1.5 ? atan(y - fw.y, fw.x - x) * fw.z : y;
@@ -325,7 +325,7 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
     bx.forEach((b, i) => { C.set([b.c[0], b.c[1], b.c[2], b.m == null ? 7 : b.m], i * 4); Hh.set([b.h[0], b.h[1], b.h[2], b.cyl ? -(b.r == null ? .006 : b.r) : b.r == null ? .006 : b.r], i * 4); });   /* cyl: a cylinder along z (h: radius, radius, half length) */
     gl.uniform4fv(U['BXC[0]'], C); gl.uniform4fv(U['BXH[0]'], Hh); gl.uniform1i(U.nbx, bx.length); }
   COLS.forEach(k => gl.uniform3fv(U[k], hex(k === 'bandCol' && ex.blackBand ? T.blackBand : T[k])));
-  ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX); gl.uniform1f(U.bandK, ex.blackBand && theme === 'dark' ? .3 : 0);
+  ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.shortsK, ex.shortsLit || .4); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX); gl.uniform1f(U.bandK, ex.blackBand && theme === 'dark' ? .3 : 0);
   /* a sphere round the whole figure: rays far from it skip the body */
   { let lo = [9, 9, 9], hi = [-9, -9, -9]; P.forEach(q => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k] - q[6], q[k + 3] - q[7]); hi[k] = Math.max(hi[k], q[k] + q[6], q[k + 3] + q[7]); } });
     const cc = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]; gl.uniform4f(U.BS, cc[0], cc[1], cc[2], Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + .02); }

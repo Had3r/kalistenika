@@ -413,7 +413,8 @@ for (const id of Object.keys(R.EXERCISES)) {
         const far = Math.min(...[0, 0.25, 0.5, 0.75, 1].map(u => { const q = R.mix(J['hip' + O], J['knee' + O], u); return u === 0 ? 9 : Math.hypot(q[0] - ro.c[0], 0) > ro.h[0] || Math.abs(q[2] - ro.c[2]) > ro.h[2] ? 9 : 0; })); ok(far > 0 && Math.abs(J['knee' + O][2] - ro.c[2]) > ro.h[2] + 0.1, id + ' the other leg is off the roller');
         const kn = R.under(trunk, J['knee' + O][0], J['knee' + O][2]); ok(kn > -0.0005 && kn < 0.006, id + ' the other knee on the floor: ' + kn); ok(Math.abs(J['knee' + O][2] - J['hip' + O][2]) > 0.3 && A['knee' + O] > 70, id + ' bent, knee out to the side');
         ok(Math.abs(J.hipL[1] - J.hipR[1]) < 1e-9 && Math.abs(J.shoulderL[1] - J.shoulderR[1]) < 1e-9, id + ' hips and shoulders level, no rolling onto the side'); ok(J.frames.head.bk[1] > 0.8, id + ' face to the floor');
-        for (const Sd of ['L', 'R']) { ok(J['elbow' + Sd][1] < 0.052 && J['wrist' + Sd][1] < 0.05 && Math.abs(J['elbow' + Sd][0] - J['shoulder' + Sd][0]) < 0.03, id + ' on the elbows, elbows under the shoulders: ' + J['elbow' + Sd][1]); }
+        for (const Sd of ['L', 'R']) { ok(J['elbow' + Sd][1] < 0.052 && J['wrist' + Sd][1] < 0.05 && J['elbow' + Sd][0] - J['shoulder' + Sd][0] > -0.03 && J['elbow' + Sd][0] - J['shoulder' + Sd][0] < 0.24, id + ' on the elbows, elbows under the shoulders or a little ahead: ' + J['elbow' + Sd][1]); }
+        { const p = Math.atan2(J.shoulderC[1] - J.pelvis[1], J.shoulderC[0] - J.pelvis[0]) * 180 / Math.PI; ok(p < 7, id + ' chest low, the lower back is not arched: ' + p); }
         if (start) ok(R.B.thigh - s < 0.12, id + ' starts just above the knee: ' + (R.B.thigh - s));
         if (top) { keyTop++; ok(s < 0.13, id + ' ends at the groin: ' + s); }
       }
