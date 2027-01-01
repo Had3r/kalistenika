@@ -345,11 +345,12 @@ function ruler(c, a, b, g, S) {
   c.setLineDash([14 * S, 10 * S]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke(); c.setLineDash([]);
   c.beginPath(); c.moveTo(a[0] - nx, a[1] - ny); c.lineTo(a[0] + nx, a[1] + ny); c.moveTo(e[0] - nx, e[1] - ny); c.lineTo(e[0] + nx, e[1] + ny); c.stroke();
 }
-function overlay(c, ex, t, theme, W, H) {
+function overlay(c, ex, t, theme, W, H, wordsOnly) {
   const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), asp = W / H;
   const P = p => { const q = RIG.project(cam, p, asp); return [q[0] * W, q[1] * H]; };
   const tin = cam.u - s.from, tout = s.to - cam.u, inout = ease(tin / .3) * ease(tout / .3);
   const S = H / 480;
+  if (!wordsOnly) {
   /* a veil under the words keeps them readable over the floor */
   const gr = c.createLinearGradient(0, H - 150 * S, 0, H); gr.addColorStop(0, T.veil + '0)'); gr.addColorStop(1, T.veil + (theme === 'dark' ? '.5)' : '.55)'));
   c.fillStyle = gr; c.fillRect(0, H - 150 * S, W, 150 * S);
@@ -388,6 +389,7 @@ function overlay(c, ex, t, theme, W, H) {
     c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
   }
   c.restore();
+  }
   if (s.title) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, tout);
   if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, tout);
   if (s.muscles && ex.muscles) {
@@ -430,5 +432,14 @@ async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view, mirror
   if (!noOverlay && !view) overlay(c, ex, t + .25 / fps, theme, w, h);
   return mirror ? [out.toDataURL('image/png'), other] : out.toDataURL('image/png');
 }
-window.frame = frame; window.ready = true;
+/* The captions alone, laid over a frame of a finished film (a data URL at the film's own size): the scrim takes the old letters back and the new ones cover them.
+   Drawn at w x h like a rendered frame; the picture is enlarged by whole pixels, so making it smaller again gives it back unchanged. See recaption.mjs. */
+async function recaption(exId, theme, t, src, w, h, fps) {
+  out.width = w; out.height = h; prog = null;
+  await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ'); await document.fonts.load('700 condensed 21px Archivo', 'AĄŁ');
+  const im = new Image(), c = out.getContext('2d'); im.src = src; await im.decode();
+  c.imageSmoothingEnabled = false; c.drawImage(im, 0, 0, w, h); overlay(c, RIG.EXERCISES[exId], t + .25 / fps, theme, w, h, true);
+  return out.toDataURL('image/png');
+}
+window.frame = frame; window.recaption = recaption; window.ready = true;
 </script>
