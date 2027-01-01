@@ -331,7 +331,7 @@
   /* Glute bridge on one leg with a dumbbell (sila.bridge level 3): the dumbbell lies on the hip of the supporting leg, held by the hand; two seconds at the top. */
   E.bridge_hantla = lvl(E.bridge, {
     title: 'Glute bridge na jednej nodze z hantlą', tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2.0, muscles: faintly(musclesLeg('sila.bridge', 3, 'R'), ['brzuch']),
-    weight: { along: 0.085, up: 0.128, side: 0.0, turn: 0.15, grip: 0.075, gap: 0.004, curl: 38 },
+    weight: { along: 0.085, up: 0.128, side: 0.0, turn: 0.15, grip: 0.075, gap: 0.004, curl: 'grip' },
     thumb: { t: 2.0, eye: v(0.2, 0.6, 3.1), look: v(0.45, 0.3, 0), fov: 27 },
     shots: [
       { from: 0, to: 4.6, eye: [v(-1.6, 1.1, 2.5), v(-1.25, 0.92, 2.8)], look: [v(0.42, 0.44, 0), v(0.42, 0.42, 0)], fov: 32, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'GLUTE BRIDGE Z HANTLĄ', muscles: true },
@@ -346,17 +346,17 @@
     thumb: { t: 2.2, eye: v(0.0, 0.65, 3.2), look: v(0.45, 0.3, 0), fov: 27 },
     pelvis: v(0.45, 0.1172, 0), tilt: 5, arms: 'floor', hands: { along: -0.05, wide: 0.28, out: 0.1 },
     spine: [{ lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }, { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }],
-    legs: [{ flex: 112, knee: 108 }, { flex: 40, knee: 0 }],
+    legs: [{ flex: 134, knee: 122 }, { flex: 40, knee: 0 }], limits: { hip: [-20, 138] },   // the thighs come over the belly
     shots: [
       { from: 0, to: 4.8, eye: [v(-1.7, 1.15, 2.5), v(-1.4, 1.0, 2.75)], look: [v(0.4, 0.3, 0), v(0.4, 0.28, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'PRZYCIĄGANIE KOLAN DO KLATKI', muscles: true },
       { from: 4.8, to: 9.6, eye: [v(0.0, 0.4, 3.9), v(0.4, 0.34, 3.8)], look: [v(0.3, 0.3, 0), v(0.34, 0.28, 0)], fov: 28, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NOGI PROSTUJ SKOSEM W GÓRĘ' },
-      { from: 9.6, to: 14.4, eye: [v(2.3, 0.6, 1.8), v(2.1, 0.5, 2.05)], look: [v(0.5, 0.25, 0), v(0.5, 0.23, 0)], fov: 30, focus: v(0.6, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'WOLNO, BEZ SZARPANIA' }
+      { from: 9.6, to: 14.4, eye: [v(2.3, 0.6, 1.8), v(2.1, 0.5, 2.05)], look: [v(0.48, 0.3, 0), v(0.48, 0.28, 0)], fov: 33, focus: v(0.6, 0.2, 0.1), lens: 0.008, cue: 'text', text: 'WOLNO, BEZ SZARPANIA' }
     ]
   };
   /* The gentler version (sila.kolana level 2): the knees stay bent all the way, only the feet move away and come back. */
   E.kolana_zgiete = lvl(E.kolana, {
     title: 'Przyciąganie kolan na zgiętych nogach', muscles: musclesOf('sila.kolana', 2),
-    legs: [{ flex: 112, knee: 108 }, { flex: 52, knee: 64 }],
+    legs: [{ flex: 134, knee: 122 }, { flex: 52, knee: 64 }],
     shots: [
       { from: 0, to: 4.8, eye: [v(-1.7, 1.15, 2.5), v(-1.4, 1.0, 2.75)], look: [v(0.4, 0.26, 0), v(0.4, 0.24, 0)], fov: 28, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'PRZYCIĄGANIE KOLAN NA ZGIĘTYCH NOGACH', muscles: true },
       { from: 4.8, to: 9.6, eye: [v(0.1, 0.4, 3.8), v(0.5, 0.34, 3.7)], look: [v(0.36, 0.26, 0), v(0.4, 0.24, 0)], fov: 26, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'KOLANA ZOSTAJĄ ZGIĘTE' },
@@ -388,7 +388,7 @@
     shots: [
       { from: 0, to: 4.6, eye: [v(-1.6, 1.25, 2.4), v(-1.3, 1.1, 2.65)], look: [v(0.45, 0.3, 0), v(0.45, 0.28, 0)], fov: 30, focus: v(0.4, 0.3, 0.1), lens: 0.007, title: 'BRZUSZKI ROWEREK', muscles: true },
       { from: 4.6, to: 9.2, eye: [v(0.0, 0.45, 3.9), v(0.4, 0.4, 3.8)], look: [v(0.4, 0.32, 0), v(0.44, 0.3, 0)], fov: 28, focus: v(0.4, 0.25, 0.1), lens: 0.004, cue: 'text', text: 'NOGĘ PROSTUJ WYSOKO' },
-      { from: 9.2, to: 13.8, eye: [v(2.3, 0.9, 1.7), v(2.1, 0.8, 1.95)], look: [v(0.6, 0.3, 0), v(0.6, 0.28, 0)], fov: 30, focus: v(0.8, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'ŁOKIEĆ DO PRZECIWNEGO KOLANA, WOLNO' }
+      { from: 9.2, to: 13.8, eye: [v(2.3, 0.9, 1.7), v(2.1, 0.8, 1.95)], look: [v(0.52, 0.36, 0), v(0.52, 0.34, 0)], fov: 35, focus: v(0.8, 0.3, 0.1), lens: 0.008, cue: 'text', text: 'ŁOKIEĆ DO PRZECIWNEGO KOLANA, WOLNO' }
     ]
   };
   /* The version for the back (sila.rowerek level 2): the knee stays bent, the heel only touches the floor and comes back; the lower back stays pressed down. */
@@ -486,7 +486,7 @@
     ]
   });
   /* Squat with dumbbells held at the shoulders (sila.przysiady level 4): three seconds down, a second held at the bottom. */
-  const rackArm = { flex: 27, out: 26, elbow: 147, curl: 82 };
+  const rackArm = { flex: 27, out: 24, elbow: 140, curl: 'grip' };
   E.przysiady_hantle = lvl(E.przysiady, {
     title: 'Przysiady z hantlami', tempo: [3, 1, 1.1, 0.5], reps: 2, poster: 3.5, muscles: musclesOf('sila.przysiady', 4), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }], rack: true,
     thumb: { t: 3.5, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
@@ -542,7 +542,7 @@
     ]
   });
   /* With dumbbells in the lowered hands (sila.wykroki level 2): the trunk upright, a second held at the bottom. */
-  const hangArm = { flex: 2, out: 9, elbow: 6, curl: 82 };
+  const hangArm = { flex: 2, out: 9, elbow: 6, curl: 'grip' };
   E.wykroki_hantle = lvl(E.wykroki, {
     title: 'Wykroki w tył z hantlami', tempo: [1.5, 1, 1.2, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wykroki', 2), holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
     thumb: { t: 2, eye: v(0.5, 0.8, 4.3), look: v(0.42, 0.66, 0), fov: 27 },
@@ -585,7 +585,7 @@
     thumb: { t: 3.5, eye: v(0.4, 0.8, 4.4), look: v(0.35, 0.62, 0), fov: 27 },
     poses: [
       { spine: E.bulgarski.poses[0].spine, arm: hangArm, leg: splitLeg },
-      { spine: E.bulgarski.poses[1].spine, arm: { flex: 14, out: 9, elbow: 6, curl: 82 }, leg: { L: {}, R: {} } }
+      { spine: E.bulgarski.poses[1].spine, arm: { flex: 14, out: 9, elbow: 6, curl: 'grip' }, leg: { L: {}, R: {} } }
     ],
     shots: [
       { from: 0, to: 5.7, eye: [v(3.5, 1.4, 3.5), v(3.0, 1.15, 4.0)], look: [v(0.25, 0.78, 0), v(0.25, 0.76, 0)], fov: 30, focus: v(0.6, 0.7, 0.1), lens: 0.007, title: 'BUŁGARSKI Z HANTLAMI', muscles: true },
@@ -624,7 +624,7 @@
     ]
   };
   /* With one dumbbell in the hand opposite the standing leg (sila.rdl level 1): three seconds down, the weight hangs under the shoulder. */
-  const hangA = { flex: 2, out: 9, elbow: 6, curl: 82 }, hangB = { flex: 70, out: 6, elbow: 6, curl: 82 };
+  const hangA = { flex: 2, out: 9, elbow: 6, curl: 'grip' }, hangB = { flex: 70, out: 6, elbow: 6, curl: 'grip' };
   E.rdl_hantla = lvl(E.rdl, {
     title: 'Martwy ciąg na jednej nodze z hantlą', tempo: [3, 0.5, 1.5, 0.5], reps: 2, poster: 3.2, muscles: musclesLeg('sila.rdl', 1, 'L'), boxes: null, rail: null, holds: [{ type: 'dumbbell', hand: 'R' }],
     thumb: { t: 3.2, eye: v(0.7, 0.9, 4.6), look: v(0.6, 0.8, 0), fov: 27 },
@@ -653,13 +653,13 @@
   /* Dumbbell press overhead (sila.pike level 3): standing, dumbbells at the shoulders, up to straight arms, three seconds down. */
   const standLeg = { ankle: v(0.75, 0.108, 0.13), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, standSpine = { lumbar: 1, thoracic: 2, neck: -3, head: 0 };
   E.wyciskanie = {
-    title: 'Wyciskanie hantli nad głowę', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, press: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
+    title: 'Wyciskanie hantli nad głowę', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, press: true, girdle: [0.005, 0.045], rise: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
     tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.pike', 3),
     thumb: { t: 1.7, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
-      { spine: standSpine, arm: { flex: 186, out: -128, elbow: 118, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
-      { spine: standSpine, arm: { flex: 180, out: -10, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+      { spine: standSpine, arm: { flex: 186, out: -128, elbow: 118, spin: 90, palm: v(1, 0, 0), curl: 'grip' }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 180, out: -10, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 'grip' }, leg: {} }
     ],
     shots: [
       { from: 0, to: 5.6, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'WYCISKANIE HANTLI', muscles: true },
@@ -673,8 +673,8 @@
     thumb: { t: 1.7, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
-      { spine: standSpine, arm: { flex: 2, out: 9, elbow: 8, curl: 82 }, leg: standLeg },
-      { spine: standSpine, arm: { flex: 6, out: 9, elbow: 138, curl: 82 }, leg: {} }
+      { spine: standSpine, arm: { flex: 2, out: 9, elbow: 8, curl: 'grip' }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 6, out: 9, elbow: 138, curl: 'grip' }, leg: {} }
     ],
     shots: [
       { from: 0, to: 5.6, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'Z HANTLAMI', muscles: true },
@@ -688,10 +688,10 @@
     thumb: { t: 1.45, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
-      { spine: standSpine, arm: { flex: 88, yaw: 0, elbow: 4, palm: v(0, -1, 0), curl: 82 }, leg: standLeg },
-      { spine: standSpine, arm: { flex: 84, yaw: 86.5, elbow: 4, palm: v(0, -1, 0), curl: 82 }, leg: {} }
+      { spine: standSpine, arm: { flex: 88, yaw: 0, elbow: 4, palm: v(0, -1, 0), curl: 'grip' }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 84, yaw: 86.5, elbow: 4, palm: v(0, -1, 0), curl: 'grip' }, leg: {} }
     ],
-    band: { rest: 0.33, run: [{ hand: 'L', from: 'thumb', face: () => [0.9, 0.43, 0] }, { hand: 'R', from: 'thumb' }] }, fists: true,
+    band: { rest: 0.31, ends: true, run: [{ hand: 'L', from: 'thumb', face: () => [0.9, 0.43, 0] }, { hand: 'R', from: 'thumb' }] }, fists: true,
     shots: [
       { from: 0, to: 3, eye: [v(4.2, 1.6, 2.4), v(3.9, 1.5, 2.8)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY' },
       { from: 3, to: 6, eye: [v(2.6, 4.3, 0.25), v(2.6, 4.3, -0.25)], look: [v(0.95, 1.2, 0), v(0.95, 1.2, 0)], fov: 30, focus: v(0.9, 1.4, 0), lens: 0.004, cue: 'text', text: 'RĘCE PROSTE, TAŚMA DO KLATKI' },
@@ -710,15 +710,15 @@
   /* Band pulldown from overhead (sila.sciaganie levels 0 and 1): the band over the head, the grip a little wider than the shoulders;
      elbows down and out until the band touches the top of the chest, slowly back. */
   E.sciaganie = {
-    title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true, girdle: [0.008, -0.025], via: { spin: 21 },
+    title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true, girdle: [0.045, -0.025], rise: true, via: { spin: 21 },
     tempo: [1.1, 0.4, 2, 0.4], reps: 2, muscles: musclesOf('sila.sciaganie', 1),
     thumb: { t: 1.3, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
-      { spine: standSpine, arm: { flex: 176, out: -16, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
-      { spine: standSpine, arm: { flex: 189, out: -159.4, elbow: 124.9, spin: 104.5, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+      { spine: standSpine, arm: { flex: 176, out: -16, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 'grip' }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 193, out: -159.4, elbow: 120.9, spin: 104.5, palm: v(1, 0, 0), curl: 'grip' }, leg: {} }
     ],
-    band: { rest: 0.61, run: [{ hand: 'L', from: 'thumb', flip: true, face: () => [0.93, 0.37, 0] }, { hand: 'R', from: 'thumb', flip: true }] }, fists: true,
+    band: { rest: 0.59, ends: true, run: [{ hand: 'L', from: 'thumb', flip: true, face: () => [0.93, 0.37, 0] }, { hand: 'R', from: 'thumb', flip: true }] }, fists: true,
     shots: [
       { from: 0, to: 3.9, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY' },
       { from: 3.9, to: 7.8, eye: [v(-2.9, 1.6, 2.0), v(-2.7, 1.55, 2.3)], look: [v(0.75, 1.3, 0), v(0.75, 1.28, 0)], fov: 30, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'ŁOKCIE W DÓŁ I NA BOKI', muscles: true },
@@ -735,10 +735,12 @@
     ]
   });
   /* a band the figure stands on: from one hand down under both feet and up to the other hand */
+  /* rowing: the loop lies under both feet and each fist holds one end of it, so two strands run up to every hand, the one at the thumb in front of the other */
+  const twoStrands = (rest, lo, hi) => ({ rest: rest, cycle: true, run: [{ hand: 'L', from: 'thumb', through: true }, { foot: 'L', along: lo }, { foot: 'R', along: lo }, { hand: 'R', from: 'little', through: true }, { foot: 'R', along: hi }, { foot: 'L', along: hi }] });
   const underFeet = { rest: 1.58, run: [{ hand: 'L', from: 'little' }, { foot: 'L', along: 0.052 }, { foot: 'R', along: 0.052 }, { hand: 'R', from: 'little' }] };
   /* Curls with a band (sila.biceps levels 0 and 1): standing on the middle of the band, its ends in the hands, elbows at the trunk, slowly back. */
   E.biceps = lvl(E.biceps_hantle, {
-    title: 'Uginanie rąk z taśmą', tempo: [1.1, 0.4, 2, 0.4], reps: 2, poster: 1.3, muscles: musclesOf('sila.biceps', 0), holds: null, band: underFeet, fists: true, stoodOn: true,
+    title: 'Uginanie rąk z taśmą', tempo: [1.1, 0.4, 2, 0.4], reps: 2, poster: 1.3, muscles: musclesOf('sila.biceps', 0), holds: null, band: { rest: 1.9, cycle: true, run: [{ hand: 'L', from: 'little', through: true, guide: J => mul(J.frames.pelvis.lt, 0.12) }, underFeet.run[1], { foot: 'R', along: 0.052, guide: J => mul(J.frames.pelvis.lt, -0.12) }, { hand: 'R', from: 'thumb', through: true }], strip: underFeet }, fists: true, stoodOn: true,
     thumb: { t: 1.3, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
     shots: [
       { from: 0, to: 3.9, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'UGINANIE RĄK Z TAŚMĄ', muscles: true },
@@ -763,13 +765,13 @@
   /* Bent-over row with a band (sila.wioslo2 level 1): standing on the middle of the band, hips back, back straight, trunk leaning; elbows pull to the hips. */
   const bentSpine = { lumbar: 1, thoracic: 1, neck: -22, head: -8 };
   E.wioslo2 = {
-    title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: underFeet, fists: true, blackBand: true, stoodOn: true,
+    title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: Object.assign(twoStrands(2.08, 0.05, 0.093), { strip: underFeet }), fists: true, blackBand: true, stoodOn: true,
     tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo2', 1),
     thumb: { t: 1.45, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
     root: { at: v(0.62, 0.9, 0), pitch: 42 },
     poses: [
-      { spine: bentSpine, arm: { flex: 48, out: 4, elbow: 6, curl: 82 }, leg: standLeg },
-      { spine: bentSpine, arm: { flex: -22, out: 10, elbow: 104, curl: 82 }, leg: {} }
+      { spine: bentSpine, arm: { flex: 48, out: 4, elbow: 6, curl: 'grip' }, leg: standLeg },
+      { spine: bentSpine, arm: { flex: -22, out: 10, elbow: 104, curl: 'grip' }, leg: {} }
     ],
     shots: [
       { from: 0, to: 3, eye: [v(3.7, 1.4, 3.1), v(3.4, 1.3, 3.4)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE' },
@@ -795,10 +797,10 @@
     thumb: { t: 1.45, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
     root: { at: v(0.45, 0.127, 0), pitch: 98 },
     poses: [
-      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: 62, out: 4, elbow: 8, curl: 82 }, leg: { ankle: v(1.262, 0.098, 0.1), pole: v(0, 1, 0.05), foot: seatFoot } },
-      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: -24, out: 10, elbow: 100, curl: 82 }, leg: {} }
+      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: 62, out: 4, elbow: 8, curl: 'grip' }, leg: { ankle: v(1.262, 0.098, 0.1), pole: v(0, 1, 0.05), foot: seatFoot } },
+      { spine: { lumbar: 1, thoracic: 1, neck: -4, head: 0 }, arm: { flex: -24, out: 10, elbow: 100, curl: 'grip' }, leg: {} }
     ],
-    band: { rest: 1.25, run: [{ hand: 'L', from: 'little' }, { foot: 'L', along: 0.035 }, { foot: 'R', along: 0.035 }, { hand: 'R', from: 'little' }] }, fists: true,
+    band: Object.assign(twoStrands(2.08, 0.02, 0.063), { strip: { rest: 1.25, run: [{ hand: 'L', from: 'little' }, { foot: 'L', along: 0.035 }, { foot: 'R', along: 0.035 }, { hand: 'R', from: 'little' }] } }), fists: true,
     shots: [
       { from: 0, to: 3, eye: [v(3.3, 1.2, 2.6), v(3.0, 1.05, 2.9)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC' },
       { from: 3, to: 6, eye: [v(0.6, 0.6, 4.2), v(1.0, 0.55, 4.1)], look: [v(0.85, 0.5, 0), v(0.88, 0.48, 0)], fov: 23, focus: v(0.8, 0.5, 0.1), lens: 0.004, cue: 'text', text: 'TUŁÓW PROSTY, LEKKO ODCHYLONY' },
@@ -821,7 +823,7 @@
   const blade = z => J => { const a = J.axis, arm = dot(sub(overArm('L')(J)[0], J.shoulderC), a), along = 0.5 * arm - 0.04; return [add(add(J.shoulderC, mul(a, along)), add(mul(J.back, 0.16), mul(J.frames.chest.lt, z))), mul(J.back, 1)]; };
   const overBack = { rest: 1.07, tail: 0.06, run: [{ hand: 'L', from: 'little' }, { pin: overArm('L') }, { pin: blade(0.075) }, { pin: blade(-0.075) }, { pin: overArm('R') }, { hand: 'R', from: 'little' }] };
   E.pompki_guma = lvl(E.pompki, {
-    title: 'Pompki z gumą na plecach', muscles: musclesOf('sila.pompki', 3), band: overBack, bandBack: true,
+    title: 'Pompki z gumą na plecach', muscles: musclesOf('sila.pompki', 3), band: { rest: 1.7, slung: [{ down: -0.005, from: [0.084, 0.036], edge: [0.088, 0.054] }, { down: 0.125, from: [0, -0.014], edge: [-0.032, -0.016], behind: true }], strip: overBack }, bandBack: true,
     shots: [
       { from: 0, to: 3, eye: [v(2.95, 1.12, 2.15), v(2.5, 0.8, 2.6)], look: [v(0.8, 0.24, 0), v(0.8, 0.19, 0)], fov: 22.5, focus: v(1.0, 0.3, 0.1), lens: 0.007, title: 'POMPKI Z GUMĄ', muscles: true },
       { from: 3, to: 6, eye: [v(-0.35, 1.95, 2.1), v(-0.05, 1.85, 2.3)], look: [v(1.05, 0.25, 0.08), v(1.05, 0.25, 0.08)], fov: 23.5, focus: v(1.15, 0.45, 0.1), lens: 0.005, cue: 'text', text: 'GUMA NA WYSOKOŚCI ŁOPATEK' },
@@ -838,9 +840,9 @@
     root: { at: v(0.5, 0.93, 0), pitch: 12 },
     poses: [
       { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 },
-        arm: { L: { flex: 78, out: 3, elbow: 5, curl: 82 }, R: { wrist: v(1.13, 0.45 + HAND.wristY, 0.24), pole: v(-0.3, 0.2, 1), fwd: v(1, 0, 0.05), palm: v(0, -1, 0) } },
+        arm: { L: { flex: 78, out: 3, elbow: 5, curl: 'grip' }, R: { wrist: v(1.13, 0.45 + HAND.wristY, 0.24), pole: v(-0.3, 0.2, 1), fwd: v(1, 0, 0.05), palm: v(0, -1, 0) } },
         leg: { L: { ankle: v(0.3, 0.108, 0.18), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, R: { ankle: v(0.2, 0.505, 0.2), pole: v(1, -0.3, 0), foot: { set: { e1: v(-0.809, -0.588, 0), n: v(-0.588, 0.809, 0), toe: v(-1, 0, 0) } } } } },
-      { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 }, arm: { L: { flex: -10, out: 12, elbow: 95, curl: 82 }, R: {} }, leg: { L: {}, R: {} } }
+      { spine: { lumbar: 1, thoracic: 1, neck: -10, head: -4 }, arm: { L: { flex: -10, out: 12, elbow: 95, curl: 'grip' }, R: {} }, leg: { L: {}, R: {} } }
     ],
     shots: [
       { from: 0, to: 5.5, eye: [v(3.2, 1.4, 3.2), v(2.8, 1.25, 3.6)], look: [v(0.72, 0.72, 0), v(0.72, 0.7, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE HANTLĄ' },
@@ -851,16 +853,16 @@
      then three seconds down. No swinging: the legs stay as they are. */
   const BAR_Y = 2.2, BAR_X = 0.75, BAR_R = 0.014;
   const DOORBAR = [{ c: v(BAR_X, BAR_Y, 0), h: v(BAR_R, BAR_R, 0.6), r: BAR_R }, { c: v(BAR_X, 1.2, 0.62), h: v(0.045, 1.2, 0.03), r: 0.008 }, { c: v(BAR_X, 1.2, -0.62), h: v(0.045, 1.2, 0.03), r: 0.008 }, { c: v(BAR_X, 2.43, 0), h: v(0.045, 0.03, 0.65), r: 0.008 }];
-  const barHand = { wrist: v(BAR_X - (HAND.wristY + 0.0135 + 0.004), BAR_Y - 0.075, 0.31), fwd: v(0, 1, 0), palm: v(1, 0, 0), curl: 82 };
+  const barHand = { wrist: v(BAR_X - (HAND.wristY + 0.0135 + 0.004), BAR_Y - 0.075, 0.31), fwd: v(0, 1, 0), palm: v(1, 0, 0), curl: 'grip' };
   const hangLeg = { flex: -6, knee: 62, point: 28 };
   E.podciaganie = {
-    title: 'Podciąganie na drążku', kind: 'keyed', matX: 0.75, poster: 1.8, pullUp: true, boxes: DOORBAR, bar: BAR_Y,
+    title: 'Podciąganie na drążku', kind: 'keyed', matX: 0.75, poster: 1.8, pullUp: true, girdle: [0.045, -0.01], rise: true, boxes: DOORBAR, bar: BAR_Y,
     tempo: [1.5, 0.5, 3, 0.5], reps: 2, muscles: faintly(musclesOf('sila.sciaganie', 3), ['brzuch']),
     thumb: { t: 1.8, eye: v(4.2, 1.5, 1.9), look: v(0.7, 1.35, 0), fov: 36 },
-    root: { at: [v(0.72, 1.078, 0), v(0.57, 1.655, 0)], pitch: [90, 96] },
+    root: { at: [v(0.72, 1.034, 0), v(0.57, 1.655, 0)], pitch: [90, 96] },
     poses: [
       { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: Object.assign({ pole: v(0.2, -0.3, 1) }, barHand), leg: hangLeg },
-      { spine: { lumbar: 3, thoracic: 3, neck: -8, head: -2 }, arm: { pole: v(-0.15, -1, 0.5), curl: 82 }, leg: hangLeg }
+      { spine: { lumbar: 3, thoracic: 3, neck: -8, head: -2 }, arm: { pole: v(-0.15, -1, 0.5), curl: 'grip' }, leg: hangLeg }
     ],
     shots: [
       { from: 0, to: 5.5, eye: [v(4.3, 1.55, 1.6), v(4.1, 1.5, 2.1)], look: [v(0.7, 1.28, 0), v(0.7, 1.26, 0)], fov: 38, focus: v(0.8, 1.5, 0.1), lens: 0.006, title: 'PODCIĄGANIE NA DRĄŻKU' },
@@ -903,8 +905,8 @@
   E.lydki_hantla = lvl(E.lydki_jedna, {
     title: 'Wspięcia na jednej nodze z hantlą', muscles: musclesLeg('sila.lydki', 2, 'L'), holds: [{ type: 'dumbbell', hand: 'L' }],
     poses: [
-      { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 82 }, R: wallArm }, leg: calfLeg },
-      { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 82 }, R: wallArm }, leg: { L: { raise: 40 }, R: { flex: 8, knee: 78, point: 30 } } }
+      { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 'grip' }, R: wallArm }, leg: calfLeg },
+      { spine: E.lydki.poses[0].spine, arm: { L: { flex: 2, out: 9, elbow: 6, curl: 'grip' }, R: wallArm }, leg: { L: { raise: 40 }, R: { flex: 8, knee: 78, point: 30 } } }
     ],
     shots: [
       { from: 0, to: 4.4, eye: [v(-1.9, 1.1, 3.3), v(-1.6, 1.0, 3.55)], look: [v(0.1, 0.9, -0.55), v(0.2, 0.88, -0.5)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.007, title: 'Z HANTLĄ W RĘCE', muscles: true },
@@ -1040,7 +1042,7 @@
      The other leg lies straight on the floor, heel and the back of the knee pressed down. The raised knee stays straight; only the hip moves.
      The plan's own tempo: seven seconds pressing the leg down against the band, then two seconds deeper and five held there. */
   const SUPINE = { at: v(0.45, 0.1172, 0), pitch: -5, roll: 180 }, supSpine = { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 };
-  const footBand = S => ({ rest: 1.6, run: [{ hand: S, from: 'thumb', at: 0.2 }, { foot: S, along: 0.035 }, { hand: S === 'L' ? 'R' : 'L', from: 'thumb', at: 0.2 }] });
+  const footBand = S => ({ rest: 1.55, ends: true, run: [{ hand: S, from: 'thumb', at: 0.2 }, { foot: S, along: 0.035 }, { hand: S === 'L' ? 'R' : 'L', from: 'thumb', at: 0.2 }] });
   const d = (a, b) => len(sub(a, b));
   const strapHand = (x, y) => ({ wrist: v(x, y, 0.12), pole: v(-0.2, -1, 0.9), fwd: v(-0.5, 0.86, 0), palm: v(0, 0, -1), curl: 82 });
   E.r_uda = {
@@ -1123,8 +1125,8 @@
     /* the right hand holds the stick in the hollow of the neck, the left one in the hollow of the lower back; both reach it from behind, fingers round it */
     after(D, J) { const S = stickOf(J), G = E.r_hinge.stick, f = S.f, off = HAND.wristY + G.r + 0.004, at = h => add(S.a, mul(S.u, (h - G.from) / (G.to - G.from) * len(sub(S.b, S.a))));
       D.props = [{ type: 'stick', a: S.a, b: S.b, r: G.r }]; const palm = mul(f.bk, -1);
-      D.arm.R = { wrist: add(add(at(G.hi), mul(f.lt, -0.075)), mul(f.bk, off)), pole: add(mul(f.lt, -1), mul(f.ax, 0.7)), hand: { fwd: f.lt, palm: palm, curl: 82 }, free: true };
-      D.arm.L = { wrist: add(add(at(G.lo), mul(f.lt, 0.075)), mul(f.bk, off)), pole: add(add(mul(f.lt, 1), mul(f.bk, 0.6)), mul(f.ax, -0.2)), hand: { fwd: mul(f.lt, -1), palm: palm, curl: 82 }, free: true }; },
+      D.arm.R = { wrist: add(add(at(G.hi), mul(f.lt, -0.075)), mul(f.bk, off)), pole: add(mul(f.lt, -1), mul(f.ax, 0.7)), hand: { fwd: f.lt, palm: palm, curl: 'grip' }, free: true };
+      D.arm.L = { wrist: add(add(at(G.lo), mul(f.lt, 0.075)), mul(f.bk, off)), pole: add(add(mul(f.lt, 1), mul(f.bk, 0.6)), mul(f.ax, -0.2)), hand: { fwd: mul(f.lt, -1), palm: palm, curl: 'grip' }, free: true }; },
     shots: [
       { from: 0, to: 4.5, eye: [v(-1.5, 1.45, 2.7), v(-1.15, 1.35, 2.95)], look: [v(0.7, 0.78, 0), v(0.72, 0.76, 0)], fov: 35, focus: v(0.6, 1.0, 0.1), lens: 0.007, title: 'ZGIĘCIE Z BIODER Z KIJEM', muscles: true },
       { from: 4.5, to: 9, eye: [v(0.45, 1.0, 4.3), v(0.9, 0.95, 4.2)], look: [v(0.72, 0.74, 0), v(0.76, 0.72, 0)], fov: 29, focus: v(0.6, 0.9, 0.1), lens: 0.004, cue: 'text', text: 'KIJ DOTYKA GŁOWY, ŁOPATEK I KOŚCI KRZYŻOWEJ' }
@@ -1773,8 +1775,15 @@
     hipOut: [-30, 50]            // the thigh away from the midline
   };
 
+  /* A hand closed round a handle or a bar: where the middle of the handle lies (forward of the wrist, out of the palm) and how thick it is,
+     and the joints of the thumb (forward, to the little finger, out of the palm), which goes round the other side and lies over the fingers. */
+  const GRIP = { f: 0.075, n: 0.0175, r: 0.0135, gap: 0.0006, thumb: [[0.0448, -0.045, 0.0152], [0.058, -0.0506, 0.0482], [0.0747, -0.0242, 0.0661]] };
+  /* a hand that holds nothing and rests on nothing: the fingers a little bent, more so towards the little finger, the thumb loose beside them */
+  const REST = { bend: { index: [14, 22, 14], middle: [20, 26, 16], ring: [25, 30, 18], little: [28, 32, 18] }, thumb: [[0.053, -0.05, -0.006], [0.08, -0.056, 0.008], [0.103, -0.052, 0.02]] };
+
   /* The joints of one hand. w is the wrist, s is 1 for the left hand and -1 for the right; fwd is where the fingers point and
      palm where the palm faces. A hand planted on the mat points along the floor with the palm down (fwd may then be its yaw in degrees). */
+  const curlAt = (a, b, k) => typeof a === 'string' ? a : (a || 0) + (b - (a || 0)) * k;
   function hand(w, s, fwd, palm, curl) {
     if (fwd == null || typeof fwd === 'number') { const a = (fwd == null ? HAND.yaw : fwd) * rad; fwd = [Math.cos(a), 0, s * Math.sin(a)]; palm = [0, -1, 0]; }
     const f = fwd, n = palm, o = mul(cross(f, n), -s), base = add(w, mul(n, HAND.wristY));
@@ -1789,6 +1798,18 @@
       if (curl === 'fist') {
         /* a closed fist round a band: the first bone stands straight off the palm, the second runs back along it, the third presses the tip on the band; the fingers stay side by side */
         let a = 0; F.bones.forEach((l, i) => { a += (FIST.bend[i] - (i === 2 && F.name === 'little' ? 28 : 0)) * rad; const fan = F.fan * (1 - i * 0.5) * 0.12 * rad; p = add(p, mul(add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(a)), mul(n, Math.sin(a))), l)); pts.push(p); });
+      } else if (curl === 'grip') {
+        /* each bone bends until it lies on the handle; the fingers stay side by side */
+        let a = 0; F.bones.forEach((l, i) => {
+          const fan = F.fan * (1 - i * 0.5) * 0.12 * rad, R = GRIP.r + F.r * (1 - 0.06 * i) + GRIP.gap;
+          const dir = b => add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(b)), mul(n, Math.sin(b)));
+          const px = dot(sub(p, base), f) - GRIP.f, pn = dot(sub(p, base), n) - GRIP.n;
+          const near = b => { const ux = Math.cos(b) * Math.cos(fan), un = Math.sin(b), q = ux * ux + un * un, u = Math.max(0, Math.min(l, -(px * ux + pn * un) / q)); return Math.hypot(px + ux * u, pn + un * u); };
+          const from = a; while (a < from + 1.95 && near(a + 0.004) >= R) a += 0.004;
+          p = add(p, mul(dir(a), l)); pts.push(p);
+        });
+      } else if (curl === 'rest') {
+        let a = 0; F.bones.forEach((l, i) => { a += REST.bend[F.name][i] * rad; const fan = F.fan * 0.4 * rad; p = add(p, mul(add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(a)), mul(n, Math.sin(a))), l)); pts.push(p); });
       } else if (curl) {
         /* a free hand that holds something round: every joint of the finger bends toward the palm by curl degrees */
         let dir = d, nn = n; F.bones.forEach((l, i) => { const a = curl * rad * (i ? 1 : 0.6), d2 = add(mul(dir, Math.cos(a)), mul(nn, Math.sin(a))); nn = sub(mul(nn, Math.cos(a)), mul(dir, Math.sin(a))); dir = d2; p = add(p, mul(dir, l)); pts.push(p); });
@@ -1797,8 +1818,9 @@
     });
     const T = HAND.thumb, hs = [0.0165, 0.0135, 0.011]; let p = at(T.at[0], T.at[1], 0.0205); const tp = [p];
     if (curl === 'fist') FIST.thumb.forEach(q => tp.push(at(q[0], q[1], q[2])));   /* the thumb lies over the bent fingers */
+    else if (curl === 'grip' || curl === 'rest') (curl === 'grip' ? GRIP : REST).thumb.forEach(q => tp.push(at(q[0], q[1], -q[2])));
     else T.bones.forEach((l, i) => { p = step(p, ray(T.fan + i * 14), l, hs[i]); tp.push(p); });
-    H.thumb = { r: T.r, pts: tp }; H.fist = curl === 'fist';
+    H.thumb = { r: T.r, pts: tp }; H.fist = curl === 'fist'; H.grip = curl === 'grip';
     return H;
   }
 
@@ -1992,13 +2014,14 @@
         } else if (a[end]) {
           const e0 = mir(a[end]), e1 = mir(b[end] || a[end]), moves = len(sub(e0, e1)) > 1e-9, e = add(mix(e0, e1, k), [0, (b.arc || 0) * Math.sin(Math.PI * k), 0]);
           o[end] = e; o.pole = mir(mix(a.pole || [0, 1, 0], b.pole || a.pole || [0, 1, 0], k));
-          if (kind === 'arm') { if (moves || a.palm) { const f0 = mir(a.fwd || [1, 0, 0]), f1 = mir(b.fwd || a.fwd || [1, 0, 0]), p0 = mir(a.palm || [0, -1, 0]), p1 = mir(b.palm || a.palm || [0, -1, 0]), fw = norm(mix(f0, f1, k)); let pm = mix(p0, p1, k); pm = norm(sub(pm, mul(fw, dot(pm, fw)))); o.hand = { fwd: fw, palm: pm, curl: lerp(a.curl || 0, b.curl || 0, k) || undefined }; o.free = true; } else o.hand = a.yaw == null ? HAND.yaw : a.yaw; }
+          if (kind === 'arm') { if (moves || a.palm) { const f0 = mir(a.fwd || [1, 0, 0]), f1 = mir(b.fwd || a.fwd || [1, 0, 0]), p0 = mir(a.palm || [0, -1, 0]), p1 = mir(b.palm || a.palm || [0, -1, 0]), fw = norm(mix(f0, f1, k)); let pm = mix(p0, p1, k); pm = norm(sub(pm, mul(fw, dot(pm, fw)))); o.hand = { fwd: fw, palm: pm, curl: curlAt(a.curl, b.curl || 0, k) || undefined }; o.free = true; } else o.hand = a.yaw == null ? HAND.yaw : a.yaw; }
           else o.foot = a.foot && a.foot.flat ? { flat: mir(a.foot.flat) } : a.foot || { flat: [-1, 0, 0] };   /* the direction of a flat foot is given for the left side, like its place */
         } else {
           NUM.forEach(n => { if (a[n] != null || b[n] != null) o[n] = lerp(a[n] == null ? (b[n] || 0) : a[n], b[n] == null ? (a[n] || 0) : b[n], k); });
           /* ex.via: degrees added half way, so the arms travel round something that lies on the straight path (a band round the face) */
           if (kind === 'arm' && ex.via) Object.keys(ex.via).forEach(n => { o[n] += ex.via[n] * Math.sin(Math.PI * k); });
-          if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: lerp(a.curl || 0, b.curl == null ? a.curl || 0 : b.curl, k) };
+          if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: curlAt(a.curl, b.curl == null ? a.curl || 0 : b.curl, k) };
+          else if (ex.standing) o.hand = { curl: 'rest' };
         }
         if (kind === 'arm' && ex.fists && o.hand) o.hand.curl = 'fist';
         D[kind][S] = o;
@@ -2008,6 +2031,7 @@
     if (R0.onBall) { const g = D.leg[R0.onBall].ankle; D.root.at = add(R0.at, [(g[0] - R0.ankle[0]) * 0.8, g[1] - R0.ankle[1], 0]); }
     if (ex.alternate) D.moving = m.S;
     /* ex.girdle: how far the shoulders are lifted (or, minus, drawn down by the shoulder blades) in the first and the second pose */
+    if (ex.rise) D.rise = true;
     if (ex.girdle) D.girdle = lerp(ex.girdle[0], ex.girdle[1], k);
     if (ex.arms === 'head') headHands(D, ex.hands);
     /* ex.after(D, J): the last word on the pose, for things that hang on the body itself (a stick held along the back) */
@@ -2064,7 +2088,7 @@
 
   /* the skeleton from a description: spine, then each limb by its end or by its angles */
   function build(D) {
-    const J = {}, sp = D.spine || {}, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
+    const J = D.rise ? { rise: true } : {}, sp = D.spine || {}, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
     const f0 = D.root.f, f1 = bend(f0, ...b3(sp.lumbar)), f2 = bend(f1, ...b3(sp.thoracic)), f3 = bend(f2, ...b3(sp.neck)), f4 = bend(f3, ...b3(sp.head));
     J.frames = { pelvis: f0, waist: f1, chest: f2, neck: f3, head: f4 };
     J.pelvis = D.root.at; J.waist = add(J.pelvis, mul(f0.ax, 0.17)); J.chest = add(J.waist, mul(f1.ax, 0.19)); J.shoulderC = add(J.chest, mul(f2.ax, 0.14));
@@ -2266,6 +2290,9 @@
       c(at3(bk, -0.036, -0.012), at3(bk, -0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_przod', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       c(at3(sd, 0.024, -0.008), at3(sd, 0.02, 0.03), 0.04, 0.035, 0, 0.004, 'barki_bok', { U: ua, V: tf0, kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       c(at3(bk, 0.036, -0.012), at3(bk, 0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_tyl', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
+      /* an arm lifted over the head (ex.rise): the joint comes up with it, and the side of the chest and the back of the armpit follow, so the shoulder does not hang under the arm as a ball */
+      if (J.rise) { const e = Math.acos(Math.max(-1, Math.min(1, -dot(ua, F.chest.ax)))) / rad, u = Math.max(0, Math.min(1, (e - 95) / 60)), w = u * u * (3 - 2 * u);
+        if (w > 0.02) [[-0.03, 0.062], [0.035, 0.06]].forEach(([b, rr]) => c(add(mix(sh, el, 0.1), mul(bk, b * 0.6)), add(add(add(J.shoulderC, mul(F.chest.lt, s * 0.115)), mul(F.chest.ax, -0.13)), mul(bk, b)), rr * (0.55 + 0.35 * w), rr * (0.6 + 0.3 * w), 0, 0.05)); }
       c(sh, mix(sh, el, 0.5), 0.054, 0.051, 0);
       c(mix(sh, el, 0.5), el, 0.051, 0.037, 0);
       /* the muscle that straightens the elbow lies on the side away from the forearm, the one that bends it on the other */
@@ -2324,7 +2351,7 @@
        dumbbell { at: the middle of the handle, axis: along it }, a handle with a weight at each end */
     (J.props || []).forEach(pr => {
       if (pr.type === 'dumbbell') { const u = norm(pr.axis), at = k => add(pr.at, mul(u, k)), r = pr.r || 0.043;
-        group(pr.at, 0.17, () => { c(at(-0.075), at(0.075), 0.0135, 0.0135, 6, 0.001); [-1, 1].forEach(e => c(at(e * 0.078), at(e * 0.112), r, r, 7, 0.001)); }); }
+        group(pr.at, 0.17, () => { c(at(-0.075), at(0.075), 0.0135, 0.0135, 7, 0.001); [-1, 1].forEach(e => c(at(e * 0.096), at(e * 0.122), r, r, 7, 0.001)); }); }
       if (pr.type === 'stick') group(mix(pr.a, pr.b, 0.5), len(sub(pr.a, pr.b)) / 2 + pr.r + 0.01, () => c(pr.a, pr.b, pr.r, pr.r, 7, 0.001));   /* a broomstick: one straight round piece */
     });
     /* a stretch of one side lights the muscles of that side only (muscles.side): a part of the other side loses its region.
@@ -2350,7 +2377,15 @@
      joined: true for a closed loop that both hands hold: it runs through each fist and across to the other one, with no loose ends.
      Between them the band is a string pulled tight: straight in the air, and where the body is in the way it runs over the skin.
      { guide: J => vector } on an item pushes the first guess of the span after it to one side, so it passes that side of the knee.
+     A band is a long closed loop. Besides joined there are these ways to hold it:
+     ends: true       the loop is gripped flat, both strands on top of each other, and its rounded end stands out of each fist;
+     cycle: true      the run is closed: it begins and ends at the first item; { hand, through: true } lets one strand pass through the closed fist;
+     slung: [{...}]   (push-up) the loop ends lie under the palms and the arms stand between the two strands: the first runs over the shoulders and down in front of the arm, the other
+                      (behind) over the shoulder blades and down between the arm and the trunk. down: how far below the shoulders it crosses the back; from, edge: where it comes
+                      out from under the hand (forward of the wrist, to the little finger).
+     strip: {...}     the same exercise with a cut strip of rubber, whose ends hang out of the fists (BAND.kind = 'strip' switches every film to it).
      The result is a list of points { p, n: the flat side, away from what the band lies on, hw: half the width, on: what it touches there }. */
+  const BAND = { kind: 'loop' }, bandOf = b => BAND.kind === 'strip' && b ? Object.assign({}, b.strip || b, b.strip ? {} : { ends: false }) : b;
   const RIB = { hw: 0.019, ht: 0.0013, lie: 0.0019 };
   /* A cross-section of a hand or a shoe is a set of circles; hull.at(a) is the point of their common outline whose outward side has the angle a (0 along X, 90 degrees along Y). */
   function hull(parts, o, X, Y, half) {
@@ -2380,9 +2415,10 @@
   const around = (v, axis, a) => { const c = Math.cos(a), s = Math.sin(a); return add(add(mul(v, c), mul(cross(axis, v), s)), mul(axis, dot(axis, v) * (1 - c))); };
   const flat = (n, t) => { const q = sub(n, mul(t, dot(n, t))); return len(q) < 1e-5 ? null : norm(q); };
   function ribbon(J, P) {
-    const spec = J.band, run = spec.run, body = nearBody(P.slice(0, P.groups[4].to)), groupOf = { handL: P.groups[1], handR: P.groups[2], footL: P.groups[3], footR: P.groups[4] };
+    const spec = bandOf(J.band), run = spec.run, body = nearBody(P.slice(0, P.groups[4].to)), groupOf = { handL: P.groups[1], handR: P.groups[2], footL: P.groups[3], footR: P.groups[4] };
     const PI = Math.PI, floor = RIB.ht + 0.0004, low = p => p[1] < floor ? [p[0], floor, p[2]] : p;
     if (spec.loop) return closed(J, P, spec);
+    if (spec.slung) return slung(J, P, spec, body);
     /* every item with its outline and its middle */
     const it = run.map(r => {
       if (r.hand) { const H = J['hand' + r.hand], g = groupOf['hand' + r.hand], planted = !J['hand' + r.hand].fist, sg = r.from === 'thumb' ? -1 : 1, mid = planted ? 0.068 : 0.063, parts = P.slice(g.from + 1, g.from + 7);
@@ -2393,13 +2429,31 @@
     const out = [], put = (p, n, hw, on) => out.push({ p: p, n: n, hw: hw, on: on });
     const ends = [];   // for each item: where the band arrives and where it leaves
     it.forEach((q, i) => {
-      const before = it[i - 1], after = it[i + 1], list = []; q.list = list; const add1 = (p, n, hw) => list.push({ p: p, n: n, hw: hw, on: q.r.hand ? 'hand' + q.r.hand : q.r.foot ? 'foot' + q.r.foot : 'body' });
+      const before = it[i - 1] || spec.cycle && it[it.length - 1], after = it[i + 1] || spec.cycle && it[0], list = []; q.list = list; const add1 = (p, n, hw) => list.push({ p: p, n: n, hw: hw, on: q.r.hand ? 'hand' + q.r.hand : q.r.foot ? 'foot' + q.r.foot : 'body' });
       if (q.kind === 'pin') return add1(q.c, q.n, RIB.hw);
       if (q.kind === 'foot') {
         /* across the sole: X to the side the band comes from, Y out of the sole */
         const from = before.c, to = after.c, sx = dot(sub(from, to), q.lt) >= 0 ? 1 : -1; const shoe = wide(nearBody(q.parts), norm(q.F.e1), RIB.hw * 0.85); q.h = hull(q.parts, q.c, mul(q.lt, sx), q.F.n, 0.012);
         const a0 = Math.min(PI / 2, touch(q.h, from, -PI / 2, PI / 2, RIB.lie)), a1 = Math.max(PI / 2, touch(q.h, to, PI / 2, 3 * PI / 2, RIB.lie)), n = Math.max(2, Math.ceil((a1 - a0) / 0.22));
         for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; add1(low(settle(shoe, q.h.at(a, RIB.lie), q.h.u(a), RIB.lie)), q.h.u(a), RIB.hw); }
+        return;
+      }
+      if (q.r.through || spec.ends) {
+        /* straight through the closed fist: the band lies on the inside of the fingers that pull on it, its width across the hollow of the fist */
+        const sg = (q.r.through ? 1 : before ? 1 : -1) * (q.r.from === 'thumb' ? -1 : 1), H = q.H, at = (o, f, n) => add(add(add(H.wrist, mul(H.palm, HAND.wristY + n)), mul(H.fwd, f)), mul(H.out, o)), depth = 0.006;
+        /* where it leaves the fist it turns round the root of the outer finger (the index finger on one side, the little one on the other) toward the next thing that holds it */
+        const side = (o, T) => { const C = o > 0 ? [0.031, 0.082, 0.0108] : [0.031, 0.092, 0.0122], rel = T && sub(T, at(0, 0, depth)), sgn = o > 0 ? 1 : -1, P = a => [C[0] + C[2] * Math.sin(a), C[1] - C[2] * Math.cos(a)]; let a = 0;
+          if (T) { const x = dot(rel, H.out) * sgn, y = dot(rel, H.fwd); for (let k = 0; k < 12; k++) { const p = P(a); a = Math.max(-0.5, Math.min(2.4, Math.atan2(y - p[1], x - p[0]))); } }
+          const l = [], m = Math.ceil(Math.abs(a) / 0.3 - 1e-6); for (let k = 0; k <= m; k++) { const b = m ? a * k / m : 0, p = P(b); l.push({ p: at(sgn * p[0], p[1], depth), n: norm(add(mul(H.fwd, -Math.cos(b)), mul(H.out, sgn * Math.sin(b)))), hw: 0.011 }); } return l; };
+        const inT = before && before.c, outT = after && after.c, a1 = side(sg, inT).reverse(), a2 = side(-sg, outT); a1.concat(a2).forEach(x => add1(x.p, x.n, x.hw));
+        if (spec.ends) {
+          /* the rounded end of the loop: out of the fist, round and back in; it sinks a little under its own weight */
+          const out = mul(H.out, sg * (before ? -1 : 1)), e = before ? a2[a2.length - 1].p : a1[0].p, tear = [], m = 22, L = 0.085, W = 0.03;
+          for (let k = 1; k < m; k++) { const u = k / m, l = L * Math.sin(PI * u), w = W * Math.sin(2 * PI * u) * Math.sin(PI * u); let p = low(add(add(add(e, mul(out, l)), mul(H.fwd, w)), [0, -2.2 * l * l, 0])); const c = body(p); if (c < RIB.lie + 0.002 && l > 0.012) p = low(add(p, mul(body.up(p), RIB.lie + 0.002 - c))); tear.push(p); }
+          const all = [e].concat(tear), pts = tear.map((p, k) => { const t = norm(sub(all[k + 2] || e, all[k])); const n = norm(cross(H.palm, t)); return { p: p, n: n, hw: 0.0105, on: 'tail' }; });
+          if (before) pts.forEach(x => list.push(x)); else { pts.reverse().forEach((x, k) => list.splice(k, 0, x)); }
+        }
+        if (q.r.flip) list.forEach(x => { x.n = mul(x.n, -1); });
         return;
       }
       /* round the hand: in on one side, across the palm under the fingers, up the other side, over the back of the hand and under itself; X is the side it comes in on, Y the back of the hand */
@@ -2413,13 +2467,13 @@
       if (q.r.flip) w.forEach(x => { x.n = mul(x.n, -1); });   /* (both sides of the band look the same: the one that needs the smaller twist) */
       if (!before) w.reverse(); w.forEach(x => list.push(x));
     });
-    if (spec.joined) it.push({ r: {}, list: [it[0].list[0]] });   /* a loop held in both hands: from the last hand straight back to the first */
+    if (spec.joined || spec.cycle) it.push({ r: {}, list: [it[0].list[0]] });   /* a loop held in both hands: from the last hand straight back to the first */
     /* the spans between them, pulled tight over whatever is in the way */
     it.forEach((q, i) => {
       q.list.forEach(x => out.push(x)); const nx = it[i + 1]; if (!nx) return;
-      const A = q.list[q.list.length - 1], Bq = nx.list[0], D = len(sub(Bq.p, A.p)), n = Math.max(8, Math.min(44, Math.round(D / 0.018))), g = q.r.guide ? q.r.guide(J) : [0, 0, 0], pts = [];
+      const A = q.list[q.list.length - 1], Bq = nx.list[0], D = len(sub(Bq.p, A.p)), n = Math.max(8, Math.min(BAND.kind === 'strip' ? 44 : 84, Math.round(D / 0.018))), g = q.r.guide ? q.r.guide(J) : [0, 0, 0], pts = [];
       for (let k = 0; k <= n; k++) pts.push(add(mix(A.p, Bq.p, k / n), mul(g, Math.sin(PI * k / n))));
-      for (let step = 0; step < 400; step++) { let moved = 0; for (let k = 1; k < n; k++) { const o = pts[k], m = mix(pts[k - 1], pts[k + 1], 0.5), w = step < 320 ? 1.75 : 1; let p = add(o, mul(sub(m, o), w)); const c = body(p); if (c < RIB.lie) p = add(p, mul(body.up(p), RIB.lie - c)); p = low(p); moved = Math.max(moved, Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]) + Math.abs(p[2] - o[2])); pts[k] = p; } if (moved < 2e-6) break; }
+      for (let step = 0; step < (n > 44 ? 900 : 400); step++) { let moved = 0; for (let k = 1; k < n; k++) { const o = pts[k], m = mix(pts[k - 1], pts[k + 1], 0.5), w = step < (n > 44 ? 780 : 320) ? (n > 44 ? 1.88 : 1.75) : 1; let p = add(o, mul(sub(m, o), w)); const c = body(p); if (c < RIB.lie) p = add(p, mul(body.up(p), RIB.lie - c)); p = low(p); moved = Math.max(moved, Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]) + Math.abs(p[2] - o[2])); pts[k] = p; } if (moved < 2e-6) break; }
       /* which points touch; the others lie exactly on the line between their touching neighbours */
       const on = pts.map((p, k) => k === 0 || k === n || body(p) < RIB.lie + 0.0006 || p[1] < floor + 1e-5), ground = pts.map(p => p[1] < floor + 1e-5), nn = pts.map((p, k) => k === 0 ? A.n : k === n ? Bq.n : ground[k] ? [0, A.n[1] < 0 ? -1 : 1, 0] : on[k] ? body.up(p) : null);
       let a = 0; for (let k = 1; k <= n; k++) if (on[k]) { for (let j = a + 1; j < k; j++) pts[j] = mix(pts[a], pts[k], (j - a) / (k - a)); a = k; }
@@ -2427,11 +2481,49 @@
       const held = (k) => A.on.slice(0, 4) === 'hand' && k * D / n < 0.07 || Bq.on.slice(0, 4) === 'hand' && (n - k) * D / n < 0.07; for (let k = 1; k < n; k++) if (held(k)) nn[k] = null;   /* beside the fist it only turns from the hand into its free run */
       const dir = k => norm(sub(pts[Math.min(n, k + 1)], pts[Math.max(0, k - 1)]));
       for (let k = 1; k < n; k++) if (nn[k]) nn[k] = flat(nn[k], dir(k));
+      /* both sides of the band look the same, so its next stretch is taken the way round that needs the smaller turn */
+      if (BAND.kind !== 'strip') { a = 0; for (let k = 1; k <= n; k++) if (nn[k]) { const t = norm(sub(pts[k], pts[a])), n0 = flat(nn[a], t), n1 = flat(nn[k], t); if (n0 && n1 && dot(n0, n1) < 0) { if (k === n) { nx.list.forEach(x => { x.n = mul(x.n, -1); }); nn[n] = Bq.n; } else nn[k] = mul(nn[k], -1); } a = k; } }
       /* the flat side turns evenly along a free span */
       a = 0; for (let k = 1; k <= n; k++) if (nn[k]) { const t = norm(sub(pts[k], pts[a])), n0 = flat(nn[a], t) || nn[k], n1 = flat(nn[k], t) || n0; let an = Math.atan2(dot(cross(n0, n1), t), dot(n0, n1)); for (let j = a + 1; j < k; j++) nn[j] = around(n0, t, an * (j - a) / (k - a)); a = k; }
       for (let k = 1; k < n; k++) { if (!on[k] && on[k - 1] !== true && on[k + 1] !== true && k % 3 && nn[k] !== face && body(pts[k]) > 0.035) continue;   /* (a straight piece needs few points) */
-        const u = Math.min(1, Math.min(A.hw < RIB.hw ? k * D / n / 0.11 : 1, Bq.hw < RIB.hw ? (n - k) * D / n / 0.11 : 1)), e = u * u * (3 - 2 * u), hw = Math.min(A.hw, Bq.hw) * (1 - e) + RIB.hw * e; out.push({ p: pts[k], n: nn[k], hw: u < 1 ? hw : RIB.hw, on: ground[k] ? 'floor' : !on[k] ? '' : held(k) ? 'fist' : 'body' }); }
+        const u = Math.min(1, Math.min(A.hw < RIB.hw ? k * D / n / 0.11 : 1, Bq.hw < RIB.hw ? (n - k) * D / n / 0.11 : 1)), e = u * u * (3 - 2 * u), hw = Math.min(A.hw, Bq.hw) * (1 - e) + RIB.hw * e; out.push({ p: pts[k], n: nn[k], hw: u < 1 ? hw : RIB.hw, on: ground[k] ? 'floor' : BAND.kind !== 'strip' && held(k) ? 'fist' : !on[k] ? '' : held(k) ? 'fist' : 'body' }); }
     });
+    return finish(out, spec, body);
+  }
+  /* The loop across the back in a push-up. Each strand is a string pulled tight round the body in one plane, the plane through both hands and a line across the back: it follows the
+     outline of the trunk and the arms there, runs straight over every hollow and straight from the last point it touches down to the hand. */
+  function slung(J, P, spec, body) {
+    const floor = RIB.ht + 0.0004, all = P.slice(0, P.groups[0].to), PI = Math.PI, H = { L: J.handL, R: J.handR };
+    const spot = (S, f, o) => { const h = H[S], p = add(add(h.wrist, mul(h.fwd, f)), mul(h.out, o)); return [p[0], floor, p[2]]; };
+    /* the trunk without the arms, for the strand that runs down behind them */
+    const near = (p, S) => Math.min(...[['shoulder', 'elbow'], ['elbow', 'wrist']].map(([a, b]) => { const A = J[a + S], ab = sub(J[b + S], A), u = Math.max(0, Math.min(1, dot(sub(p, A), ab) / dot(ab, ab))); return len(sub(p, add(A, mul(ab, u)))); }));
+    const bare = all.filter(q => { const m = mix(q.slice(0, 3), q.slice(3, 6), 0.5); return Math.min(near(m, 'L'), near(m, 'R')) > 0.055; }), bareSkin = nearBody(bare);
+    const strand = ({ down: al, edge: [f, o], behind }) => {
+      const trunk = behind ? bare : all, skin = behind ? bareSkin : body, hl = spot('L', f, o), hr = spot('R', f, o), mid = mix(hl, hr, 0.5), A = add(sub(J.shoulderC, mul(J.axis, al)), mul(J.back, 0.12)), X = norm(sub(hl, hr)), N = norm(cross(X, sub(A, mid))), Y = cross(N, X);
+      const fine = []; trunk.forEach(q => { const a = q.slice(0, 3), b = q.slice(3, 6), m = Math.max(1, Math.ceil(len(sub(b, a)) / 0.2)); for (let i = 0; i < m; i++) fine.push(mix(a, b, i / m).concat(mix(a, b, (i + 1) / m), q[6] + (q[7] - q[6]) * i / m, q[6] + (q[7] - q[6]) * (i + 1) / m)); });
+      const h = hull(fine, sub(A, mul(Y, 0.15)), X, Y, RIB.hw * 0.8), a0 = touch(h, hl, -0.9, PI / 2, RIB.lie), a1 = touch(h, hr, PI / 2, PI + 0.9, RIB.lie), m = Math.ceil((a1 - a0) / 0.06), pts = [];
+      /* the tight line over the real skin: its points are moved out of the body and the outer line round them is taken again, a few times */
+      const co = p => { const q = sub(p, mid); return [dot(q, X), dot(q, Y)]; }, lift = wide(skin, N, RIB.hw * 0.7); let line = [hl];
+      for (let k = 0; k <= m; k++) line.push(h.at(a0 + (a1 - a0) * k / m, RIB.lie)); line.push(hr);
+      for (let round = 0; round < 6; round++) {
+        const den = []; for (let i = 1; i < line.length; i++) { const l = len(sub(line[i], line[i - 1])), c = Math.max(1, Math.ceil(l / 0.012)), t = norm(sub(line[i], line[i - 1])), n = cross(t, N); for (let k = i === 1 ? 0 : 1; k <= c; k++) { let p = mix(line[i - 1], line[i], k / c); if (!(i === 1 && k === 0) && !(i === line.length - 1 && k === c)) for (let g = 0; g < 4; g++) { const d = lift(p); if (d >= RIB.lie - 2e-5) break; p = add(p, mul(n, (dot(n, sub(p, add(mid, mul(Y, 0)))) < 0 ? -1 : 1) * (RIB.lie - d))); } den.push(p); } }
+        const o = []; for (const p of den) { const c = co(p); while (o.length > 1) { const a = co(o[o.length - 2]), b = co(o[o.length - 1]); if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) <= 1e-9) o.pop(); else break; } o.push(p); }
+        line = o;
+      }
+      line.slice(1, -1).forEach((p, k) => { if (pts.length && len(sub(p, pts[pts.length - 1].p)) < 0.007 && k < line.length - 3) return; const t = norm(sub(line[k + 2], line[k])), n = cross(t, N); pts.push({ p: p, n: mul(n, dot(n, sub(p, mid)) < 0 ? -1 : 1), hw: RIB.hw, on: 'body' }); });
+      return pts;
+    };
+    /* one end of the loop under a palm: in along one side, round and out along the other; at the edge of the hand it bends up into its strand */
+    const edge = (S, q, to) => { const k0 = spot(S, q.from[0], q.from[1]), K = spot(S, q.edge[0], q.edge[1]), d = norm(sub(to.p, K)), K2 = add(K, mul(d, 0.02)), pts = []; for (let i = 1; i <= 6; i++) { const u = i / 6, p = add(add(mul(k0, (1 - u) * (1 - u)), mul(K, 2 * u * (1 - u))), mul(K2, u * u)), t = norm(mix(sub(K, k0), sub(K2, K), u)), up = flat([0, -1, 0], t) || to.n, n1 = flat(to.n, t) || up; pts.push({ p: p[1] < floor ? [p[0], floor, p[2]] : p, n: norm(mix(up, dot(up, n1) < 0 ? mul(n1, -1) : n1, u)), hw: 0.0125 + 0.002 * u, on: 'hand' + S }); } return pts; };
+    const [up, lo] = spec.slung, s1 = strand(up), s2 = strand(lo), out = [];
+    /* under the palm from the one strand to the other */
+    const turn = (S, a, b) => { const r = []; for (let i = 0; i <= 10; i++) { const u = i / 10, w = [(1 - u) * (1 - u), 2 * u * (1 - u), u * u], c = [0.075, -0.012]; r.push({ p: spot(S, a.from[0] * w[0] + c[0] * w[1] + b.from[0] * w[2], a.from[1] * w[0] + c[1] * w[1] + b.from[1] * w[2]), n: [0, -1, 0], hw: 0.0125, on: 'hand' + S }); } return r; };
+    const free = (a, b) => { const l = len(sub(b.p, a.p)), m = Math.max(3, Math.round(l / 0.035)), t = norm(sub(b.p, a.p)), n0 = flat(a.n, t) || b.n, n2 = flat(b.n, t) || n0, n1 = dot(n0, n2) < 0 ? mul(n2, -1) : n2, an = Math.atan2(dot(cross(n0, n1), t), dot(n0, n1)), r = []; for (let k = 1; k < m; k++) { const u = k / m, e = Math.min(1, u * l / 0.11); r.push({ p: mix(a.p, b.p, u), n: around(n0, t, an * u), hw: a.hw + (b.hw - a.hw) * e * e * (3 - 2 * e), on: '' }); } return r; };
+    const put = list => list.forEach(q => out.push(q)), back = list => list.slice().reverse();
+    const eL1 = edge('L', up, s1[0]), eR1 = edge('R', up, s1[s1.length - 1]), eL2 = edge('L', lo, s2[0]), eR2 = edge('R', lo, s2[s2.length - 1]);
+    put(turn('L', lo, up)); put(eL1); put(free(eL1[5], s1[0])); put(s1); put(back(free(eR1[5], s1[s1.length - 1]))); put(back(eR1));
+    put(turn('R', up, lo)); put(eR2); put(free(eR2[5], s2[s2.length - 1])); put(back(s2)); put(back(free(eL2[5], s2[0]))); put(back(eL2));
+    out.push(Object.assign({}, out[0])); for (let i = 1; i < out.length; i++) if (dot(out[i].n, out[i - 1].n) < 0) out[i].n = mul(out[i].n, -1);   /* both sides of the band look the same */
     return finish(out, spec, body);
   }
   /* a closed loop round both feet: the outline of each shoe is cut across (every round part gives a circle) and the band runs along the outer line of the two outlines,
@@ -2457,21 +2549,22 @@
     out.span = L; const thin = spec.rest ? Math.max(0.85, Math.pow(Math.max(1, L / spec.rest), -0.5)) : 1; out.forEach(q => { if (q.hw > 0.0131) q.hw = Math.max(0.0131, q.hw * thin); });
     const dir = i => norm(sub(out[Math.min(out.length - 1, i + 1)].p, out[Math.max(0, i - 1)].p)), skin = q => q.on === 'body';
     /* where two spans meet on the skin the band turns in a soft curve */
-    for (let pass = 0; pass < 14; pass++) { const was = out.map(q => q.p); for (let i = 2; i < out.length - 2; i++) if (skin(out[i]) && !held(out[i - 1]) && !held(out[i + 1])) { let p = mix(was[i], mix(was[i - 1], was[i + 1], 0.5), 0.6); const c = body(p); if (c < 0.005) p = add(p, mul(body.up(p), RIB.lie - c)); out[i].p = p; } }
-    out.forEach((q, i) => { if (!skin(q)) return; const sd = cross(dir(i), q.n), a = body(add(q.p, mul(sd, q.hw))), b = body(add(q.p, mul(sd, -q.hw))), tilt = Math.max(-0.4, Math.min(0.4, (Math.min(b, 0.006) - Math.min(a, 0.006)) / (2 * q.hw))); q.n = norm(add(q.n, mul(sd, -tilt))); });
+    for (let pass = 0; pass < (spec.slung ? 0 : 14); pass++) { const was = out.map(q => q.p); for (let i = 2; i < out.length - 2; i++) if (skin(out[i]) && !held(out[i - 1]) && !held(out[i + 1])) { let p = mix(was[i], mix(was[i - 1], was[i + 1], 0.5), 0.6); const c = body(p); if (c < 0.005) p = add(p, mul(body.up(p), RIB.lie - c)); out[i].p = p; } }
+    out.forEach((q, i) => { if (!skin(q)) return; const sd = cross(dir(i), q.n), a = body(add(q.p, mul(sd, q.hw))), b = body(add(q.p, mul(sd, -q.hw))), tilt = (dot(q.n, body.up(q.p)) < 0 ? -1 : 1) * Math.max(-0.4, Math.min(0.4, (Math.min(b, 0.006) - Math.min(a, 0.006)) / (2 * q.hw))); q.n = norm(add(q.n, mul(sd, -tilt))); });
     const turned = out.map(q => q.n);
     out.forEach((q, i) => { if (q.on !== '') return; const c = body(q.p); if (c > RIB.hw) return; const sd = mul(cross(dir(i), q.n), q.hw); const deep = -Math.min(body(add(q.p, sd)), body(sub(q.p, sd))); if (deep > 0) { const up = flat(body.up(q.p), dir(i)); q.on = 'body'; if (up) q.n = norm(mix(q.n, dot(up, q.n) < 0 ? mul(up, -1) : up, Math.min(1, deep / 0.006))); } });   /* only an edge touches */
     for (let pass = 0; pass < 6; pass++) for (let i = 1; i < out.length; i++) { const a = out[i - 1], b = out[i]; if (!skin(a) && !skin(b)) continue; const t = norm(sub(b.p, a.p));
       let deep = 0; for (const u of [0, 0.5, 1]) { const m = mix(a.p, b.p, u), nn = norm(mix(a.n, b.n, u)), sd = cross(t, nn), hw = a.hw + (b.hw - a.hw) * u; for (const e of [-1, 0, 1]) deep = Math.max(deep, (e ? 0.0003 : 0.0015) - body(add(m, mul(sd, e * hw)))); }
       if (deep > 0) [a, b].forEach(q => { if (skin(q)) q.p = add(q.p, mul(q.n, (dot(q.n, body.up(q.p)) < 0 ? -1 : 1) * Math.min(0.002, deep * 0.6))); }); }
     out.forEach((q, i) => { if (!skin(q)) return; const sd = mul(cross(dir(i), q.n), q.hw); if (Math.min(body(q.p), body(add(q.p, sd)), body(sub(q.p, sd))) > 0.004) q.on = ''; });   /* the curve lifted it off the skin: it hangs free there */
-    out.forEach((q, i) => { if (q.on !== '' && q.on !== 'fist') return; const t = dir(i), by = [q.p].concat([i - 1, i + 1].filter(j => out[j]).map(j => mix(q.p, out[j].p, 0.5))), side = v => Math.min(...by.map(p => body(add(p, v)))); for (let k = 0; k < 24; k++) { const sd = cross(t, q.n), a = side(mul(sd, q.hw)), b = side(mul(sd, -q.hw)); if (Math.min(a, b) > 0.0008) break; q.n = norm(add(q.n, mul(sd, Math.max(-0.35, Math.min(0.35, (a - b) / q.hw / 1.6))))); } });
+    out.forEach((q, i) => { if (q.on !== '' && (q.on !== 'fist' || BAND.kind !== 'strip')) return;   /* (a loop comes out of the fist already turned the right way) */
+      const t = dir(i), by = [q.p].concat([i - 1, i + 1].filter(j => out[j]).map(j => mix(q.p, out[j].p, 0.5))), side = v => Math.min(...by.map(p => body(add(p, v)))); for (let k = 0; k < 24; k++) { const sd = cross(t, q.n), a = side(mul(sd, q.hw)), b = side(mul(sd, -q.hw)); if (Math.min(a, b) > 0.0008) break; q.n = norm(add(q.n, mul(sd, (BAND.kind !== 'strip' && dot(q.n, body.up(q.p)) < 0 ? -1 : 1) * Math.max(-0.35, Math.min(0.35, (a - b) / q.hw / 1.6))))); } });
     /* such a turn is spread over the free piece around it, so the band twists slowly and shows no fold */
     { const at = [0]; for (let i = 1; i < out.length; i++) at.push(at[i - 1] + len(sub(out[i].p, out[i - 1].p))); const free = q => q.on === '' || q.on === 'fist';
       const ang = out.map((q, i) => { if (!free(q)) return 0; const t = dir(i), n = turned[i]; return Math.atan2(dot(cross(n, q.n), t), dot(n, q.n)); });
       out.forEach((q, i) => { if (!free(q)) return; let best = ang[i]; for (const step of [-1, 1]) for (let j = i + step; j >= 0 && j < out.length && free(out[j]); j += step) { const u = Math.abs(at[j] - at[i]) / 0.16; if (u >= 1) break; const v = ang[j] * (1 - u * u * (3 - 2 * u)); if (Math.abs(v) > Math.abs(best)) best = v; } if (best === ang[i]) return; const n = around(turned[i], dir(i), best), sd = mul(cross(dir(i), n), q.hw); if (Math.min(body(add(q.p, sd)), body(sub(q.p, sd))) > 0.0008) q.n = n; }); }
     /* in the air it is a straight line from one touching point to the next */
-    for (let a = 0, b = 1; b < out.length; b++) { if (!out[b].on) continue; if (b > a + 1) { const at = [0]; for (let k = a + 1; k <= b; k++) at.push(at[at.length - 1] + len(sub(out[k].p, out[k - 1].p))); for (let k = a + 1; k < b; k++) out[k].p = mix(out[a].p, out[b].p, at[k - a] / at[b - a]); } a = b; }
+    if (!spec.slung) for (let a = 0, b = 1; b < out.length; b++) { if (!out[b].on) continue; if (b > a + 1) { const at = [0]; for (let k = a + 1; k <= b; k++) at.push(at[at.length - 1] + len(sub(out[k].p, out[k - 1].p))); for (let k = a + 1; k < b; k++) out[k].p = mix(out[a].p, out[b].p, at[k - a] / at[b - a]); } a = b; }
     return out;
   }
 
@@ -2573,5 +2666,5 @@
     return [0.5 + dot(d, r) / (z * tn * aspect) / 2, 0.5 - dot(d, u) / (z * tn) / 2, z];
   }
 
-  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, muscleVerb: muscleVerb, dist: dist, under: under, EXERCISES: EXERCISES, RIB: RIB, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
+  return { ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, BAND: BAND, bandOf: bandOf, GRIP: GRIP, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, muscleVerb: muscleVerb, dist: dist, under: under, EXERCISES: EXERCISES, RIB: RIB, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
 });
