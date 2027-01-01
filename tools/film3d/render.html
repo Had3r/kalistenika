@@ -14,7 +14,7 @@ body{margin:0;background:#333}canvas{display:block;max-width:100%}
 <script src="../../miesnie.js"></script>
 <script src="rig.js"></script>
 <script>
-const MAXP = 196, MAXG = 6, MAXB = 6, NREG = 20, MAXF = 60;
+const MAXR = 24, RUN = 8, MAXP = 196, MAXG = 6, MAXB = 6, NREG = 20, MAXF = 60;
 /* how far past its parts a muscle region reaches over the surface (metres); the belly wraps round to the flanks */
 const REACH = { brzuch: .042, skosne: .036, klatka: .032, barki_przod: .026, barki_bok: .022, barki_tyl: .026 };
 const VS = `#version 300 es
@@ -29,6 +29,7 @@ uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
 uniform vec4 BXC[${MAXB}]; uniform vec4 BXH[${MAXB}]; uniform int nbx;   /* furniture: boxes with rounded edges (centre and material, half size and edge radius) */
 uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, propCol, bandCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
 uniform float glossK, poolK, slashK, sheenK, matX, helpK, helpS; uniform vec4 BS;
+uniform sampler2D RIBT; uniform vec4 RS[${MAXR}]; uniform int nrs, nrp;   /* the rubber band: its points and half width, the direction of its flat side; a sphere round every run of ${RUN} pieces */
 const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
 
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
@@ -69,8 +70,24 @@ float matd(vec3 p){
   vec2 w = vec2(d2, abs(p.y + .006) - .0035);
   return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - .0025;
 }
+/* a flat ribbon 2.6 mm thick through the points, its flat side turning evenly from point to point */
+float ribd(vec3 p){
+  float d = 1e9;
+  for (int c = 0; c < ${MAXR}; c++){ if (c >= nrs) break;
+    float gd = length(p - RS[c].xyz) - RS[c].w; if (gd > .03){ d = min(d, gd); continue; }
+    for (int i = c * ${RUN}; i < min((c + 1) * ${RUN}, nrp - 1); i++){
+      vec4 a = texelFetch(RIBT, ivec2(i, 0), 0), b = texelFetch(RIBT, ivec2(i + 1, 0), 0);
+      vec3 ba = b.xyz - a.xyz, pa = p - a.xyz; float l = length(ba); vec3 t = ba / l; float y = dot(pa, t), h = clamp(y / l, 0., 1.);
+      vec3 q = pa - ba * h, n = mix(texelFetch(RIBT, ivec2(i, 1), 0).xyz, texelFetch(RIBT, ivec2(i + 1, 1), 0).xyz, h); n = normalize(n - t * dot(n, t));
+      vec2 e = vec2(abs(dot(q, cross(t, n))) - mix(a.w, b.w, h) + .0011, abs(dot(q, n)) - .0002);
+      d = min(d, length(vec3(max(e, 0.), max(abs(dot(q, t)) - .0005, 0.))) + min(max(e.x, e.y), 0.) - .0011);
+    }
+  }
+  return d;
+}
 vec2 map(vec3 p){
   vec2 r = fig(p);
+  if (nrs > 0){ float rb = ribd(p); if (rb < r.x) r = vec2(rb, 8.); }
   float mt = matd(p), fl = p.y - FLOOR;
   if (mt < r.x) r = vec2(mt, 4.);
   for (int i = 0; i < ${MAXB}; i++){ if (i >= nbx) break;
@@ -267,6 +284,7 @@ function init(w, h) {
   gl.viewport(0, 0, w, h);
   U = new Proxy({}, { get: (o, k) => o[k] || (o[k] = gl.getUniformLocation(prog, k)) });
 }
+let ribTex = null;
 const COLS = ['glowCol', 'helpCol', 'bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'shortsCol', 'shoeCol', 'soleCol', 'jointCol', 'propCol', 'bandCol', 'rimCol', 'keyCol', 'fillCol', 'skyCol', 'slashCol', 'tintLow'];
 function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
   const J = RIG.pose(ex, t), P = RIG.prims(J), cam = view || RIG.camera(ex, t), T = THEMES[theme];
@@ -284,6 +302,11 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
   gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.fwd, f); gl.uniform3fv(U.rgt, r); gl.uniform3fv(U.upv, u); gl.uniform1f(U.tanf, Math.tan(cam.fov * Math.PI / 360));
   gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform4fv(U['PM[0]'], M); gl.uniform4fv(U['FU[0]'], FUa); gl.uniform4fv(U['FV[0]'], FVa); gl.uniform4fv(U['FW[0]'], FWa);
   const gw = view && view.glow !== 'film' ? new Array(NREG).fill(0).map((x, i) => (view.glow || []).indexOf(RIG.REGIONS[i - 1]) >= 0 ? 1 : 0) : RIG.glow(ex, t); gl.uniform1fv(U['RGW[0]'], new Float32Array(gw)); gl.uniform1fv(U['RGR[0]'], new Float32Array(new Array(NREG).fill(0).map((x, i) => REACH[RIG.REGIONS[i - 1]] || .017))); gl.uniform1f(U.glowOn, Math.max.apply(null, gw)); gl.uniform1i(U.nb, P.groups[0].to);
+  { const rb = P.ribbon || [], n = rb.length; if (n > MAXR * RUN) throw new Error('the band has too many points for the shader');
+    const tx = new Float32Array(MAXR * RUN * 8), rs = new Float32Array(MAXR * 4); rb.forEach((q, i) => { tx.set([q.p[0], q.p[1], q.p[2], q.hw], i * 4); tx.set([q.n[0], q.n[1], q.n[2], 0], (MAXR * RUN + i) * 4); });
+    const nc = n > 1 ? Math.ceil((n - 1) / RUN) : 0; for (let k = 0; k < nc; k++) { const a = rb.slice(k * RUN, (k + 1) * RUN + 1), m = [0, 1, 2].map(x => (Math.min(...a.map(q => q.p[x])) + Math.max(...a.map(q => q.p[x]))) / 2); rs.set([...m, Math.max(...a.map(q => RIG.len(RIG.sub(q.p, m)))) + .019], k * 4); }
+    if (!ribTex) { ribTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, ribTex); ['MIN_FILTER', 'MAG_FILTER'].forEach(f => gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + f], gl.NEAREST)); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ribTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, MAXR * RUN, 2, 0, gl.RGBA, gl.FLOAT, tx); gl.uniform1i(U.RIBT, 0); gl.uniform4fv(U['RS[0]'], rs); gl.uniform1i(U.nrs, nc); gl.uniform1i(U.nrp, n); }
   gl.uniform4fv(U['GS[0]'], GS); gl.uniform2iv(U['GR[0]'], GR);
   { const bx = (typeof ex.boxes === 'function' ? ex.boxes(J) : ex.boxes) || [], C = new Float32Array(MAXB * 4), Hh = new Float32Array(MAXB * 4); if (bx.length > MAXB) throw new Error('too many boxes for the shader');
     bx.forEach((b, i) => { C.set([b.c[0], b.c[1], b.c[2], b.m == null ? 7 : b.m], i * 4); Hh.set([b.h[0], b.h[1], b.h[2], b.cyl ? -(b.r == null ? .006 : b.r) : b.r == null ? .006 : b.r], i * 4); });   /* cyl: a cylinder along z (h: radius, radius, half length) */
