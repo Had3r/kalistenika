@@ -370,7 +370,7 @@
           { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", videos: [["Film: pełny przysiad (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 4, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 4, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", videos: [["Film: wersja bez gumy (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
+          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", videos: [["Film: wersja bez gumy (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Końce gumy trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
           { tag: "Z hantlami", what: "Przysiady z hantlami", fig: "przysiady_hantle", videos: [["Film: wersja bez hantli (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, tempo: [3, 1, 1.1, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle trzymaj przy barkach albo jedną oburącz przy klatce. Schodź 3 sekundy, na dole zatrzymaj 1 sekundę. Plecy proste, pięty na podłodze. Przy lekkich hantlach to wolne tempo robi robotę." }
         ]
       },
