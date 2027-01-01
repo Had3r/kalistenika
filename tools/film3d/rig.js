@@ -2361,8 +2361,9 @@
   function under(P, x, z) { let y = 0; for (let i = 0; i < 80; i++) { const d = dist(P, [x, y, z]); if (d < 0.0005) break; y += d; if (y > 2) return Infinity; } return y; }
 
   /* In a standing exercise the feet are part of the instruction, so the caption must not lie over them. These shots look a little lower and, where needed, wider than
-     they were first drawn: film: { shot: [how much lower the camera looks, picture angle] }. */
-  /* (a minus looks higher: the close shots of the same table whose top edge cut the head at the high end of the movement) */
+     they were first drawn: film: { shot: [how much lower the camera looks, picture angle, and if needed how much higher the camera stands] }. */
+  /* (a minus looks higher: the close shots of the same table whose top edge cut the head or the hips at the high end of the movement; in the pike and the push-ups
+     the wider view also keeps the edge of the mat from running through the small line with the muscles) */
   const FEET_FREE = {
     lydki: { 0: [0.18, 31.3] },
     lydki_jedna: { 0: [0.04, 29] },
@@ -2382,7 +2383,7 @@
     przysiady_guma: { 1: [0.1, 25.2], 2: [0.06, 32.4] },
     przysiady_hantle: { 1: [0.1, 25.2] },
     'przysiady-t30-20-11-05': { 0: [0.28, 33.6], 1: [0.1, 25.2] },
-    r_hinge: { 0: [0.02, 37.8] },
+    r_hinge: { 0: [0.02, 37.8], 1: [-0.06, 30.5, -0.02] },
     r_lydka: { 0: [0.18, 29], 1: [0.04, 26] },
     rdl: { 0: [0.1, 31], 1: [0.06, 25] },
     rdl_hantla: { 0: [0.1, 31], 1: [0.1, 25] },
@@ -2393,14 +2394,16 @@
     wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
     'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
     wyciskanie: { 0: [0.14, 37.1] },
-    pompki: { 2: [-0.06, 30] },
+    pike: { 0: [0.02, 40, -0.02], 2: [-0.02, 32, -0.02] },
+    'pike-t30-04-10-05': { 0: [0, 41.5, -0.02], 2: [-0.04, 33.5, -0.02] },
+    pompki: { 2: [0.08, 38.5, -0.06] },
     pompki_guma: { 2: [-0.06, 30.4] },
-    'pompki-t30-10-08-05': { 2: [-0.02, 32] },
+    'pompki-t30-10-08-05': { 2: [0.08, 39, -0.02] },
     wykroki: { 0: [0.14, 30.6], 2: [-0.1, 33.2] },
     wykroki_hantle: { 0: [0.14, 30.6], 1: [0.08, 25.4], 2: [-0.1, 33.2] },
     'wykroki-t12-20-12-04': { 0: [0.14, 30.6], 1: [-0.1, 33.4] }
   };
-  for (const id in FEET_FREE) EXERCISES[id].shots = EXERCISES[id].shots.map((s, i) => { const c = FEET_FREE[id][i]; return c ? Object.assign({}, s, { look: s.look.map(q => [q[0], q[1] - c[0], q[2]]), fov: c[1] }) : s; });
+  for (const id in FEET_FREE) EXERCISES[id].shots = EXERCISES[id].shots.map((s, i) => { const c = FEET_FREE[id][i]; return c ? Object.assign({}, s, { eye: s.eye.map(q => [q[0], q[1] + (c[2] || 0), q[2]]), look: s.look.map(q => [q[0], q[1] - c[0], q[2]]), fov: c[1] }) : s; });
 
   /* the camera of the film at time t: shots cut on the beat, inside a shot the camera drifts slowly */
   function camera(ex, t) {
