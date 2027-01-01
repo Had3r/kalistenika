@@ -245,9 +245,9 @@ const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 2
 /* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
 const THEMES = {
   dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', propCol: '#586870', bandCol: '#8f7fd6', blackBand: '#6c757c', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
-    glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,' },
+    glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,', scrim: '#1a2427', scrimBy: 'darken' },
   light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', propCol: '#3d484e', bandCol: '#6a58c4', blackBand: '#1f2427', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
-    glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, ink: '#15171b', accent: '#0b7a6f', warm: '#c94f00', veil: 'rgba(240,245,243,' }
+    glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, ink: '#15171b', accent: '#0b7a6f', warm: '#a03e00', veil: 'rgba(240,245,243,', scrim: '#d8e2df', scrimBy: 'lighten' }
 };
 
 const out = document.getElementById('out'), gc = document.createElement('canvas'), tmp = document.createElement('canvas');
@@ -298,6 +298,14 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const outCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+/* A soft scrim behind a line of text, in the background colour of the theme. It only pulls towards that colour what is brighter than it (dark look) or
+   darker than it (light look), so the figure behind the letters steps back while the floor and the mat stay as they are and no edge shows. */
+function scrim(c, x0, y0, x1, y1, S, T, a) {
+  if (a <= 0 || x1 <= x0) return;
+  const m = 8 * S;
+  c.save(); c.globalCompositeOperation = T.scrimBy; c.globalAlpha = .92 * a; c.fillStyle = T.scrim; c.filter = `blur(${7 * S}px)`;
+  c.beginPath(); c.roundRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m, m); c.fill(); c.restore();
+}
 function label(c, text, x, y, size, T, tin, tout) {
   /* tin: seconds since the shot began, tout: seconds until it ends */
   const a = outCubic(tin / .34), b = outCubic((tin - .08) / .42), z = ease(tout / .3);
@@ -308,6 +316,7 @@ function label(c, text, x, y, size, T, tin, tout) {
   /* a line too long for the picture is set smaller, so it ends clear of the shot marks in the corner */
   { const room = c.canvas.width * .84 - x - size * .66, w0 = c.measureText(text).width; if (w0 > room) { size *= room / w0; face(); } }
   const w = c.measureText(text).width, sl = size * .34, gap = size * .32, top = y - size * .74, bot = y + size * .02, hgt = bot - top, lean = sl * .45 / hgt;
+  scrim(c, x + sl + gap, top, x + sl + gap + w * b, y + size * .08, c.canvas.height / 480, T, Math.min(1, b * 1.4) * z);
   /* the slash rises from the baseline; on the way out it sinks back */
   const g = a * z, yt = bot - hgt * g;
   c.globalAlpha = Math.min(1, g * 1.5); c.fillStyle = T.accent;
@@ -387,6 +396,7 @@ function overlay(c, ex, t, theme, W, H) {
     c.save(); c.globalAlpha = a; c.font = `700 condensed ${size}px Archivo`; try { c.letterSpacing = (size * .07) + 'px'; } catch (e) {}
     /* the verb agrees with one name or several; a stretch and a roller exercise have their own word */
     const verb = RIG.muscleVerb(ex), x = 40 * S + (1 - a) * -10 * S, w1 = c.measureText(verb + ' ').width;
+    scrim(c, x, y - size * .74, x + w1 + c.measureText(names).width, y + size * .1, S, T, a);
     c.fillStyle = T.warm; c.fillText(verb, x, y); c.fillStyle = T.ink; c.fillText(names, x + w1, y); c.restore();
   }
 }
