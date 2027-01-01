@@ -53,7 +53,9 @@
     biceps: [{ base: 'wideo/3d/biceps', rep: 3.9, tempo: [1.1, 0.4, 2, 0.4] }],
     przysiady_guma: [{ base: 'wideo/3d/przysiady_guma', rep: 3 }],
     wioslo: [{ base: 'wideo/3d/wioslo', rep: 3 }, { base: 'wideo/3d/wioslo-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
-    wioslo2: [{ base: 'wideo/3d/wioslo2', rep: 3 }, { base: 'wideo/3d/wioslo2-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }]
+    wioslo2: [{ base: 'wideo/3d/wioslo2', rep: 3 }, { base: 'wideo/3d/wioslo2-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
+    wioslo_hantla: [{ base: 'wideo/3d/wioslo_hantla', rep: 5.5, tempo: [1.1, 2, 2, 0.4] }],
+    pompki_guma: [{ base: 'wideo/3d/pompki_guma', rep: 3 }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */

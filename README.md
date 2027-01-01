@@ -345,6 +345,8 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | | harder: 2 s held | `wioslo-t11-20-11-04` |
 | Bent-over row (`sila.wioslo2`) | standard | `wioslo2` |
 | | harder: 2 s held at the top | `wioslo2-t11-20-11-04` |
+| Bent-over row (`sila.wioslo2`) | with a dumbbell | `wioslo_hantla` |
+| Push-up (`sila.pompki`) | with a band | `pompki_guma` |
 
 A level that has no film of its own keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
