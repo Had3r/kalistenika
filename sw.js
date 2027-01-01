@@ -62,7 +62,9 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/wioslo-light.mp4", "wideo/3d/wioslo-light.jpg", "wideo/3d/wioslo-light-s.jpg", "wideo/3d/wioslo-dark.mp4", "wideo/3d/wioslo-dark.jpg", "wideo/3d/wioslo-dark-s.jpg",
   "wideo/3d/wioslo-t11-20-11-04-light.mp4", "wideo/3d/wioslo-t11-20-11-04-light.jpg", "wideo/3d/wioslo-t11-20-11-04-light-s.jpg", "wideo/3d/wioslo-t11-20-11-04-dark.mp4", "wideo/3d/wioslo-t11-20-11-04-dark.jpg", "wideo/3d/wioslo-t11-20-11-04-dark-s.jpg",
   "wideo/3d/wioslo2-light.mp4", "wideo/3d/wioslo2-light.jpg", "wideo/3d/wioslo2-light-s.jpg", "wideo/3d/wioslo2-dark.mp4", "wideo/3d/wioslo2-dark.jpg", "wideo/3d/wioslo2-dark-s.jpg",
-  "wideo/3d/wioslo2-t11-20-11-04-light.mp4", "wideo/3d/wioslo2-t11-20-11-04-light.jpg", "wideo/3d/wioslo2-t11-20-11-04-light-s.jpg", "wideo/3d/wioslo2-t11-20-11-04-dark.mp4", "wideo/3d/wioslo2-t11-20-11-04-dark.jpg", "wideo/3d/wioslo2-t11-20-11-04-dark-s.jpg"]
+  "wideo/3d/wioslo2-t11-20-11-04-light.mp4", "wideo/3d/wioslo2-t11-20-11-04-light.jpg", "wideo/3d/wioslo2-t11-20-11-04-light-s.jpg", "wideo/3d/wioslo2-t11-20-11-04-dark.mp4", "wideo/3d/wioslo2-t11-20-11-04-dark.jpg", "wideo/3d/wioslo2-t11-20-11-04-dark-s.jpg",
+  "wideo/3d/wioslo_hantla-light.mp4", "wideo/3d/wioslo_hantla-light.jpg", "wideo/3d/wioslo_hantla-light-s.jpg", "wideo/3d/wioslo_hantla-dark.mp4", "wideo/3d/wioslo_hantla-dark.jpg", "wideo/3d/wioslo_hantla-dark-s.jpg",
+  "wideo/3d/pompki_guma-light.mp4", "wideo/3d/pompki_guma-light.jpg", "wideo/3d/pompki_guma-light-s.jpg", "wideo/3d/pompki_guma-dark.mp4", "wideo/3d/pompki_guma-dark.jpg", "wideo/3d/pompki_guma-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
