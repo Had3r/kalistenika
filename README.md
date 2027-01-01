@@ -332,8 +332,11 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | One-leg deadlift (`sila.rdl`) | without weight | `rdl` |
 | | with one dumbbell | `rdl_hantla` |
 | | with two dumbbells | `rdl_hantle` |
+| Squat (`sila.przysiady`) | with dumbbells | `przysiady_hantle` |
+| Overhead press (`sila.pike`) | with dumbbells | `wyciskanie` |
+| Curl (`sila.biceps`) | with dumbbells | `biceps_hantle` |
 
-A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
+A level that has no film of its own keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
 - `film3d.js` lists the films by the figure key of the level in the plans, and builds the player: muted, inline, looping, a light and a dark version, the still alone when the system asks for reduced motion. The plan files are not touched. A key may have several films, one per pace. An entry says how long one repetition lasts (`rep`), or that the position is held (`hold`), and the four tempo numbers the film was rendered at when its level sets its own (`tempo`). A level at a pace no film has keeps the drawing.
 - Names: the first film of a figure key is named after the key (`pompki`, `plank_kolana`); a later film of the same key at another pace adds that tempo in tenths of a second (`pompki-t30-10-08-05` is 3 s, 1 s, 0.8 s, 0.5 s). Names of existing films never change, so nothing stored or cached has to move.
