@@ -41,7 +41,10 @@
     wykroki: [{ base: 'wideo/3d/wykroki', rep: 3 }, { base: 'wideo/3d/wykroki-t12-20-12-04', rep: 4.8, tempo: [1.2, 2, 1.2, 0.4] }],
     wykroki_hantle: [{ base: 'wideo/3d/wykroki_hantle', rep: 4.1, tempo: [1.5, 1, 1.2, 0.4] }],
     bulgarski: [{ base: 'wideo/3d/bulgarski', rep: 4.1, tempo: [2, 0.4, 1.2, 0.5] }],
-    bulgarski_hantle: [{ base: 'wideo/3d/bulgarski_hantle', rep: 5.7, tempo: [3, 1, 1.2, 0.5] }, { base: 'wideo/3d/bulgarski_hantle-t40-20-12-05', rep: 7.7, tempo: [4, 2, 1.2, 0.5] }]
+    bulgarski_hantle: [{ base: 'wideo/3d/bulgarski_hantle', rep: 5.7, tempo: [3, 1, 1.2, 0.5] }, { base: 'wideo/3d/bulgarski_hantle-t40-20-12-05', rep: 7.7, tempo: [4, 2, 1.2, 0.5] }],
+    rdl: [{ base: 'wideo/3d/rdl', rep: 4.5, tempo: [2, 0.5, 1.5, 0.5] }],
+    rdl_hantla: [{ base: 'wideo/3d/rdl_hantla', rep: 5.5, tempo: [3, 0.5, 1.5, 0.5] }],
+    rdl_hantle: [{ base: 'wideo/3d/rdl_hantle', rep: 6, tempo: [3, 1, 1.5, 0.5] }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */

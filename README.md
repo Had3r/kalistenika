@@ -329,6 +329,9 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | Bulgarian split squat (`sila.bulgarski`) | without weight | `bulgarski` |
 | | with dumbbells | `bulgarski_hantle` |
 | | with dumbbells, 4 s down, 2 s held | `bulgarski_hantle-t40-20-12-05` |
+| One-leg deadlift (`sila.rdl`) | without weight | `rdl` |
+| | with one dumbbell | `rdl_hantla` |
+| | with two dumbbells | `rdl_hantle` |
 
 A level whose movement needs something the figure does not have (a band, dumbbells, a wall) keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
