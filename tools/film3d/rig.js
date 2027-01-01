@@ -2390,6 +2390,7 @@
     rdl_hantle: { 0: [0.1, 31], 1: [0.06, 25] },
     sciaganie: { 0: [0.12, 35.7] },
     'sciaganie-t11-20-11-04': { 0: [0.12, 35.7] },
+    wioslo: { 2: [0.16, 30] },   /* the small line with the muscles lay over the dark shorts */
     wioslo_hantla: { 0: [0.04, 28], 1: [0.4, 29.7] },
     wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
     'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
