@@ -57,7 +57,7 @@
   };
 
   /* the fist: how far each joint of a finger bends, and where the joints of the thumb lie (forward, to the little finger, out of the back of the hand) */
-  const FIST = { bend: [84, 104, 24], thumb: [[0.042, -0.053, -0.006], [0.064, -0.05, -0.036], [0.083, -0.022, -0.043]] };
+  const FIST = { bend: [84, 104, 24], thumb: [[0.046, -0.051, -0.01], [0.067, -0.039, -0.045], [0.076, -0.003, -0.047]] };
 
   /* Muscle regions of the figure, by the keys the app uses for them (miesnie.js). A film lights its exercise's regions in one shot. */
   const REGIONS = ['klatka', 'barki_przod', 'barki_bok', 'barki_tyl', 'triceps', 'biceps', 'przedramiona', 'grzbiet_gora', 'najszerszy', 'ledzwie',
@@ -695,7 +695,7 @@
     shots: [
       { from: 0, to: 3, eye: [v(4.2, 1.6, 2.4), v(3.9, 1.5, 2.8)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY' },
       { from: 3, to: 6, eye: [v(2.6, 4.3, 0.25), v(2.6, 4.3, -0.25)], look: [v(0.95, 1.2, 0), v(0.95, 1.2, 0)], fov: 30, focus: v(0.9, 1.4, 0), lens: 0.004, cue: 'text', text: 'RĘCE PROSTE, TAŚMA DO KLATKI' },
-      { from: 6, to: 9, eye: [v(-2.6, 1.5, 2.2), v(-2.4, 1.45, 2.5)], look: [v(0.75, 1.25, 0), v(0.75, 1.23, 0)], fov: 28, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'ŚCIĄGNIJ ŁOPATKI', muscles: true }
+      { from: 6, to: 9, eye: [v(-0.15, 3.95, 1.6), v(0.05, 3.9, 2.0)], look: [v(0.8, 1.15, 0), v(0.8, 1.15, 0)], fov: 29, focus: v(0.7, 1.4, 0.1), lens: 0.005, cue: 'text', text: 'ŚCIĄGNIJ ŁOPATKI', muscles: true }
     ]
   };
   /* The same with two seconds held at the chest (sila.guma level 1). */
@@ -704,7 +704,7 @@
     thumb: { t: 2, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
     shots: [
       { from: 0, to: 4.6, eye: [v(4.2, 1.6, 2.4), v(3.8, 1.45, 2.9)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY', muscles: true },
-      { from: 4.6, to: 9.2, eye: [v(-2.6, 1.5, 2.2), v(-2.3, 1.45, 2.6)], look: [v(0.75, 1.25, 0), v(0.75, 1.23, 0)], fov: 28, focus: v(0.7, 1.3, 0.1), lens: 0.007, cue: 'text', text: 'PRZY KLATCE ZATRZYMAJ 2 SEKUNDY' }
+      { from: 4.6, to: 9.2, eye: [v(-0.15, 3.95, 1.6), v(0.05, 3.9, 2.0)], look: [v(0.8, 0.94, 0), v(0.8, 0.94, 0)], fov: 32, focus: v(0.7, 1.4, 0.1), lens: 0.005, cue: 'text', text: 'PRZY KLATCE ZATRZYMAJ 2 SEKUNDY' }
     ]
   });
   /* Band pulldown from overhead (sila.sciaganie levels 0 and 1): the band over the head, the grip a little wider than the shoulders;
@@ -746,9 +746,14 @@
     ]
   });
   /* Squat with a band (sila.przysiady level 3): standing on the band, the other end of the loop in the hands at the shoulders, elbows down. */
+  const bandRack = { flex: -2, out: 27, elbow: 134, curl: 82 }, bandRackLow = { flex: 18, out: 27, elbow: 141, curl: 82 };   /* the fists in front of the shoulders, the band between them across the top of the chest */
   E.przysiady_guma = lvl(E.przysiady_hantle, {
     title: 'Przysiady z gumą', tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, poster: 1.45, muscles: musclesOf('sila.przysiady', 3), holds: null, rack: false, band: Object.assign({}, underFeet, { rest: 2.08, joined: true }), fists: true, blackBand: true, stoodOn: true,
     thumb: { t: 1.45, eye: v(1.4, 0.9, 4.2), look: v(0.7, 0.72, 0), fov: 27 },
+    poses: [
+      { spine: E.przysiady.poses[0].spine, arm: bandRack, leg: E.przysiady.poses[0].leg },
+      { spine: { lumbar: 3, thoracic: 2, neck: -22, head: -6 }, arm: bandRackLow, leg: {} }
+    ],
     shots: [
       { from: 0, to: 3, eye: [v(3.6, 1.5, 3.1), v(3.3, 1.35, 3.4)], look: [v(0.72, 0.86, 0), v(0.72, 0.84, 0)], fov: 28, focus: v(0.8, 0.8, 0.1), lens: 0.007, title: 'Z GUMĄ', muscles: true },
       { from: 3, to: 6, eye: [v(0.5, 0.85, 5.0), v(0.9, 0.8, 4.9)], look: [v(0.72, 0.84, 0), v(0.76, 0.82, 0)], fov: 22.5, focus: v(0.7, 0.7, 0.1), lens: 0.004, cue: 'text', text: 'STOPY NA GUMIE, DŁONIE PRZY BARKACH' },

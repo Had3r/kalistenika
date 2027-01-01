@@ -28,7 +28,7 @@ uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform vec4 PM[${MAXP}]; un
 uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
 uniform vec4 BXC[${MAXB}]; uniform vec4 BXH[${MAXB}]; uniform int nbx;   /* furniture: boxes with rounded edges (centre and material, half size and edge radius) */
 uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, propCol, bandCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
-uniform float glossK, poolK, slashK, sheenK, matX, helpK, helpS; uniform vec4 BS;
+uniform float glossK, poolK, slashK, sheenK, bandK, matX, helpK, helpS; uniform vec4 BS;
 uniform sampler2D RIBT; uniform vec4 RS[${MAXR}]; uniform int nrs, nrp;   /* the rubber band: its points and half width, the direction of its flat side; a sphere round every run of ${RUN} pieces */
 const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
 
@@ -85,9 +85,8 @@ float ribd(vec3 p){
   }
   return d;
 }
-vec2 map(vec3 p){
+vec2 mapBare(vec3 p){
   vec2 r = fig(p);
-  if (nrs > 0){ float rb = ribd(p); if (rb < r.x) r = vec2(rb, 8.); }
   float mt = matd(p), fl = p.y - FLOOR;
   if (mt < r.x) r = vec2(mt, 4.);
   for (int i = 0; i < ${MAXB}; i++){ if (i >= nbx) break;
@@ -104,6 +103,7 @@ vec2 map(vec3 p){
   if (fl < r.x) r = vec2(fl, 3.);
   return r;
 }
+vec2 map(vec3 p){ vec2 r = mapBare(p); if (nrs > 0){ float rb = ribd(p); if (rb < r.x) r = vec2(rb, 8.); } return r; }
 /* how much the muscle regions around the point are lit: the parts nearest to the surface decide, with a soft border between them */
 /* The working muscle under a point of the surface. A region reaches a fixed distance past the part that carries it, so it lies on the
    surface whatever part is on top. Returns x: the weight of the region here (1 a main muscle, under one half a helping one), y: how much of the
@@ -127,15 +127,15 @@ vec4 muscleAt(vec3 p, out int fi, out vec3 q, out float gap){
 vec3 nrm(vec3 p){ vec2 e = vec2(.0005, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
 float shadow(vec3 ro, vec3 rd, float k){
   float res = 1., t = .005;
-  for (int i = 0; i < 90; i++){ vec2 m = map(ro + rd * t); float h = m.x, s = k * h / t;
-    /* a rubber band is thinner than the soft edge of a shadow: the farther it is, the less of the light it can hide */
-    if (m.y > 7.5) s = max(s, 1. - .004 * k / t);
+  for (int i = 0; i < 90; i++){ float h = mapBare(ro + rd * t).x, s = k * h / t;
+    /* a rubber band is thinner than the soft edge of a shadow: the farther it is, the less of the light it can hide (far from it ribd gives only a safe step, not a distance) */
+    if (nrs > 0){ float rb = ribd(ro + rd * t); if (rb < .03) s = min(s, max(k * rb / t, 1. - .004 * k / t)); h = min(h, rb); }
     res = min(res, s); t += clamp(h, .003, .08); if (res < .002 || t > 3.2) break; }
   res = clamp(res, 0., 1.); return res * res * (3. - 2. * res);
 }
 /* how open the point is: a wide look for the room, a close one for the places where the body touches the floor */
 float ao(vec3 p, vec3 n){
-  float a = 0., s = 1.; for (int i = 1; i <= 6; i++){ float h = .012 + .045 * float(i); a += (h - map(p + n * h).x) * s; s *= .72; }
+  float a = 0., s = 1.; for (int i = 1; i <= 6; i++){ float h = .012 + .045 * float(i); a += (h - mapBare(p + n * h).x) * s; s *= .72; }
   float c = 0., q = 1.; for (int i = 1; i <= 4; i++){ float h = .0045 * float(i); c += (h - map(p + n * h).x) * q; q *= .8; }
   return clamp(1. - 1.9 * a, 0., 1.) * clamp(1. - 16. * c, .35, 1.);
 }
@@ -225,6 +225,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
   }
   /* a working muscle stays recognisably warm where the figure's own shadow falls on it: a little light of its own, only in the shade, and much less of it on a helper, so a helper stays weaker than the main muscle in shade too */
   c += musCol * mus * (1. - dif) * .2;
+  if (m > 7.5) c += alb * bandK;   /* a black band keeps a little light of its own in the dark theme, or it would be lost against the room */
   spec = fr;
   return c;
 }
@@ -312,7 +313,7 @@ function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
     bx.forEach((b, i) => { C.set([b.c[0], b.c[1], b.c[2], b.m == null ? 7 : b.m], i * 4); Hh.set([b.h[0], b.h[1], b.h[2], b.cyl ? -(b.r == null ? .006 : b.r) : b.r == null ? .006 : b.r], i * 4); });   /* cyl: a cylinder along z (h: radius, radius, half length) */
     gl.uniform4fv(U['BXC[0]'], C); gl.uniform4fv(U['BXH[0]'], Hh); gl.uniform1i(U.nbx, bx.length); }
   COLS.forEach(k => gl.uniform3fv(U[k], hex(k === 'bandCol' && ex.blackBand ? T.blackBand : T[k])));
-  ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX);
+  ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX); gl.uniform1f(U.bandK, ex.blackBand && theme === 'dark' ? .3 : 0);
   /* a sphere round the whole figure: rays far from it skip the body */
   { let lo = [9, 9, 9], hi = [-9, -9, -9]; P.forEach(q => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k] - q[6], q[k + 3] - q[7]); hi[k] = Math.max(hi[k], q[k] + q[6], q[k + 3] + q[7]); } });
     const cc = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]; gl.uniform4f(U.BS, cc[0], cc[1], cc[2], Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + .02); }
