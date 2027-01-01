@@ -708,13 +708,13 @@
   /* Band pulldown from overhead (sila.sciaganie levels 0 and 1): the band over the head, the grip a little wider than the shoulders;
      elbows down and out until the band touches the top of the chest, slowly back. */
   E.sciaganie = {
-    title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true,
+    title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true, girdle: [0.008, -0.025], via: { spin: 18 },
     tempo: [1.1, 0.4, 2, 0.4], reps: 2, muscles: musclesOf('sila.sciaganie', 1),
     thumb: { t: 1.3, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
       { spine: standSpine, arm: { flex: 176, out: -16, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: standLeg },
-      { spine: standSpine, arm: { flex: 160, out: -150, elbow: 125, spin: 90, palm: v(1, 0, 0), curl: 82 }, leg: {} }
+      { spine: standSpine, arm: { flex: 189, out: -159.4, elbow: 124.9, spin: 104.5, palm: v(1, 0, 0), curl: 82 }, leg: {} }
     ],
     band: J => [tail(J, 'L'), grip(J, 'L'), grip(J, 'R'), tail(J, 'R')],
     shots: [
@@ -862,10 +862,10 @@
     title: 'Podciąganie na drążku', kind: 'keyed', matX: 0.75, poster: 1.8, pullUp: true, boxes: DOORBAR, bar: BAR_Y,
     tempo: [1.5, 0.5, 3, 0.5], reps: 2, muscles: faintly(musclesOf('sila.sciaganie', 3), ['brzuch']),
     thumb: { t: 1.8, eye: v(4.2, 1.5, 1.9), look: v(0.7, 1.35, 0), fov: 36 },
-    root: { at: [v(0.72, 1.078, 0), v(0.57, 1.64, 0)], pitch: [90, 96] },
+    root: { at: [v(0.72, 1.078, 0), v(0.57, 1.655, 0)], pitch: [90, 96] },
     poses: [
       { spine: { lumbar: 2, thoracic: 2, neck: -3, head: 0 }, arm: Object.assign({ pole: v(0.2, -0.3, 1) }, barHand), leg: hangLeg },
-      { spine: { lumbar: 3, thoracic: 3, neck: -8, head: -2 }, arm: { pole: v(0.15, -1, 0.55), curl: 82 }, leg: hangLeg }
+      { spine: { lumbar: 3, thoracic: 3, neck: -8, head: -2 }, arm: { pole: v(-0.15, -1, 0.5), curl: 82 }, leg: hangLeg }
     ],
     shots: [
       { from: 0, to: 5.5, eye: [v(4.3, 1.55, 1.6), v(4.1, 1.5, 2.1)], look: [v(0.7, 1.28, 0), v(0.7, 1.26, 0)], fov: 38, focus: v(0.8, 1.5, 0.1), lens: 0.006, title: 'PODCIĄGANIE NA DRĄŻKU' },
@@ -2009,6 +2009,8 @@
           else o.foot = a.foot && a.foot.flat ? { flat: mir(a.foot.flat) } : a.foot || { flat: [-1, 0, 0] };   /* the direction of a flat foot is given for the left side, like its place */
         } else {
           NUM.forEach(n => { if (a[n] != null || b[n] != null) o[n] = lerp(a[n] == null ? (b[n] || 0) : a[n], b[n] == null ? (a[n] || 0) : b[n], k); });
+          /* ex.via: degrees added half way, so the arms travel round something that lies on the straight path (a band round the face) */
+          if (kind === 'arm' && ex.via) Object.keys(ex.via).forEach(n => { o[n] += ex.via[n] * Math.sin(Math.PI * k); });
           if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: lerp(a.curl || 0, b.curl == null ? a.curl || 0 : b.curl, k) };
         }
         D[kind][S] = o;
@@ -2017,6 +2019,8 @@
     /* standing on the balls of the feet the hips go up with the ankles, so the legs stay as they were */
     if (R0.onBall) { const g = D.leg[R0.onBall].ankle; D.root.at = add(R0.at, [(g[0] - R0.ankle[0]) * 0.8, g[1] - R0.ankle[1], 0]); }
     if (ex.alternate) D.moving = m.S;
+    /* ex.girdle: how far the shoulders are lifted (or, minus, drawn down by the shoulder blades) in the first and the second pose */
+    if (ex.girdle) D.girdle = lerp(ex.girdle[0], ex.girdle[1], k);
     if (ex.arms === 'head') headHands(D, ex.hands);
     /* ex.after(D, J): the last word on the pose, for things that hang on the body itself (a stick held along the back) */
     if (ex.after) ex.after(D, build(D));
@@ -2081,7 +2085,7 @@
     J.head = add(add(add(J.shoulderC, mul(f3.ax, B.neck)), mul(f4.ax, 0.085)), mul(f4.bk, -0.012));
     J.axis = f2.ax; J.back = f2.bk;
     ['L', 'R'].forEach(S => {
-      const s = S === 'L' ? 1 : -1, hip = add(J.pelvis, mul(f0.lt, s * B.hipW)), sh = add(J.shoulderC, mul(f2.lt, s * B.shW)), lg = D.leg[S], ar = D.arm[S];
+      const s = S === 'L' ? 1 : -1, hip = add(J.pelvis, mul(f0.lt, s * B.hipW)), sh = add(add(J.shoulderC, mul(f2.lt, s * (D.girdle ? Math.sqrt(B.shW * B.shW - D.girdle * D.girdle) : B.shW))), mul(f2.ax, D.girdle || 0)), lg = D.leg[S], ar = D.arm[S];
       J['hip' + S] = hip; J['shoulder' + S] = sh;
       /* the leg */
       /* front: the side of the thigh the knee points to, known from how the leg is described and not from how far it is bent,

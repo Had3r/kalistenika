@@ -341,6 +341,10 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | | harder: 2 s held at the bottom | `sciaganie-t11-20-11-04` |
 | Curl (`sila.biceps`) | with a band, both levels | `biceps` |
 | Squat (`sila.przysiady`) | with a band | `przysiady_guma` |
+| Seated band row (`sila.wioslo`) | easier and standard, also easier in `sila.wioslo2` | `wioslo` |
+| | harder: 2 s held | `wioslo-t11-20-11-04` |
+| Bent-over row (`sila.wioslo2`) | standard | `wioslo2` |
+| | harder: 2 s held at the top | `wioslo2-t11-20-11-04` |
 
 A level that has no film of its own keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
