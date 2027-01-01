@@ -662,10 +662,10 @@ for (const id of Object.keys(R.EXERCISES)) {
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
         const kn = R.under(body, J['knee' + K][0], J['knee' + K][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); near(d(J['knee' + K], J0['knee' + K]), 0, 0.012, id + ' knee does not slide');
         ok(lowOf(gK) > -0.0005 && lowOf(gK) < 0.006 && J['ankle' + K][0] < J['knee' + K][0] - 0.35, id + ' back foot lies on the floor behind the knee'); ok(lowOf(gF) > -0.0005 && lowOf(gF) < 0.004 && J['ankle' + Fr][0] > J['knee' + K][0] + 0.45, id + ' front foot flat, well in front');
-        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' trunk upright: ' + tr[1]); ok(Math.abs(A.lumbar) < 5, id + ' lower back does not arch: ' + A.lumbar);
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' trunk upright: ' + tr[1]); ok(A.lumbar > -5 && A.lumbar < 9, id + ' lower back does not arch: ' + A.lumbar); if (J.k < 0.4) ok(Math.abs(J.pelvis[0] - J0.pelvis[0]) < 1e-9, id + ' the hips wait until the pelvis is tucked'); if (J.k > 0.4) ok(A.lumbar > 7, id + ' the pelvis stays tucked');
         ok(A['knee' + Fr] > 55 && A['knee' + Fr] < 100 && J['knee' + Fr][0] < J['toe' + Fr][0], id + ' front knee bent, not past the toes: ' + A['knee' + Fr]);
         for (const Sd of ['L', 'R']) { const w = J['wrist' + Sd], h = J['hip' + Sd]; ok(d(w, h) < 0.16 && w[1] > h[1] && Math.abs(w[2]) > Math.abs(h[2]), id + ' hands on the hips: ' + d(w, h)); }
-        if (start) ok(Math.abs(A['hip' + K]) < 5, id + ' starts with the thigh upright');
+        if (start) ok(Math.abs(A['hip' + K]) < 8, id + ' starts with the thigh upright');
         if (top) { keyTop++; ok(A['hip' + K] < -14 && A['hip' + K] > -30, id + ' kneeling hip opens: ' + A['hip' + K]); ok(J.pelvis[0] - J0.pelvis[0] > 0.1, id + ' hips move forward'); ok(J.pelvis[0] > J['knee' + K][0] + 0.08, id + ' hips in front of the knee'); }
       }
       if (ex.calf) {
@@ -891,7 +891,8 @@ for (const id of Object.keys(R.EXERCISES)) {
     // the whole taught film: it opens and closes on the start pose, the shots join on without a gap, nothing jumps inside a shot, each one teaches with a short line, and the last shot is the repetition at its own tempo
     const S = whole.shots, L = lastShot; ok(!L.keys && S.slice(0, -1).every(s => s.keys), id + ' parts first, then the repetition'); near(L.to - L.from, whole.tempo.reduce((a, b) => a + b, 0) * whole.reps, 1e-9, id + ' whole repetitions at the end'); ok(S[0].from === 0 && S.every((s, i) => !i || s.from === S[i - 1].to), id + ' shots join on');
     near(R.pose(whole, 0).k, 0, 1e-9, id + ' opens on the start pose'); near(R.pose(whole, L.to - 1e-9).k, 0, 1e-6, id + ' and closes on it');
-    for (const s of S) { const c = s.text || s.title; ok(c && c.length <= 38 && !/[:–—-]/.test(c), id + ' one short line: ' + c); ok(s.to - s.from >= 3, id + ' long enough to read: ' + c); if (s.keys) ok(s.keys.every((q, i) => q[0] <= s.to - s.from && q[1] >= 0 && q[1] <= 1 && (!i || q[0] > s.keys[i - 1][0])), id + ' keys in order');
+    for (const s of S.filter(q => q.then)) { const q = Array.isArray(s.then[0]) ? s.then : [s.then]; q.forEach((x, i) => { ok(x[1].length <= 38 && !/[:–—-]/.test(x[1]), id + ' one short line: ' + x[1]); ok(x[0] - (i ? q[i - 1][0] : 0) >= 1.4 && s.to - s.from - x[0] >= 1.4, id + ' time to read: ' + x[1]); }); }
+    for (const s of S) { const c = s.text || s.title; ok(c && c.length <= 38 && !/[:–—-]/.test(c), id + ' one short line: ' + c); ok(s.to - s.from > 2.999, id + ' long enough to read: ' + c); if (s.keys) ok(s.keys.every((q, i) => q[0] <= s.to - s.from && q[1] >= 0 && q[1] <= 1 && (!i || q[0] > s.keys[i - 1][0])), id + ' keys in order');
       let was = null; for (let i = 0; i < Math.round((s.to - s.from) * 30); i++) { const t = s.from + i / 30 + 1e-6, J = R.pose(whole, t); R.prims(J).forEach(q => ok(q.every(Number.isFinite), id + ' finite')); if (was) for (const n of ['ankleL', 'ankleR', 'kneeL', 'kneeR', 'pelvis', 'head']) ok(d(J[n], was[n]) < 0.09, id + ' no jump of ' + n + ' at ' + t.toFixed(2)); was = J; } }
   }
   if (ex.sideKick) ok(kickMid > 0, id + ' the half-way pose was seen');

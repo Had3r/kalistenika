@@ -458,6 +458,34 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .05); c.lineWidth = 5 * S; bar(A); c.restore();
     c.globalAlpha = inout; for (const r of [.33, -.33]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
   }
+  if (s.cue === 'toeout') {
+    /* both feet from above: a dashed line points straight ahead, a full line follows the foot, an arc goes from one to the other */
+    const up = inout, go = outCubic((tin - .5) / .9);
+    for (const S1 of ['L', 'R']) { const h = J['heel' + S1], q1 = Math.atan2(J['toe' + S1][2] - h[2], J['toe' + S1][0] - h[0]), on = (r, q) => P([h[0] + r * Math.cos(q), .012, h[2] + r * Math.sin(q)]);
+      const bar = q => { const p = on(.33, q), e = on(.52, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+      c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * up; c.setLineDash([10 * S, 8 * S]); bar(0); c.setLineDash([]); c.globalAlpha = up * go; c.lineWidth = 5 * S; bar(q1); c.restore(); c.globalAlpha = up; arc(c, x => on(.57, q1 * x), Math.abs(q1) * go * 1.4, S, T.halo); }
+  }
+  if (s.cue === 'heel') {
+    /* the whole sole is down: a line on the floor beside the foot, from under the heel to under the toes, with a short mark at the heel */
+    const h = J['heel' + s.foot], e = J['toe' + s.foot], sg = s.foot === 'L' ? 1 : -1, dx = e[0] - h[0], dz = e[2] - h[2], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, nx = -uz * sg, nz = ux * sg, at = x => P([h[0] + ux * x + nx * .075, .008, h[2] + uz * x + nz * .075]);
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, at(-.05), at(l + .04), outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'shins') {
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S;
+    for (const S1 of ['L', 'R']) ruler(c, P([J['knee' + S1][0], .1, J['knee' + S1][2]]), P([J['ankle' + S1][0], .1, J['ankle' + S1][2]]), outCubic((tin - .15) / .7), S);
+    c.shadowBlur = 0;
+  }
+  if (s.cue === 'back') {
+    /* lying: a line on the floor under the lower back, which stays as it is while the leg moves */
+    const z = (s.near || -1) * .2, a = P([J.waist[0], .01, z]), b = P([J.pelvis[0], .01, z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'tuck') {
+    /* the pelvis seen from the side: a dashed line keeps how it stood, a full line shows how it stands now, an arc at each end follows the turn */
+    const f0 = RIG.pose(ex, s.from).frames.pelvis.ax, f1 = J.frames.pelvis.ax, ang = f => Math.atan2(f[1], f[0]), A0 = ang(f0), A = ang(f1), h = RIG.add(J.pelvis, [0, .02, .17 * (s.near || 1)]), on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + r * Math.sin(q), h[2]]);
+    const bar = q => { const p = on(-.15, q), e = on(.2, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .04); c.lineWidth = 5 * S; bar(A); c.restore();
+    c.globalAlpha = inout; for (const r of [.25, -.2]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0) * 1.6, S, T.halo);
+  }
   if (s.track) {
     /* the way a part of the body has come since the shot began, with an arrowhead where it is now */
     const t0 = s.from + (s.trackFrom || 0);
@@ -476,10 +504,12 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
   }
   c.restore();
   }
-  if (s.title && !(s.then && tin >= s.then[0])) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, s.then ? s.then[0] - tin : tout);
+  /* later captions of the same shot: [seconds, words], or a list of such pairs */
+  const later = !s.then ? [] : Array.isArray(s.then[0]) ? s.then : [s.then], now = later.filter(q => tin >= q[0]).pop(), nextCap = later.find(q => tin < q[0]), left = nextCap ? nextCap[0] - tin : tout;
+  if (s.title && !now) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, left);
   /* then: [seconds from the start of the shot, words]: a second instruction that takes the place of the first */
-  if (s.then && tin >= s.then[0]) label(c, s.then[1], 40 * S, H - 40 * S, 40 * S, T, tin - s.then[0], tout);
-  else if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, s.then ? s.then[0] - tin : tout);
+  if (now) label(c, now[1], 40 * S, H - 40 * S, 40 * S, T, tin - now[0], left);
+  else if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, left);
   if (s.muscles && ex.muscles) {
     /* which muscles work: a smaller line above the cue, shown while they glow on the figure */
     const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .3) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;
