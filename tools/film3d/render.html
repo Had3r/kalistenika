@@ -277,9 +277,9 @@ const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 2
 /* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
 const THEMES = {
   dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', propCol: '#586870', bandCol: '#8f7fd6', blackBand: '#6c757c', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
-    glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,', scrim: '#243835', scrimBy: 'darken', scrimA: .92, scrimM: 8 },
+    glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, halo: 'rgba(0,0,0,.6)', ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,', scrim: '#243835', scrimBy: 'darken', scrimA: .92, scrimM: 8 },
   light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', propCol: '#3d484e', bandCol: '#6a58c4', blackBand: '#1f2427', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
-    glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, ink: '#15171b', accent: '#0b7a6f', warm: '#983a00', veil: 'rgba(240,245,243,', scrim: '#d8e2df', scrimBy: 'lighten', scrimA: 1, scrimM: 10 }
+    glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, halo: '#ffffff', ink: '#15171b', accent: '#0b7a6f', warm: '#983a00', veil: 'rgba(240,245,243,', scrim: '#d8e2df', scrimBy: 'lighten', scrimA: 1, scrimM: 10 }
 };
 
 const out = document.getElementById('out'), gc = document.createElement('canvas'), tmp = document.createElement('canvas');
@@ -345,6 +345,7 @@ function scrim(c, x0, y0, x1, y1, S, T, a) {
   c.save(); c.globalCompositeOperation = T.scrimBy; c.globalAlpha = T.scrimA * a; c.fillStyle = T.scrim; c.filter = `blur(${7 * S}px)`;
   c.beginPath(); c.roundRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m, m); c.fill(); c.restore();
 }
+let marksN = 0;   /* how many shot marks stand in the corner */
 function label(c, text, x, y, size, T, tin, tout) {
   /* tin: seconds since the shot began, tout: seconds until it ends */
   const a = outCubic(tin / .34), b = outCubic((tin - .08) / .42), z = ease(tout / .3);
@@ -353,7 +354,7 @@ function label(c, text, x, y, size, T, tin, tout) {
   const face = () => { c.font = `800 condensed ${size}px Archivo`; c.textBaseline = 'alphabetic'; try { c.letterSpacing = (size * .04) + 'px'; } catch (e) {} };
   face();
   /* a line too long for the picture is set smaller, so it ends clear of the shot marks in the corner */
-  { const room = c.canvas.width * .84 - x - size * .66, w0 = c.measureText(text).width; if (w0 > room) { size *= room / w0; face(); } }
+  { const room = c.canvas.width * (.84 - .024 * Math.max(0, marksN - 3)) - x - size * .66, w0 = c.measureText(text).width; if (w0 > room) { size *= room / w0; face(); } }
   const w = c.measureText(text).width, sl = size * .34, gap = size * .32, top = y - size * .74, bot = y + size * .02, hgt = bot - top, lean = sl * .45 / hgt;
   scrim(c, x + sl + gap, top, x + sl + gap + w * b, y + size * .08, c.canvas.height / 480, T, Math.min(1, b * 1.4) * z);
   /* the slash rises from the baseline; on the way out it sinks back */
@@ -384,18 +385,37 @@ function ruler(c, a, b, g, S) {
   c.setLineDash([14 * S, 10 * S]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke(); c.setLineDash([]);
   c.beginPath(); c.moveTo(a[0] - nx, a[1] - ny); c.lineTo(a[0] + nx, a[1] + ny); c.moveTo(e[0] - nx, e[1] - ny); c.lineTo(e[0] + nx, e[1] + ny); c.stroke();
 }
-function overlay(c, ex, t, theme, W, H, wordsOnly) {
+/* an arc that follows a turn, with an arrowhead where the turn has come to; at(0..1) gives the points, angle is how far it has turned */
+function arc(c, at, angle, S, edge) {
+  if (angle < .05) return;
+  c.save(); c.lineWidth = 5.5 * S; c.shadowColor = edge; c.shadowBlur = 7 * S; c.beginPath(); for (let i = 0; i <= 24; i++) { const p = at(i / 24); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); } c.stroke();
+  const e = at(1), d = at(.8), l = Math.hypot(e[0] - d[0], e[1] - d[1]) || 1, x = (e[0] - d[0]) / l, y = (e[1] - d[1]) / l, h = 15 * S * Math.min(1, angle / .35);
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
+}
+/* the path of a point that moves and may stop: drawn by length on the screen, so the arrowhead keeps its direction while the point rests */
+function path(c, at, len, S, edge) {
+  const q = []; for (let i = 0; i <= 48; i++) { const p = at(i / 48), w = q[q.length - 1]; if (!w || Math.hypot(p[0] - w[0], p[1] - w[1]) > 1.2 * S) q.push(p); }
+  if (q.length < 3) return;
+  const e = q[q.length - 1]; let k = q.length - 2; while (k > 0 && Math.hypot(e[0] - q[k][0], e[1] - q[k][1]) < 14 * S) k--;
+  const l = Math.hypot(e[0] - q[k][0], e[1] - q[k][1]) || 1, x = (e[0] - q[k][0]) / l, y = (e[1] - q[k][1]) / l, h = 15 * S * Math.min(1, len / (50 * S));
+  c.save(); c.lineWidth = 5.5 * S; c.lineJoin = 'round'; c.shadowColor = edge; c.shadowBlur = 7 * S; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
+}
+/* mir: the picture under it is the mirror image, so what is drawn on the figure is mirrored too; the words are not */
+function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
   const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), asp = W / H;
-  const P = p => { const q = RIG.project(cam, p, asp); return [q[0] * W, q[1] * H]; };
+  const P = p => { const q = RIG.project(cam, p, asp); return [(mir ? 1 - q[0] : q[0]) * W, q[1] * H]; };
   const tin = cam.u - s.from, tout = s.to - cam.u, inout = ease(tin / .3) * ease(tout / .3);
-  const S = H / 480;
+  const S = H / 480; marksN = ex.shots.length;
   if (!wordsOnly) {
   /* a veil under the words keeps them readable over the floor */
   const gr = c.createLinearGradient(0, H - 150 * S, 0, H); gr.addColorStop(0, T.veil + '0)'); gr.addColorStop(1, T.veil + (theme === 'dark' ? '.5)' : '.55)'));
   c.fillStyle = gr; c.fillRect(0, H - 150 * S, W, 150 * S);
   marks(c, cam, T, W, H, S, tin, tout);
-  c.save(); c.strokeStyle = T.accent; c.lineWidth = 3 * S; c.lineCap = 'round';
-  if (ex.hold) {
+  /* in the dark theme the cues of a taught film get a thin dark outline, so that they stay clear where they cross the pale body: they are drawn on a sheet of their own first */
+  const page = c, outlined = ex.guided && theme === 'dark'; if (outlined) { const q = document.createElement('canvas'); q.width = W; q.height = H; c = q.getContext('2d'); }
+  c.save(); c.strokeStyle = T.accent; c.lineWidth = (outlined ? 3.6 : 3) * S; c.lineCap = 'round';
+  if (ex.hold && !ex.guided) {
     /* a held position: a ring in the corner fills once per loop, like the timer of the app */
     const x = 54 * S, y = 54 * S, r = 15 * S, total = ex.shots[ex.shots.length - 1].to;
     c.globalAlpha = .28; c.strokeStyle = T.ink; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
@@ -427,10 +447,101 @@ function overlay(c, ex, t, theme, W, H, wordsOnly) {
     const w = J.waist, z = s.cueZ == null ? 0.21 : s.cueZ, a = P([w[0] - 0.17, 0.003, z]), b = P([w[0] + 0.15, 0.003, z]);
     c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
   }
-  c.restore();
+  if (s.cue === 'pivot') {
+    /* the supporting foot turns on its ball: a dashed line keeps the way it pointed, an arc on the floor follows the heel */
+    const F = J.footR, b = [F.ball[0], 0.004, F.ball[2]], a0 = RIG.pose(ex, s.from + 1e-6).footR.toeDir, A0 = Math.atan2(-a0[2], a0[0]), A = Math.atan2(-F.toeDir[2], F.toeDir[0]), on = (r, q) => P([b[0] + r * Math.cos(q), b[1], b[2] - r * Math.sin(q)]);
+    c.globalAlpha = .75 * inout; c.setLineDash([10 * S, 8 * S]); let p = on(-.3, A0), q = on(.3, A0); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
+    c.globalAlpha = inout; arc(c, x => on(-.21, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
   }
-  if (s.title) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, tout);
-  if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, tout);
+  if (s.cue === 'hipturn') {
+    /* the pelvis turns: a dashed line across both hip bones keeps the way it stood, a full line shows how it stands now, an arc at each end follows the turn */
+    const side = f => Math.atan2(-f.lt[2], f.lt[0]), A0 = side(RIG.pose(ex, s.from + 1e-6).frames.pelvis), A = side(J.frames.pelvis), h = J.pelvis, R1 = .25, on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + .04, h[2] - r * Math.sin(q)]);
+    const bar = q => { const p = on(-R1, q), e = on(R1, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .05); c.lineWidth = 5 * S; bar(A); c.restore();
+    c.globalAlpha = inout; for (const r of [.33, -.33]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
+  }
+  if (s.cue === 'toeout') {
+    /* both feet from above: a dashed line points straight ahead, a full line follows the foot, an arc goes from one to the other */
+    const up = inout, go = outCubic((tin - .5) / .9);
+    for (const S1 of ['L', 'R']) { const h = J['heel' + S1], q1 = Math.atan2(J['toe' + S1][2] - h[2], J['toe' + S1][0] - h[0]), on = (r, q) => P([h[0] + r * Math.cos(q), .012, h[2] + r * Math.sin(q)]);
+      const bar = q => { const p = on(.33, q), e = on(.52, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+      c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * up; c.setLineDash([10 * S, 8 * S]); bar(0); c.setLineDash([]); c.globalAlpha = up * go; c.lineWidth = 5 * S; bar(q1); c.restore(); c.globalAlpha = up; arc(c, x => on(.57, q1 * x), Math.abs(q1) * go * 1.4, S, T.halo); }
+  }
+  if (s.cue === 'heel') {
+    /* the whole sole is down: a line on the floor beside the foot, from under the heel to under the toes, with a short mark at the heel */
+    const h = J['heel' + s.foot], e = J['toe' + s.foot], sg = s.foot === 'L' ? 1 : -1, dx = e[0] - h[0], dz = e[2] - h[2], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, nx = -uz * sg, nz = ux * sg, at = x => P([h[0] + ux * x + nx * .075, .008, h[2] + uz * x + nz * .075]);
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, at(-.05), at(l + .04), outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'flat') {
+    /* a limb pressed to the floor: a line on the floor beside it, and a small arrow down at each end */
+    const [p0, p1] = s.between.map(n => J[n]), z = p0[2] + .12, a = P([p0[0], .01, z]), b = P([p1[0], .01, z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+    const g = outCubic((tin - .5) / .6); for (const q of [p0, p1]) if (g > .05) path(c, x => P([q[0], q[1] + .26 - .16 * g * x, q[2]]), 40 * S * g, S, T.halo);
+  }
+  if (s.cue === 'toes') {
+    /* the way the foot points: an arrow from the ankle past the toes, and an arc from level down to it */
+    const F = J['foot' + s.foot], g = outCubic((tin - .3) / .8), b = RIG.add(F.ball, RIG.mul(F.toeDir, .1)); c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(b, RIG.mul(F.toeDir, .16 * g * x))), 60 * S * g, S, T.halo);
+  }
+  if (s.cue === 'stacked') {
+    /* lying on the side: one hip straight above the other */
+    const a = P(RIG.add(J.hipR, [0, -.06, 0])), b = P(RIG.add(J.hipL, [0, .14, 0])); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'stick3') {
+    /* the three places where the stick touches the back: the head, between the shoulder blades, the sacrum */
+    const S3 = J.props.find(q => q.type === 'stick'), at = [J.head, RIG.mix(J.chest, J.shoulderC, .6), J.pelvis]; c.lineWidth = 5 * S; c.shadowColor = T.halo; c.shadowBlur = 7 * S;
+    const u = RIG.norm(RIG.sub(S3.b, S3.a)); at.forEach((n, i) => { const d = RIG.sub(n, S3.a), l = d[0] * u[0] + d[1] * u[1] + d[2] * u[2], q = P(RIG.add(S3.a, RIG.mul(u, l))); c.globalAlpha = inout * ease((tin - .3 - .35 * i) / .3); c.beginPath(); c.arc(q[0], q[1], 15 * S, 0, 7); c.stroke(); }); c.shadowBlur = 0;
+  }
+  if (s.cue === 'shins') {
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S;
+    for (const S1 of ['L', 'R']) ruler(c, P([J['knee' + S1][0], .1, J['knee' + S1][2]]), P([J['ankle' + S1][0], .1, J['ankle' + S1][2]]), outCubic((tin - .15) / .7), S);
+    c.shadowBlur = 0;
+  }
+  if (s.cue === 'back') {
+    /* lying: a line along the side of the trunk, from the hip to the ribs, which stays as it is while the leg moves */
+    const z = (s.near || -1) * .17, a = P([J.pelvis[0] - .03, J.pelvis[1], z]), b = P([J.chest[0] + .03, J.chest[1], z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'tuck') {
+    /* the pelvis seen from the side: a dashed line keeps how it stood, a full line shows how it stands now, an arc at each end follows the turn */
+    const f0 = RIG.pose(ex, s.from + 1e-6).frames.pelvis.ax, f1 = J.frames.pelvis.ax, ang = f => Math.atan2(f[1], f[0]), A0 = ang(f0), A = ang(f1), h = RIG.add(J.pelvis, [0, .02, .17 * (s.near || 1)]), on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + r * Math.sin(q), h[2]]);
+    const bar = q => { const p = on(-.15, q), e = on(.2, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .04); c.lineWidth = 5 * S; bar(A); c.restore();
+    c.globalAlpha = inout; for (const r of [.25, -.2]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0) * 1.6, S, T.halo);
+  }
+  if (s.cue === 'square' && tin > (s.cueFrom || 0)) {
+    /* the knee at a right angle: a square corner drawn along the thigh and the shin */
+    const g = outCubic((tin - (s.cueFrom || 0)) / .7); c.globalAlpha = inout * g; c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.lineWidth = 4.5 * S; c.lineJoin = 'round';
+    for (const S1 of s.knees || ['L', 'R']) { const n = J['knee' + S1], up = [0, .075, 0], k0 = RIG.add(n, up), d1 = RIG.mul(RIG.norm(RIG.sub(J['hip' + S1], n)), .2 * g), d2 = RIG.mul(RIG.norm(RIG.sub(J['ankle' + S1], n)), .2 * g);
+      const q = [RIG.add(k0, d1), k0, RIG.add(k0, d2), RIG.add(k0, RIG.mul(d1, .45)), RIG.add(k0, RIG.add(RIG.mul(d1, .45), RIG.mul(d2, .45))), RIG.add(k0, RIG.mul(d2, .45))].map(P); c.beginPath(); q.forEach((p, i) => i % 3 ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
+    c.shadowBlur = 0;
+  }
+  if (s.lift) {
+    /* a large arrow under a part that has to rise: it grows while the part rises and stays */
+    const f = RIG.add(J.pelvis, s.lift.at), k0 = RIG.pose(ex, s.from + 1e-6).k, g = ease((J.k - k0) / .8); c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(f, [0, s.lift.len * g * x, 0])), 60 * S * g, S * 1.25, T.halo);
+  }
+  if (s.track) {
+    /* the way a part of the body has come since the shot began, with an arrowhead where it is now */
+    const t0 = s.from + 1e-6 + (s.trackFrom || 0);
+    if (t > t0) for (const n of [].concat(s.track)) { const at = x => { const q = RIG.pose(ex, t0 + (t - t0) * x), o = s.trackOff || [0, 0, 0]; return P(RIG.add(q[n], o)); }; let l = 0, was = null; for (let i = 0; i <= 12; i++) { const p = at(i / 12); if (was) l += Math.hypot(p[0] - was[0], p[1] - was[1]); was = p; }
+      c.globalAlpha = inout; if (l > 16 * S) path(c, at, l, S, T.halo); }
+  }
+  if (s.cue === 'level') {
+    /* two joints at one height, or in one line: a dashed line through both, a little past each */
+    const [p0, p1] = s.between.map(n => J[n]), e = RIG.sub(p1, p0), a = P(RIG.add(p0, RIG.mul(e, -(s.past || .2)))), b = P(RIG.add(p1, RIG.mul(e, s.past || .2)));
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'spine') {
+    /* the trunk stays long: a straight line beside the back, from the pelvis to the shoulders */
+    const o = RIG.add(RIG.mul(J.back, .16), [0, 0, 0]), a = P(RIG.add(J.pelvis, o)), b = P(RIG.add(J.shoulderC, o));
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
+  }
+  c.restore();
+  if (outlined) { const q = c.canvas, o = `drop-shadow(0 0 ${(1.1 * S).toFixed(2)}px #06302b)`; c = page; c.save(); c.filter = [o, o, o, o].join(' '); c.drawImage(q, 0, 0); c.restore(); }
+  }
+  /* later captions of the same shot: [seconds, words], or a list of such pairs */
+  const later = !s.then ? [] : Array.isArray(s.then[0]) ? s.then : [s.then], now = later.filter(q => tin >= q[0]).pop(), nextCap = later.find(q => tin < q[0]), left = nextCap ? nextCap[0] - tin : tout;
+  if (s.title && !now) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, left);
+  /* then: [seconds from the start of the shot, words]: a second instruction that takes the place of the first */
+  if (now) label(c, now[1], 40 * S, H - 40 * S, 40 * S, T, tin - now[0], left);
+  else if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, left);
   if (s.muscles && ex.muscles) {
     /* which muscles work: a smaller line above the cue, shown while they glow on the figure */
     const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .3) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;
@@ -467,7 +578,7 @@ async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view, mirror
   /* mirror: the same picture seen in a mirror, for the other side of a one-sided exercise; the captions are written on it the right way round */
   let other = null;
   if (mirror) { if (!flip) flip = document.createElement('canvas'); flip.width = w; flip.height = h; const m = flip.getContext('2d'); m.setTransform(-1, 0, 0, 1, w, 0); m.drawImage(out, 0, 0); m.setTransform(1, 0, 0, 1, 0, 0);
-    if (!noOverlay && !view) overlay(m, ex, t + .25 / fps, theme, w, h); other = flip.toDataURL('image/png'); }
+    if (!noOverlay && !view) overlay(m, ex, t + .25 / fps, theme, w, h, false, true); other = flip.toDataURL('image/png'); }
   if (!noOverlay && !view) overlay(c, ex, t + .25 / fps, theme, w, h);
   return mirror ? [out.toDataURL('image/png'), other] : out.toDataURL('image/png');
 }

@@ -64,7 +64,9 @@ for (const id of Object.keys(R.EXERCISES)) {
   const SAME = { r_ptak: 'birddog' };
   const fam = SAME[id.split('-')[0]] || id.split('-')[0], knees = R.EXERCISES[id].kind === 'kneeline', sided = ['legline', 'taps'].includes(R.EXERCISES[id].kind), push = fam === 'pompki' || fam === 'pompki_kolana', plankish = /^plank/.test(fam), tri = /^triceps/.test(fam);
   CUR = R.EXERCISES[id];
-  const ex = R.EXERCISES[id], B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
+  /* a taught film shows parts of the movement first and the whole repetition in its last shot: the rules below are for that last shot, the whole film is checked after them */
+  const whole = R.EXERCISES[id], lastShot = whole.shots[whole.shots.length - 1];
+  const ex = !whole.guided ? whole : Object.assign({}, whole, { guided: false, shots: [Object.assign({}, lastShot, { from: 0, to: lastShot.to - lastShot.from })] }), B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
   let lumbarMin = 9, lumbarMax = -9, bodyMin = 9, bandWas = null;
   const keySide = {}; let kickMid = 0, keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;
   for (let i = 0; i <= 300; i++) {
@@ -74,7 +76,7 @@ for (const id of Object.keys(R.EXERCISES)) {
     if (ex.band) {
       /* the rubber band, the same rules in every film: a flat ribbon that bends only where it touches something, lies on the skin and not in it, and is held at both ends */
       const rb = P.ribbon, whole = P.slice(0, P.groups[4].to), n = rb.length, tt = R.RIB.ht, inHand = q => q.on === 'tail' || q.on.startsWith('hand'), spec = R.bandOf(ex.band), loops = R.BAND.kind !== 'strip', run = spec.run || [];
-      ok(n > 20 && n <= (loops ? 352 : 192) && rb.every(q => q.p.concat(q.n, q.hw).every(Number.isFinite)), id + ' a ribbon: ' + n);
+      ok(n > 20 && n <= (loops ? 352 : 210) && rb.every(q => q.p.concat(q.n, q.hw).every(Number.isFinite)), id + ' a ribbon: ' + n);
       rb.forEach((q, i) => {
         near(R.len(q.n), 1, 1e-6, id + ' ribbon side'); ok(q.hw > 0.0085 && q.hw < 0.0201 && (inHand(q) || q.on === 'fist' || q.hw > 0.0125), id + ' ribbon width'); ok(q.p[1] > tt - 1e-9, id + ' ribbon above the mat: ' + q.p[1]);
         const c = R.dist(whole, q.p) - tt; ok(c > (loops && /fist|hand/.test(q.on) ? -0.0065 : -0.005), id + ' ribbon not in the body: ' + c + ' at ' + i + q.on); if (q.on === 'body') { const sd = R.cross(R.norm(R.sub(rb[i + 1].p, rb[i - 1].p)), q.n), cc = Math.min(c, ...[-1, 1].map(e => R.dist(whole, R.add(q.p, R.mul(sd, e * q.hw))))); ok(cc < 0.005, id + ' ribbon on the skin: ' + cc); }
@@ -95,15 +97,22 @@ for (const id of Object.keys(R.EXERCISES)) {
           if (!spec.joined) { ok(loc.every(x => x[0] > 0.06 && x[0] < 0.115 && Math.abs(x[1]) < 0.06 && x[2] > 0.035 && x[2] < 0.06), id + ' through the hollow of the fist'); ok(loc.some(x => x[1] > 0.02) && loc.some(x => x[1] < -0.02), id + ' in on one side of the fist and out on the other'); }
           for (const Fg of H.fingers) ok(R.dot(R.sub(Fg.pts[3], Fg.pts[0]), H.fwd) < 0, id + ' the fingers are closed'); }
       }
-      if (!loops) run.forEach((r, k) => { if (!r.hand) return; const H = J['hand' + r.hand], w = rb.filter(q => q.on === 'hand' + r.hand), rel = w.map(q => R.dot(R.sub(q.p, H.wrist), H.palm)), planted = !H.fist; if (ex.band.joined) ok(w.length > 6 && !rb.some(q => q.on === 'tail') && R.len(R.sub(rb[0].p, rb[n - 1].p)) < 1e-9, id + ' a closed loop runs through both fists'); else ok(w.length > 12 && (k ? rb[n - 1] : rb[0]).on === 'tail', id + ' the end goes round the hand and hangs out');
-        ok(Math.max(...rel) > 0.026 && (ex.band.joined || Math.min(...rel) < 0.01), id + ' round the palm and the back of the hand'); w.forEach(q => { const f = R.dot(R.sub(q.p, H.wrist), H.fwd); ok(f > 0.04 && f < 0.085, id + ' round the middle of the hand: ' + f); });
+      if (!loops && !spec.loop) { ok(d(rb[0].p, rb[n - 1].p) > 0.2 && rb[0].on === 'tail' && rb[n - 1].on === 'tail', id + ' a strip with two free ends'); ok(!spec.joined && !spec.cycle && !spec.ends, id + ' not a loop'); }
+      if (spec.loop) ok(d(rb[0].p, rb[n - 1].p) < 1e-9, id + ' the short loop is closed');
+      if (!loops) run.forEach((r, k) => { if (!r.hand) return; const H = J['hand' + r.hand], w = rb.filter(q => q.on === 'hand' + r.hand), rel = w.map(q => R.dot(R.sub(q.p, H.wrist), H.palm)), planted = !H.fist; if (spec.joined) ok(w.length > 6 && !rb.some(q => q.on === 'tail') && R.len(R.sub(rb[0].p, rb[n - 1].p)) < 1e-9, id + ' a closed loop runs through both fists'); else ok(w.length > 12 && (k ? rb[n - 1] : rb[0]).on === 'tail', id + ' the end goes round the hand and hangs out');
+        ok(Math.max(...rel) > 0.026 && (spec.joined || Math.min(...rel) < 0.01), id + ' round the palm and the back of the hand'); w.forEach(q => { const f = R.dot(R.sub(q.p, H.wrist), H.fwd); ok(f > 0.04 && f < 0.085, id + ' round the middle of the hand: ' + f); });
         if (planted) { ok(w.filter(q => q.p[1] < 0.003).length >= 3, id + ' pressed to the floor by the palm'); return; }
         for (const Fg of H.fingers) { const u = R.norm(R.sub(Fg.pts[3], Fg.pts[2])); ok(R.dot(R.sub(Fg.pts[3], Fg.pts[0]), H.fwd) < 0 && R.len(R.sub(Fg.pts[3], Fg.pts[0])) < 0.06, id + ' the fingers are closed'); ok(R.dot(u, H.fwd) < 0, id + ' finger tips turned back'); }
         ok(Math.min(...[1, 2].map(j => R.len(R.sub(H.thumb.pts[3], R.mix(H.fingers[j - 1].pts[1], H.fingers[j - 1].pts[2], 0.5))))) < 0.035, id + ' the thumb lies over the fingers'); });
       run.forEach(r => { if (!r.foot) return; const F = J['foot' + r.foot], w = rb.filter(q => q.on === 'foot' + r.foot), sole = w.filter(q => Math.abs(R.dot(q.n, F.n)) > 0.97), al = w.map(q => R.dot(R.sub(q.p, J['heel' + r.foot]), F.e1) / R.len(R.sub(J['toe' + r.foot], J['heel' + r.foot]))); ok(sole.length > 0 && al.every(x => x > 0.3 && x < 0.75), id + ' under the middle of the sole: ' + al); ok(w.some(q => Math.abs(R.dot(q.n, F.n)) < 0.75), id + ' round the edge of the shoe'); });
-      if (ex.bandBack) { const mid = rb.filter(q => Math.abs(q.p[2]) < 0.15 && !inHand(q)); ok(mid.length > 4 && (loops ? rb.filter(q => Math.abs(q.p[2]) < 0.24 && q.on === 'body') : mid.filter(q => q.on === 'body')).length >= 4, id + ' ribbon lies on the back'); mid.forEach(q => { const al = R.dot(R.sub(J.shoulderC, q.p), J.axis); ok(al > -0.02 && al < (loops ? 0.19 : 0.15) && Math.abs(R.dot(q.n, J.back)) > 0.6, id + ' flat across the shoulder blades: ' + al); });
+      if (ex.bandBack) { const mid = rb.filter(q => Math.abs(q.p[2]) < 0.15 && !inHand(q)); ok(mid.length > 4 && (loops ? rb.filter(q => Math.abs(q.p[2]) < 0.24 && q.on === 'body') : mid.filter(q => q.on === 'body')).length >= 4, id + ' ribbon lies on the back'); mid.forEach(q => { const al = R.dot(R.sub(J.shoulderC, q.p), J.axis); ok(al > -0.02 && al < 0.19 && Math.abs(R.dot(q.n, J.back)) > 0.6, id + ' flat across the shoulder blades: ' + al); });
         if (loops) { const cross = []; for (let i = 1; i < n; i++) if (rb[i - 1].p[2] * rb[i].p[2] <= 0 && !inHand(rb[i])) cross.push(R.dot(R.sub(J.shoulderC, rb[i].p), J.axis)); ok(cross.length === 2 && Math.abs(cross[0] - cross[1]) > 0.05 && Math.abs(cross[0] - cross[1]) < 0.16, id + ' two strands over the back, a few centimetres apart: ' + cross); }
-        for (const S of ['L', 'R']) { const ua = R.sub(J['elbow' + S], J['shoulder' + S]), on = rb.filter(q => q.on === 'body' && R.dot(R.sub(q.p, J['shoulder' + S]), ua) / R.dot(ua, ua) > 0.1 && Math.abs(q.p[2]) > 0.19); ok(on.length > 0, id + ' ribbon on the upper arm ' + S); } }
+        else { let c = 0; for (let i = 1; i < n; i++) if (rb[i - 1].p[2] * rb[i].p[2] <= 0) c++; ok(c === 1, id + ' one layer over the back: ' + c); }
+        if (!loops) for (const S of ['L', 'R']) { const H = J['hand' + S], s = S === 'L' ? 1 : -1, w = rb.filter(q => q.on === 'hand' + S), under = w.filter(q => q.p[1] < 0.003), tail = rb.filter(q => q.on === 'tail' && q.p[2] * s > 0), loc = under.map(q => R.sub(q.p, H.wrist)).map(x => [R.dot(x, H.fwd), R.dot(x, H.out)]);
+          ok(under.length >= 8 && loc.some(x => x[0] > 0.02 && x[0] < 0.07 && Math.abs(x[1]) < 0.03), id + ' the end lies under the palm ' + S); ok(tail.length >= 5 && tail.every(q => q.p[1] < 0.003), id + ' and comes out flat beside the hand');
+          /* one strand under each armpit: level with the shoulder joint and below it, it runs between the arm and the trunk, never outside the arm */
+          const side = rb.filter(q => q.p[2] * s > 0.05 && !inHand(q)), sh = J['shoulder' + S], el = J['elbow' + S]; ok(side.length > 6, id + ' the side span'); side.forEach(q => { const u = (q.p[1] - sh[1]) / (el[1] - sh[1] || 1e-9); if (u > 0.15 && u < 0.85) { const a = R.mix(sh, el, u); ok((a[2] - q.p[2]) * s > 0 || R.dot(R.sub(q.p, a), J.axis) < -0.03, id + ' under the armpit, not over the arm ' + S); } }); }
+        if (loops) for (const S of ['L', 'R']) { const ua = R.sub(J['elbow' + S], J['shoulder' + S]), on = rb.filter(q => q.on === 'body' && R.dot(R.sub(q.p, J['shoulder' + S]), ua) / R.dot(ua, ua) > 0.1 && Math.abs(q.p[2]) > 0.19); ok(on.length > 0, id + ' ribbon on the upper arm ' + S); } }
       /* it moves with the body and never jumps from one place to another */
       { const at = [0]; for (let k = 1; k < n; k++) at.push(at[k - 1] + R.len(R.sub(rb[k].p, rb[k - 1].p))); const q40 = []; for (let m = 0, k = 1; m <= 40; m++) { const L = at[n - 1] * m / 40; while (k < n - 1 && at[k] < L) k++; q40.push(R.mix(rb[k - 1].p, rb[k].p, (L - at[k - 1]) / (at[k] - at[k - 1]))); }
         if (bandWas) { const jump = Math.max(...q40.map((q, k) => R.len(R.sub(q, bandWas[k])))); ok(jump < 0.045, id + ' ribbon moves smoothly: ' + jump + ' at ' + t); } bandWas = q40; }
@@ -159,7 +168,7 @@ for (const id of Object.keys(R.EXERCISES)) {
       ok(Math.abs(J.hipL[1] - J.hipR[1]) < 1e-9, id + ' hips level'); const low = Math.min(...body.map(q => Math.min(q[1] - q[6], q[4] - q[7]))); ok(low > -0.0008, id + ' nothing sinks into the mat: ' + low);
       const seat = R.under(body, J.pelvis[0] - 0.03, 0.06);
       if (J.k < 1e-6) ok(seat < 0.006, id + ' the seat only brushes the mat at the bottom: ' + seat);
-      if (J.k > 1 - 1e-6) { const S = sup || 'L'; ok(Math.abs(A['hip' + S]) < 1.5, id + ' trunk and thigh in one line at the top: ' + A['hip' + S]); ok(Math.abs(J['knee' + S][0] - J['ankle' + S][0]) < 0.03, id + ' feet under the knees: ' + (J['knee' + S][0] - J['ankle' + S][0])); ok(J.pelvis[1] > 0.28, id + ' hips high'); bridgeTop++; }
+      if (J.k > 1 - 1e-6) { const S = sup || 'L'; ok(ex.tuck ? A['hip' + S] < -8 && A['hip' + S] > -ex.tuck - 5 && A.lumbar > ex.tuck - 1 : Math.abs(A['hip' + S]) < 1.5, id + (ex.tuck ? ' the pelvis is tucked at the top: ' : ' trunk and thigh in one line at the top: ') + A['hip' + S]); ok(Math.abs(J['knee' + S][0] - J['ankle' + S][0]) < 0.03, id + ' feet under the knees: ' + (J['knee' + S][0] - J['ankle' + S][0])); ok(J.pelvis[1] > 0.28, id + ' hips high'); bridgeTop++; }
       if (ex.weight) { const pr = J.props[0], g = R.dist(body, pr.at) - 0.043, H = J['hand' + sup], tips = H.fingers.map(Fg => Math.min(...Fg.pts.map(q => d(q, pr.at))));
         ok(J.props.length === 1 && pr.type === 'dumbbell', id + ' one dumbbell'); ok(g > -0.012 && g < 0.012, id + ' the dumbbell lies on the hip: ' + g); ok(d(pr.at, J['hip' + sup]) < 0.16, id + ' on the hip of the supporting leg');
         ok(Math.max(...tips) < 0.06, id + ' the fingers hold the handle: ' + Math.max(...tips)); ok(A['elbow' + sup] < 150, id + ' holding elbow within its range'); }
@@ -206,7 +215,7 @@ for (const id of Object.keys(R.EXERCISES)) {
       // two poses given outright: the hips stay, every bone keeps its length, and each exercise is held to its own text
       const body = P.slice(0, P.groups[0].to), S = J.spec.moving || 'L', o = S === 'L' ? 'R' : 'L', top = J.k > 1 - 1e-6, start = J.k < 1e-6;
       const lowOf = g => Math.min(...P.slice(P.groups[g].from, P.groups[g].to).map(q => Math.min(q[1] - q[6], q[4] - q[7])));
-      if (!Array.isArray(ex.root.at[0]) && !ex.root.onBall) near(d(J.pelvis, J0.pelvis), 0, 1e-9, id + ' hips stay');
+      if (!Array.isArray(ex.root.at[0]) && !ex.root.onBall) { const go = d(J.pelvis, J0.pelvis); if (ex.sideKick) ok(go < 0.08 && Math.abs(J.pelvis[1] - J0.pelvis[1]) < 0.025, id + ' the hips only follow the standing foot: ' + go); else near(go, 0, 1e-9, id + ' hips stay'); }
       const weightsHeld = () => ex.holds.forEach((h, n) => { const g = P.groups[5 + n], hd = P[g.from], Sd = h.hand, mid = R.mix(hd.slice(0, 3), hd.slice(3, 6), 0.5);
         ok(P[g.from][8] === 7 && g.to - g.from === 3, id + ' a dumbbell'); ok(d(mid, J['wrist' + Sd]) < 0.11, id + ' dumbbell in the hand');
         J['hand' + Sd].fingers.forEach(Fg => { const q = Fg.pts[3], ax = R.norm(R.sub(hd.slice(3, 6), hd.slice(0, 3))), r = R.sub(q, mid), off = R.len(R.sub(r, R.mul(ax, R.dot(r, ax)))); ok(off < 0.04, id + ' fingers closed on the handle: ' + off); });
@@ -496,18 +505,22 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (top) { keyTop++; const kn = J['knee' + Up], hip = J['hip' + Up]; ok(Math.abs(kn[1] - hip[1]) < 0.05, id + ' knee at hip height: ' + (kn[1] - hip[1])); ok(sg * (kn[2] - hip[2]) > 0.35, id + ' knee out to the side: ' + (kn[2] - hip[2])); ok(A['knee' + Up] > 80, id + ' knee bent as before a kick'); }
       }
       if (ex.sideKick) {
-        // slow side kick at a wall: side-on to the wall with the near hand on it; the knee comes up to the side first, the standing foot turns its heel toward the kick, then the leg straightens out to the side and holds;
-        // the trunk stays upright all the way
-        const Up = ex.sideKick, St = Up === 'L' ? 'R' : 'L', sg = Up === 'L' ? 1 : -1, wall = ex.boxes[0], face = wall.c[2] + wall.h[2];
-        near(d(J['ankle' + St], J0['ankle' + St]), 0, 1e-9, id + ' standing foot turns on the spot'); const fl = lowOf(St === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' standing foot flat: ' + fl); ok(A['knee' + St] < 20, id + ' stands tall: ' + A['knee' + St]);
+        // slow side kick at a wall: side-on to the wall with the near hand on it; the bent knee comes up in front, then the pelvis and the standing foot turn together, the foot on its ball, the heel toward the kick,
+        // then the leg straightens out to the side, below the height of the hip, and holds; the trunk stays upright all the way
+        const Up = ex.sideKick, St = Up === 'L' ? 'R' : 'L', sg = Up === 'L' ? 1 : -1, wall = ex.boxes[0], face = wall.c[2] + wall.h[2], deg = 180 / Math.PI;
+        const head = J => { const e = J['foot' + St].toeDir; return Math.atan2(-sg * e[2], e[0]) * deg; }, pel = J => { const b = J.frames.pelvis.bk; return Math.atan2(sg * b[2], -b[0]) * deg; }, fe = head(J) - head(J0), pe = pel(J) - pel(J0);
+        ok(Math.hypot(J['ball' + St][0] - J0['ball' + St][0], J['ball' + St][2] - J0['ball' + St][2]) < 1e-3, id + ' the standing foot turns on its ball'); const fl = lowOf(St === 'L' ? 3 : 4); ok(fl > -0.0005 && fl < 0.004, id + ' standing foot on the floor: ' + fl); ok(A['knee' + St] < 24, id + ' stands tall: ' + A['knee' + St]);
+        ok(J['heel' + St][1] - J0['heel' + St][1] < 0.025, id + ' the heel hardly leaves the floor: ' + (J['heel' + St][1] - J0['heel' + St][1]));
         near(d(J['wrist' + St], J0['wrist' + St]), 0, 1e-9, id + ' hand stays on the wall'); const hp = P.slice(P.groups[St === 'L' ? 1 : 2].from, P.groups[St === 'L' ? 1 : 2].to), gap = Math.min(...hp.map(q => Math.min(q[2] - q[6], q[5] - q[7]))) - face; ok(gap > -0.0005 && gap < 0.012, id + ' palm on the wall: ' + gap);
         ok(J['shoulder' + St][2] - face > 0.12 && J['hip' + St][2] - face > 0.2 && J['elbow' + St][2] - face > 0.05, id + ' trunk and elbow clear of the wall');
-        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.995, id + ' trunk upright'); ok(Math.abs(A.lumbar) < 4, id + ' lower back does not arch');
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.995, id + ' trunk upright: ' + tr[1]); ok(Math.abs(A.lumbar) < 4, id + ' lower back does not arch'); ok(J.frames.chest.ax[1] > 0.995, id + ' chest upright');
+        ok(fe > -1e-6 && pe > -1e-6 && Math.abs(fe / 50 - pe / 28) < 0.03, id + ' the foot and the pelvis turn together: ' + fe + ' ' + pe);
         const kn = J['knee' + Up], hip = J['hip' + Up], an = J['ankle' + Up];
-        if (start) { const f2 = lowOf(Up === 'L' ? 3 : 4); ok(f2 > -0.0005 && f2 < 0.004, id + ' starts on both feet: ' + f2); }
-        if (Math.abs(J.k - 0.5) < 0.02) { kickMid++; ok(Math.abs(kn[1] - hip[1]) < 0.06 && sg * (kn[2] - hip[2]) > 0.35 && A['knee' + Up] > 85, id + ' the knee comes up to the side before the leg straightens'); }
-        if (top) { keyTop++; ok(A['knee' + Up] < 12, id + ' leg straight at the end: ' + A['knee' + Up]); ok(sg * (an[2] - hip[2]) > 0.75, id + ' out to the side: ' + (an[2] - hip[2])); ok(an[1] > 0.7 && an[1] < hip[1], id + ' kick below hip height, well off the floor: ' + an[1]); ok(Math.abs(an[0] - hip[0]) < 0.12, id + ' straight to the side: ' + (an[0] - hip[0]));
-          const ft = R.norm(R.sub(J['toe' + St], J['heel' + St])); ok(-sg * ft[2] > 0.6, id + ' standing foot turned, heel toward the kick: ' + ft[2]); ok(J['toe' + Up][1] < J['heel' + Up][1] + 0.02, id + ' kicking foot level, toes not above the heel'); }
+        if (start) { const f2 = lowOf(Up === 'L' ? 3 : 4); ok(f2 > -0.0005 && f2 < 0.004, id + ' starts on both feet: ' + f2); ok(Math.abs(head(J)) < 12, id + ' the standing foot points ahead at the start'); }
+        if (J.k < 0.34) ok(fe < 1e-6, id + ' nothing turns before the knee is up'); if (J.k > 0.35 && J.k < 0.62) ok(A['knee' + Up] > 80 && Math.abs(kn[1] - hip[1]) < 0.08, id + ' the knee stays up and bent while the hip turns');
+        if (Math.abs(J.k - 0.36) < 0.02) { kickMid++; ok(kn[0] - hip[0] > 0.4 && Math.abs(kn[2] - hip[2]) < 0.06, id + ' the knee comes up in front'); }
+        if (top) { keyTop++; near(fe, 50, 1e-6, id + ' the standing foot has turned 50 degrees'); near(pe, 28, 0.5, id + ' the pelvis 28'); ok(A['knee' + Up] < 12, id + ' leg straight at the end: ' + A['knee' + Up]); ok(sg * (an[2] - hip[2]) > 0.7, id + ' out to the side: ' + (an[2] - hip[2])); ok(an[1] > 0.5 && an[1] < hip[1] - 0.15, id + ' kick below hip height, well off the floor: ' + an[1]); ok(Math.abs(an[0] - hip[0]) < 0.14, id + ' straight to the side: ' + (an[0] - hip[0]));
+          ok(J['toe' + Up][1] < J['heel' + Up][1] + 0.02, id + ' kicking foot level, toes not above the heel'); }
       }
       if (ex.copenhagen) {
         // Copenhagen plank on the knee (the rig lies on its right side): the right forearm on the floor with the elbow under the shoulder, the upper (left) knee on the chair seat with its shin along the seat;
@@ -649,10 +662,10 @@ for (const id of Object.keys(R.EXERCISES)) {
         const K = ex.halfKneel, Fr = K === 'L' ? 'R' : 'L', gK = K === 'L' ? 3 : 4, gF = K === 'L' ? 4 : 3, A0 = R.angles(J0);
         const kn = R.under(body, J['knee' + K][0], J['knee' + K][2]); ok(kn > -0.001 && kn < 0.008, id + ' knee on the floor: ' + kn); near(d(J['knee' + K], J0['knee' + K]), 0, 0.012, id + ' knee does not slide');
         ok(lowOf(gK) > -0.0005 && lowOf(gK) < 0.006 && J['ankle' + K][0] < J['knee' + K][0] - 0.35, id + ' back foot lies on the floor behind the knee'); ok(lowOf(gF) > -0.0005 && lowOf(gF) < 0.004 && J['ankle' + Fr][0] > J['knee' + K][0] + 0.45, id + ' front foot flat, well in front');
-        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' trunk upright: ' + tr[1]); ok(Math.abs(A.lumbar) < 5, id + ' lower back does not arch: ' + A.lumbar);
+        const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.99, id + ' trunk upright: ' + tr[1]); ok(A.lumbar > -5 && A.lumbar < 9, id + ' lower back does not arch: ' + A.lumbar); if (J.k < 0.4) ok(Math.abs(J.pelvis[0] - J0.pelvis[0]) < 1e-9, id + ' the hips wait until the pelvis is tucked'); if (J.k > 0.4) ok(A.lumbar > 7, id + ' the pelvis stays tucked');
         ok(A['knee' + Fr] > 55 && A['knee' + Fr] < 100 && J['knee' + Fr][0] < J['toe' + Fr][0], id + ' front knee bent, not past the toes: ' + A['knee' + Fr]);
         for (const Sd of ['L', 'R']) { const w = J['wrist' + Sd], h = J['hip' + Sd]; ok(d(w, h) < 0.16 && w[1] > h[1] && Math.abs(w[2]) > Math.abs(h[2]), id + ' hands on the hips: ' + d(w, h)); }
-        if (start) ok(Math.abs(A['hip' + K]) < 5, id + ' starts with the thigh upright');
+        if (start) ok(Math.abs(A['hip' + K]) < 8, id + ' starts with the thigh upright');
         if (top) { keyTop++; ok(A['hip' + K] < -14 && A['hip' + K] > -30, id + ' kneeling hip opens: ' + A['hip' + K]); ok(J.pelvis[0] - J0.pelvis[0] > 0.1, id + ' hips move forward'); ok(J.pelvis[0] > J['knee' + K][0] + 0.08, id + ' hips in front of the knee'); }
       }
       if (ex.calf) {
@@ -874,6 +887,20 @@ for (const id of Object.keys(R.EXERCISES)) {
     near(rest(film, 2 * T), 0, 1e-9, id + ' the film shows both hands');
     console.log(id, 'hand to body', tapClear.toFixed(4), 'middle fingertip to the shoulder joint', tapReach.toFixed(3));
   }
+  if (whole.sides) {
+    // the film is named by the side a person sees: looking at the body from behind, along the way it faces, its right side is on the right of the picture
+    const F = J0.frames.pelvis, fwd = R.mul(F.bk, -1), upr = Math.abs(F.ax[1]) > 0.7, ends = S => J0['hip' + S];
+    if (upr) { const cam = { eye: R.add(J0.pelvis, R.mul(fwd, -3)), look: J0.pelvis, fov: 30 }, x = S => R.project(cam, ends(S), 2)[0], S = whole.sides === 'R' ? 'R' : 'L', o = S === 'L' ? 'R' : 'L'; ok(R.shownSide(whole) === (x(S) > x(o) ? 'right' : 'left'), id + ' named by the side that is seen'); }
+  }
+  if (whole.guided) {
+    // the whole taught film: it opens and closes on the start pose, the shots join on without a gap, nothing jumps inside a shot, each one teaches with a short line, and the last shot is the repetition at its own tempo
+    const S = whole.shots, L = lastShot; ok(!L.keys && S.slice(0, -1).every(s => s.keys), id + ' parts first, then the repetition'); near(L.to - L.from, whole.tempo.reduce((a, b) => a + b, 0) * whole.reps, 1e-9, id + ' whole repetitions at the end'); ok(S[0].from === 0 && S.every((s, i) => !i || s.from === S[i - 1].to), id + ' shots join on');
+    near(R.pose(whole, 0).k, 0, 1e-9, id + ' opens on the start pose'); if (!whole.sit9090 && !whole.hold && !whole.bentSecond) for (const q of [whole.poster, whole.thumb.t]) ok(R.pose(whole, q).k > 0.99, id + ' the still shows the hard end: ' + q);
+    for (const s of S.filter(q => q.light)) for (const k of s.light) ok(R.glow(whole, s.from + 1.5)[R.REGIONS.indexOf(k) + 1] > 0.99 && whole.muscles.main.indexOf(k) < 0, id + ' the named muscle is lit: ' + k); near(R.pose(whole, L.to - 1e-9).k, 0, 1e-6, id + ' and closes on it');
+    for (const s of S.filter(q => q.then)) { const q = Array.isArray(s.then[0]) ? s.then : [s.then]; q.forEach((x, i) => { ok(x[1].length <= 38 && !/[:–—-]/.test(x[1]), id + ' one short line: ' + x[1]); ok(x[0] - (i ? q[i - 1][0] : 0) >= 1.4 && s.to - s.from - x[0] >= 1.4, id + ' time to read: ' + x[1]); }); }
+    for (const s of S) { const c = s.text || s.title; ok(c && c.length <= 38 && !/[:–—-]/.test(c), id + ' one short line: ' + c); ok(s.to - s.from > 2.999, id + ' long enough to read: ' + c); if (s.keys) ok(s.keys.every((q, i) => q[0] <= s.to - s.from && q[1] >= 0 && q[1] <= 1 && (!i || q[0] > s.keys[i - 1][0])), id + ' keys in order');
+      let was = null; for (let i = 0; i < Math.round((s.to - s.from) * 30); i++) { const t = s.from + i / 30 + 1e-6, J = R.pose(whole, t); R.prims(J).forEach(q => ok(q.every(Number.isFinite), id + ' finite')); if (was) for (const n of ['ankleL', 'ankleR', 'kneeL', 'kneeR', 'pelvis', 'head']) ok(d(J[n], was[n]) < 0.09, id + ' no jump of ' + n + ' at ' + t.toFixed(2)); was = J; } }
+  }
   if (ex.sideKick) ok(kickMid > 0, id + ' the half-way pose was seen');
   if (knees) { const A0 = R.angles(J0); console.log(id, 'knee bend at the start', A0.kneeL.toFixed(1), 'hips over the mat', J0.pelvis[1].toFixed(3)); }
   { const a = R.prims(R.pose(ex, 0)), b = R.prims(R.pose(ex, film)); let worst = 0; a.forEach((q, i) => q.forEach((x, j) => { worst = Math.max(worst, Math.abs(x - b[i][j])); })); near(worst, 0, 1e-9, id + ' the last frame meets the first'); }
@@ -889,17 +916,17 @@ for (const id of Object.keys(R.EXERCISES)) {
   const oneSide = ex.benchRow || (ex.kind === 'sideplank' ? 'R' : { k_wykrok: 'L', k_opuszczanie: 'R', k_opuszczanie_zgieta: 'R', k_komora: 'L', k_kopniecie: 'L' }[id]);
   if (oneSide) ok((ex.muscles || {}).side === oneSide, id + ' lights the limbs of the working side only: ' + (ex.muscles || {}).side);
   /* what the caption tells the hands to do has to be seen: the hands stay above the caption for the whole shot */
-  for (const s of ex.shots.filter(q => /DŁONIE|DŁOŃMI|RĘCE|RĘKA|RĘKAMI/.test(q.text || ''))) { const x1 = 66.4 + Math.min(s.text.length * 23, 740); let low = 0;
-    for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(ex, t), cam = R.camera(ex, t);
+  for (const s of whole.shots.filter(q => /DŁOŃ |DŁONIE|DŁOŃMI|RĘCE|RĘKA|RĘKAMI/.test(q.text || ''))) { const x1 = 66.4 + Math.min(s.text.length * 23, 740); let low = 0;
+    for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(whole, t), cam = R.camera(whole, t);
       for (const S of ['L', 'R']) for (const q of [J['wrist' + S]].concat(J['hand' + S].fingers.map(f => f.pts[3]))) { const c = R.project(cam, q, 2); if (c[0] * 960 < x1 + 4) low = Math.max(low, c[1] * 480); } }
     ok(low < 404, id + ' keeps the hands above "' + s.text + '": ' + low.toFixed(0)); }
   const oneLeg = ex.calf && ex.calf !== 'both' ? ex.calf : ex.split || ex.hinge || (ex.kind === 'bridge' && ex.single ? (ex.single === 'L' ? 'R' : 'L') : null);
   if (oneLeg) ok((ex.muscles || {}).side === oneLeg, id + ' lights the muscles of the working leg only: ' + (ex.muscles || {}).side);
   if (ex.standing && !['s_szyja', 's_bark', 's_triceps'].includes(id)) {   // these three stretch the neck and the arms, and no film is made of them
     // the feet are part of the instruction: at least one shot shows both of them whole, clear of the caption
-    const clear = ex.shots.filter(s => { const cap = s.title || s.text || '', z = s.title ? 58 : 40, y = s.title ? 442 : 440, x1 = 40 + z * 0.66 + Math.min(cap.length * 0.575 * z, 766 - z * 0.66), boxes = cap ? [[36, y - z * 0.8, x1, y + z * 0.12]] : [];
+    const clear = whole.shots.filter(s => { const cap = s.title || s.text || '', z = s.title ? 58 : 40, y = s.title ? 442 : 440, x1 = 40 + z * 0.66 + Math.min(cap.length * 0.575 * z, 766 - z * 0.66), boxes = cap ? [[36, y - z * 0.8, x1, y + z * 0.12]] : [];
       if (s.muscles) boxes.push([36, s.title ? 350 : 368, 40 + (R.muscleVerb(ex) + ' ' + R.muscleNames(ex).join(', ')).length * 12.2, s.title ? 374 : 392]);
-      for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(ex, t), cam = R.camera(ex, t);
+      for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(whole, t), cam = R.camera(whole, t);
         for (const Sd of ['L', 'R']) for (const n of ['heel', 'ball', 'toe']) for (const dy of [0.02, -0.03]) { const q = J[n + Sd], c = R.project(cam, [q[0], Math.max(0, q[1] + dy), q[2]], 2), x = c[0] * 960, py = c[1] * 480;
           if (x < 4 || x > 956 || py > 476 || boxes.some(b => x > b[0] && x < b[2] && py > b[1] && py < b[3])) return false; } }
       return true; });

@@ -27,19 +27,19 @@ if (process.argv.includes('--thumb')) {
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `crop=${H * SS * 1.5}:${H * SS},scale=360:240:flags=lanczos`, '-q:v', '4', jpg]);
     console.log(jpg, fs.statSync(jpg).size, 'bytes');
     if (ex.sides) { const m = path.join(outDir, `${exId}-m-${theme}-s.jpg`);
-      if (ex.sides === 'R') { fs.renameSync(jpg, m); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', m, '-vf', 'hflip', '-q:v', '3', jpg]); }
+      if (RIG.shownSide(ex) === 'right') { fs.renameSync(jpg, m); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', m, '-vf', 'hflip', '-q:v', '3', jpg]); }
       else execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', jpg, '-vf', 'hflip', '-q:v', '3', m]); }
   }
   fs.rmSync(tmp, { recursive: true, force: true }); await b.close(); process.exit(0);
 }
 if (arg('still')) {
   const out = arg('out') || path.join(root, 'tools/film3d/out'); fs.mkdirSync(out, { recursive: true });
-  for (const theme of themes) for (const t of arg('still').split(',')) { const f = path.join(out, `${exId}-${theme}-${t}${arg('tag') ? '-' + arg('tag') : ''}.png`); const t0 = Date.now(); await shot(theme, +t, f, process.argv.includes('--plain')); console.log(f, Date.now() - t0, 'ms'); }
+  for (const theme of themes) for (const t of arg('still').split(',')) { const f = path.join(out, `${exId}-${theme}-${t}${arg('tag') ? '-' + arg('tag') : ''}.png`); const t0 = Date.now(); if (process.argv.includes('--mirror')) { const d = await p.evaluate(([e, t, tm, w, h, s, f]) => window.frame(e, tm, t, w, h, s, f, false, null, true), [exId, +t, theme, W * SS, H * SS, SAMPLES, FPS]); fs.writeFileSync(f, Buffer.from(d[1].split(',')[1], 'base64')); } else await shot(theme, +t, f, process.argv.includes('--plain')); console.log(f, Date.now() - t0, 'ms'); }
   await b.close(); process.exit(0);
 }
 const outDir = (process.env.FILM3D_OUT || path.join(root, 'wideo/3d')); fs.mkdirSync(outDir, { recursive: true });
-/* ex.sides: a one-sided exercise. <exercise> is always the left side and <exercise>-m the right one. The rig poses the left side
-   (sides: true) or the right one (sides: 'R'); the other is its mirror image.
+/* ex.sides: a one-sided exercise. <exercise> is always the left side of the person in the picture and <exercise>-m the right one.
+   RIG.shownSide says which of the two the rig poses; the other is its mirror image.
    The film shows the posed side; every frame is also written as its mirror image with the captions the right way round,
    which gives <exercise>-m, the film of the right side, from the same render. Its poster and small still are the plain ones flipped. */
 const encode = (dir, mp4) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(dir, '%04d.png'), '-vf', `scale=${W}:${H}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', arg('crf') || '25', '-profile:v', 'high', '-movflags', '+faststart', '-an', mp4]);
@@ -48,7 +48,7 @@ if (ex.sides) {
     const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-')), tmpM = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-m-')), n = Math.round(dur * FPS), t0 = Date.now(), png = d => Buffer.from(d.split(',')[1], 'base64');
     for (let i = 0; i < n; i++) { const name = String(i).padStart(4, '0') + '.png', d = await p.evaluate(([e, th, t, w, h, s, f]) => window.frame(e, th, t, w, h, s, f, false, null, true), [exId, theme, i / FPS, W * SS, H * SS, SAMPLES, FPS]);
       fs.writeFileSync(path.join(tmp, name), png(d[0])); fs.writeFileSync(path.join(tmpM, name), png(d[1])); if (i % 30 === 0) console.log(theme, 'frame', i, '/', n, Math.round((Date.now() - t0) / 1000) + ' s'); }
-    const sw = ex.sides === 'R', base = path.join(outDir, `${exId}${sw ? '-m' : ''}-${theme}`), baseM = path.join(outDir, `${exId}${sw ? '' : '-m'}-${theme}`);   /* base: the picture as posed, baseM: its mirror image */
+    const sw = RIG.shownSide(ex) === 'right', base = path.join(outDir, `${exId}${sw ? '-m' : ''}-${theme}`), baseM = path.join(outDir, `${exId}${sw ? '' : '-m'}-${theme}`);   /* base: the picture as posed, baseM: its mirror image */
     encode(tmp, base + '.mp4'); encode(tmpM, baseM + '.mp4');
     const pt = ex.poster != null ? ex.poster : ex.tempo[0] + ex.tempo[1] / 2; await shot(theme, pt, path.join(tmp, 'poster.png'), true);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'poster.png'), '-vf', `scale=${W}:${H}:flags=lanczos`, '-q:v', '4', base + '.jpg']);
