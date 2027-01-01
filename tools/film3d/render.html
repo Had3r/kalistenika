@@ -447,11 +447,18 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     const w = J.waist, z = s.cueZ == null ? 0.21 : s.cueZ, a = P([w[0] - 0.17, 0.003, z]), b = P([w[0] + 0.15, 0.003, z]);
     c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
   }
+  if (s.goal) {
+    /* the target: a ring with a dot and the word beside it. The word is never mirrored */
+    const g = outCubic((tin - .2) / .6), q = P(s.goal), r = 15 * S; c.save(); c.globalAlpha = inout * g; c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.lineWidth = 4 * S;
+    c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.stroke(); c.beginPath(); c.arc(q[0], q[1], 5 * S, 0, 7); c.fillStyle = c.strokeStyle; c.fill(); c.font = `800 condensed ${24 * S}px Archivo`; c.textAlign = mir ? 'right' : 'left'; c.textBaseline = 'middle'; c.fillText('CEL', q[0] + (mir ? -1 : 1) * (r + 9 * S), q[1]); c.restore();
+  }
   if (s.cue === 'pivot') {
-    /* the supporting foot turns on its ball: a dashed line keeps the way it pointed, an arc on the floor follows the heel */
-    const F = J.footR, b = [F.ball[0], 0.004, F.ball[2]], a0 = RIG.pose(ex, s.from + 1e-6).footR.toeDir, A0 = Math.atan2(-a0[2], a0[0]), A = Math.atan2(-F.toeDir[2], F.toeDir[0]), on = (r, q) => P([b[0] + r * Math.cos(q), b[1], b[2] - r * Math.sin(q)]);
-    c.globalAlpha = .75 * inout; c.setLineDash([10 * S, 8 * S]); let p = on(-.3, A0), q = on(.3, A0); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
-    c.globalAlpha = inout; arc(c, x => on(-.21, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
+    /* the supporting foot turns on its ball: a dashed line keeps the way it pointed, an arc on the floor follows the toes, and once the foot stands still a full line shows where it points */
+    const F = J.footR, b = [F.ball[0], 0.004, F.ball[2]], a0 = RIG.pose(ex, s.from + 1e-6).footR.toeDir, aE = RIG.pose(ex, s.to - 1e-3).footR.toeDir, ang = e => Math.atan2(-e[2], e[0]), A0 = ang(a0), A = ang(F.toeDir), AE = ang(aE), on = (r, q) => P([b[0] + r * Math.cos(q), b[1], b[2] - r * Math.sin(q)]);
+    const bar = (r0, r1, q) => { const p = on(r0, q), e = on(r1, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.globalAlpha = .75 * inout; c.setLineDash([10 * S, 8 * S]); bar(-.24, .36, A0); c.setLineDash([]);
+    const done = ease((.06 - Math.abs(AE - A)) / .05); if (done > 0) { c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = inout * done; c.lineWidth = 5 * S; bar(-.24, .2, A); c.restore(); }
+    c.globalAlpha = inout; arc(c, x => on(.27, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
   }
   if (s.cue === 'hipturn') {
     /* the pelvis turns: a dashed line across both hip bones keeps the way it stood, a full line shows how it stands now, an arc at each end follows the turn */
@@ -512,6 +519,11 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     for (const S1 of s.knees || ['L', 'R']) { const n = J['knee' + S1], up = [0, .075, 0], k0 = RIG.add(n, up), d1 = RIG.mul(RIG.norm(RIG.sub(J['hip' + S1], n)), .2 * g), d2 = RIG.mul(RIG.norm(RIG.sub(J['ankle' + S1], n)), .2 * g);
       const q = [RIG.add(k0, d1), k0, RIG.add(k0, d2), RIG.add(k0, RIG.mul(d1, .45)), RIG.add(k0, RIG.add(RIG.mul(d1, .45), RIG.mul(d2, .45))), RIG.add(k0, RIG.mul(d2, .45))].map(P); c.beginPath(); q.forEach((p, i) => i % 3 ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
     c.shadowBlur = 0;
+  }
+  if (s.push) {
+    /* the leg presses against the band and stays where it is: an arrow beside the ankle points the way it presses, it grows with time and not with a movement */
+    const S1 = s.push.leg, l = RIG.norm(RIG.sub(J['ankle' + S1], J['hip' + S1])), d = [-l[1], l[0], 0].map(x => x * Math.sign(-l[0] || 1)), o = RIG.add(J['ankle' + S1], RIG.mul(d, .09)), g = outCubic((tin - .5) / .9);
+    c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(o, RIG.mul(d, s.push.len * g * x))), 60 * S * g, S * 1.25, T.halo);
   }
   if (s.lift) {
     /* a large arrow under a part that has to rise: it grows while the part rises and stays */
