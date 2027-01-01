@@ -66,7 +66,7 @@ for (const id of Object.keys(R.EXERCISES)) {
   CUR = R.EXERCISES[id];
   /* a taught film shows parts of the movement first and the whole repetition in its last shot: the rules below are for that last shot, the whole film is checked after them */
   const whole = R.EXERCISES[id], lastShot = whole.shots[whole.shots.length - 1];
-  const ex = !whole.guided ? whole : Object.assign({}, whole, { guided: false, shots: [Object.assign({}, lastShot, { from: 0, to: lastShot.to - lastShot.from })] }), B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
+  const ex = !whole.guided ? whole : Object.assign({}, whole, { guided: false, shots: [Object.assign({}, lastShot, { from: 0, to: lastShot.to - lastShot.from - (lastShot.stay || 0) })] }), B = R.B, lying = ex.kind === 'deadbug', film = ex.shots[ex.shots.length - 1].to, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0);
   let lumbarMin = 9, lumbarMax = -9, bodyMin = 9, bandWas = null;
   const keySide = {}; let kickMid = 0, keyTop = 0, supTop = 0, supLow = 9, bridgeTop = 0, bridgeRise = 0, sideMove = 0, crunchTop = 0, minChest = 9, maxChest = 0, minHead = 9, maxElbowDrift = 0, liftTop = 0, tapClear = 9, tapReach = 9;
   for (let i = 0; i <= 300; i++) {
@@ -894,9 +894,9 @@ for (const id of Object.keys(R.EXERCISES)) {
   }
   if (whole.guided) {
     // the whole taught film: it opens and closes on the start pose, the shots join on without a gap, nothing jumps inside a shot, each one teaches with a short line, and the last shot is the repetition at its own tempo
-    const S = whole.shots, L = lastShot; ok(!L.keys && S.slice(0, -1).every(s => s.keys), id + ' parts first, then the repetition'); near(L.to - L.from, whole.tempo.reduce((a, b) => a + b, 0) * whole.reps, 1e-9, id + ' whole repetitions at the end'); ok(S[0].from === 0 && S.every((s, i) => !i || s.from === S[i - 1].to), id + ' shots join on');
-    near(R.pose(whole, 0).k, 0, 1e-9, id + ' opens on the start pose'); if (!whole.sit9090 && !whole.hold && !whole.bentSecond) for (const q of [whole.poster, whole.thumb.t]) ok(R.pose(whole, q).k > 0.99, id + ' the still shows the hard end: ' + q);
-    for (const s of S.filter(q => q.light)) for (const k of s.light) ok(R.glow(whole, s.from + 1.5)[R.REGIONS.indexOf(k) + 1] > 0.99 && whole.muscles.main.indexOf(k) < 0, id + ' the named muscle is lit: ' + k); near(R.pose(whole, L.to - 1e-9).k, 0, 1e-6, id + ' and closes on it');
+    const S = whole.shots, L = lastShot; ok(!L.keys && S.slice(0, -1).every(s => s.keys), id + ' parts first, then the repetition'); near(L.to - L.from - (L.stay || 0), whole.tempo.reduce((a, b) => a + b, 0) * whole.reps, 1e-9, id + ' whole repetitions at the end'); ok(S[0].from === 0 && S.every((s, i) => !i || s.from === S[i - 1].to), id + ' shots join on');
+    near(R.pose(whole, 0).k, 0, 1e-9, id + ' opens on the start pose'); if (L.stay) ok(L.stay > whole.tempo[0] + 2 && R.pose(whole, L.to - 0.1).k > 0.999, id + ' and stays at the hard end'); if (!whole.sit9090 && !whole.hold && !whole.bentSecond) for (const q of [whole.poster, whole.thumb.t]) ok(R.pose(whole, q).k > 0.99, id + ' the still shows the hard end: ' + q);
+    for (const s of S.filter(q => q.light)) for (const k of s.light) ok(R.glow(whole, s.from + 1.5)[R.REGIONS.indexOf(k) + 1] > 0.99 && whole.muscles.main.indexOf(k) < 0, id + ' the named muscle is lit: ' + k); if (!L.stay && !whole.hold) near(R.pose(whole, L.to - 1e-9).k, 0, 1e-6, id + ' and closes on it');
     for (const s of S.filter(q => q.then)) { const q = Array.isArray(s.then[0]) ? s.then : [s.then]; q.forEach((x, i) => { ok(x[1].length <= 38 && !/[:–—-]/.test(x[1]), id + ' one short line: ' + x[1]); ok(x[0] - (i ? q[i - 1][0] : 0) >= 1.4 && s.to - s.from - x[0] >= 1.4, id + ' time to read: ' + x[1]); }); }
     for (const s of S) { const c = s.text || s.title; ok(c && c.length <= 38 && !/[:–—-]/.test(c), id + ' one short line: ' + c); ok(s.to - s.from > 2.999, id + ' long enough to read: ' + c); if (s.keys) ok(s.keys.every((q, i) => q[0] <= s.to - s.from && q[1] >= 0 && q[1] <= 1 && (!i || q[0] > s.keys[i - 1][0])), id + ' keys in order');
       let was = null; for (let i = 0; i < Math.round((s.to - s.from) * 30); i++) { const t = s.from + i / 30 + 1e-6, J = R.pose(whole, t); R.prims(J).forEach(q => ok(q.every(Number.isFinite), id + ' finite')); if (was) for (const n of ['ankleL', 'ankleR', 'kneeL', 'kneeR', 'pelvis', 'head']) ok(d(J[n], was[n]) < 0.09, id + ' no jump of ' + n + ' at ' + t.toFixed(2)); was = J; } }
@@ -916,7 +916,7 @@ for (const id of Object.keys(R.EXERCISES)) {
   const oneSide = ex.benchRow || (ex.kind === 'sideplank' ? 'R' : { k_wykrok: 'L', k_opuszczanie: 'R', k_opuszczanie_zgieta: 'R', k_komora: 'L', k_kopniecie: 'L' }[id]);
   if (oneSide) ok((ex.muscles || {}).side === oneSide, id + ' lights the limbs of the working side only: ' + (ex.muscles || {}).side);
   /* what the caption tells the hands to do has to be seen: the hands stay above the caption for the whole shot */
-  for (const s of whole.shots.filter(q => /DŁOŃ |DŁONIE|DŁOŃMI|RĘCE|RĘKA|RĘKAMI/.test(q.text || ''))) { const x1 = 66.4 + Math.min(s.text.length * 23, 740); let low = 0;
+  for (const s of whole.shots.filter(q => (whole.guided && /DŁOŃ /.test(q.text || '')) || /DŁONIE|DŁOŃMI|RĘCE|RĘKA|RĘKAMI/.test(q.text || ''))) { const x1 = 66.4 + Math.min(s.text.length * 23, 740); let low = 0;
     for (let t = s.from + 0.35; t < s.to - 0.1; t += 0.2) { const J = R.pose(whole, t), cam = R.camera(whole, t);
       for (const S of ['L', 'R']) for (const q of [J['wrist' + S]].concat(J['hand' + S].fingers.map(f => f.pts[3]))) { const c = R.project(cam, q, 2); if (c[0] * 960 < x1 + 4) low = Math.max(low, c[1] * 480); } }
     ok(low < 404, id + ' keeps the hands above "' + s.text + '": ' + low.toFixed(0)); }

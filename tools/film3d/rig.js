@@ -989,13 +989,13 @@
   /* Side support on the knees (rozciaganie.r_bok_l, r_bok_p): knees at a right angle, elbow under the shoulder, hips in line from shoulder to knee, the free hand on the hip.
      The rig lies on its right side. */
   E.r_bok = lvl(E.boczna_kolana, {
-    title: 'Podpór bokiem na kolanach', muscles: musclesOne('rozciaganie.r_bok_l', 0, 'R', ['skosne', 'brzuch', 'posladki']), sides: 'R',
+    title: 'Podpór bokiem na kolanach', muscles: musclesOne('rozciaganie.r_bok_l', 0, 'R', ['skosne', 'brzuch', 'posladki']), sides: 'R', lowHip: 0.115,
     guided: true, reps: 2,
     shots: [
       { from: 0, to: 3, keys: [[0, 0]], eye: [v(2.75, 1.15, 1.3), v(2.65, 1.15, 1.45)], look: [v(1.12, 0.2, 0.05), v(1.12, 0.2, 0.05)], fov: 29, focus: v(1.3, 0.2, 0.1), lens: 0.003, cue: 'level', between: ['elbowR', 'shoulderR'], past: 0.1, text: 'PRZEDRAMIĘ LEŻY, ŁOKIEĆ POD BARKIEM' },
       { from: 3, to: 6, keys: [[0, 0]], eye: [v(0.5, 2.5, 1.5), v(0.6, 2.5, 1.5)], look: [v(0.6, 0.1, -0.1), v(0.6, 0.1, -0.1)], fov: 28, focus: v(0.4, 0.2, -0.1), lens: 0.004, cue: 'square', knees: ['L'], text: 'KOLANA POD KĄTEM PROSTYM' },
-      { from: 6, to: 9, keys: [[0, 0]], eye: [v(0.75, 0.75, 3.3), v(0.9, 0.72, 3.3)], look: [v(0.88, 0.24, 0), v(0.88, 0.24, 0)], fov: 25, focus: v(0.9, 0.3, 0.1), lens: 0.004, cue: 'level', between: ['kneeL', 'shoulderC'], past: 0.05, text: 'BIODRA W LINII BARKU I KOLANA' },
-      { from: 9, to: 12, keys: [[0, 0]], eye: [v(0.5, 1.35, 1.9), v(0.6, 1.33, 1.95)], look: [v(0.82, 0.3, 0), v(0.82, 0.3, 0)], fov: 27, focus: v(0.75, 0.5, 0), lens: 0.003, text: 'WOLNA DŁOŃ NA BIODRZE' },
+      { from: 6, to: 9, keys: [[0.4, 0], [2.3, 1]], eye: [v(0.75, 0.75, 3.3), v(0.9, 0.72, 3.3)], look: [v(0.88, 0.24, 0), v(0.88, 0.24, 0)], fov: 25, focus: v(0.9, 0.3, 0.1), lens: 0.004, cue: 'level', between: ['kneeL', 'shoulderC'], past: 0.05, lift: { at: [0, -0.26, 0.2], len: 0.2 }, text: 'UNIEŚ BIODRA DO LINII BARKU I KOLANA' },
+      { from: 9, to: 12, keys: [[0, 1]], eye: [v(0.5, 1.35, 1.9), v(0.6, 1.33, 1.95)], look: [v(0.82, 0.3, 0), v(0.82, 0.3, 0)], fov: 27, focus: v(0.75, 0.5, 0), lens: 0.003, text: 'WOLNA DŁOŃ NA BIODRZE' },
       { from: 12, to: 18, eye: [v(2.95, 1.35, 2.2), v(2.7, 1.25, 2.5)], look: [v(0.92, 0.2, 0), v(0.92, 0.2, 0)], fov: 27, focus: v(1.1, 0.3, 0.1), lens: 0.006, title: 'PODPÓR BOKIEM NA KOLANACH', muscles: true, then: [3, 'NIE SKRĘCAJ TUŁOWIA'] }
     ]
   });
@@ -1300,7 +1300,7 @@
   const rockRoot = k => { const a = ROCK.back * k * Math.PI / 180; return v(ROCK.knee[0] - B.thigh * Math.sin(a), ROCK.knee[1] + B.thigh * Math.cos(a), 0); };
   const palmsDown = { wrist: v(0.99, HAND.wristY, 0.19), pole: v(-1, 0.2, 0), fwd: v(Math.cos(HAND.yaw * Math.PI / 180), 0, Math.sin(HAND.yaw * Math.PI / 180)) };
   E.k_rock = {
-    title: 'Przywodziciele w klęku podpartym', kind: 'keyed', matX: 0.55, poster: 19.6, rockBack: 'L', leftFirst: true,
+    title: 'Przywodziciele w klęku podpartym', kind: 'keyed', matX: 0.55, poster: 19.6, rockBack: 'L', sides: true,
     /* the leg out to the side is opened wide at the hip, and the general measure reads a thigh that points sideways and a little toward the head as a large forward angle */
     limits: { hipOut: [-30, 70], hip: [-20, 165] },
     tempo: [3, 4, 3, 1], reps: 1, muscles: musclesSide('rozciaganie.k_rock', 0, 'L'),
@@ -1317,7 +1317,7 @@
       { from: 3.4, to: 6.6, keys: [[0, 0]], eye: [v(1.7, 0.6, 2.2), v(1.6, 0.58, 2.3)], look: [v(0.5, 0.1, 0.75), v(0.5, 0.1, 0.75)], fov: 27, focus: v(0.5, 0.08, 0.85), lens: 0.003, cue: 'heel', foot: 'L', text: 'CAŁA STOPA NA PODŁODZE' },
       { from: 6.6, to: 11, keys: [[0.5, 0], [3.5, 1]], eye: [v(0.6, 0.62, -3.1), v(0.5, 0.6, -3.1)], look: [v(0.45, 0.28, 0), v(0.45, 0.28, 0)], fov: 30, focus: v(0.4, 0.4, 0), lens: 0.004, track: 'pelvis', trackOff: [0, 0.02, -0.16], text: 'COFAJ BIODRA W STRONĘ PIĘT' },
       { from: 11, to: 14.2, keys: [[0, 1]], eye: [v(0.25, 0.75, -2.6), v(0.35, 0.73, -2.6)], look: [v(0.45, 0.32, 0), v(0.45, 0.32, 0)], fov: 30, focus: v(0.4, 0.45, 0), lens: 0.004, cue: 'spine', text: 'PLECY SĄ CAŁY CZAS PŁASKIE' },
-      { from: 14.2, to: 25.2, eye: [v(2.95, 0.5, 1.5), v(2.8, 0.45, 1.8)], look: [v(0.5, 0.22, 0.25), v(0.5, 0.21, 0.25)], fov: 29, focus: v(0.6, 0.3, 0.3), lens: 0.006, title: 'PRZYWODZICIELE W KLĘKU PODPARTYM', muscles: true, then: [7.1, 'WRÓĆ TĄ SAMĄ DROGĄ'] }
+      { from: 14.2, to: 31.2, eye: [v(2.95, 0.5, 1.5), v(2.8, 0.45, 1.8)], look: [v(0.5, 0.22, 0.25), v(0.5, 0.21, 0.25)], fov: 29, focus: v(0.6, 0.3, 0.3), lens: 0.006, title: 'PRZYWODZICIELE W KLĘKU PODPARTYM', muscles: true, stay: 6, then: [[7.1, 'WRÓĆ TĄ SAMĄ DROGĄ'], [11, 'NA KOŃCU ZOSTAŃ Z TYŁU']] }
     ]
   };
 
@@ -1384,7 +1384,7 @@
   ];
   const lungeFoot = { ankle: v(0.75, 0.108, 0.36), pole: v(0.8, 0, 1), foot: { flat: v(0.97, 0, 0.24) } };
   E.k_wykrok = {
-    title: 'Płytki wykrok w bok z podporą', kind: 'keyed', matX: 0.72, poster: 16.12, standing: true, sideLunge: 'L', leftFirst: true, boxes: CHAIR_FRONT(1.04, 0.48), railTop: 0.93,
+    title: 'Płytki wykrok w bok z podporą', kind: 'keyed', matX: 0.72, poster: 16.12, standing: true, sideLunge: 'L', sides: true, boxes: CHAIR_FRONT(1.04, 0.48), railTop: 0.93,
     tempo: HOLD, muscles: musclesOne('rozciaganie.k_kon', 0, 'L'),
     thumb: { t: 16.12, eye: v(4.4, 1.1, 1.6), look: v(0.8, 0.75, 0), fov: 28 },
     root: { at: [v(0.75, 0.9225, 0), v(0.72, 0.8745, 0.12)], pitch: [90, 86] },
@@ -2121,6 +2121,15 @@
     D.arm.L = { wrist: add(add(add(hipL, mul(f.lt, G.up)), mul(f.ax, G.along)), mul(f.bk, -G.front)), pole: add(mul(f.lt, 1), mul(f.bk, G.back)), hand: { fwd: norm(add(mul(f.ax, -1), mul(f.bk, -G.turn))), palm: norm(add(mul(f.lt, -1), mul(f.bk, G.tilt))), curl: G.curl }, free: true };
     if (ex.knees) { D.leg.R = { flex: 0, knee: ex.kneeBend, foot: { point: 70 } }; D.leg.L = { flex: 0, out: -ex.stack, knee: ex.kneeBend, foot: { point: 70 } }; }
     else { D.leg.R = { flex: 0, knee: 0 }; D.leg.L = { flex: 0, out: ex.lift ? ex.lift : -ex.stack, knee: 0 }; }
+    if (!ex.guided || ex.lowHip == null) return D;
+    /* a taught film shows the way up: k 0 is lying on the hip, k 1 the hold. The lower knee and the elbow stay where they are; the thigh and the trunk make an angle
+       at the hip that opens until they are one line, the spine bends sideways by what the pelvis does not take */
+    D.k = k; const y = ex.lowHip + (hipR[1] - ex.lowHip) * k, a1 = Math.asin((y - P0[1]) / B.thigh) / rad, free = D.arm.L;
+    const place = a2 => { const a0 = (a1 + a2) / 2, g = frame(a0, 0, -90); D.root = { at: pelvis, f: g }; D.spine = Object.assign({}, ex.spine, { lumbar: [0, (a2 - a0) / 2, 0], thoracic: [0, (a2 - a0) / 2, 0] }); D.leg.R.out = a1 - a0; D.leg.L.out = -ex.stack - a1 + a0;
+      delete D.arm.R; D.arm.R = { flex: 0, elbow: 0 }; const J = build(D), go = sub(P0, J.kneeR); D.root.at = add(D.root.at, go); return add(J.shoulderR, go); };
+    let lo = th / rad, hi = lo + 45; for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2, s = place(mid); if (s[1] < elY + Math.sqrt(Math.max(0, B.upper * B.upper - (s[0] - el[0]) * (s[0] - el[0])))) lo = mid; else hi = mid; }
+    const s1 = place((lo + hi) / 2), g = D.root.f, h1 = add(D.root.at, mul(g.lt, B.hipW)); D.arm.R = { wrist: wr, elbowAt: el, pole: [0, -1, 0.3], hand: -Math.atan2(ex.forearm[1], ex.forearm[0]) / rad };
+    D.arm.L = Object.assign({}, free, { wrist: add(add(add(h1, mul(g.lt, G.up)), mul(g.ax, G.along)), mul(g.bk, -G.front)), pole: add(mul(g.lt, 1), mul(g.bk, G.back)), hand: { fwd: norm(add(mul(g.ax, -1), mul(g.bk, -G.turn))), palm: norm(add(mul(g.lt, -1), mul(g.bk, G.tilt))), curl: G.curl } });
     return D;
   };
   /* A movement between two poses given outright. The hips stay where they are (ex.root { at, pitch, yaw, roll }) or travel between two places
@@ -2218,6 +2227,9 @@
      eased from one to the next; a shot without keys is the whole repetition at its own tempo. */
   function taught(ex, t) {
     const T = ex.shots[ex.shots.length - 1].to, u = ((t % T) + T) % T, s = ex.shots.find(q => u >= q.from && u < q.to) || ex.shots[0], a = u - s.from, K = s.keys;
+    if (!K && ex.hold) return 1;
+    /* stay: after the repetitions the body goes to the hard end once more and stays there until the film ends */
+    const R = s.stay ? s.to - s.from - s.stay : 0; if (!K && s.stay && a >= R) return (1 - Math.cos(Math.PI * Math.min(1, (a - R) / ex.tempo[0]))) / 2;
     if (!K) return phase(a, ex.tempo);
     let i = 0; while (i < K.length - 1 && a >= K[i + 1][0]) i++;
     if (a <= K[0][0]) return K[0][1]; if (i === K.length - 1) return K[i][1];
@@ -2231,7 +2243,7 @@
 
   /* every joint of the figure at time t */
   function pose(ex, t) {
-    const k = ex.hold ? 0 : ex.guided ? taught(ex, t) : phase(t, ex.tempo);
+    const k = ex.guided ? taught(ex, t) : ex.hold ? 0 : phase(t, ex.tempo);
     /* breathing: 0 breathed out, 1 breathed in */
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
