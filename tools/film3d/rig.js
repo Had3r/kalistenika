@@ -1070,7 +1070,7 @@
   const ROLLER = (x, z, half) => ({ c: v(x, 0.075, z || 0), h: v(0.075, 0.075, half || 0.22), r: 0.012, cyl: true });
   const shinHold = { L: { wrist: v(0.8, 0.565, 0.21), pole: v(0, -1, 0.4), fwd: v(-0.1, 0.5, -0.86), palm: v(0, -0.86, -0.5), curl: 50 }, R: { wrist: v(0.71, 0.572, 0.0), pole: v(0, -1, 0.4), fwd: v(-0.1, 0.5, -0.86), palm: v(0, -0.86, -0.5), curl: 50 } };
   E.r_walek_lezac = {
-    title: 'Zginacze bioder na wałku', kind: 'keyed', matX: 0.5, poster: 2.6, sides: true, rollerHip: 'L', boxes: [ROLLER(0.47)],
+    title: 'Zginacze bioder na wałku', kind: 'keyed', matX: 0.5, poster: 2.6, sides: true, shortsLit: 0.66, rollerHip: 'L', boxes: [ROLLER(0.47)],
     tempo: HOLD, reps: 2, muscles: musclesSide('rozciaganie.r_walek_lezac', 0, 'R'),
     thumb: { t: 2.6, eye: v(0.2, 0.8, 3.6), look: v(0.4, 0.3, 0), fov: 27 },
     root: { at: v(0.47, 0.254, 0), pitch: -17.9, roll: 180 },
@@ -1101,14 +1101,14 @@
      the outer line of the two outlines, a little over half its own thickness away (the shoe widens toward the toes). So it bends round the shoes and is straight in between, also when one leg straightens away. */
   const loopBand = { rest: 0.71, loop: 0.075 };
   E.r_psoas = {
-    title: 'Psoas march z gumą', kind: 'supine', matX: 0.55, poster: 3.1, alternate: true, band: loopBand, miniBand: true,
+    title: 'Psoas march z gumą', kind: 'supine', matX: 0.55, poster: 3.1, alternate: true, band: loopBand, shortsLit: 0.66, miniBand: true,
     tempo: [3, 0.3, 1.5, 0.5], reps: 2, muscles: faintly(musclesOf('rozciaganie.r_psoas', 0), ['brzuch']),
     thumb: { t: 3.1, eye: v(-0.1, 0.8, 3.3), look: v(0.4, 0.32, 0), fov: 27 },
     pelvis: v(0.45, 0.1172, 0), tilt: 5, arms: 'floor', hands: { along: -0.05, wide: 0.28, out: 0.1 },
     spine: [{ lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }, { lumbar: 8, thoracic: -5, neck: -2.5, head: 0 }],
     legs: [{ flex: 90, knee: 90, point: 0 }, { in: { flex: 8, knee: 0, point: 0 }, out: { flex: 90, knee: 90, point: 0 } }],
     shots: [
-      { from: 0, to: 5.3, eye: [v(0.35, 2.45, -1.35), v(0.1, 2.4, -1.45)], look: [v(0.27, 0.1, 0), v(0.27, 0.1, 0)], fov: 32, focus: v(0.3, 0.3, 0.1), lens: 0.007, title: 'PSOAS MARCH Z GUMĄ', muscles: true },
+      { from: 0, to: 5.3, eye: [v(0.75, 1.85, -2.05), v(0.5, 1.8, -2.15)], look: [v(0.27, 0.06, 0), v(0.27, 0.06, 0)], fov: 33, focus: v(0.3, 0.3, 0.1), lens: 0.007, title: 'PSOAS MARCH Z GUMĄ', muscles: true },
       { from: 5.3, to: 10.6, eye: [v(-0.2, 0.45, 3.9), v(0.3, 0.4, 3.85)], look: [v(0.2, 0.34, 0), v(0.25, 0.32, 0)], fov: 27, focus: v(0.3, 0.3, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA PROSTUJE SIĘ W DÓŁ, DRUGA TRZYMA' }
     ]
   };
@@ -1201,14 +1201,15 @@
      the right leg bent and set down with its knee out to the side, off the roller. The body travels slowly back until the roller is at the groin, stops there, and comes back.
      A roller that rolls goes half as far as the body that lies on it, so the body moves twice the way the roller covers on the thigh. */
   const ROLL = { x0: 0.59, travel: -0.25, hipX: 0.95, y: [0.2177, 0.2283], z: 0.15 };   // where the roller starts, how far it rolls, where the hips start and how high they are at each end
-  const pronePitch = y => Math.asin((0.3465 - y) / B.spine) * 180 / Math.PI;   // the shoulders stay over the elbows, which rest on the floor
-  const proneArm = x => ({ wrist: v(x + 0.75, 0.04, 0.14), pole: v(0, -1, 0), fwd: v(1, 0, -0.2), palm: v(0, -1, 0) });
+  const PRONE = 0.262, proneReach = Math.sqrt(B.upper * B.upper - (PRONE - 0.0465) * (PRONE - 0.0465));   // the chest hangs low: the elbows rest on the floor a little ahead of the shoulders, so the lower back stays flat
+  const pronePitch = y => Math.asin((PRONE - y) / B.spine) * 180 / Math.PI;
+  const proneArm = x => ({ wrist: v(x + 0.498 + proneReach + 0.2618, 0.0412, 0.14), pole: v(0, -1, 0), fwd: v(1, 0, -0.2), palm: v(0, -1, 0) });
   const proneLegs = y => ({ L: { flex: -pronePitch(y), knee: 4, point: 50 }, R: { flex: 27, out: 112, knee: 90, point: 40, turn: -74.8 } });
   E.r_walek = {
     title: 'Wałek pod przód uda', kind: 'keyed', matX: 0.62, poster: 6.5, sides: true, rollerThigh: 'L',
     /* the knee set down beside the body: a bent hip opens further to the side than a straight one, and a thigh that points sideways and a little toward the head
        reads as a large forward angle in the general measure, which counts forward lift first */
-    limits: { hipOut: [-30, 58], hip: [-20, 155] },
+    limits: { hipOut: [-30, 60], hip: [-20, 160] },
     boxes: J => [ROLLER(ROLL.x0 + ROLL.travel * J.k, ROLL.z, 0.2)],
     /* the thigh is not a straight tube: the hips rise and sink by a few millimetres so that it stays on the roller all the way */
     after(D, J) { J.props = []; const P = prims(J), g = under(P.slice(0, P.groups[0].to), ROLL.x0 + ROLL.travel * D.k, J.hipL[2]) - 0.15; if (Math.abs(g) < 0.03) { D.root.at = add(D.root.at, [0, -g, 0]); const p = pronePitch(D.root.at[1]); D.root.f = frame(p, 0, 0); D.leg.L.flex = -p; }
@@ -1219,8 +1220,8 @@
     thumb: { t: 3, eye: v(0.6, 0.8, 3.8), look: v(0.6, 0.25, 0), fov: 28 },
     root: { at: [v(ROLL.hipX, ROLL.y[0], 0), v(ROLL.hipX + 2 * ROLL.travel, ROLL.y[1], 0)], pitch: [pronePitch(ROLL.y[0]), pronePitch(ROLL.y[1])] },
     poses: [
-      { spine: { lumbar: 0, thoracic: 0, neck: -12, head: -6 }, arm: proneArm(ROLL.hipX), leg: proneLegs(ROLL.y[0]) },
-      { spine: { lumbar: 0, thoracic: 0, neck: -12, head: -6 }, arm: proneArm(ROLL.hipX + 2 * ROLL.travel), leg: proneLegs(ROLL.y[1]) }
+      { spine: { lumbar: 0, thoracic: 0, neck: -4, head: -4 }, arm: proneArm(ROLL.hipX), leg: proneLegs(ROLL.y[0]) },
+      { spine: { lumbar: 0, thoracic: 0, neck: -4, head: -4 }, arm: proneArm(ROLL.hipX + 2 * ROLL.travel), leg: proneLegs(ROLL.y[1]) }
     ],
     shots: [
       { from: 0, to: 14.5, eye: [v(0.05, 0.28, 3.2), v(0.35, 0.24, 3.2)], look: [v(0.6, 0.15, 0), v(0.62, 0.15, 0)], fov: 33, focus: v(0.5, 0.2, 0.1), lens: 0.004, title: 'WAŁEK POD PRZÓD UDA', muscles: true },
@@ -1315,8 +1316,8 @@
       { spine: { lumbar: 1, thoracic: 2, neck: -3, head: 0 }, arm: { L: { flex: 6, out: 8, elbow: 10 }, R: {} }, leg: {} }
     ],
     shots: [
-      { from: 0, to: 5, eye: [v(2.3, 1.5, 3.7), v(1.9, 1.35, 3.9)], look: [v(0.8, 0.78, 0), v(0.8, 0.76, 0)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.006, title: 'PŁYTKI WYKROK W BOK Z PODPORĄ', muscles: true },
-      { from: 5, to: 10, eye: [v(-2.8, 1.25, 2.4), v(-3.0, 1.15, 1.9)], look: [v(0.8, 0.68, 0.05), v(0.8, 0.66, 0.05)], fov: 31, focus: v(0.7, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA UGIĘTA PŁYTKO, DRUGA PROSTA' }
+      { from: 0, to: 5, eye: [v(-2.8, 1.25, 2.4), v(-3.0, 1.15, 1.9)], look: [v(0.8, 0.76, 0.05), v(0.8, 0.74, 0.05)], fov: 31, focus: v(0.8, 0.8, 0.1), lens: 0.005, title: 'PŁYTKI WYKROK W BOK Z PODPORĄ', muscles: true },
+      { from: 5, to: 10, eye: [v(-3.6, 1.0, -0.2), v(-3.6, 0.9, -0.8)], look: [v(0.8, 0.72, 0.05), v(0.8, 0.7, 0.05)], fov: 29, focus: v(0.7, 0.8, 0.1), lens: 0.004, cue: 'text', text: 'JEDNA NOGA UGIĘTA PŁYTKO, DRUGA PROSTA' }
     ]
   };
 
@@ -1474,7 +1475,7 @@
       { spine: { lumbar: 0, thoracic: 0, neck: [0, -8, 0], head: [0, -4, 0] }, arm: { L: { flex: 10, out: 6, elbow: 100, spin: 20 }, R: {} }, leg: { L: {}, R: { flex: 0, out: 0, knee: 4, point: 20 } } }
     ],
     shots: [
-      { from: 0, to: 5, eye: [v(0.4, 0.12, 1.75), v(0.1, 0.1, 1.75)], look: [v(0.5, 0.28, 0), v(0.5, 0.27, 0)], fov: 48, focus: v(0.5, 0.45, 0.1), lens: 0.004, title: 'DESKA KOPENHASKA NA KOLANIE', muscles: true },
+      { from: 0, to: 5, eye: [v(0.4, 0.12, 1.75), v(0.1, 0.1, 1.75)], look: [v(0.6, 0.27, 0), v(0.57, 0.26, 0)], fov: 52, focus: v(0.5, 0.45, 0.1), lens: 0.004, title: 'DESKA KOPENHASKA NA KOLANIE', muscles: true },
       { from: 5, to: 10, eye: [v(2.6, 1.3, 3.0), v(2.2, 1.15, 3.3)], look: [v(0.6, 0.36, 0), v(0.6, 0.34, 0)], fov: 30, focus: v(0.6, 0.4, 0.1), lens: 0.006, cue: 'text', text: 'BIODRA W LINII OD BARKU DO KOLANA' }
     ]
   };
@@ -2621,13 +2622,13 @@
     k_kon: { 0: [0.14, 34.2], 1: [-0.12, 27.8] },
     k_kopniecie: { 0: [0.12, 41], 1: [0.06, 30] },
     k_kozak: { 0: [0.04, 33.5], 1: [-0.16, 28.6] },
-    k_wykrok: { 0: [0.28, 36.6] },
+    k_wykrok: { 0: [0.2, 35] },
     polprzysiad: { 0: [0.16, 32], 1: [0.1, 25.4] },
     przysiady_guma: { 1: [0.1, 25.2], 2: [0.06, 32.4] },
     przysiady_hantle: { 1: [0.1, 25.2] },
     'przysiady-t30-20-11-05': { 0: [0.28, 33.6], 1: [0.1, 25.2] },
     r_hinge: { 0: [0.02, 37.8], 1: [-0.06, 30.5, -0.02] },
-    r_lydka: { 0: [0.18, 29], 1: [0.04, 26] },
+    r_lydka: { 0: [0.17, 31], 1: [0.05, 28] },
     rdl: { 0: [0.1, 31], 1: [0.06, 25] },
     rdl_hantla: { 0: [0.1, 31], 1: [0.1, 25] },
     rdl_hantle: { 0: [0.1, 31], 1: [0.06, 25] },
