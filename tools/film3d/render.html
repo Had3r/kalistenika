@@ -412,7 +412,9 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
   const gr = c.createLinearGradient(0, H - 150 * S, 0, H); gr.addColorStop(0, T.veil + '0)'); gr.addColorStop(1, T.veil + (theme === 'dark' ? '.5)' : '.55)'));
   c.fillStyle = gr; c.fillRect(0, H - 150 * S, W, 150 * S);
   marks(c, cam, T, W, H, S, tin, tout);
-  c.save(); c.strokeStyle = T.accent; c.lineWidth = 3 * S; c.lineCap = 'round';
+  /* in the dark theme the cues of a taught film get a thin dark outline, so that they stay clear where they cross the pale body: they are drawn on a sheet of their own first */
+  const page = c, outlined = ex.guided && theme === 'dark'; if (outlined) { const q = document.createElement('canvas'); q.width = W; q.height = H; c = q.getContext('2d'); }
+  c.save(); c.strokeStyle = T.accent; c.lineWidth = (outlined ? 3.6 : 3) * S; c.lineCap = 'round';
   if (ex.hold) {
     /* a held position: a ring in the corner fills once per loop, like the timer of the app */
     const x = 54 * S, y = 54 * S, r = 15 * S, total = ex.shots[ex.shots.length - 1].to;
@@ -476,8 +478,8 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     c.shadowBlur = 0;
   }
   if (s.cue === 'back') {
-    /* lying: a line on the floor under the lower back, which stays as it is while the leg moves */
-    const z = (s.near || -1) * .2, a = P([J.waist[0], .01, z]), b = P([J.pelvis[0], .01, z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+    /* lying: a line along the side of the trunk, from the hip to the ribs, which stays as it is while the leg moves */
+    const z = (s.near || -1) * .17, a = P([J.pelvis[0] - .03, J.pelvis[1], z]), b = P([J.chest[0] + .03, J.chest[1], z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
   }
   if (s.cue === 'tuck') {
     /* the pelvis seen from the side: a dashed line keeps how it stood, a full line shows how it stands now, an arc at each end follows the turn */
@@ -485,6 +487,17 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     const bar = q => { const p = on(-.15, q), e = on(.2, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
     c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .04); c.lineWidth = 5 * S; bar(A); c.restore();
     c.globalAlpha = inout; for (const r of [.25, -.2]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0) * 1.6, S, T.halo);
+  }
+  if (s.cue === 'square' && tin > (s.cueFrom || 0)) {
+    /* the knee at a right angle: a square corner drawn along the thigh and the shin */
+    const g = outCubic((tin - (s.cueFrom || 0)) / .7); c.globalAlpha = inout * g; c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.lineWidth = 4.5 * S; c.lineJoin = 'round';
+    for (const S1 of ['L', 'R']) { const n = J['knee' + S1], up = [0, .075, 0], k0 = RIG.add(n, up), d1 = RIG.mul(RIG.norm(RIG.sub(J['hip' + S1], n)), .2 * g), d2 = RIG.mul(RIG.norm(RIG.sub(J['ankle' + S1], n)), .2 * g);
+      const q = [RIG.add(k0, d1), k0, RIG.add(k0, d2), RIG.add(k0, RIG.mul(d1, .45)), RIG.add(k0, RIG.add(RIG.mul(d1, .45), RIG.mul(d2, .45))), RIG.add(k0, RIG.mul(d2, .45))].map(P); c.beginPath(); q.forEach((p, i) => i % 3 ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
+    c.shadowBlur = 0;
+  }
+  if (s.lift) {
+    /* a large arrow under a part that has to rise: it grows while the part rises and stays */
+    const f = RIG.add(J.pelvis, s.lift.at), k0 = RIG.pose(ex, s.from).k, g = ease((J.k - k0) / .8); c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(f, [0, s.lift.len * g * x, 0])), 60 * S * g, S * 1.25, T.halo);
   }
   if (s.track) {
     /* the way a part of the body has come since the shot began, with an arrowhead where it is now */
@@ -503,6 +516,7 @@ function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
     c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
   }
   c.restore();
+  if (outlined) { const q = c.canvas, o = `drop-shadow(0 0 ${(1.1 * S).toFixed(2)}px #06302b)`; c = page; c.save(); c.filter = [o, o, o, o].join(' '); c.drawImage(q, 0, 0); c.restore(); }
   }
   /* later captions of the same shot: [seconds, words], or a list of such pairs */
   const later = !s.then ? [] : Array.isArray(s.then[0]) ? s.then : [s.then], now = later.filter(q => tin >= q[0]).pop(), nextCap = later.find(q => tin < q[0]), left = nextCap ? nextCap[0] - tin : tout;

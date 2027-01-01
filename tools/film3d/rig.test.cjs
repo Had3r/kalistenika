@@ -887,10 +887,16 @@ for (const id of Object.keys(R.EXERCISES)) {
     near(rest(film, 2 * T), 0, 1e-9, id + ' the film shows both hands');
     console.log(id, 'hand to body', tapClear.toFixed(4), 'middle fingertip to the shoulder joint', tapReach.toFixed(3));
   }
+  if (whole.sides) {
+    // the film is named by the side a person sees: looking at the body from behind, along the way it faces, its right side is on the right of the picture
+    const F = J0.frames.pelvis, fwd = R.mul(F.bk, -1), upr = Math.abs(F.ax[1]) > 0.7, ends = S => J0['hip' + S];
+    if (upr) { const cam = { eye: R.add(J0.pelvis, R.mul(fwd, -3)), look: J0.pelvis, fov: 30 }, x = S => R.project(cam, ends(S), 2)[0], S = whole.sides === 'R' ? 'R' : 'L', o = S === 'L' ? 'R' : 'L'; ok(R.shownSide(whole) === (x(S) > x(o) ? 'right' : 'left'), id + ' named by the side that is seen'); }
+  }
   if (whole.guided) {
     // the whole taught film: it opens and closes on the start pose, the shots join on without a gap, nothing jumps inside a shot, each one teaches with a short line, and the last shot is the repetition at its own tempo
     const S = whole.shots, L = lastShot; ok(!L.keys && S.slice(0, -1).every(s => s.keys), id + ' parts first, then the repetition'); near(L.to - L.from, whole.tempo.reduce((a, b) => a + b, 0) * whole.reps, 1e-9, id + ' whole repetitions at the end'); ok(S[0].from === 0 && S.every((s, i) => !i || s.from === S[i - 1].to), id + ' shots join on');
-    near(R.pose(whole, 0).k, 0, 1e-9, id + ' opens on the start pose'); near(R.pose(whole, L.to - 1e-9).k, 0, 1e-6, id + ' and closes on it');
+    near(R.pose(whole, 0).k, 0, 1e-9, id + ' opens on the start pose'); if (!whole.sit9090) for (const q of [whole.poster, whole.thumb.t]) ok(R.pose(whole, q).k > 0.99, id + ' the still shows the hard end: ' + q);
+    for (const s of S.filter(q => q.light)) for (const k of s.light) ok(R.glow(whole, s.from + 1.5)[R.REGIONS.indexOf(k) + 1] > 0.99 && whole.muscles.main.indexOf(k) < 0, id + ' the named muscle is lit: ' + k); near(R.pose(whole, L.to - 1e-9).k, 0, 1e-6, id + ' and closes on it');
     for (const s of S.filter(q => q.then)) { const q = Array.isArray(s.then[0]) ? s.then : [s.then]; q.forEach((x, i) => { ok(x[1].length <= 38 && !/[:–—-]/.test(x[1]), id + ' one short line: ' + x[1]); ok(x[0] - (i ? q[i - 1][0] : 0) >= 1.4 && s.to - s.from - x[0] >= 1.4, id + ' time to read: ' + x[1]); }); }
     for (const s of S) { const c = s.text || s.title; ok(c && c.length <= 38 && !/[:–—-]/.test(c), id + ' one short line: ' + c); ok(s.to - s.from > 2.999, id + ' long enough to read: ' + c); if (s.keys) ok(s.keys.every((q, i) => q[0] <= s.to - s.from && q[1] >= 0 && q[1] <= 1 && (!i || q[0] > s.keys[i - 1][0])), id + ' keys in order');
       let was = null; for (let i = 0; i < Math.round((s.to - s.from) * 30); i++) { const t = s.from + i / 30 + 1e-6, J = R.pose(whole, t); R.prims(J).forEach(q => ok(q.every(Number.isFinite), id + ' finite')); if (was) for (const n of ['ankleL', 'ankleR', 'kneeL', 'kneeR', 'pelvis', 'head']) ok(d(J[n], was[n]) < 0.09, id + ' no jump of ' + n + ' at ' + t.toFixed(2)); was = J; } }
