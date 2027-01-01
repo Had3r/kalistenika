@@ -2171,13 +2171,15 @@
        fb = { U: along the fibres, V: across them on the surface, kind: 0 parallel, 1 a fan that converges at (ox, oy) metres along U and V from the
        start of the part, 2 parallel with tendon lines across every sp metres }. Without fb the fibres run along the part. P.fib holds these, the
        last number of a part is its index there (-1 for none). */
+    /* cut: whose edge of the shorts crosses this part (1 the waistband, 2 and 3 the hem of the left and the right leg, 0 none) */
+    let cut = 0;
     const P = [], fibs = [], c = (a, b, ra, rb, m, k, g, fb) => {
       let fi = -1;
       if (g) {
         const f = fb || {}, U = norm(f.U || sub(b, a)); let V = f.V || cross(U, J.back); V = sub(V, mul(U, dot(V, U))); if (len(V) < 1e-4) V = cross(U, [0, 0, 1]); V = norm(V);
         fi = fibs.length; fibs.push([U[0], U[1], U[2], f.kind || 0, V[0], V[1], V[2], 0, f.ox || 0, f.oy || 0, f.R || 0.1, f.sp || 0.06]);
       }
-      P.push([a[0], a[1], a[2], b[0], b[1], b[2], ra, rb, m || 0, k == null ? 0.02 : k, g ? RG[g] : 0, fi]);
+      P.push([a[0], a[1], a[2], b[0], b[1], b[2], ra, rb, m || 0, k == null ? 0.02 : k, g ? RG[g] : 0, fi, cut]);
     };
     P.fib = fibs;
     /* a muscle head: it lies inside the limb and only says where the region is, so it never changes the outline of the figure (blend below 0: no surface of its own) */
@@ -2191,7 +2193,10 @@
     const away = (a, b, c2, fallback) => { const d = norm(sub(b, a)), w = sub(c2, b), q = sub(w, mul(d, dot(w, d))); return len(q) < 0.02 ? fallback : mul(norm(q), -1); };
     /* the trunk is wider than deep: every part of it is a pair of cones side by side */
     const pair = (p, q, w1, w2, r1, r2, m, k, g) => both(s => c(off(p[0], p[1], p[2], s * w1), off(q[0], q[1], q[2], s * w2), r1, r2, m, k, g));
+    /* The shorts end on three planes, one across the waist and one across each thigh, so their edges are even whatever part is on top there. Each plane: a point and the way out of the cloth. */
+    P.cloth = [[off(J.waist, -0.03, 0), norm(add(F.pelvis.ax, F.waist.ax))]].concat(['L', 'R'].map(S => [mix(J['hip' + S], J['knee' + S], 0.405), norm(sub(J['knee' + S], J['hip' + S]))]));
     /* pelvis and seat in the shorts */
+    cut = 1;
     pair([J.pelvis, -0.03, 0.006], [J.waist, -0.045, 0.003], 0.052, 0.05, 0.092, 0.087, 1);
     c(J.hipL, J.hipR, 0.084, 0.084, 1);
     both(s => c(off(J.pelvis, -0.01, 0.034, s * 0.056), off(J.pelvis, -0.045, 0.03, s * 0.06), 0.082, 0.078, 1, 0.03, 'posladki'));
@@ -2213,6 +2218,7 @@
     both(s => c(off(J.shoulderC, -0.15, 0.034, s * 0.078), off(J.shoulderC, -0.075, 0.038, s * 0.098), 0.046, 0.05, 0, 0.045, 'grzbiet_gora', { U: mul(F.chest.lt, s), V: F.chest.ax }));
     c(off(J.shoulderC, 0, 0.006, 0.135), off(J.shoulderC, 0, 0.006, -0.135), 0.062, 0.062, 0);
     both(s => c(off(J.shoulderC, 0.028, 0.03, s * 0.03), off(J.shoulderC, -0.004, 0.022, s * 0.135), 0.046, 0.04, 0, 0.04, 'grzbiet_gora', { U: add(mul(F.chest.lt, s), mul(F.chest.ax, -0.35)), V: add(mul(F.chest.ax, 1), mul(F.chest.lt, s * 0.35)) }));
+    cut = 0;
     /* neck and head: skull, a face that narrows to the chin, ears */
     const hd = J.head;
     c(off(J.shoulderC, 0.0, 0.016), off(hd, -0.05, 0.024), 0.05, 0.043, 0, 0.02);
@@ -2223,6 +2229,7 @@
     both(s => c(off(hd, -0.03, -0.004, s * 0.066), off(hd, 0.006, 0.004, s * 0.069), 0.012, 0.017, 0, 0.012));
     ['L', 'R'].forEach(S => {
       const s = S === 'L' ? 1 : -1, hip = J['hip' + S], knee = J['knee' + S], ank = J['ankle' + S], lbk = J['legBack' + S], inner = mul(F.pelvis.lt, -s);
+      cut = S === 'L' ? 2 : 3;
       c(hip, mix(hip, knee, 0.38), 0.082, 0.076, 1);
       c(mix(hip, knee, 0.38), knee, 0.0735, 0.049, 0);
       /* front, back and inner side of the thigh: these parts give the shape only */
@@ -2239,6 +2246,7 @@
         [-1, 1].forEach(h => head(at(0.42, -0.041, h * 0.021), at(0.86, -0.03, h * 0.022), 0.036, 0.015, 'dwuglowe', fb));
         head(at(0.4, 0.026, 0.037), at(0.74, 0.016, 0.035), 0.035, 0.014, 'przywodziciele', { U: ax, V: kf });
         head(at(0.4, -0.026, 0.037), at(0.82, -0.014, 0.032), 0.035, 0.014, 'przywodziciele', { U: ax, V: kf }); }
+      cut = 0;
       /* the lower leg: its shape */
       c(add(knee, mul(lbk, 0.004)), add(mix(knee, ank, 0.32), mul(lbk, 0.012)), 0.047, 0.056, 0);
       c(add(mix(knee, ank, 0.32), mul(lbk, 0.012)), ank, 0.056, 0.035, 0);
