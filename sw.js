@@ -1,5 +1,5 @@
 // Offline cache: network first, cache as fallback.
-const CACHE = "kalistenika-v49";
+const CACHE = "kalistenika-v77";
 // The programme files and their assets come from the registry, so a new programme needs no change here.
 importScripts("plans.js");
 const REG = self.KALISTENIKA_REGISTRY || [];
@@ -71,7 +71,8 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/podciaganie-light.mp4", "wideo/3d/podciaganie-light.jpg", "wideo/3d/podciaganie-light-s.jpg", "wideo/3d/podciaganie-dark.mp4", "wideo/3d/podciaganie-dark.jpg", "wideo/3d/podciaganie-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // "no-cache" asks the server about every file: without it the browser may hand over an old copy of a film that was replaced under the same name
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "no-cache" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(

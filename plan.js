@@ -161,6 +161,10 @@
       side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [20, 50, 14, 55], lN: [66, 38, 92, 38, 94, 32] }),
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [30, 38, 22, 40], lN: [66, 38, 92, 38, 94, 32], cap: "łopatki nad podłogę" })
     ],
+    brzuszki_dlugie: [
+      side({ h: [16, 59], n: [24, 60], p: [56, 60], aN: [13, 58, 3, 57], lN: [66, 38, 92, 38, 94, 32] }),
+      side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [22, 41, 14, 35], lN: [66, 38, 92, 38, 94, 32], cap: "łopatki w górę, ręce przy uszach" })
+    ],
     rowerek: [
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [40, 40, 26, 40], lN: [60, 38, 80, 40, 83, 34], lF: [80, 50, 104, 42, 107, 36] }),
       side({ h: [24, 44], n: [30, 50], p: [56, 60], aN: [36, 37, 26, 40], lN: [80, 50, 104, 42, 107, 36], lF: [60, 38, 80, 40, 83, 34] })
@@ -370,7 +374,7 @@
           { tag: "Łatwiej", what: "Półprzysiady", fig: "polprzysiad", videos: [["Film: pełny przysiad (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 15, hi: 20, note: "Do połowy zakresu, plecy proste." },
           { tag: "Standard", sets: 4, lo: 15, hi: 20, note: "Plecy proste, bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 4, lo: 10, hi: 15, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole." },
-          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", videos: [["Film: wersja bez gumy (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Drugi koniec pętli trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
+          { tag: "Z gumą", what: "Przysiady z gumą", fig: "przysiady_guma", videos: [["Film: wersja bez gumy (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, band: "czarna guma (5/7)", note: "Stań na gumie, stopy na szerokość barków. Końce gumy trzymaj w dłoniach przy barkach, łokcie w dół. Guma nie leży na szyi." },
           { tag: "Z hantlami", what: "Przysiady z hantlami", fig: "przysiady_hantle", videos: [["Film: wersja bez hantli (13 s)", "ZLJBfYF_oO0"]], sets: 4, lo: 12, hi: 15, tempo: [3, 1, 1.1, 0.5], gear: "hantle, na przykład 2 × 6 kg", note: "Hantle trzymaj przy barkach albo jedną oburącz przy klatce. Schodź 3 sekundy, na dole zatrzymaj 1 sekundę. Plecy proste, pięty na podłodze. Przy lekkich hantlach to wolne tempo robi robotę." }
         ]
       },
@@ -424,8 +428,9 @@
       brzuszki: {
         name: "Brzuszki, kolana w powietrzu", unit: "p", group: "Brzuch", rest: 30, fig: "brzuszki", std: 0, videos: [["Film (18 s)", "fNx2sexcgbI"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 30, hi: 30, tempo: [1.1, 0.7, 1.1, 0.3], note: "Łydki równolegle do podłogi, unosisz tylko łopatki, nie ciągnij głowy rękami. Bez szarpania, z krótkim zatrzymaniem na górze." },
-          { tag: "Trudniej", sets: 3, lo: 30, hi: 30, tempo: [1.1, 0.7, 1.1, 0.3], note: "Trzecia seria, ta sama technika." }
+          { tag: "Standard", sets: 3, lo: 25, hi: 25, tempo: [1.1, 0.7, 1.1, 0.3], note: "Łydki równolegle do podłogi, unosisz tylko łopatki, nie ciągnij głowy rękami. Bez szarpania, z krótkim zatrzymaniem na górze." },
+          /* since: the harder level used to be a third set of the same crunch, so older results do not count here. Set it to the release date. */
+          { tag: "Trudniej", what: "Brzuszki z wyprostowanymi rękami", fig: "brzuszki_dlugie", since: Date.UTC(2027, 0, 3), sets: 3, lo: 12, hi: 15, tempo: [1.5, 1, 2, 0.5], videos: [["Film: łatwiejsza wersja, dłonie przy głowie (18 s)", "fNx2sexcgbI"]], note: "Wyciągnij proste ręce za głowę, ramiona trzymaj przy uszach. Unieś łopatki, zatrzymaj 1 sekundę i wolno opuść. Ręce idą razem z tułowiem, nie zamachuj się nimi. Łydki zostają równolegle do podłogi. Gdy lędźwie odrywają się od podłogi, ugnij łokcie." }
         ]
       },
       rowerek: {
