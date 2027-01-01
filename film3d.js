@@ -5,6 +5,8 @@
    A film is rendered at one pace: `tempo` when the level it shows sets its own four numbers, none when it moves at the standard pace.
    A level at a pace no film has keeps the drawing. A key may have several films, one per pace; the first film of a key is named after the key,
    a later one adds its tempo in tenths of a second (pompki-t30-10-08-05).
+   `sides`: the exercise is done per side and the app says which one it is on. `turns`: one list of sets in which the side changes with every set,
+   the left one first; the film of the other side follows the set number (see turn).
    `rep` is the length of one repetition in seconds; `hold` marks a position that is held still.
    Two levels that move differently but share a figure key and a pace cannot be told apart that way. LEVELS names such a level outright,
    as programme id, exercise id and the level's tag, and is looked up before the figure key. It holds those collisions only. */
@@ -89,13 +91,23 @@
     return L.find(F => own ? !!F.tempo && F.tempo.every((x, i) => x === own[i]) : !F.tempo) || null;
   }
   /* a one-sided exercise (`sides`) has a second film, <base>-m: the mirror image, shown for the right side */
-  const look = (F, mirror) => F.base + (mirror && F.sides ? '-m' : '') + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
+  const look = (F, mirror) => F.base + (mirror && (F.sides || F.turns) ? '-m' : '') + (document.documentElement.classList.contains('dark') ? '-dark' : '-light');
   /* A small still of the film for lists and previews (360 x 240, shown at 84 x 56 and up), so an exercise looks the same wherever it stands.
      Nothing when the level has no film: the caller then draws as before. */
   function still(key, tempo, level) {
     const F = match(key, tempo, level); if (!F) return null;
     const i = el('img', 'f3s'); i.src = look(F) + '-s.jpg'; i.alt = ''; i.width = 360; i.height = 240; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true');
     return i;
+  }
+  /* An exercise whose text says the legs change with every set (`turns`) has no side of its own in the app, only sets. The set that is on is the
+     marked one in the row of sets under the picture: the first, third... are the left side, the second, fourth... the right one.
+     A preview without such a row shows the left side. */
+  function turn(box) {
+    for (let n = box.parentElement; n; n = n.parentElement) {
+      const sets = n.querySelector('.sets'); if (!sets) continue;
+      const at = Array.prototype.findIndex.call(sets.children, i => i.classList.contains('cur')); return at > 0 && at % 2 === 1;
+    }
+    return false;
   }
   function build(key, tempo, api) {
     const F = match(key, tempo, api.level); if (!F) return null;
@@ -105,7 +117,9 @@
     v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = still ? 'none' : 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
     v.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback'); v.setAttribute('aria-label', 'Film: ' + api.label);
-    v.width = W; v.height = H; v.poster = src + '.jpg'; v.src = src + '.mp4';
+    v.width = W; v.height = H; const put = s => { v.poster = s + '.jpg'; v.src = s + '.mp4'; };
+    /* the row of sets is added to the screen after the picture, so the side is read once the screen is complete and before it is drawn */
+    if (F.turns) Promise.resolve().then(() => { put(look(F, turn(box))); if (!still) set(); }); else put(src);
     box.append(v, cap); if (!api.cap) cap.hidden = true;
     /* a level with its own tempo has it written out, in the words the drawings use */
     const sec = x => String(Math.max(1, Math.round(x * 2) / 2)).replace('.', ',') + '\u00a0s';
@@ -124,9 +138,9 @@
     v.addEventListener('click', () => tg.click());
     /* a film that left the screen (a folded card, another tab) does not keep decoding */
     try { document.addEventListener('visibilitychange', () => { if (!v.isConnected) return; if (document.hidden) v.pause(); else if (api.on()) play(); }); } catch (e) {}
-    box.append(tg, pace); set();
+    box.append(tg, pace); if (!F.turns) set();
     return box;
   }
   /* files: every base path, for the checks that compare this list with what the service worker keeps */
-  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k]), []).concat(Object.keys(LEVELS).map(k => LEVELS[k])).reduce((a, F) => a.concat(F.sides ? [F.base, F.base + '-m'] : [F.base]), []) };
+  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k]), []).concat(Object.keys(LEVELS).map(k => LEVELS[k])).reduce((a, F) => a.concat(F.sides || F.turns ? [F.base, F.base + '-m'] : [F.base]), []) };
 })();
