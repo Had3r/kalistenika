@@ -706,14 +706,21 @@
     const more = el('nav', 'more'); more.setAttribute('aria-label', 'Więcej');
     const others = !session && !PICKS ? ORDER.filter(k => k !== n) : [];
     if (others.length) {
-      const row = el('div', 'sessrow'), shown = new Set();
+      const row = el('div', 'sessrow'), shown = new Set(W[n].ex.map(id => ex(id).fig));
+      // the built-in programmes have a photograph for every session: [file, the part that must stay in view]
+      const COVERS = { 'sila.a': '50% 36%', 'sila.b': '50% 60%', 'sila.c': '50% 66%', 'rozciaganie.a': '40% 56%', 'rozciaganie.b': '50% 16%', 'rozciaganie.c': '60% 42%', 'rozciaganie.gora': '50% 34%' };
       others.forEach(k => {
-        // each cover shows a drawing of its own: the first exercise of the session that no other cover has taken
+        // each cover shows an exercise of its own: the first one of the session that neither the workout above nor another cover has
         const w = W[k], b = btn('sesscard', '', () => startW(k)), art = el('span', 'fig scover'), t = el('span', 'ltxt');
-        const figs = w.ex.map(id => ex(id).fig).filter(g => D.figures[g]), key = figs.find(g => !shown.has(g)) || figs[0], P = D.figures[key]; shown.add(key);
-        if (P) { const f = buildFig(P, w.name); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); art.append(f.svg); }
+        const xs = w.ex.map(id => ex(id)).filter(x => D.figures[x.fig]), x = xs.find(x => !shown.has(x.fig)) || xs[0], P = x && D.figures[x.fig]; if (x) shown.add(x.fig);
+        const at = COVERS[D.id + '.' + k];
+        if (at) {
+          const im = el('img', 'scphoto'); im.src = 'zdjecia/' + D.id + '-' + k + '.jpg'; im.alt = ''; im.decoding = 'async'; im.style.objectPosition = at;
+          b.classList.add('photo'); b.append(im); row.classList.add('photos');
+        } else if (P && !filmStill(art, x.fig, x.tempo, x.film)) { const f = buildFig(P, w.name); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); art.append(f.svg); }
         t.append(el('b', '', startLbl(w)), el('small', '', cap(w.sub) + ', ' + exCount(w.ex.length)));
-        b.append(art, t); row.append(b);
+        if (!at) b.append(art);
+        b.append(t); row.append(b);
       });
       more.append(el('h2', '', 'Poza kolejką'), row);
     }
@@ -1057,8 +1064,8 @@
 
   /* own notes per exercise */
   function noteBox(id, lv) {
-    const box = el('section', 'card notes');
-    box.append(el('h2', '', 'Moje uwagi'));
+    const box = el('section', 'xpart notes');
+    box.append(el('h3', '', 'Moje uwagi'));
     notes.filter(n => n.id === id).slice(0, 2).forEach(n => { const p = el('p', 'mynote'); p.append(el('small', '', fmtDay(n.ts) + ' · '), n.text); box.append(p); });
     if (draft.id !== id) draft = { id: id, text: '', open: false };
     if (!draft.open) { box.append(btn('ghost small', 'Dodaj uwagę', () => { draft.open = true; render(); })); return box; }
@@ -1326,9 +1333,12 @@
     more.append(msum);
     more.open = moreFor === id || matchMedia('(min-width:900px)').matches || !!(openFilm && x.videos.some(f => f[1] === openFilm)) || (draft.id === id && draft.open);
     more.addEventListener('toggle', () => { moreFor = more.open ? id : (moreFor === id ? null : moreFor); });
-    if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else more.append(el('p', 'how', x.note));
+    /* the content of the fold is one box with parts, each under a small heading (a <details> does not space its own children) */
+    const mb = el('div', 'xin'), part = (title, cls) => { const q = el('section', 'xpart ' + cls); q.append(el('h3', '', title)); mb.append(q); return q; };
+    more.append(mb);
+    if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else mb.append(el('p', 'how', x.note));
     // on a phone the pace sentence leaves the drawing box and is kept with the description
-    const ft = fg && fg.querySelector('.figtempo'); if (ft) more.append(el('p', 'how tempocopy', ft.textContent));
+    const ft = fg && fg.querySelector('.figtempo'); if (ft) mb.append(el('p', 'how tempocopy', ft.textContent));
 
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
@@ -1345,17 +1355,18 @@
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
-      more.append(seg, warn);
-      if (climbs(id) && nx > 0) more.append(el('p', 'muted lvrule', 'Gdy w dwóch treningach z rzędu zrobisz ' + topDose(x) + ', przejdź na poziom ' + lvName(id, nx) + '.'));
+      const ls = part('Poziom trudności', 'lvpart'); ls.append(seg, warn);
+      if (climbs(id) && nx > 0) ls.append(el('p', 'muted lvrule', 'Następny poziom to ' + lvName(id, nx) + '.'));
     }
     const past = pastFor(id, lv, 3);
-    if (!past.length) more.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
+    const ps = part('Poprzednie wyniki', 'pastpart');
+    if (!past.length) ps.append(el('p', 'muted', 'Na tym poziomie nie masz jeszcze wyników.'));
     else {
       const pl = el('ul', 'plain past');
       past.forEach(p => { const li = el('li'); li.append(el('span', '', fmtDay(p.ts)), el('span', '', p.v.join(', ') + (x.u === 's' ? ' s' : ''))); pl.append(li); });
-      more.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
+      ps.append(pl);
     }
-    more.append(noteBox(id, lv));
+    mb.append(noteBox(id, lv));
     Bd.append(more, el('div', 'spacer'));
     const dock = el('div', 'dock');
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
