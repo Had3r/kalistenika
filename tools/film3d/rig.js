@@ -80,6 +80,9 @@
   /* one side works: its limbs are lit, the other side's are not; the trunk muscles named in both stay lit on both sides */
   const musclesOne = (key, level, side, both) => Object.assign(musclesSide(key, level, side), { both: both || [] });
 
+  /* helpers that stay unlit: on the figure they would be larger than the muscle the caption names */
+  const unlit = (m, keys) => Object.assign(m, { unlit: keys || m.also });
+
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
     pompki: {
@@ -654,7 +657,7 @@
   const standLeg = { ankle: v(0.75, 0.108, 0.13), pole: v(1, 0, 0.06), foot: { flat: v(1, 0, 0.1) } }, standSpine = { lumbar: 1, thoracic: 2, neck: -3, head: 0 };
   E.wyciskanie = {
     title: 'Wyciskanie hantli nad głowę', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, press: true, girdle: [0.005, 0.045], rise: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
-    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.pike', 3),
+    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: unlit(musclesOf('sila.pike', 3)),
     thumb: { t: 1.7, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
@@ -662,19 +665,19 @@
       { spine: standSpine, arm: { flex: 180, out: -10, elbow: 6, spin: 90, palm: v(1, 0, 0), curl: 'grip' }, leg: {} }
     ],
     shots: [
-      { from: 0, to: 5.6, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'WYCISKANIE HANTLI', muscles: true },
-      { from: 5.6, to: 11.2, eye: [v(4.9, 1.3, -0.5), v(4.9, 1.25, 0.5)], look: [v(0.75, 1.25, 0), v(0.75, 1.22, 0)], fov: 27, focus: v(0.8, 1.4, 0), lens: 0.005, cue: 'text', text: 'DO PROSTYCH RĄK, 3 SEKUNDY W DÓŁ' }
+      { from: 0, to: 5.6, eye: [v(4.3, 1.5, 2.6), v(4.0, 1.4, 3.0)], look: [v(0.75, 1.12, 0.97), v(0.75, 1.1, 0.97)], fov: 38.5, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'WYCISKANIE HANTLI', muscles: true },
+      { from: 5.6, to: 11.2, eye: [v(4.9, 1.3, -0.5), v(4.9, 1.25, 0.5)], look: [v(0.75, 1.27, 0), v(0.75, 1.24, 0)], fov: 31, focus: v(0.8, 1.4, 0), lens: 0.005, cue: 'text', text: 'DO PROSTYCH RĄK, 3 SEKUNDY W DÓŁ' }
     ]
   };
   /* Curls with dumbbells (sila.biceps level 2): elbows at the trunk, up at a normal pace, a second of tension at the top, three seconds down. */
   E.biceps_hantle = {
     title: 'Uginanie rąk z hantlami', kind: 'keyed', matX: 0.72, poster: 1.7, standing: true, curl: true, holds: [{ type: 'dumbbell', hand: 'L' }, { type: 'dumbbell', hand: 'R' }],
-    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: musclesOf('sila.biceps', 2),
+    tempo: [1.2, 1, 3, 0.4], reps: 2, muscles: unlit(musclesOf('sila.biceps', 2)),
     thumb: { t: 1.7, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
-      { spine: standSpine, arm: { flex: 2, out: 9, elbow: 8, curl: 'grip' }, leg: standLeg },
-      { spine: standSpine, arm: { flex: 6, out: 9, elbow: 138, curl: 'grip' }, leg: {} }
+      { spine: standSpine, arm: { flex: 2, out: 9, elbow: 8, curl: 'grip', supine: 0 }, leg: standLeg },
+      { spine: standSpine, arm: { flex: 6, out: 9, elbow: 138, curl: 'grip', supine: 1 }, leg: {} }
     ],
     shots: [
       { from: 0, to: 5.6, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'Z HANTLAMI', muscles: true },
@@ -711,7 +714,7 @@
      elbows down and out until the band touches the top of the chest, slowly back. */
   E.sciaganie = {
     title: 'Ściąganie taśmy znad głowy', kind: 'keyed', matX: 0.72, poster: 1.3, standing: true, pulldown: true, girdle: [0.045, -0.025], rise: true, via: { spin: 21 },
-    tempo: [1.1, 0.4, 2, 0.4], reps: 2, muscles: musclesOf('sila.sciaganie', 1),
+    tempo: [1.1, 0.4, 2, 0.4], reps: 2, muscles: unlit(musclesOf('sila.sciaganie', 1)),
     thumb: { t: 1.3, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     root: { at: v(0.75, 0.966, 0), pitch: 90 },
     poses: [
@@ -727,7 +730,7 @@
   };
   /* The same with two seconds held at the chest (sila.sciaganie level 2). */
   E['sciaganie-t11-20-11-04'] = lvl(E.sciaganie, {
-    title: 'Ściąganie taśmy, 2 sekundy na dole', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.sciaganie', 2),
+    title: 'Ściąganie taśmy, 2 sekundy na dole', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: unlit(musclesOf('sila.sciaganie', 2)),
     thumb: { t: 2, eye: v(4.6, 1.2, 1.2), look: v(0.75, 1.1, 0), fov: 30 },
     shots: [
       { from: 0, to: 4.6, eye: [v(4.3, 1.5, 2.6), v(3.9, 1.35, 3.1)], look: [v(0.75, 1.08, 0.9), v(0.75, 1.06, 0.9)], fov: 35, focus: v(0.8, 1.3, 0.1), lens: 0.007, title: 'ŚCIĄGANIE TAŚMY', muscles: true },
@@ -740,7 +743,9 @@
   const underFeet = { rest: 1.58, run: [{ hand: 'L', from: 'little' }, { foot: 'L', along: 0.052 }, { foot: 'R', along: 0.052 }, { hand: 'R', from: 'little' }] };
   /* Curls with a band (sila.biceps levels 0 and 1): standing on the middle of the band, its ends in the hands, elbows at the trunk, slowly back. */
   E.biceps = lvl(E.biceps_hantle, {
-    title: 'Uginanie rąk z taśmą', tempo: [1.1, 0.4, 2, 0.4], reps: 2, poster: 1.3, muscles: musclesOf('sila.biceps', 0), holds: null, band: { rest: 1.9, cycle: true, run: [{ hand: 'L', from: 'little', through: true, guide: J => mul(J.frames.pelvis.lt, 0.12) }, underFeet.run[1], { foot: 'R', along: 0.052, guide: J => mul(J.frames.pelvis.lt, -0.12) }, { hand: 'R', from: 'thumb', through: true }], strip: underFeet }, fists: true, stoodOn: true,
+    title: 'Uginanie rąk z taśmą', 
+    poses: E.biceps_hantle.poses.map(q => Object.assign({}, q, { arm: Object.assign({}, q.arm, { supine: 0 }) })),   /* the band is held with the palms facing each other */
+    tempo: [1.1, 0.4, 2, 0.4], reps: 2, poster: 1.3, muscles: unlit(musclesOf('sila.biceps', 0)), holds: null, band: { rest: 1.9, cycle: true, run: [{ hand: 'L', from: 'little', through: true, guide: J => mul(J.frames.pelvis.lt, 0.12) }, underFeet.run[1], { foot: 'R', along: 0.052, guide: J => mul(J.frames.pelvis.lt, -0.12) }, { hand: 'R', from: 'thumb', through: true }], strip: underFeet }, fists: true, stoodOn: true,
     thumb: { t: 1.3, eye: v(3.6, 1.1, 3.0), look: v(0.8, 1.0, 0), fov: 28 },
     shots: [
       { from: 0, to: 3.9, eye: [v(3.4, 1.3, 2.6), v(3.1, 1.25, 2.95)], look: [v(0.75, 1.0, 0.8), v(0.75, 0.99, 0.8)], fov: 30, focus: v(0.8, 1.1, 0.1), lens: 0.007, title: 'UGINANIE RĄK Z TAŚMĄ', muscles: true },
@@ -766,7 +771,7 @@
   const bentSpine = { lumbar: 1, thoracic: 1, neck: -22, head: -8 };
   E.wioslo2 = {
     title: 'Wiosłowanie taśmą w opadzie', kind: 'keyed', matX: 0.72, poster: 1.45, standing: true, bentRow: true, band: Object.assign(twoStrands(2.08, 0.05, 0.093), { strip: underFeet }), fists: true, blackBand: true, stoodOn: true,
-    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo2', 1),
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: unlit(musclesOf('sila.wioslo2', 1)),
     thumb: { t: 1.45, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
     root: { at: v(0.62, 0.9, 0), pitch: 42 },
     poses: [
@@ -781,7 +786,7 @@
   };
   /* The same with two seconds held at the top (sila.wioslo2 level 2). */
   E['wioslo2-t11-20-11-04'] = lvl(E.wioslo2, {
-    title: 'Wiosłowanie w opadzie, 2 sekundy na górze', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo2', 2),
+    title: 'Wiosłowanie w opadzie, 2 sekundy na górze', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: unlit(musclesOf('sila.wioslo2', 2)),
     thumb: { t: 2, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
     shots: [
       { from: 0, to: 4.6, eye: [v(3.7, 1.4, 3.1), v(3.3, 1.25, 3.5)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE', muscles: true },
@@ -793,7 +798,7 @@
   const seatFoot = { set: { e1: v(0.2588, 0.9659, 0), n: v(0.9659, -0.2588, 0), toe: v(0.2588, 0.9659, 0) } };
   E.wioslo = {
     title: 'Wiosłowanie gumą siedząc', kind: 'keyed', matX: 0.85, poster: 1.45, seatedRow: true,
-    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: musclesOf('sila.wioslo', 1),
+    tempo: [1.3, 0.3, 1.1, 0.3], reps: 3, muscles: unlit(musclesOf('sila.wioslo', 1)),
     thumb: { t: 1.45, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
     root: { at: v(0.45, 0.127, 0), pitch: 98 },
     poses: [
@@ -810,7 +815,7 @@
   /* The same with two seconds held at the trunk (sila.wioslo level 2). */
   /* blackBand: the only level with this film names the black band; the standard film is shared by a level with a blue one, so it keeps the neutral colour */
   E['wioslo-t11-20-11-04'] = lvl(E.wioslo, { blackBand: true,
-    title: 'Wiosłowanie siedząc, 2 sekundy przy tułowiu', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.wioslo', 2),
+    title: 'Wiosłowanie siedząc, 2 sekundy przy tułowiu', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: unlit(musclesOf('sila.wioslo', 2)),
     thumb: { t: 2, eye: v(0.9, 0.7, 3.6), look: v(0.85, 0.42, 0), fov: 27 },
     shots: [
       { from: 0, to: 4.6, eye: [v(3.3, 1.2, 2.6), v(2.9, 1.0, 3.0)], look: [v(0.85, 0.42, 0.3), v(0.85, 0.4, 0.3)], fov: 28, focus: v(0.9, 0.5, 0.1), lens: 0.007, title: 'WIOSŁOWANIE SIEDZĄC', muscles: true },
@@ -835,7 +840,7 @@
   const BENCH = [{ c: v(0.72, 0.225, -0.36), h: v(0.62, 0.225, 0.26), r: 0.03 }];
   E.wioslo_hantla = {
     title: 'Wiosłowanie hantlą w opadzie', kind: 'keyed', matX: 0.72, matZ: 0.22, poster: 2, standing: true, benchRow: 'L', boxes: BENCH, seat: 0.45,
-    tempo: [1.1, 2, 2, 0.4], reps: 2, muscles: musclesOne('sila.wioslo2', 3, 'L', ['grzbiet_gora', 'ledzwie']), holds: [{ type: 'dumbbell', hand: 'L' }],
+    tempo: [1.1, 2, 2, 0.4], reps: 2, muscles: unlit(musclesOne('sila.wioslo2', 3, 'L', ['grzbiet_gora', 'ledzwie'])), holds: [{ type: 'dumbbell', hand: 'L' }],
     thumb: { t: 2, eye: v(1.0, 0.9, 4.2), look: v(0.72, 0.7, 0), fov: 27 },
     root: { at: v(0.5, 0.93, 0), pitch: 12 },
     poses: [
@@ -857,7 +862,7 @@
   const hangLeg = { flex: -6, knee: 62, point: 28 };
   E.podciaganie = {
     title: 'Podciąganie na drążku', kind: 'keyed', matX: 0.75, poster: 1.8, pullUp: true, girdle: [0.045, -0.01], rise: true, boxes: DOORBAR, bar: BAR_Y,
-    tempo: [1.5, 0.5, 3, 0.5], reps: 2, muscles: faintly(musclesOf('sila.sciaganie', 3), ['brzuch']),
+    tempo: [1.5, 0.5, 3, 0.5], reps: 2, muscles: unlit(musclesOf('sila.sciaganie', 3)),
     thumb: { t: 1.8, eye: v(4.2, 1.5, 1.9), look: v(0.7, 1.35, 0), fov: 36 },
     root: { at: [v(0.72, 1.034, 0), v(0.57, 1.655, 0)], pitch: [90, 96] },
     poses: [
@@ -1783,6 +1788,8 @@
 
   /* The joints of one hand. w is the wrist, s is 1 for the left hand and -1 for the right; fwd is where the fingers point and
      palm where the palm faces. A hand planted on the mat points along the floor with the palm down (fwd may then be its yaw in degrees). */
+  /* supine: the palm turns from facing the body to facing the shoulder (1) early in the lift, done before the forearm is level */
+  const supineAt = (a, b, k) => { const u = Math.max(0, Math.min(1, (k - 0.04) / 0.38)); return (a || 0) + ((b || 0) - (a || 0)) * u * u * (3 - 2 * u); };
   const curlAt = (a, b, k) => typeof a === 'string' ? a : (a || 0) + (b - (a || 0)) * k;
   function hand(w, s, fwd, palm, curl) {
     if (fwd == null || typeof fwd === 'number') { const a = (fwd == null ? HAND.yaw : fwd) * rad; fwd = [Math.cos(a), 0, s * Math.sin(a)]; palm = [0, -1, 0]; }
@@ -2020,7 +2027,7 @@
           NUM.forEach(n => { if (a[n] != null || b[n] != null) o[n] = lerp(a[n] == null ? (b[n] || 0) : a[n], b[n] == null ? (a[n] || 0) : b[n], k); });
           /* ex.via: degrees added half way, so the arms travel round something that lies on the straight path (a band round the face) */
           if (kind === 'arm' && ex.via) Object.keys(ex.via).forEach(n => { o[n] += ex.via[n] * Math.sin(Math.PI * k); });
-          if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: curlAt(a.curl, b.curl == null ? a.curl || 0 : b.curl, k) };
+          if (kind === 'leg') o.foot = { point: o.point == null ? 20 : o.point }; else if (a.palm || a.curl) o.hand = { palm: a.palm ? mir(a.palm) : null, curl: curlAt(a.curl, b.curl == null ? a.curl || 0 : b.curl, k), supine: supineAt(a.supine, b.supine, k) };
           else if (ex.standing) o.hand = { curl: 'rest' };
         }
         if (kind === 'arm' && ex.fists && o.hand) o.hand.curl = 'fist';
@@ -2088,7 +2095,7 @@
 
   /* the skeleton from a description: spine, then each limb by its end or by its angles */
   function build(D) {
-    const J = D.rise ? { rise: true } : {}, sp = D.spine || {}, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
+    const J = D.rise ? { rise: true, girdle: D.girdle || 0 } : {}, sp = D.spine || {}, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
     const f0 = D.root.f, f1 = bend(f0, ...b3(sp.lumbar)), f2 = bend(f1, ...b3(sp.thoracic)), f3 = bend(f2, ...b3(sp.neck)), f4 = bend(f3, ...b3(sp.head));
     J.frames = { pelvis: f0, waist: f1, chest: f2, neck: f3, head: f4 };
     J.pelvis = D.root.at; J.waist = add(J.pelvis, mul(f0.ax, 0.17)); J.chest = add(J.waist, mul(f1.ax, 0.19)); J.shoulderC = add(J.chest, mul(f2.ax, 0.14));
@@ -2157,7 +2164,8 @@
         el = add(sh, mul(ud, B.upper)); const fd = turn(ud, hinge, ar.elbow || 0); wr = add(el, mul(fd, B.fore)); aback = mul(cross(hinge, ud), -1);
         /* a free hand continues the forearm, the palm facing the midline unless the description turns it */
         const inw = mul(f2.lt, -s), palm = ar.hand && ar.hand.palm ? norm(sub(ar.hand.palm, mul(fd, dot(ar.hand.palm, fd)))) : norm(sub(inw, mul(fd, dot(inw, fd))));
-        hd = hand(wr, s, fd, palm, ar.hand && ar.hand.curl);
+        const sup = ar.hand && ar.hand.supine ? ar.hand.supine * Math.PI / 2 : 0;
+        hd = hand(wr, s, fd, sup ? norm(add(mul(palm, Math.cos(sup)), mul(turn(fd, hinge, 90), Math.sin(sup)))) : palm, ar.hand && ar.hand.curl);
       }
       J['elbow' + S] = el; J['wrist' + S] = wr; J['hand' + S] = hd; J['armBack' + S] = aback;
     });
@@ -2237,11 +2245,14 @@
     /* the middle of the belly is shape only: the two sides meet over it, and where they meet the centre line is drawn */
     c(off(J.waist, -0.03, -0.046, 0), off(J.chest, -0.02, -0.052 * br, 0), 0.05, 0.055, 0, 0.03);
     both(s => c(off(J.waist, -0.05, 0.034, s * 0.03), off(J.waist, 0.06, 0.036, s * 0.034), 0.056, 0.058, 0, 0.03, 'ledzwie', { U: F.waist.ax, V: F.waist.lt }));
-    both(s => c(off(J.waist, 0.09, 0.03, s * 0.075), off(J.shoulderC, -0.12, 0.03, s * 0.105), 0.058, 0.066, 0, 0.035, 'najszerszy', { U: add(mul(F.chest.ax, 0.8), mul(F.chest.lt, s * 0.6)), V: add(mul(F.chest.ax, -0.6), mul(F.chest.lt, s * 0.8)) }));
+    /* (with the arm high, ex.rise, its upper end goes along to the armpit and up to the arm, so the muscle lengthens in one piece) */
+    const latTop = s => { const top = off(J.shoulderC, -0.12, 0.03, s * 0.105); if (!J.rise) return top; const S = s > 0 ? 'L' : 'R', sh = J['shoulder' + S], el = J['elbow' + S];
+      const u = Math.max(0, Math.min(1, (Math.acos(Math.max(-1, Math.min(1, -dot(norm(sub(el, sh)), F.chest.ax)))) / rad - 95) / 60)), w = u * u * (3 - 2 * u); return mix(top, add(sh, mul(bk, 0.03)), 0.8 * w); };
+    both(s => c(off(J.waist, 0.09, 0.03, s * 0.075), latTop(s), 0.058, 0.066, 0, 0.035, 'najszerszy', { U: add(mul(F.chest.ax, 0.8), mul(F.chest.lt, s * 0.6)), V: add(mul(F.chest.ax, -0.6), mul(F.chest.lt, s * 0.8)) }));
     both(s => c(off(J.shoulderC, -0.125, -0.042 * br, s * 0.074), off(J.shoulderC, -0.105, -0.04 * br, s * 0.096), 0.06, 0.054, 0, 0.04, 'klatka', { U: mul(F.chest.lt, s), V: F.chest.ax, kind: 1, ox: 0.13, oy: 0.06, R: 0.13 }));
     both(s => c(off(J.shoulderC, -0.15, 0.034, s * 0.078), off(J.shoulderC, -0.075, 0.038, s * 0.098), 0.046, 0.05, 0, 0.045, 'grzbiet_gora', { U: mul(F.chest.lt, s), V: F.chest.ax }));
     c(off(J.shoulderC, 0, 0.006, 0.135), off(J.shoulderC, 0, 0.006, -0.135), 0.062, 0.062, 0);
-    both(s => c(off(J.shoulderC, 0.028, 0.03, s * 0.03), off(J.shoulderC, -0.004, 0.022, s * 0.135), 0.046, 0.04, 0, 0.04, 'grzbiet_gora', { U: add(mul(F.chest.lt, s), mul(F.chest.ax, -0.35)), V: add(mul(F.chest.ax, 1), mul(F.chest.lt, s * 0.35)) }));
+    both(s => c(off(J.shoulderC, 0.028, 0.03, s * 0.03), off(J.shoulderC, -0.004 + Math.max(0, J.girdle || 0), 0.022, s * 0.135), 0.046, 0.04 + 0.25 * Math.max(0, J.girdle || 0), 0, 0.04, 'grzbiet_gora', { U: add(mul(F.chest.lt, s), mul(F.chest.ax, -0.35)), V: add(mul(F.chest.ax, 1), mul(F.chest.lt, s * 0.35)) }));
     cut = 0;
     /* neck and head: skull, a face that narrows to the chin, ears */
     const hd = J.head;
@@ -2286,13 +2297,17 @@
       c(add(sh, mul(bk, 0.022)), add(cap, mul(bk, 0.016)), 0.062, 0.05, 0, 0.03);
       /* (the side head takes its cross direction from the back of the arm too: the arm may point straight out to the side, where the trunk gives none) */
       /* its three heads are small parts inside the rounded cap of the joint, so each lights its own share of the cap and none runs down the arm */
-      const ua = norm(sub(el, sh)), sd = mul(F.chest.lt, s), tf0 = J['armBack' + S], at3 = (o, k, a) => add(add(sh, mul(o, k)), mul(ua, a));
-      c(at3(bk, -0.036, -0.012), at3(bk, -0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_przod', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
-      c(at3(sd, 0.024, -0.008), at3(sd, 0.02, 0.03), 0.04, 0.035, 0, 0.004, 'barki_bok', { U: ua, V: tf0, kind: 1, ox: 0.17, oy: 0, R: 0.15 });
+      const ua = norm(sub(el, sh)), tf0 = J['armBack' + S], at3 = (o, k, a) => add(add(sh, mul(o, k)), mul(ua, a));
+      /* where the arm is lifted high (ex.rise) the side head turns with it, from the outside of the shoulder over its top, and both heads stretch up the arm */
+      let sd = mul(F.chest.lt, s), up = 0;
+      if (J.rise) { const dn = mul(F.chest.ax, -1), h = add(dn, ua), g = 1 + dot(dn, ua); up = Math.max(0, Math.min(1, (1 - g) * 0.8 + 0.3));
+        if (g > 0.01) sd = add(sub(sd, mul(h, dot(sd, h) / g)), mul(ua, 2 * dot(sd, dn))); }
+      c(at3(bk, -0.036, -0.012), at3(bk, -0.032, 0.022 + 0.034 * up), 0.042, 0.038, 0, 0.004, 'barki_przod', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
+      c(at3(sd, 0.024 - 0.008 * up, -0.008), at3(sd, 0.02 - 0.004 * up, 0.03 + 0.04 * up), 0.04, 0.035 - 0.008 * up, 0, 0.004 + 0.036 * up, 'barki_bok', { U: ua, V: tf0, kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       c(at3(bk, 0.036, -0.012), at3(bk, 0.032, 0.022), 0.042, 0.038, 0, 0.004, 'barki_tyl', { U: ua, V: cross(ua, tf0), kind: 1, ox: 0.17, oy: 0, R: 0.15 });
       /* an arm lifted over the head (ex.rise): the joint comes up with it, and the side of the chest and the back of the armpit follow, so the shoulder does not hang under the arm as a ball */
       if (J.rise) { const e = Math.acos(Math.max(-1, Math.min(1, -dot(ua, F.chest.ax)))) / rad, u = Math.max(0, Math.min(1, (e - 95) / 60)), w = u * u * (3 - 2 * u);
-        if (w > 0.02) [[-0.03, 0.062], [0.035, 0.06]].forEach(([b, rr]) => c(add(mix(sh, el, 0.1), mul(bk, b * 0.6)), add(add(add(J.shoulderC, mul(F.chest.lt, s * 0.115)), mul(F.chest.ax, -0.13)), mul(bk, b)), rr * (0.55 + 0.35 * w), rr * (0.6 + 0.3 * w), 0, 0.05)); }
+        if (w > 0.02) [[-0.03, 0.062], [0.035, 0.052]].forEach(([b, rr]) => c(add(mix(sh, el, 0.1), mul(bk, b * 0.6)), add(add(add(J.shoulderC, mul(F.chest.lt, s * 0.115)), mul(F.chest.ax, -0.13)), mul(bk, b)), rr * (0.55 + 0.35 * w), rr * (0.6 + 0.3 * w), 0, 0.05)); }
       c(sh, mix(sh, el, 0.5), 0.054, 0.051, 0);
       c(mix(sh, el, 0.5), el, 0.051, 0.037, 0);
       /* the muscle that straightens the elbow lies on the side away from the forearm, the one that bends it on the other */
@@ -2620,7 +2635,7 @@
     wioslo_hantla: { 0: [0.04, 28], 1: [0.4, 29.7] },
     wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
     'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
-    wyciskanie: { 0: [0.14, 37.1] },
+    wyciskanie: { 0: [0.1, 40] },
     pike: { 0: [0.02, 40, -0.02], 2: [-0.02, 32, -0.02] },
     'pike-t30-04-10-05': { 0: [0, 41.5, -0.02], 2: [-0.04, 33.5, -0.02] },
     pompki: { 2: [0.08, 38.5, -0.06] },
@@ -2651,7 +2666,7 @@
     if (!M) return w;
     const J = pose(ex, t), base = ex.effort == null ? 0.55 : ex.effort, effort = ex.hold ? 0.8 + 0.2 * J.breath : base + (1 - base) * J.k;
     /* a helper named in muscles.faint is large on the figure and would outweigh the main muscle in the picture: it gets a much lighter tint (the shader dims a helper below 0.25) */
-    (M.also || []).forEach(k => { w[RG[k]] = ((M.faint || []).indexOf(k) >= 0 ? 0.13 : 0.46) * effort; }); (M.main || []).forEach(k => { w[RG[k]] = effort; });
+    (M.also || []).forEach(k => { w[RG[k]] = (M.unlit || []).indexOf(k) >= 0 ? 0 : ((M.faint || []).indexOf(k) >= 0 ? 0.13 : 0.46) * effort; }); (M.main || []).forEach(k => { w[RG[k]] = effort; });
     return w;
   }
   /* the caption for the lit muscles: the main ones, each name once */
