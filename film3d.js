@@ -35,9 +35,12 @@
     polprzysiad: [{ base: 'wideo/3d/polprzysiad', rep: 3 }],
     kolana: [{ base: 'wideo/3d/kolana', rep: 4.8, tempo: [2, 0.4, 2, 0.4] }],
     kolana_zgiete: [{ base: 'wideo/3d/kolana_zgiete', rep: 4.8, tempo: [2, 0.4, 2, 0.4] }],
-    kostki: [{ base: 'wideo/3d/kostki', rep: 2 }]
+    kostki: [{ base: 'wideo/3d/kostki', rep: 2 }],
+    lydki: [{ base: 'wideo/3d/lydki', rep: 4.4, tempo: [1, 1, 2, 0.4] }],
+    lydki_hantla: [{ base: 'wideo/3d/lydki_hantla', rep: 4.4, tempo: [1, 1, 2, 0.4] }]
   };
   const LEVELS = {
+    'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */
     'sila.yw.Trudniej': { base: 'wideo/3d/yw-t11-40-11-04', rep: 6.6, tempo: [1.1, 4, 1.1, 0.4] }   /* the level's text asks for the longer hold, its data gives no pace */
   };
   const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
