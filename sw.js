@@ -43,7 +43,10 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/lydki_jedna-light.mp4", "wideo/3d/lydki_jedna-light.jpg", "wideo/3d/lydki_jedna-light-s.jpg", "wideo/3d/lydki_jedna-dark.mp4", "wideo/3d/lydki_jedna-dark.jpg", "wideo/3d/lydki_jedna-dark-s.jpg",
   "wideo/3d/wykroki-light.mp4", "wideo/3d/wykroki-light.jpg", "wideo/3d/wykroki-light-s.jpg", "wideo/3d/wykroki-dark.mp4", "wideo/3d/wykroki-dark.jpg", "wideo/3d/wykroki-dark-s.jpg",
   "wideo/3d/wykroki-t12-20-12-04-light.mp4", "wideo/3d/wykroki-t12-20-12-04-light.jpg", "wideo/3d/wykroki-t12-20-12-04-light-s.jpg", "wideo/3d/wykroki-t12-20-12-04-dark.mp4", "wideo/3d/wykroki-t12-20-12-04-dark.jpg", "wideo/3d/wykroki-t12-20-12-04-dark-s.jpg",
-  "wideo/3d/wykroki_hantle-light.mp4", "wideo/3d/wykroki_hantle-light.jpg", "wideo/3d/wykroki_hantle-light-s.jpg", "wideo/3d/wykroki_hantle-dark.mp4", "wideo/3d/wykroki_hantle-dark.jpg", "wideo/3d/wykroki_hantle-dark-s.jpg"]
+  "wideo/3d/wykroki_hantle-light.mp4", "wideo/3d/wykroki_hantle-light.jpg", "wideo/3d/wykroki_hantle-light-s.jpg", "wideo/3d/wykroki_hantle-dark.mp4", "wideo/3d/wykroki_hantle-dark.jpg", "wideo/3d/wykroki_hantle-dark-s.jpg",
+  "wideo/3d/bulgarski-light.mp4", "wideo/3d/bulgarski-light.jpg", "wideo/3d/bulgarski-light-s.jpg", "wideo/3d/bulgarski-dark.mp4", "wideo/3d/bulgarski-dark.jpg", "wideo/3d/bulgarski-dark-s.jpg",
+  "wideo/3d/bulgarski_hantle-light.mp4", "wideo/3d/bulgarski_hantle-light.jpg", "wideo/3d/bulgarski_hantle-light-s.jpg", "wideo/3d/bulgarski_hantle-dark.mp4", "wideo/3d/bulgarski_hantle-dark.jpg", "wideo/3d/bulgarski_hantle-dark-s.jpg",
+  "wideo/3d/bulgarski_hantle-t40-20-12-05-light.mp4", "wideo/3d/bulgarski_hantle-t40-20-12-05-light.jpg", "wideo/3d/bulgarski_hantle-t40-20-12-05-light-s.jpg", "wideo/3d/bulgarski_hantle-t40-20-12-05-dark.mp4", "wideo/3d/bulgarski_hantle-t40-20-12-05-dark.jpg", "wideo/3d/bulgarski_hantle-t40-20-12-05-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
