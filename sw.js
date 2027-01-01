@@ -52,7 +52,13 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/rdl_hantle-light.mp4", "wideo/3d/rdl_hantle-light.jpg", "wideo/3d/rdl_hantle-light-s.jpg", "wideo/3d/rdl_hantle-dark.mp4", "wideo/3d/rdl_hantle-dark.jpg", "wideo/3d/rdl_hantle-dark-s.jpg",
   "wideo/3d/przysiady_hantle-light.mp4", "wideo/3d/przysiady_hantle-light.jpg", "wideo/3d/przysiady_hantle-light-s.jpg", "wideo/3d/przysiady_hantle-dark.mp4", "wideo/3d/przysiady_hantle-dark.jpg", "wideo/3d/przysiady_hantle-dark-s.jpg",
   "wideo/3d/wyciskanie-light.mp4", "wideo/3d/wyciskanie-light.jpg", "wideo/3d/wyciskanie-light-s.jpg", "wideo/3d/wyciskanie-dark.mp4", "wideo/3d/wyciskanie-dark.jpg", "wideo/3d/wyciskanie-dark-s.jpg",
-  "wideo/3d/biceps_hantle-light.mp4", "wideo/3d/biceps_hantle-light.jpg", "wideo/3d/biceps_hantle-light-s.jpg", "wideo/3d/biceps_hantle-dark.mp4", "wideo/3d/biceps_hantle-dark.jpg", "wideo/3d/biceps_hantle-dark-s.jpg"]
+  "wideo/3d/biceps_hantle-light.mp4", "wideo/3d/biceps_hantle-light.jpg", "wideo/3d/biceps_hantle-light-s.jpg", "wideo/3d/biceps_hantle-dark.mp4", "wideo/3d/biceps_hantle-dark.jpg", "wideo/3d/biceps_hantle-dark-s.jpg",
+  "wideo/3d/guma-light.mp4", "wideo/3d/guma-light.jpg", "wideo/3d/guma-light-s.jpg", "wideo/3d/guma-dark.mp4", "wideo/3d/guma-dark.jpg", "wideo/3d/guma-dark-s.jpg",
+  "wideo/3d/guma-t11-20-11-04-light.mp4", "wideo/3d/guma-t11-20-11-04-light.jpg", "wideo/3d/guma-t11-20-11-04-light-s.jpg", "wideo/3d/guma-t11-20-11-04-dark.mp4", "wideo/3d/guma-t11-20-11-04-dark.jpg", "wideo/3d/guma-t11-20-11-04-dark-s.jpg",
+  "wideo/3d/sciaganie-light.mp4", "wideo/3d/sciaganie-light.jpg", "wideo/3d/sciaganie-light-s.jpg", "wideo/3d/sciaganie-dark.mp4", "wideo/3d/sciaganie-dark.jpg", "wideo/3d/sciaganie-dark-s.jpg",
+  "wideo/3d/sciaganie-t11-20-11-04-light.mp4", "wideo/3d/sciaganie-t11-20-11-04-light.jpg", "wideo/3d/sciaganie-t11-20-11-04-light-s.jpg", "wideo/3d/sciaganie-t11-20-11-04-dark.mp4", "wideo/3d/sciaganie-t11-20-11-04-dark.jpg", "wideo/3d/sciaganie-t11-20-11-04-dark-s.jpg",
+  "wideo/3d/biceps-light.mp4", "wideo/3d/biceps-light.jpg", "wideo/3d/biceps-light-s.jpg", "wideo/3d/biceps-dark.mp4", "wideo/3d/biceps-dark.jpg", "wideo/3d/biceps-dark-s.jpg",
+  "wideo/3d/przysiady_guma-light.mp4", "wideo/3d/przysiady_guma-light.jpg", "wideo/3d/przysiady_guma-light-s.jpg", "wideo/3d/przysiady_guma-dark.mp4", "wideo/3d/przysiady_guma-dark.jpg", "wideo/3d/przysiady_guma-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
