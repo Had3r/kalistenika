@@ -17,6 +17,8 @@ const xyz = k => arg(k) ? arg(k).split(',').map(Number) : null;
 const view = xyz('eye') ? { eye: xyz('eye'), look: xyz('look'), fov: +(arg('fov') || 30), glow: arg('glow') === 'film' ? 'film' : arg('glow') ? arg('glow').split(',') : [] } : null;
 const shot = async (theme, t, file, plain) => { const d = await p.evaluate(([e, th, t, w, h, s, f, pl, v]) => window.frame(e, th, t, w, h, s, f, pl, v), [exId, theme, t, W * SS, H * SS, SAMPLES, FPS, !!plain, view]); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); };
 /* --thumb: the small still for lists and previews, from the exercise's own thumb camera, lit like the film at that moment */
+/* ex.leftFirst: one film for both sides, whose text starts with the left one: when the rig poses the other side, the film is the mirror image */
+const flip = !!ex.leftFirst && RIG.shownSide(ex) === 'right';
 if (process.argv.includes('--thumb')) {
   const outDir = (process.env.FILM3D_OUT || path.join(root, 'wideo/3d')), th = ex.thumb, tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-'));
   for (const theme of themes) {
@@ -24,7 +26,7 @@ if (process.argv.includes('--thumb')) {
     const d = await p.evaluate(([e, t, tm, w, h, s, f, v]) => window.frame(e, tm, t, w, h, s, f, true, v), [exId, th.t, theme, W * SS, H * SS, SAMPLES, FPS, { eye: th.eye, look: th.look, fov: th.fov, glow: 'film' }]);
     fs.writeFileSync(png, Buffer.from(d.split(',')[1], 'base64'));
     /* the middle 3:2 of the 2:1 picture, at 360 x 240 */
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `crop=${H * SS * 1.5}:${H * SS},scale=360:240:flags=lanczos`, '-q:v', '4', jpg]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `${flip ? 'hflip,' : ''}crop=${H * SS * 1.5}:${H * SS},scale=360:240:flags=lanczos`, '-q:v', '4', jpg]);
     console.log(jpg, fs.statSync(jpg).size, 'bytes');
     if (ex.sides) { const m = path.join(outDir, `${exId}-m-${theme}-s.jpg`);
       if (RIG.shownSide(ex) === 'right') { fs.renameSync(jpg, m); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', m, '-vf', 'hflip', '-q:v', '3', jpg]); }
@@ -60,12 +62,13 @@ if (ex.sides) {
 }
 for (const theme of themes) {
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-')), n = Math.round(dur * FPS), t0 = Date.now();
-  for (let i = 0; i < n; i++) { await shot(theme, i / FPS, path.join(tmp, String(i).padStart(4, '0') + '.png')); if (i % 30 === 0) console.log(theme, 'frame', i, '/', n, Math.round((Date.now() - t0) / 1000) + ' s'); }
+  for (let i = 0; i < n; i++) { const name = path.join(tmp, String(i).padStart(4, '0') + '.png');
+    if (flip) { const d = await p.evaluate(([e, th, t, w, h, s, f]) => window.frame(e, th, t, w, h, s, f, false, null, true), [exId, theme, i / FPS, W * SS, H * SS, SAMPLES, FPS]); fs.writeFileSync(name, Buffer.from(d[1].split(',')[1], 'base64')); } else await shot(theme, i / FPS, name); if (i % 30 === 0) console.log(theme, 'frame', i, '/', n, Math.round((Date.now() - t0) / 1000) + ' s'); }
   const mp4 = path.join(outDir, `${exId}-${theme}.mp4`), jpg = path.join(outDir, `${exId}-${theme}.jpg`);
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(tmp, '%04d.png'), '-vf', `scale=${W}:${H}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', arg('crf') || '25', '-profile:v', 'high', '-movflags', '+faststart', '-an', mp4]);
   /* the poster is the bottom of the first repetition without titles: the still people see with reduced motion */
   const pt = ex.poster != null ? ex.poster : ex.tempo[0] + ex.tempo[1] / 2; await shot(theme, pt, path.join(tmp, 'poster.png'), true);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'poster.png'), '-vf', `scale=${W}:${H}:flags=lanczos`, '-q:v', '4', jpg]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(tmp, 'poster.png'), '-vf', `${flip ? 'hflip,' : ''}scale=${W}:${H}:flags=lanczos`, '-q:v', '4', jpg]);
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(mp4, fs.statSync(mp4).size, 'bytes;', jpg, fs.statSync(jpg).size, 'bytes');
 }
