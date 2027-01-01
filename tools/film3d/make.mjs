@@ -18,17 +18,18 @@ const view = xyz('eye') ? { eye: xyz('eye'), look: xyz('look'), fov: +(arg('fov'
 const shot = async (theme, t, file, plain) => { const d = await p.evaluate(([e, th, t, w, h, s, f, pl, v]) => window.frame(e, th, t, w, h, s, f, pl, v), [exId, theme, t, W * SS, H * SS, SAMPLES, FPS, !!plain, view]); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); };
 /* --thumb: the small still for lists and previews, from the exercise's own thumb camera, lit like the film at that moment */
 if (process.argv.includes('--thumb')) {
+  const THUMBQ = arg('q') || '5';
   const outDir = (process.env.FILM3D_OUT || path.join(root, 'wideo/3d')), th = ex.thumb, tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'film3d-'));
   for (const theme of themes) {
     const png = path.join(tmp, theme + '.png'), jpg = path.join(outDir, `${exId}-${theme}-s.jpg`);
     const d = await p.evaluate(([e, t, tm, w, h, s, f, v]) => window.frame(e, tm, t, w, h, s, f, true, v), [exId, th.t, theme, W * SS, H * SS, SAMPLES, FPS, { eye: th.eye, look: th.look, fov: th.fov, glow: 'film' }]);
     fs.writeFileSync(png, Buffer.from(d.split(',')[1], 'base64'));
-    /* the middle 3:2 of the 2:1 picture, at 360 x 240 */
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `crop=${H * SS * 1.5}:${H * SS},scale=360:240:flags=lanczos`, '-q:v', '4', jpg]);
+    /* the middle 3:2 of the 2:1 picture, at 720 x 480: lists show it up to about 300 px wide, on screens with two or three pixels to the point */
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `crop=${H * SS * 1.5}:${H * SS},scale=720:480:flags=lanczos`, '-q:v', THUMBQ, jpg]);
     console.log(jpg, fs.statSync(jpg).size, 'bytes');
     if (ex.sides) { const m = path.join(outDir, `${exId}-m-${theme}-s.jpg`);
-      if (RIG.shownSide(ex) === 'right') { fs.renameSync(jpg, m); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', m, '-vf', 'hflip', '-q:v', '3', jpg]); }
-      else execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', jpg, '-vf', 'hflip', '-q:v', '3', m]); }
+      if (RIG.shownSide(ex) === 'right') { fs.renameSync(jpg, m); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', m, '-vf', 'hflip', '-q:v', THUMBQ, jpg]); }
+      else execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', jpg, '-vf', 'hflip', '-q:v', THUMBQ, m]); }
   }
   fs.rmSync(tmp, { recursive: true, force: true }); await b.close(); process.exit(0);
 }
