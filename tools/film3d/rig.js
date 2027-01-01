@@ -706,8 +706,8 @@
     title: 'Rozciąganie taśmy, 2 sekundy zatrzymania', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: musclesOf('sila.guma', 1),
     thumb: { t: 2, eye: v(4.4, 1.3, 1.6), look: v(0.8, 1.15, 0), fov: 28 },
     shots: [
-      { from: 0, to: 4.6, eye: [v(4.2, 1.6, 2.4), v(3.8, 1.45, 2.9)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY', muscles: true },
-      { from: 4.6, to: 9.2, eye: [v(-0.15, 3.95, 1.6), v(0.05, 3.9, 2.0)], look: [v(0.8, 0.94, 0), v(0.8, 0.94, 0)], fov: 32, focus: v(0.7, 1.4, 0.1), lens: 0.005, cue: 'text', text: 'PRZY KLATCE ZATRZYMAJ 2 SEKUNDY' }
+      { from: 0, to: 4.6, eye: [v(4.2, 1.6, 2.4), v(3.8, 1.45, 2.9)], look: [v(0.75, 1.02, 0.9), v(0.75, 1.0, 0.9)], fov: 33, focus: v(0.9, 1.3, 0.1), lens: 0.007, title: 'ROZCIĄGANIE TAŚMY' },
+      { from: 4.6, to: 9.2, eye: [v(-0.15, 3.95, 1.6), v(0.05, 3.9, 2.0)], look: [v(0.8, 0.94, 0), v(0.8, 0.94, 0)], fov: 32, focus: v(0.7, 1.4, 0.1), lens: 0.005, cue: 'text', text: 'PRZY KLATCE ZATRZYMAJ 2 SEKUNDY', muscles: true }
     ]
   });
   /* Band pulldown from overhead (sila.sciaganie levels 0 and 1): the band over the head, the grip a little wider than the shoulders;
@@ -789,8 +789,8 @@
     title: 'Wiosłowanie w opadzie, 2 sekundy na górze', tempo: [1.1, 2, 1.1, 0.4], reps: 2, poster: 2, muscles: unlit(musclesOf('sila.wioslo2', 2)),
     thumb: { t: 2, eye: v(1.2, 0.9, 4.2), look: v(0.85, 0.75, 0), fov: 27 },
     shots: [
-      { from: 0, to: 4.6, eye: [v(3.7, 1.4, 3.1), v(3.3, 1.25, 3.5)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE', muscles: true },
-      { from: 4.6, to: 9.2, eye: [v(-2.2, 1.5, 2.4), v(-1.9, 1.4, 2.8)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY' }
+      { from: 0, to: 4.6, eye: [v(3.7, 1.4, 3.1), v(3.3, 1.25, 3.5)], look: [v(0.8, 0.75, 0.6), v(0.8, 0.73, 0.6)], fov: 30, focus: v(0.9, 0.8, 0.1), lens: 0.007, title: 'WIOSŁOWANIE W OPADZIE' },
+      { from: 4.6, to: 9.2, eye: [v(-2.2, 1.5, 2.4), v(-1.9, 1.4, 2.8)], look: [v(0.8, 0.85, 0), v(0.8, 0.83, 0)], fov: 30, focus: v(0.6, 0.9, 0.1), lens: 0.007, cue: 'text', text: 'NA GÓRZE ZATRZYMAJ 2 SEKUNDY', muscles: true }
     ]
   });
   /* Seated row with a band (sila.wioslo levels 0 and 1): sitting with the legs out and the knees a little bent, the band round the middle of the feet,
@@ -2638,7 +2638,7 @@
     'wioslo-t11-20-11-04': { 1: [0.18, 30.5] },
     wioslo_hantla: { 0: [0.04, 28], 1: [0.4, 29.7] },
     wioslo2: { 1: [0.1, 23], 2: [0.32, 30] },
-    'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.16, 30] },
+    'wioslo2-t11-20-11-04': { 0: [0.16, 30], 1: [0.32, 30] },
     wyciskanie: { 0: [0.1, 40] },
     pike: { 0: [0.02, 40, -0.02], 2: [-0.02, 32, -0.02] },
     'pike-t30-04-10-05': { 0: [0, 41.5, -0.02], 2: [-0.04, 33.5, -0.02] },
