@@ -47,7 +47,11 @@
     rdl_hantle: [{ base: 'wideo/3d/rdl_hantle', rep: 6, tempo: [3, 1, 1.5, 0.5] }],
     przysiady_hantle: [{ base: 'wideo/3d/przysiady_hantle', rep: 5.6, tempo: [3, 1, 1.1, 0.5] }],
     wyciskanie: [{ base: 'wideo/3d/wyciskanie', rep: 5.6, tempo: [1.2, 1, 3, 0.4] }],
-    biceps_hantle: [{ base: 'wideo/3d/biceps_hantle', rep: 5.6, tempo: [1.2, 1, 3, 0.4] }]
+    biceps_hantle: [{ base: 'wideo/3d/biceps_hantle', rep: 5.6, tempo: [1.2, 1, 3, 0.4] }],
+    guma: [{ base: 'wideo/3d/guma', rep: 3 }, { base: 'wideo/3d/guma-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
+    sciaganie: [{ base: 'wideo/3d/sciaganie', rep: 3.9, tempo: [1.1, 0.4, 2, 0.4] }, { base: 'wideo/3d/sciaganie-t11-20-11-04', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
+    biceps: [{ base: 'wideo/3d/biceps', rep: 3.9, tempo: [1.1, 0.4, 2, 0.4] }],
+    przysiady_guma: [{ base: 'wideo/3d/przysiady_guma', rep: 3 }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */

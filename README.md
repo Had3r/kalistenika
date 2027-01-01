@@ -335,6 +335,12 @@ An exercise can show a short film rendered from the app's own 3D figure in place
 | Squat (`sila.przysiady`) | with dumbbells | `przysiady_hantle` |
 | Overhead press (`sila.pike`) | with dumbbells | `wyciskanie` |
 | Curl (`sila.biceps`) | with dumbbells | `biceps_hantle` |
+| Band pull-apart (`sila.guma`) | standard | `guma` |
+| | harder: 2 s held | `guma-t11-20-11-04` |
+| Band pulldown (`sila.sciaganie`) | easier and standard | `sciaganie` |
+| | harder: 2 s held at the bottom | `sciaganie-t11-20-11-04` |
+| Curl (`sila.biceps`) | with a band, both levels | `biceps` |
+| Squat (`sila.przysiady`) | with a band | `przysiady_guma` |
 
 A level that has no film of its own keeps its drawing. Two levels that move the same way and differ only in sets or repetitions share one film. The film follows the level the user is on, in the exercise view, in the preview of the next exercise and in the lists, because it is chosen by the figure key and the tempo of that level.
 
@@ -351,6 +357,7 @@ A level that has no film of its own keeps its drawing. Two levels that move the 
     - An exercise is one entry in `EXERCISES` with its shots and cues. A held position (`hold`) breathes and gets a ring in the corner that fills once per loop. `DEMOS` holds a standing and a kneeling pose that only show what the skeleton does away from the mat.
   - `render.html`: the picture. The body is a signed distance field that is ray-marched with key, fill and rim light, soft shadows, ambient occlusion, a floor reflection, a shallow depth of field and motion blur (twelve moments and lens points per frame). A soft glow and the animated titles in Archivo are added on a 2D canvas.
   - `make.mjs`: one command renders and encodes both versions. It needs the repository served locally, Chrome through Playwright and ffmpeg.
+  - `recaption.mjs`: lays the current captions over a finished film without rendering the figure again, for a change of the caption layer only. Start from the rendered film, never from one that already went through it.
   - `rig.test.cjs`: the skeleton itself (a standing, a kneeling and a twisted pose, mirroring, planted limbs, limits that are reported); for every exercise and every frame bone lengths, joint limits, nothing below the mat, the tempo, a loop that closes, the muscles of the app lit in every shot; and per exercise what its text stresses (the body line and the gap under the chest for the push-up, forearms on the mat and elbows under the shoulders for the plank, hips over the shoulders and the head between the hands for the pike, the lower back on the mat in every frame, opposite arm and leg and a heel that only touches for the dead bug). The other levels are checked against their own text: knees that rest on the mat and a line from the knees for the knee levels, a straight leg that stays 3 to 10 cm over the mat for the straight-leg dead bug, hips that do not move and one foot at a time for the leg lift, a supporting arm that stays straight and fingers that reach the opposite shoulder without entering the body for the taps.
 
 ```bash
