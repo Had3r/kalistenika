@@ -223,16 +223,35 @@
      is what a new person gets from the first run, and their set has other colours, so there the same text names the
      resistance instead. A device with results in the built-in strength programme keeps the colours it already knows. */
   var BANDS = ["", "bardzo lekk", "lekk", "średni", "mocn", "bardzo mocn"];
-  function knowsColours() {
-    try { var h = JSON.parse(localStorage.getItem("kalistenika-historia-v1") || "[]"); return Array.isArray(h) && h.length > 0; } catch (e) { return false; }
+  /* The strengths a person named in the settings ("Moje gumy"): { 1: "żółta", ... }, any word or a number of kilograms.
+     Colours and kilograms are not comparable between makers, so a text always names the strength and adds the person's own word.
+     A device that trained with the built-in strength programme before this setting existed starts with the colours those texts used. */
+  var GKEY = "kalistenika-gumy-v1", OURS = ["", "żółta", "pomarańczowa", "zielona", "niebieska", "czarna"], BEFORE = Date.UTC(2027, 0, 4);
+  function bandNames() {
+    var m = null, h = null, out = {};
+    try { m = JSON.parse(localStorage.getItem(GKEY)); } catch (e) {}
+    if (!m || typeof m !== "object" || Array.isArray(m)) {
+      m = {};
+      try { h = JSON.parse(localStorage.getItem("kalistenika-historia-v1") || "[]"); } catch (e) {}
+      if (Array.isArray(h) && h.some(function (r) { return r && r.ts < BEFORE; })) OURS.forEach(function (c, n) { if (c) m[n] = c; });
+    }
+    for (var n = 1; n <= 5; n++) if (typeof m[n] === "string" && m[n].trim()) out[n] = m[n].trim().slice(0, 20);
+    return out;
   }
-  function plainBand(t) {
+  function setBandName(n, t) {
+    var m = bandNames(); m[n] = String(t || "").trim().slice(0, 20);
+    try { localStorage.setItem(GKEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function knowsColours() { return Object.keys(bandNames()).length > 0; }
+  function plainBand(t, names) {
     if (typeof t !== "string" || t.indexOf("/7)") < 0) return t;
     return t.replace(/(żółt|pomarańczow|zielon|niebiesk|czarn)(a|ą|ej)(\s+gum[a-ząęy]+)?\s*\(([1-5])\/7\)/gi, function (m, c, end, noun, n) {
       var w = BANDS[+n] + end; if (/^[ŻPZNC]/.test(c)) w = w.charAt(0).toUpperCase() + w.slice(1);
-      return w + (noun || "");
+      return w + (noun || "") + (names && names[n] ? " (u Ciebie " + names[n] + ")" : "");
     });
   }
+  /* what the screen shows: the strength, and the person's own band in brackets when they named it */
+  function bandText(t) { return typeof t === "string" && t.indexOf("/7)") > 0 ? plainBand(t, bandNames()) : t; }
   /* A level that keeps the name and the drawing of the standard one usually says only what changes ("Miększa taśma
      albo szerszy chwyt."). In the built-in programmes people meet the standard level first. An own programme can
      start on any level, so there such a note is followed by the description it builds on. */
@@ -500,7 +519,7 @@
     ].concat(lines).join("\n");
   }
 
-  window.KALISTENIKA_CUSTOM = { KEY: KEY, MAX_PLANS: MAX_PLANS, library: library, clean: clean, parse: parse, build: build, read: read, add: add, update: update, rename: rename, remove: remove, wizard: wizard, prompt: prompt, keyed: keyed, fromPlan: fromPlan, MAX_W: MAX_W, MAX_EX: MAX_EX };
+  window.KALISTENIKA_CUSTOM = { KEY: KEY, MAX_PLANS: MAX_PLANS, library: library, clean: clean, parse: parse, build: build, read: read, add: add, update: update, rename: rename, remove: remove, wizard: wizard, prompt: prompt, keyed: keyed, fromPlan: fromPlan, MAX_W: MAX_W, MAX_EX: MAX_EX, bandText: bandText, bandNames: bandNames, setBandName: setBandName };
   /* the saved programmes join the registered ones */
   read().forEach(function (st) { var p = null; try { p = build(st); } catch (e) {} if (p) window.KALISTENIKA_PLANS.push(p); });
 })();

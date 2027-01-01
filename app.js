@@ -93,14 +93,16 @@
     const x = EX[id], v = levels[id];
     return Number.isInteger(v) && v >= 0 && v < x.levels.length ? v : x.std;
   }
+  /* a plan names a band by its place on a scale; the screen says how strong it is, with the person's own colour if they gave one */
+  const bandTxt = t => { const c = window.KALISTENIKA_CUSTOM; return c && c.bandText ? c.bandText(t) : t; };
   function ex(id, lv) {
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
     // a timed dose per side runs as the 'sides' exercises do: one countdown per side, so twice the plan's sets
     const pairs = KALISTENIKA_PER_SIDE(x, l), sides = !!x.sides || pairs;
     return {
-      n: l.what || x.name, tag: l.tag, time: x.time, sets: pairs ? l.sets * 2 : l.sets, pairs: pairs, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
+      n: l.what || x.name, tag: l.tag, time: x.time, sets: pairs ? l.sets * 2 : l.sets, pairs: pairs, lo: l.lo, hi: l.hi, note: bandTxt(l.note), u: x.unit, word: x.word,
       side: sides ? '' : l.side != null ? l.side : (x.side || ''), sides: sides, grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig, film: D.id + '.' + id + '.' + l.tag
+      videos: l.videos || x.videos || [], band: l.gear ? '' : bandTxt(l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig, film: D.id + '.' + id + '.' + l.tag
     };
   }
   /* muscles (miesnie.js): what the exercise works at a level. An own programme keeps the library id, a built-in one adds its programme. */
@@ -120,9 +122,12 @@
   const nextT = () => PICKS ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
+  /* a level whose exercise was replaced by a harder one (`since`) does not count the results of the old one */
+  const sameEx = (id, lv, ts) => { const l = EX[id] && EX[id].levels[lv]; return !(l && l.since && ts < l.since); };
   function pastFor(id, lv, max) {
     const out = [];
     for (const r of hist) {
+      if (!sameEx(id, lv, r.ts)) continue;
       const v = nums(r.reps[id]);
       if (v.length && rowLv(r, id) === lv) { out.push({ ts: r.ts, v: v }); if (out.length >= max) break; }
     }
@@ -136,10 +141,25 @@
   const nextLv = (id, lv) => { const l = EX[id].levels[lv + 1]; return l && /^(Standard|Trudniej|Z (?!drążkiem))/.test(l.tag || '') ? lv + 1 : -1; };
   const topDose = x => (x.sides ? (x.sets > 2 ? x.sets / 2 + ' × ' : '') : x.sets + ' × ') + x.hi + (x.u === 's' ? ' s' : '') + (x.sides ? ' na stronę' : x.side ? ' ' + x.side : '');
   const isTop = (x, v) => v.length >= x.sets && v.slice(0, x.sets).every(n => n >= x.hi);
-  function readyUp(id, lv, now) {
-    if (!climbs(id) || !EX[id]) return false;
+  /* how many workouts in a row, counted back from the newest, reached the upper bound in every set: 0, 1 or 2 */
+  function topRun(id, lv, now) {
+    if (!climbs(id) || !EX[id]) return 0;
     const x = ex(id, lv), rows = (now ? [now] : []).concat(pastFor(id, lv, STEP_UPS).map(p => p.v)).slice(0, STEP_UPS);
-    return rows.length === STEP_UPS && rows.every(v => isTop(x, v));
+    const k = rows.findIndex(v => !isTop(x, v));
+    return k < 0 ? rows.length : k;
+  }
+  const readyUp = (id, lv, now) => topRun(id, lv, now) === STEP_UPS;
+  /* the way to the harder level, shown while training: what to reach, how much was missing last time, one of two done */
+  function climbLine(id, lv, x) {
+    const run = topRun(id, lv), last = pastFor(id, lv, 1)[0], goal = topDose(x);
+    const miss = last ? Array.from({ length: x.sets }, (_, k) => Math.max(0, x.hi - (last.v[k] || 0))).reduce((a, b) => a + b, 0) : 0;
+    const cnt = x.u === 's' ? miss + ' s' : miss + (miss === 1 ? ' powtórzenia' : ' powtórzeń');
+    const box = el('div', 'climb'), pips = el('span', 'pips');
+    for (let k = 0; k < STEP_UPS; k++) pips.append(el('i', k < run ? 'on' : ''));
+    pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', 'Pełne treningi z rzędu: ' + run + ' z ' + STEP_UPS);
+    const up = nextLv(id, lv) > 0 ? 'wejdziesz na wyższy poziom' : x.gear ? 'weźmiesz cięższe hantle' : x.band ? 'weźmiesz mocniejszą gumę' : 'dołożysz trudności';
+    box.append(pips, el('p', '', run ? '1 z 2 zrobione. Dziś znowu ' + goal + ', a potem ' + up + '.' : last ? 'Cel to ' + goal + '. Ostatnio zabrakło ' + cnt + '.' : 'Cel to ' + goal + ' w dwóch treningach z rzędu.'));
+    return box;
   }
   /* the name of a level in a sentence: its own exercise name when it has one, else its tag */
   const lvName = (id, k) => { const l = EX[id].levels[k]; return '„' + l.tag + '”' + (l.what && l.what !== ex(id).n ? ', czyli ' + lc(l.what) : ''); };
@@ -238,7 +258,7 @@
   }
   function bestSum(id, lv, rows) {
     let m = 0;
-    for (const r of rows) { if (rowLv(r, id) !== lv) continue; const v = nums(r.reps[id]); const t = v.reduce((a, b) => a + b, 0); if (t > m) m = t; }
+    for (const r of rows) { if (rowLv(r, id) !== lv || !sameEx(id, lv, r.ts)) continue; const v = nums(r.reps[id]); const t = v.reduce((a, b) => a + b, 0); if (t > m) m = t; }
     return m;
   }
   const fmtDay = ts => { const d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); };
@@ -403,7 +423,7 @@
       if (o[0] === cur) b.setAttribute('aria-current', 'page'); b.dataset.go = o[0]; places.append(b);
     });
     navEl.append(places);
-    const foot = el('div', 'navgroup navfoot'); foot.append(el('span', 'navlbl', 'Wygląd'), lookSeg('Jak w systemie'));
+    const foot = el('div', 'navgroup navfoot'), gr = btn('place', '', openSettings); gr.append(icon('gear'), el('span', '', 'Ustawienia')); foot.append(gr, el('span', 'navlbl', 'Wygląd'), lookSeg('Jak w systemie'));
     navEl.append(foot);
   }
   const TK = 'kalistenika-wyglad-v1';
@@ -793,7 +813,23 @@
       body.append(el('h3', '', 'Rozciąganie'), modeSeg(openSettings), el('p', 'muted', MODE_TXT));
       if (lsGet(GKEY) === true) body.append(el('h3', '', 'Czas na przygotowanie'), leadSeg(openSettings), el('p', 'muted', 'Tyle sekund aplikacja czeka przed nową pozycją, gdy prowadzi Cię sama. W tym czasie widzisz opis i rysunek następnej pozycji.'));
       body.append(linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i plik z kopią', () => { const d = body.closest('dialog'); if (d) d.close(); go('hist'); }));
+      if (CUSTOM && CUSTOM.bandNames) body.append(linkRow('Moje gumy', 'Wpisz, jakie masz gumy, a zobaczysz je przy ćwiczeniach', openBands));
       if (EXT && EXT.settings) EXT.settings(API, body);
+    });
+  }
+  /* The plans speak of five strengths, because every maker has its own colours and its own way of counting kilograms.
+     Here a person says which of their bands is which, and the exercises then name that band too. */
+  function openBands() {
+    sheet('Moje gumy', 'setsheet', body => {
+      body.append(el('p', 'muted', 'Każda firma oznacza gumy inaczej, dlatego plan podaje tylko, jak mocna ma być guma. Ułóż swoje gumy od najsłabszej do najmocniejszej i wpisz kolor albo kilogramy z opakowania. Puste pola pomiń.'));
+      const names = CUSTOM.bandNames();
+      ['Bardzo lekka', 'Lekka', 'Średnia', 'Mocna', 'Bardzo mocna'].forEach((t, k) => {
+        const lb = el('label', 'bandrow'), inp = el('input'); lb.append(el('span', '', t), inp);
+        inp.type = 'text'; inp.maxLength = 20; inp.autocomplete = 'off'; inp.placeholder = 'kolor albo kg'; inp.value = names[k + 1] || '';
+        inp.addEventListener('input', () => CUSTOM.setBandName(k + 1, inp.value));
+        body.append(lb);
+      });
+      body.append(el('p', 'muted', 'Dobra guma to taka, przy której ostatnie 2–3 powtórzenia są trudne. Gdy dobijasz do końca bez wysiłku, weź mocniejszą.'), btn('primary', 'Gotowe', () => { const d = body.closest('dialog'); if (d) d.close(); render(); }));
     });
   }
   /* a card that opens and closes on a tap */
@@ -1275,7 +1311,7 @@
       const keep = btn('ghost', nx > 0 ? 'Jeszcze nie' : 'Rozumiem', () => { (session.nolv = session.nolv || {})[id] = 1; save(); tap(); render(); });
       if (nx > 0) rw.append(btn('primary', 'Zmień poziom', () => { levels[id] = nx; lsSet(LKEY, levels); session.val = null; if (session.keep) delete session.keep[id]; session.sw = 0; openFilm = null; save(); tap(); render(); scrollTo(0, 0); }));
       rw.append(keep); up.append(rw); H.append(up); // under the dose: on a phone the sticky dock would cover it further down
-    }
+    } else if (climbs(id)) Bd.append(climbLine(id, lv, x));
     if (x.pairs) Bd.append(el('p', 'sidehint', 'Każdą stronę odliczasz osobno: lewa, potem prawa. Dłuższa przerwa jest dopiero po obu stronach.'));
     if (x.opt) Bd.append(el('p', 'note opt', x.opt));
     if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + (x.u === 's' ? '.' : '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.')); Bd.append(gp); }
@@ -1488,6 +1524,7 @@
       nSets += v.length;
       if (v.length && hist.length && v.reduce((a, b) => a + b, 0) > bestSum(id, lvOf(id), hist) && bestSum(id, lvOf(id), hist) > 0) { nPr++; nm.append(el('em', 'badge', 'rekord')); }
       if (v.length && readyUp(id, lvOf(id), v)) { const k = nextLv(id, lvOf(id)); nm.append(el('small', 'upnote', k > 0 ? 'Następnym razem przejdź na poziom ' + lvName(id, k) + '.' : beyond(x))); }
+      else if (v.length && topRun(id, lvOf(id), v) === 1) nm.append(el('small', 'upnote', nextLv(id, lvOf(id)) > 0 ? 'Pełny wynik, 1 z 2 do wyższego poziomu.' : 'Pełny wynik, 1 z 2.'));
       li.append(nm, el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
     });
     c.append(ul);
