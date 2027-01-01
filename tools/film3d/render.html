@@ -110,7 +110,10 @@ vec4 muscleAt(vec3 p, out int fi, out vec3 q, out float gap){
 vec3 nrm(vec3 p){ vec2 e = vec2(.0005, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
 float shadow(vec3 ro, vec3 rd, float k){
   float res = 1., t = .005;
-  for (int i = 0; i < 90; i++){ float h = map(ro + rd * t).x; res = min(res, k * h / t); t += clamp(h, .003, .08); if (res < .002 || t > 3.2) break; }
+  for (int i = 0; i < 90; i++){ vec2 m = map(ro + rd * t); float h = m.x, s = k * h / t;
+    /* a rubber band is thinner than the soft edge of a shadow: the farther it is, the less of the light it can hide */
+    if (m.y > 7.5) s = max(s, 1. - .004 * k / t);
+    res = min(res, s); t += clamp(h, .003, .08); if (res < .002 || t > 3.2) break; }
   res = clamp(res, 0., 1.); return res * res * (3. - 2. * res);
 }
 /* how open the point is: a wide look for the room, a close one for the places where the body touches the floor */

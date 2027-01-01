@@ -247,7 +247,11 @@ for (const id of Object.keys(R.EXERCISES)) {
         if (ex.apart) { ok(A.elbowL < 10, id + ' arms straight'); ok(Math.abs(J.wristL[1] - J.shoulderL[1]) < 0.08, id + ' hands at shoulder height');
           if (start) ok(Math.abs(Math.abs(J.wristL[2]) - B.shW) < 0.06 && J.wristL[0] > J.shoulderL[0] + 0.45, id + ' hands shoulder width apart in front'); if (top) { keyTop++; ok(clear < 0.03, id + ' band touches the chest: ' + clear); ok(Math.abs(J.wristL[2]) > 0.6, id + ' arms open to the sides'); } }
         if (ex.pulldown) { if (start) ok(A.elbowL < 12 && J.wristL[1] > J.head[1] + 0.2 && Math.abs(J.wristL[2]) > B.shW + 0.03, id + ' band over the head, grip wider than the shoulders');
-          if (top) { keyTop++; ok(clear < 0.03 && mid[1] > J.shoulderC[1] - 0.12 && mid[1] < J.shoulderC[1] + 0.1, id + ' band touches the top of the chest: ' + clear + ' at ' + (mid[1] - J.shoulderC[1])); ok(J.elbowL[1] < J.shoulderL[1] && Math.abs(J.elbowL[2]) > B.shW + 0.08, id + ' elbows down and out'); } }
+          /* the collarbones lie at the height of shoulderC: the band ends just below them, on the chest and not in front of the neck */
+          let gap = 9; for (let u = 0; u <= 1; u += 0.05) gap = Math.min(gap, R.dist(body, R.mix(pts[1], pts[2], u)) - band[0][6]);
+          ok(gap > -0.002, id + ' band never cuts into the body or the face: ' + gap);
+          if (top) { keyTop++; const under = J.shoulderC[1] - mid[1]; ok(under > 0.03 && under < 0.1, id + ' band just below the collarbones: ' + under); ok(gap < 0.008 && clear < 0.03, id + ' band touches the top of the chest: ' + gap + ', in the middle ' + clear); ok(mid[0] > J.shoulderC[0] + 0.05, id + ' band in front of the body');
+            ok(J.shoulderL[1] < J.shoulderC[1] - 0.02 && J.shoulderL[1] < J0.shoulderL[1] - 0.025, id + ' shoulders drawn down'); ok(J.elbowL[1] < J.shoulderL[1] - 0.24 && Math.abs(J.elbowL[2]) > B.shW + 0.08, id + ' elbows down and out beside the ribs'); } }
       }
       if (ex.stoodOn) {
         // a band the figure stands on: it runs from the hands down under both feet, and never through the body
@@ -300,7 +304,7 @@ for (const id of Object.keys(R.EXERCISES)) {
         const tr = R.norm(R.sub(J.shoulderC, J.pelvis)); ok(tr[1] > 0.985, id + ' trunk upright: ' + tr[1]); ok(Math.abs(J.shoulderC[0] - bar.c[0]) < 0.25, id + ' stays under the bar');
         ok(Math.hypot(J.head[0] - bar.c[0], J.head[1] - bar.c[1]) > B.head + 0.03, id + ' head clear of the bar'); const lin = ex.boxes[3]; ok(Math.abs(J.head[0] - lin.c[0]) > lin.h[0] + B.head || J.head[1] + B.head < lin.c[1] - lin.h[1], id + ' head clear of the frame');
         if (start) ok(A.elbowL < 18 && J.shoulderC[1] < bar.c[1] - 0.5, id + ' hangs on straight arms at the start');
-        if (top) { keyTop++; ok(J.head[1] - 0.105 > bar.c[1], id + ' chin over the bar: ' + (J.head[1] - 0.105 - bar.c[1])); ok(A.elbowL > 120, id + ' elbows bent at the top'); ok(J.elbowL[1] < J.shoulderL[1] - 0.15, id + ' elbows point down'); ok(J.shoulderC[1] - J0.shoulderC[1] > 0.45, id + ' the body comes up: ' + (J.shoulderC[1] - J0.shoulderC[1])); }
+        if (top) { keyTop++; ok(J.head[1] - 0.105 > bar.c[1] + bar.h[1] + 0.015, id + ' chin over the bar: ' + (J.head[1] - 0.105 - bar.c[1])); ok(A.elbowL > 120, id + ' elbows bent at the top'); ok(J.elbowL[1] < J.shoulderL[1] - 0.15, id + ' elbows point down'); ok(J.shoulderC[1] - J0.shoulderC[1] > 0.45, id + ' the body comes up: ' + (J.shoulderC[1] - J0.shoulderC[1])); }
       }
       if (ex.wallCalf) {
         // calf stretch at the wall: both palms on the wall, both feet flat and pointing at it, the back heel never leaves the floor; the back knee is straight (or, in the second hold of r_lydka, bent)
