@@ -81,7 +81,7 @@
   const musclesOne = (key, level, side, both) => Object.assign(musclesSide(key, level, side), { both: both || [] });
 
   /* helpers that stay unlit: on the figure they would be larger than the muscle the caption names */
-  const unlit = (m, keys) => Object.assign(m, { unlit: keys || m.also });
+  const unlit = (m, keys) => Object.assign(m, { unlit: keys || m.also.filter(k => !m.main.some(q => REGION_NAMES[q] === REGION_NAMES[k])) });
 
   const EXERCISES = {
     /* Push-up, standard: body in one line from heels to head, chest low over the floor, elbows about 45 degrees from the trunk. */
@@ -2644,6 +2644,12 @@
     wykroki_hantle: { 0: [0.14, 30.6], 1: [0.08, 25.4], 2: [-0.1, 33.2] },
     'wykroki-t12-20-12-04': { 0: [0.14, 30.6], 1: [-0.1, 33.4] }
   };
+  /* These films light only the muscles their caption names. (The others were made with the helping muscles in a fainter tint; the bridges keep them, so that the four look alike.) */
+  const NAMED_ONLY = `yw yw-t11-40-11-04 wykroki wykroki-t12-20-12-04 wykroki_hantle bulgarski bulgarski_hantle bulgarski_hantle-t40-20-12-05 rdl rdl_hantla rdl_hantle przysiady przysiady-t30-20-11-05 polprzysiad przysiady_hantle
+    lydki lydki_jedna lydki_hantla pike pike-t30-04-10-05 kolana kolana_zgiete rowerek pompki guma guma-t11-20-11-04 r_uda k_opuszczanie_zgieta k_opuszczanie r_psoas r_walek r_walek_lezac r_bok r_robak r_hinge r_most
+    k_zaba k_wykrok k_kon k_kozak k_rock r_lydka r_ptak r_nogabok r_nogabok-t15-20-15-03`.split(/\s+/);
+  NAMED_ONLY.forEach(id => { EXERCISES[id].muscles = unlit(Object.assign({}, EXERCISES[id].muscles)); });
+
   for (const id in FEET_FREE) EXERCISES[id].shots = EXERCISES[id].shots.map((s, i) => { const c = FEET_FREE[id][i]; return c ? Object.assign({}, s, { eye: s.eye.map(q => [q[0], q[1] + (c[2] || 0), q[2]]), look: s.look.map(q => [q[0], q[1] - c[0], q[2]]), fov: c[1] }) : s; });
 
   /* the camera of the film at time t: shots cut on the beat, inside a shot the camera drifts slowly */
