@@ -49,7 +49,10 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/bulgarski_hantle-t40-20-12-05-light.mp4", "wideo/3d/bulgarski_hantle-t40-20-12-05-light.jpg", "wideo/3d/bulgarski_hantle-t40-20-12-05-light-s.jpg", "wideo/3d/bulgarski_hantle-t40-20-12-05-dark.mp4", "wideo/3d/bulgarski_hantle-t40-20-12-05-dark.jpg", "wideo/3d/bulgarski_hantle-t40-20-12-05-dark-s.jpg",
   "wideo/3d/rdl-light.mp4", "wideo/3d/rdl-light.jpg", "wideo/3d/rdl-light-s.jpg", "wideo/3d/rdl-dark.mp4", "wideo/3d/rdl-dark.jpg", "wideo/3d/rdl-dark-s.jpg",
   "wideo/3d/rdl_hantla-light.mp4", "wideo/3d/rdl_hantla-light.jpg", "wideo/3d/rdl_hantla-light-s.jpg", "wideo/3d/rdl_hantla-dark.mp4", "wideo/3d/rdl_hantla-dark.jpg", "wideo/3d/rdl_hantla-dark-s.jpg",
-  "wideo/3d/rdl_hantle-light.mp4", "wideo/3d/rdl_hantle-light.jpg", "wideo/3d/rdl_hantle-light-s.jpg", "wideo/3d/rdl_hantle-dark.mp4", "wideo/3d/rdl_hantle-dark.jpg", "wideo/3d/rdl_hantle-dark-s.jpg"]
+  "wideo/3d/rdl_hantle-light.mp4", "wideo/3d/rdl_hantle-light.jpg", "wideo/3d/rdl_hantle-light-s.jpg", "wideo/3d/rdl_hantle-dark.mp4", "wideo/3d/rdl_hantle-dark.jpg", "wideo/3d/rdl_hantle-dark-s.jpg",
+  "wideo/3d/przysiady_hantle-light.mp4", "wideo/3d/przysiady_hantle-light.jpg", "wideo/3d/przysiady_hantle-light-s.jpg", "wideo/3d/przysiady_hantle-dark.mp4", "wideo/3d/przysiady_hantle-dark.jpg", "wideo/3d/przysiady_hantle-dark-s.jpg",
+  "wideo/3d/wyciskanie-light.mp4", "wideo/3d/wyciskanie-light.jpg", "wideo/3d/wyciskanie-light-s.jpg", "wideo/3d/wyciskanie-dark.mp4", "wideo/3d/wyciskanie-dark.jpg", "wideo/3d/wyciskanie-dark-s.jpg",
+  "wideo/3d/biceps_hantle-light.mp4", "wideo/3d/biceps_hantle-light.jpg", "wideo/3d/biceps_hantle-light-s.jpg", "wideo/3d/biceps_hantle-dark.mp4", "wideo/3d/biceps_hantle-dark.jpg", "wideo/3d/biceps_hantle-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
