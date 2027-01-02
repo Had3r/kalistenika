@@ -41,6 +41,9 @@
     upper: 0.30, fore: 0.265, hand: 0.17,
     hipW: 0.095, shW: 0.19, footW: 0.095
   };
+  /* The films of the programme "Po porodzie" show a woman (woman.js): an exercise with woman: true is posed with her measures. */
+  const WOMAN = typeof window !== 'undefined' && window.WOMAN ? window.WOMAN : (typeof require === 'function' ? require('./woman.js') : null), MAN = Object.assign({}, B);
+  const measures = woman => Object.assign(B, MAN, woman ? WOMAN.BODY : {});
 
   /* The hand, flat on the floor. Each finger: where its knuckle sits (metres forward of the wrist and to the little-finger side),
      how far it fans out (degrees), the lengths of its three bones and its thickness. The thumb starts at the heel of the palm. */
@@ -61,10 +64,10 @@
 
   /* Muscle regions of the figure, by the keys the app uses for them (miesnie.js). A film lights its exercise's regions in one shot. */
   const REGIONS = ['klatka', 'barki_przod', 'barki_bok', 'barki_tyl', 'triceps', 'biceps', 'przedramiona', 'grzbiet_gora', 'najszerszy', 'ledzwie',
-    'brzuch', 'skosne', 'posladki', 'zginacze_bioder', 'czworoglowe', 'dwuglowe', 'przywodziciele', 'lydki', 'szyja'];
+    'brzuch', 'skosne', 'posladki', 'zginacze_bioder', 'czworoglowe', 'dwuglowe', 'przywodziciele', 'lydki', 'szyja', 'przepona', 'brzuch_gleboki', 'dno_miednicy'];   // the last three lie deep and only the woman has them
   const REGION_NAMES = { klatka: 'KLATKA', barki_przod: 'BARKI', barki_bok: 'BARKI', barki_tyl: 'BARKI', triceps: 'TRICEPS', biceps: 'BICEPS', przedramiona: 'PRZEDRAMIONA',
     grzbiet_gora: 'GÓRA PLECÓW', najszerszy: 'NAJSZERSZY GRZBIETU', ledzwie: 'LĘDŹWIE', brzuch: 'BRZUCH', skosne: 'SKOŚNE BRZUCHA', posladki: 'POŚLADKI',
-    zginacze_bioder: 'ZGINACZE BIODER', czworoglowe: 'CZWOROGŁOWE UDA', dwuglowe: 'DWUGŁOWE UDA', przywodziciele: 'PRZYWODZICIELE', lydki: 'ŁYDKI', szyja: 'SZYJA' };
+    zginacze_bioder: 'ZGINACZE BIODER', czworoglowe: 'CZWOROGŁOWE UDA', dwuglowe: 'DWUGŁOWE UDA', przywodziciele: 'PRZYWODZICIELE', lydki: 'ŁYDKI', szyja: 'SZYJA', przepona: 'PRZEPONA', brzuch_gleboki: 'GŁĘBOKI BRZUCH', dno_miednicy: 'DNO MIEDNICY' };
   const RG = {}; REGIONS.forEach((k, i) => { RG[k] = i + 1; });
 
   /* Which muscles an exercise works comes from the app's own data (miesnie.js), for the programme, exercise and level the film shows,
@@ -2002,6 +2005,9 @@
           const from = a; while (a < from + 1.95 && near(a + 0.004) >= R) a += 0.004;
           p = add(p, mul(dir(a), l)); pts.push(p);
         });
+      } else if (curl === 'lay') {
+        /* a hand laid on the body (woman.js): the fingers close together, bent a little over its roundness */
+        let a = 0; F.bones.forEach((l, i) => { a += [7, 9, 7][i] * rad; const fan = F.fan * 0.3 * rad; p = add(p, mul(add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(a)), mul(n, Math.sin(a))), l)); pts.push(p); });
       } else if (curl === 'rest') {
         let a = 0; F.bones.forEach((l, i) => { a += REST.bend[F.name][i] * rad; const fan = F.fan * 0.4 * rad; p = add(p, mul(add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(a)), mul(n, Math.sin(a))), l)); pts.push(p); });
       } else if (curl) {
@@ -2012,6 +2018,7 @@
     });
     const T = HAND.thumb, hs = [0.0165, 0.0135, 0.011]; let p = at(T.at[0], T.at[1], 0.0205); const tp = [p];
     if (curl === 'fist') FIST.thumb.forEach(q => tp.push(at(q[0], q[1], q[2])));   /* the thumb lies over the bent fingers */
+    else if (curl === 'lay') [[0.056, -0.046, 0.014], [0.084, -0.05, 0.01], [0.106, -0.048, 0.003]].forEach(q => tp.push(at(q[0], q[1], q[2])));   /* the thumb lies along the index finger */
     else if (curl === 'grip' || curl === 'rest') (curl === 'grip' ? GRIP : REST).thumb.forEach(q => tp.push(at(q[0], q[1], -q[2])));
     else T.bones.forEach((l, i) => { p = step(p, ray(T.fan + i * 14), l, hs[i]); tp.push(p); });
     H.thumb = { r: T.r, pts: tp }; H.fist = curl === 'fist'; H.grip = curl === 'grip';
@@ -2270,7 +2277,7 @@
     const S = ex.shoulder, A = ex.ankle, reach = B.spine + B.thigh, lt = [0, 0, -1];
     /* the top: the knee is where a straight line of trunk and thigh from the shoulders meets the shin */
     const K = ik2(S, [A[0], A[1], 0], reach, B.shin, [0, 1, 0]), top = Math.asin((K[1] - S[1]) / reach) / rad, low = Math.asin((ex.seatY - S[1]) / B.spine) / rad;
-    const a = low + (top - low) * k, f = frame(-a, 0, 180), pelvis = sub(S, mul(f.ax, B.spine));
+    const a = low + (top - low) * k * (ex.part || 1), f = frame(-a, 0, 180), pelvis = sub(S, mul(f.ax, B.spine));
     const D = { k: k, root: { at: pelvis, f: f }, spine: { lumbar: 0, thoracic: 0, neck: ex.neck + a * ex.neckShare, head: ex.head || 0 }, arm: {}, leg: {} };
     /* tuck: near the top the pelvis turns under the trunk by so many degrees; the lower back gets long, the chest and the shoulders stay where they are */
     if (ex.tuck) { const q = Math.max(0, Math.min(1, (k - 0.75) / 0.25)), b = ex.tuck * q * q * (3 - 2 * q); D.root.f = frame(-a - b, 0, 180); D.spine.lumbar = b; D.root.at = add(pelvis, mul(sub(add(pelvis, mul(f.ax, 0.17)), add(pelvis, mul(D.root.f.ax, 0.17))), 1)); }
@@ -2322,11 +2329,12 @@
 
   /* every joint of the figure at time t */
   function pose(ex, t) {
+    measures(ex.woman);
     const k = ex.guided ? taught(ex, t) : ex.hold ? 0 : phase(t, ex.tempo);
     /* breathing: 0 breathed out, 1 breathed in */
     const breath = ex.breath ? (1 - Math.cos(2 * Math.PI * t / ex.breath)) / 2 : 0;
     const D = SOLVERS[ex.kind || 'line'](ex, t, k, breath);
-    const J = build(D); J.k = D.k == null ? k : D.k; J.breath = breath; J.spec = D; J.props = D.props || []; J.glowSide = (ex.muscles || {}).side || null; J.glowBoth = ((ex.muscles || {}).both || []).map(k => RG[k]);
+    const J = build(D); J.k = D.k == null ? k : D.k; J.belly = ex.belly ? ex.belly(J.k, t) : 0; J.breath = breath; J.spec = D; J.props = D.props || []; J.glowSide = (ex.muscles || {}).side || null; J.glowBoth = ((ex.muscles || {}).both || []).map(k => RG[k]);
     /* what a rubber band is fixed to in this pose (see BAND); prims works out the way it runs */
     if (ex.band) J.band = ex.band;
     return J;
@@ -2334,7 +2342,7 @@
 
   /* the skeleton from a description: spine, then each limb by its end or by its angles */
   function build(D) {
-    const J = D.rise ? { rise: true, girdle: D.girdle || 0 } : {}, sp = D.spine || {}, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
+    const J = Object.assign({ woman: B.shW !== MAN.shW }, D.rise ? { rise: true, girdle: D.girdle || 0 } : {}), sp = D.spine || {}, b3 = x => Array.isArray(x) ? x : [x || 0, 0, 0];
     const f0 = D.root.f, f1 = bend(f0, ...b3(sp.lumbar)), f2 = bend(f1, ...b3(sp.thoracic)), f3 = bend(f2, ...b3(sp.neck)), f4 = bend(f3, ...b3(sp.head));
     J.frames = { pelvis: f0, waist: f1, chest: f2, neck: f3, head: f4 };
     J.pelvis = D.root.at; J.waist = add(J.pelvis, mul(f0.ax, 0.17)); J.chest = add(J.waist, mul(f1.ax, 0.19)); J.shoulderC = add(J.chest, mul(f2.ax, 0.14));
@@ -2466,6 +2474,8 @@
     const pair = (p, q, w1, w2, r1, r2, m, k, g) => both(s => c(off(p[0], p[1], p[2], s * w1), off(q[0], q[1], q[2], s * w2), r1, r2, m, k, g));
     /* The shorts end on three planes, one across the waist and one across each thigh, so their edges are even whatever part is on top there. Each plane: a point and the way out of the cloth. */
     P.cloth = [[off(J.waist, -0.03, 0), norm(add(F.pelvis.ax, F.waist.ax))]].concat(['L', 'R'].map(S => [mix(J['hip' + S], J['knee' + S], 0.405), norm(sub(J['knee' + S], J['hip' + S]))]));
+    if (J.woman) WOMAN.parts(J, { add, mul, sub, dot, cross, norm, mix }, { c: c, head: head, off: off, both: both, pair: pair, cut: n => { cut = n; }, P: P });
+    else {
     /* pelvis and seat in the shorts */
     cut = 1;
     pair([J.pelvis, -0.03, 0.006], [J.waist, -0.045, 0.003], 0.052, 0.05, 0.092, 0.087, 1);
@@ -2571,12 +2581,14 @@
       c(el, add(el, [0, 1e-4, 0]), 0.041, 0.041, 6, 0.004);
       c(add(kn, mul(lbk, -0.004)), add(kn, mul(lbk, -0.0039)), 0.056, 0.056, 6, 0.004);
     });
+    }
+    cut = 0;
     const groups = [{ from: 0, to: P.length }];
     const group = (centre, radius, fill) => { const from = P.length; fill(); groups.push({ from: from, to: P.length, centre: centre, radius: radius }); };
     ['L', 'R'].forEach(S => {
       const H = J['hand' + S], w = H.wrist;
       group(add(w, mul(H.fwd, 0.085)), 0.125, () => {
-        c(w, add(w, [0, 1e-4, 0]), 0.0265, 0.0265, 0, 0.016);
+        c(w, add(w, [0, 1e-4, 0]), J.woman ? 0.0225 : 0.0265, J.woman ? 0.0225 : 0.0265, 0, 0.016);
         /* the palm: a bone to every knuckle and the two pads at its heel */
         H.fingers.forEach(F => c(F.meta, F.pts[0], 0.0145, F.r + 0.0028, 0, 0.009));
         c(H.heel[0], add(H.heel[0], mul(H.fwd, 0.03)), 0.0195, 0.017, 0, 0.012);
@@ -2590,6 +2602,17 @@
       const Ft = J['foot' + S], heel = Ft.heel, ball = Ft.ball, toe = Ft.toe, ank = Ft.ankle, lax = J['legAxis' + S];
       group(mix(heel, toe, 0.5), 0.17, () => {
         const n = Ft.n, tn = Ft.toeN, td = Ft.toeDir;   // n: out of the sole; tn: out of the sole under the toes
+        if (J.woman) {
+          /* her shoe is slimmer, with a clear heel and toe; its sole lies exactly as deep as his, so the feet stand the same way */
+          c(add(heel, mul(n, 0.004)), ball, 0.0315, 0.0325, 2, 0.008);
+          c(ball, toe, 0.0325, 0.025, 2, 0.01);
+          c(add(ank, mul(lax, -0.012)), add(mix(ball, toe, 0.25), mul(tn, -0.008)), 0.032, 0.024, 2, 0.02);
+          c(add(ank, mul(lax, 0.01)), add(ank, mul(lax, 0.03)), 0.0355, 0.0345, 2, 0.006);
+          c(add(heel, mul(n, 0.0145)), add(ball, mul(n, 0.0145)), 0.026, 0.029, 5, 0.002);
+          c(add(ball, mul(n, 0.0145)), add(add(ball, mul(td, 0.006)), mul(tn, 0.0155)), 0.029, 0.0235, 5, 0.002);
+          c(add(add(ball, mul(td, 0.006)), mul(tn, 0.0155)), add(add(toe, mul(td, 0.002)), mul(tn, 0.0135)), 0.0235, 0.0165, 5, 0.002);
+          return;
+        }
         /* the shoe: heel to ball, the toes, the instep and the collar round the ankle */
         c(heel, ball, 0.036, 0.038, 2, 0.02);
         c(ball, toe, 0.038, 0.032, 2, 0.03);
@@ -2931,7 +2954,7 @@
   }
   /* the caption for the lit muscles: the main ones, each name once */
   /* the word before the names, as the app writes it: muscles that work, that are stretched (mode "s") or rolled on a foam roller (mode "r") */
-  const SINGULAR = ['KLATKA', 'TRICEPS', 'BICEPS', 'GÓRA PLECÓW', 'NAJSZERSZY GRZBIETU', 'BRZUCH'];   /* the other names are plural: ŁYDKI, POŚLADKI, BARKI... */
+  const SINGULAR = ['PRZEPONA', 'GŁĘBOKI BRZUCH', 'DNO MIEDNICY', 'KLATKA', 'TRICEPS', 'BICEPS', 'GÓRA PLECÓW', 'NAJSZERSZY GRZBIETU', 'BRZUCH'];   /* the other names are plural: ŁYDKI, POŚLADKI, BARKI... */
   function muscleVerb(ex) { const m = ex.muscles || {}; const n = muscleNames(ex), one = n.length === 1 && SINGULAR.indexOf(n[0]) >= 0; return m.mode === 's' ? (one ? 'ROZCIĄGA SIĘ:' : 'ROZCIĄGAJĄ SIĘ:') : m.mode === 'r' ? 'ROZLUŹNIASZ:' : one ? 'PRACUJE:' : 'PRACUJĄ:'; }
   function muscleNames(ex) { const out = []; ((ex.muscles || {}).main || []).forEach(k => { const n = REGION_NAMES[k]; if (out.indexOf(n) < 0) out.push(n); }); return out; }
 
@@ -2942,5 +2965,35 @@
     return [0.5 + dot(d, r) / (z * tn * aspect) / 2, 0.5 - dot(d, u) / (z * tn) / 2, z];
   }
 
-  return { shownSide: shownSide, ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, BAND: BAND, bandOf: bandOf, GRIP: GRIP, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, muscleVerb: muscleVerb, dist: dist, under: under, EXERCISES: EXERCISES, RIB: RIB, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
+  /* A hand laid on the trunk. Its direction over the body is given; how far it leans with the curve of the body and how high it lies is worked out: of all leanings the one in
+     which palm and fingers lie closest to the clothes, then down until it almost touches. The leaning is found once, half way through the breath, and kept, so the hand does not rock. */
+  const LEAN = {};
+  function restHand(D, S, key) {
+    const ar = D.arm[S], w0 = ar.wrist, f0 = norm([ar.hand.fwd[0], 0, ar.hand.fwd[2]]), ax = norm(cross(f0, [0, 1, 0]));
+    const lay = a => { ar.hand = Object.assign({}, ar.hand, { fwd: turn(f0, ax, a), palm: turn([0, -1, 0], ax, a) }); ar.wrist = w0;
+      const J = build(D); J.belly = D.k || 0; J.props = []; const P = prims(J), g = P.groups[S === 'L' ? 1 : 2], body = nearBody(P.slice(0, P.trunk)), Q = P.slice(g.from, g.to);
+      const gap = y => Q.map(q => Math.min(body([q[0], q[1] + y, q[2]]) - q[6], body([q[3], q[4] + y, q[5]]) - q[7]));
+      let lo = -0.12, hi = 0.12; for (let i = 0; i < 16; i++) { const y = (lo + hi) / 2; if (Math.min(...gap(y)) < 0.0035) lo = y; else hi = y; }   /* (a few millimetres away: closer, and the renderer would melt the fingers into the cloth) */
+      ar.wrist = add(w0, [0, hi, 0]); return gap(hi).reduce((x, y) => x + Math.max(0, y), 0); };
+    if (LEAN[key + S] == null) { const k = D.k; D.k = 0.5; let best = 1e9; for (let a = -45; a <= 45; a += 3) { const c = lay(a); if (c < best) { best = c; LEAN[key + S] = a; } } D.k = k; }
+    lay(LEAN[key + S]);
+  }
+  const lowest = qs => Math.min(...qs.map(q => Math.min(q[1] - q[6], q[4] - q[7])));
+  const POSING = { frame: frame,
+    WALL: WALL, CHAIR: (xf, top) => CHAIR_FACING(xf, top, 0),
+    /* the straight body leans forward about the ankles by so many degrees */
+    lean: (D, deg) => { const J = build(D), a = J.ankleL, L = B.thigh + B.shin - 0.0015, q = deg * rad; D.root = { at: [a[0] + L * Math.sin(q), a[1] + L * Math.cos(q), 0], f: frame(90 - deg, 0, 0) }; },
+    /* the foot of a lifted leg turns from flat on the mat to a right angle with the shin, by so many degrees */
+    footUp: (D, S, deg) => { const a = deg * rad, e1 = [-Math.cos(a), Math.sin(a), 0]; D.leg[S].foot = { set: { e1: e1, n: [-Math.sin(a), -Math.cos(a), 0], toe: e1 } }; },
+    /* lying on the right side: the lower hip and the lower shoulder both rest on the mat */
+    sideLie: D => { const at = D.root.at; let y = at[1], p = 5; for (let i = 0; i < 12; i++) { D.root = { at: [at[0], y, at[2]], f: frame(p, 0, -90) }; const J = build(D); J.props = []; const P = prims(J), body = P.slice(0, P.trunk), mid = (J.pelvis[0] + J.shoulderC[0]) / 2;
+      const hip = lowest(body.filter(q => q[9] >= 0 && q[0] < mid)), sh = lowest(body.filter(q => q[9] >= 0 && q[0] >= mid).concat(P.slice(P.trunk, P.groups[0].to).filter(q => q[9] >= 0 && len(sub(q, J.shoulderR)) < 0.06))); y -= hip - 0.0005; p -= (sh - hip) / B.spine / rad; } },
+    /* how high the seat is over the mat */
+    seat: D => { const J = build(D); J.props = []; return lowest(prims(J).slice(0, 9)); },
+    /* the heel slides over the mat from x0 to x1 while the foot turns from flat to toes up; the shoe keeps touching the mat all the way */
+    heelSlide: (D, S, x0, x1) => { const k = D.k, a = 88 * k * k * (3 - 2 * k) * rad, e1 = [-Math.cos(a), Math.sin(a), 0], n = [-Math.sin(a), -Math.cos(a), 0], z = (S === 'L' ? -1 : 1) * 0.1; let y = 0.108;
+      for (let i = 0; i < 4; i++) { D.leg[S] = { ankle: [x0 + (x1 - x0) * k, y, z], pole: [0, 1, 0], foot: { set: { e1: e1, n: n, toe: e1 } } }; const J = build(D); J.props = []; const P = prims(J), g = P.groups[S === 'L' ? 3 : 4]; y += 0.0005 - lowest(P.slice(g.from, g.to)); } } };
+  measures(true); Object.assign(E, WOMAN.exercises(E, lvl, v, HAND, musclesOf, restHand, POSING)); measures(false);
+
+  return { WOMAN: WOMAN, shownSide: shownSide, ik2: ik2, phase: phase, pose: pose, prims: prims, camera: camera, project: project, B: B, HAND: HAND, hand: hand, LIMITS: LIMITS, angles: angles, frame: frame, BAND: BAND, bandOf: bandOf, GRIP: GRIP, bend: bend, turn: turn, build: build, SOLVERS: SOLVERS, DEMOS: DEMOS, FOOT: FOOT, cross: cross, REGIONS: REGIONS, glow: glow, muscleNames: muscleNames, muscleVerb: muscleVerb, dist: dist, under: under, EXERCISES: EXERCISES, RIB: RIB, len: len, sub: sub, add: add, mul: mul, dot: dot, norm: norm, mix: mix };
 });
