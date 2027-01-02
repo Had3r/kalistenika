@@ -32,5 +32,12 @@ const screen = async (key, sets, at, mirror) => {
   for (const lv of ['porod.t_ex.Standard', 'w1abc.porod.t_ex.Standard', 'w1abc.porod.t_ex~2.Standard']) for (const k of ['t_plain', 'sila.t_plain', 'porod.t_plain', 'nothing']) { ok(at(k, lv) === 'x/w_film-light.mp4', lv + ' ' + k); ok(F.still(k, null, lv).src === 'x/w_film-light-s.jpg', 'still ' + lv + ' ' + k); }
   for (const lv of ['porod.t_ex.Trudniej', 'porod.other.Standard', 'w1abc.porod.other.Standard', 'porod.toString.Standard']) for (const k of ['t_plain', 'sila.t_plain', 'bridge2']) { ok(at(k, lv) === null, 'no film: ' + lv + ' ' + k); ok(F.still(k, null, lv) === null, 'no still: ' + lv + ' ' + k); }
   for (const lv of ['sila.t_ex.Standard', 'w1abc.sila.t_ex.Standard', null]) ok(at('t_plain', lv) === 'x/plain-light.mp4', 'the other programmes never show her: ' + lv);
+  /* the list of files kept for use without a network: the service worker parses, every file is there, and the films of film3d.js are all in it with both themes, posters and small stills */
+  const root = path.join(__dirname, '../..'), sw = fs.readFileSync(process.env.SW || path.join(root, 'sw.js'), 'utf8'), me = { addEventListener() {} };
+  const kept = vm.runInNewContext(sw + '\n;FILES', { self: me, importScripts: f => vm.runInNewContext(fs.readFileSync(path.join(root, f), 'utf8'), { self: me, window: me, globalThis: me }) });
+  ok(kept.length > 400 && new Set(kept).size === kept.length, 'every file once: ' + kept.filter((f, i) => kept.indexOf(f) !== i)); kept.forEach(f => ok(fs.existsSync(path.join(root, f)), 'the file is there: ' + f));
+  const src = fs.readFileSync(path.join(root, 'film3d.js'), 'utf8'), bases = [...new Set([...src.matchAll(/base: '(wideo\/3d\/[^']+)'([^}]*)\}/g)].flatMap(m => /sides: true|turns: true/.test(m[2]) ? [m[1], m[1] + '-m'] : [m[1]]))]; ok(bases.length > 60, 'films found: ' + bases.length);
+  for (const b of bases) for (const e of ['-light.mp4', '-dark.mp4', '-light.jpg', '-dark.jpg', '-light-s.jpg', '-dark-s.jpg']) ok(kept.includes(b + e), 'kept for use without a network: ' + b + e);
+  ok(kept.filter(f => f.startsWith('wideo/3d/')).length === bases.length * 6, 'no film in the list that the app does not show');
   console.log('ALL OK ' + n + ' checks');
 })().catch(e => { console.error(e.message); process.exit(1); });
