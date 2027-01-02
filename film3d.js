@@ -78,16 +78,18 @@
     'rozciaganie.k_9090.Łatwiej': { base: 'wideo/3d/k_9090_rece', rep: 6, tempo: [2.5, 0.5, 2.5, 0.5] },   /* hands on the floor behind the body */
     'rozciaganie.r_klek.Standard': { base: 'wideo/3d/s_zginacz', hold: true, sides: true }   /* a retired exercise with another text has the same figure and keeps its drawing */
   };
-  const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
+  /* The programme after a birth has films of its own, with a female figure, named by exercise and level ("most.Standard"). It shares figure keys with
+     other programmes, so it is never looked up by key: a level without a film here keeps its drawing. */
+  const BIRTH = {};
+  const birth = level => { const m = /(?:^|\.)porod\.([^.~]+)(?:~[^.]*)?\.(.+)$/.exec(level || ''); return m ? m[1] + '.' + m[2] : null; };
   const SRC = ['sila.', 'rozciaganie.'];   /* the programmes whose figures the films show */
   const W = 960, H = 480;
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* api: { label, cap, on(): is the motion switched on, set(v): remember the choice } */
   /* the film of a figure key at the pace of a level, or nothing */
   function match(key, tempo, level) {
-    /* Programmes that show no film at all, whatever figure keys they share with others: their exercises keep the drawing.
-       The level names its programme ("porod.bokdeska.Standard", or "w1abc.porod.bokdeska.Standard" in a copy). */
-    if (level && NOFILM.test(level)) return null;
+    /* The level names its programme ("porod.bokdeska.Standard", or "w1abc.porod.bokdeska.Standard" in a copy). */
+    const own1 = birth(level); if (own1) return Object.prototype.hasOwnProperty.call(BIRTH, own1) ? BIRTH[own1] : null;
     /* an own programme (custom.js) names the figures of its exercises with the programme they come from: "sila.pompki".
        Such an exercise shows the films of its source; the tag of its level still tells two levels with one key apart. */
     const src = typeof key === 'string' && SRC.find(s => key.indexOf(s) === 0);
@@ -153,5 +155,5 @@
     return box;
   }
   /* files: every base path, for the checks that compare this list with what the service worker keeps */
-  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k]), []).concat(Object.keys(LEVELS).map(k => LEVELS[k])).reduce((a, F) => a.concat(F.sides || F.turns ? [F.base, F.base + '-m'] : [F.base]), []) };
+  window.FORMA_FILM3D = { build: build, still: still, films: FILMS, levels: LEVELS, birth: BIRTH, files: Object.keys(FILMS).reduce((a, k) => a.concat(FILMS[k]), []).concat(Object.keys(LEVELS).map(k => LEVELS[k]), Object.keys(BIRTH).map(k => BIRTH[k])).reduce((a, F) => a.concat(F.sides || F.turns ? [F.base, F.base + '-m'] : [F.base]), []) };
 })();

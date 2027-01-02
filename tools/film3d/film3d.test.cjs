@@ -26,5 +26,11 @@ const screen = async (key, sets, at, mirror) => {
   ok((await screen('t_turns', 0, 0)).src === 'x/turns-light.mp4', 'a preview without sets shows the left side');
   for (const m of [false, true]) ok((await screen('t_sides', 4, 1, m)).src === 'x/sides' + (m ? '-m' : '') + '-light.mp4', 'a side named by the app does not follow the set');
   for (let s = 0; s < 2; s++) ok((await screen('t_plain', 2, s, true)).src === 'x/plain-light.mp4', 'a film without sides never changes');
+  /* the programme after a birth: only its own films, also in a copy of the programme; a level without one has no film, whatever key it shares */
+  const at = (key, level) => { const e = F.build(key, null, { label: 'x', level, on: () => false, set() {} }); return e ? e.children[0].src : null; };
+  F.birth['t_ex.Standard'] = { base: 'x/w_film', rep: 5 };
+  for (const lv of ['porod.t_ex.Standard', 'w1abc.porod.t_ex.Standard', 'w1abc.porod.t_ex~2.Standard']) for (const k of ['t_plain', 'sila.t_plain', 'porod.t_plain', 'nothing']) { ok(at(k, lv) === 'x/w_film-light.mp4', lv + ' ' + k); ok(F.still(k, null, lv).src === 'x/w_film-light-s.jpg', 'still ' + lv + ' ' + k); }
+  for (const lv of ['porod.t_ex.Trudniej', 'porod.other.Standard', 'w1abc.porod.other.Standard', 'porod.toString.Standard']) for (const k of ['t_plain', 'sila.t_plain', 'bridge2']) { ok(at(k, lv) === null, 'no film: ' + lv + ' ' + k); ok(F.still(k, null, lv) === null, 'no still: ' + lv + ' ' + k); }
+  for (const lv of ['sila.t_ex.Standard', 'w1abc.sila.t_ex.Standard', null]) ok(at('t_plain', lv) === 'x/plain-light.mp4', 'the other programmes never show her: ' + lv);
   console.log('ALL OK ' + n + ' checks');
 })().catch(e => { console.error(e.message); process.exit(1); });
