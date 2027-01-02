@@ -2980,7 +2980,7 @@
   }
   const lowest = qs => Math.min(...qs.map(q => Math.min(q[1] - q[6], q[4] - q[7])));
   const POSING = { frame: frame,
-    WALL: WALL, CHAIR: (xf, top) => CHAIR_FACING(xf, top, 0),
+    WALL: WALL, CHAIR: (xf, top) => CHAIR_FACING(xf, top, 0), CHAIR_SIDE: CHAIR_SIDE,
     /* the straight body leans forward about the ankles by so many degrees */
     lean: (D, deg) => { const J = build(D), a = J.ankleL, L = B.thigh + B.shin - 0.0015, q = deg * rad; D.root = { at: [a[0] + L * Math.sin(q), a[1] + L * Math.cos(q), 0], f: frame(90 - deg, 0, 0) }; },
     /* the foot of a lifted leg turns from flat on the mat to a right angle with the shin, by so many degrees */

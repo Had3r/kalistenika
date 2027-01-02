@@ -244,6 +244,47 @@
       shot(0, 4.5, KC.front, { title: 'PRZYSIAD DO KRZESŁA', muscles: true }), shot(4.5, 9, KC.side, says('DOTKNIJ SIEDZISKA I WSTAŃ')), shot(9, 13.5, KC.low, says('KOLANA W STRONĘ PALCÓW STÓP')) ]);
     W.w_polprzysiad = squat({ title: 'Półprzysiady', muscles: only('porod.krzeslo', 1) }, { at: v(0.6, 0.745, 0), pitch: 71, arm: 101 }, [
       shot(0, 4.5, KC.front, { title: 'PÓŁPRZYSIADY', muscles: true }), shot(4.5, 9, KC.side, says('DO POŁOWY ZAKRESU')), shot(9, 13.5, KC.low, says('WSTAŃ NA WYDECHU')) ]);
+    /* the whole squat, and the slow one */
+    W.w_przysiad = squat({ title: 'Przysiady', muscles: only('porod.przysiad', 1) }, { at: v(0.492, 0.51, 0), pitch: 58, arm: 118 }, [
+      shot(0, 4.5, KC.front, { title: 'PRZYSIADY', muscles: true }), shot(4.5, 9, KC.side, says('BIODRA W TYŁ, PLECY PROSTE')), shot(9, 13.5, KC.low, says('W DÓŁ WDECH, W GÓRĘ WYDECH')) ]);
+    W.w_przysiad_wolny = squat({ title: 'Przysiady wolne', tempo: [3, 2, 1.1, 0.5], poster: 4, thumb: { t: 4, eye: KC.side[0], look: KC.side[2], fov: 25 }, muscles: only('porod.przysiad', 2) }, { at: v(0.492, 0.51, 0), pitch: 58, arm: 118 }, [
+      shot(0, 6.6, KC.front, { title: 'PRZYSIADY WOLNE', muscles: true }), shot(6.6, 13.2, KC.side, says('NA DOLE ZATRZYMAJ DWIE SEKUNDY')), shot(13.2, 19.8, KC.low, says('WSTAŃ NA WYDECHU')) ]);
+    /* a step back and down, without weights; with a hand on the back of a chair in the easier level */
+    const WK = E.wykroki, LC = { front: [v(3.2, 1.35, 3.6), v(3.0, 1.25, 3.8), v(0.38, 0.72, 0), 29], side: [v(0.3, 0.9, 5.0), v(0.5, 0.87, 5.0), v(0.38, 0.74, 0), 25], back: [v(-1.5, 1.3, 4.3), v(-1.3, 1.22, 4.4), v(0.36, 0.72, 0), 27] };
+    const step = (o, low, arm, shots) => Object.assign({ kind: 'keyed', woman: true, standing: true, lunge: 'L', matX: 0.42, tempo: [1.8, 0.4, 1.8, 0.5], reps: 3, poster: 2, thumb: { t: 2, eye: LC.side[0], look: LC.side[2], fov: 25 },
+      root: { at: [v(0.75, 0.958, 0), low.at], pitch: [90, 86] }, poses: [{ spine: WK.poses[0].spine, arm: arm, leg: WK.poses[0].leg }, { spine: WK.poses[1].spine, arm: arm, leg: { L: {}, R: { ball: low.ball, raise: low.raise, arc: 0.05, pole: v(0.5, -1, 0.02) } } }], shots: shots }, o);
+    const free = { flex: 4, out: 14, elbow: 14 };
+    W.w_wykrok_podpora = step({ title: 'Wykroki w tył z podparciem', boxes: tools.CHAIR_SIDE(0.62, -0.42, 0.48), rail: 0.93, muscles: only('porod.wykrok', 0) }, { at: v(0.47, 0.72, 0), ball: v(0.07, 0, 0.1), raise: 55 },
+      { L: free, R: { wrist: v(0.63, 0.972, 0.385), pole: v(-0.5, 0.2, 1), fwd: v(1, 0, 0.1), palm: v(0, -1, 0) } }, [
+      shot(0, 4.5, LC.front, { title: 'WYKROKI Z PODPARCIEM', muscles: true }), shot(4.5, 9, LC.side, says('MIEDNICA JEST STABILNA')), shot(9, 13.5, LC.back, says('WSTAŃ NA WYDECHU')) ]);
+    W.w_wykrok = step({ title: 'Wykroki w tył', muscles: only('porod.wykrok', 1) }, { at: v(0.4, 0.556, 0), ball: v(-0.075, 0, 0.1), raise: 68 }, free, [
+      shot(0, 4.5, LC.front, { title: 'WYKROKI W TYŁ', muscles: true }), shot(4.5, 9, LC.side, says('KOLANO NISKO NAD PODŁOGĘ')), shot(9, 13.5, LC.back, says('WSTAŃ NA WYDECHU, TUŁÓW PROSTO')) ]);
+    /* push-ups on the knees */
+    const PK = E['pompki_kolana-t18-04-18-05'];
+    W.w_pompki = lvl(PK, { woman: true, muscles: only('porod.pompki', 1), wrist: v(1.16, HAND.wristY, 0.275), shots: [
+      shot(0, 4.5, [v(2.7, 1.0, 2.5), v(2.5, 0.85, 2.7), v(0.72, 0.16, 0), 25], { title: 'POMPKI NA KOLANACH', muscles: true }), shot(4.5, 9, [v(0.55, 0.5, 3.6), v(0.8, 0.45, 3.6), v(0.62, 0.17, 0), 26], says('CIAŁO PROSTE OD KOLAN DO GŁOWY')), shot(9, 13.5, [v(2.3, 0.45, 2.1), v(2.15, 0.4, 2.25), v(0.85, 0.15, 0), 27], says('W DÓŁ WDECH, W GÓRĘ WYDECH')) ] });
+    /* the seated row with a band */
+    const RW = E.wioslo, RC = { front: [v(3.2, 1.15, 2.9), v(3.0, 1.05, 3.1), v(0.8, 0.34, 0), 27], side: [v(0.7, 0.75, 4.2), v(0.9, 0.7, 4.2), v(0.8, 0.38, 0), 25], back: [v(-1.5, 1.35, 2.5), v(-1.3, 1.25, 2.7), v(0.65, 0.34, 0), 30] };
+    const row = (o, shots) => lvl(RW, Object.assign({ woman: true, shots: shots, root: { at: v(0.45, 0.153, 0), pitch: 98 } }, o));
+    W.w_wioslo = row({ tempo: [1.8, 0.4, 1.8, 0.5], reps: 3, poster: 2, thumb: { t: 2, eye: RC.side[0], look: RC.side[2], fov: 25 }, muscles: only('porod.wioslo', 0) }, [
+      shot(0, 4.5, RC.back, { title: 'WIOSŁOWANIE GUMĄ SIEDZĄC', muscles: true }), shot(4.5, 9, RC.side, says('CIĄGNIJ ŁOKCIE PRZY TUŁOWIU')), shot(9, 13.5, RC.front, says('PRZYCIĄGAJ GUMĘ NA WYDECHU')) ]);
+    W.w_wioslo_zielona = row({ tempo: [1.1, 2, 1.1, 0.4], reps: 3, poster: 2, thumb: { t: 2, eye: RC.side[0], look: RC.side[2], fov: 25 }, greenBand: true, muscles: only('porod.wioslo', 1) }, [
+      shot(0, 4.6, RC.back, { title: 'WIOSŁOWANIE GUMĄ SIEDZĄC', muscles: true }), shot(4.6, 9.2, RC.side, says('PRZY TUŁOWIU ZATRZYMAJ 2 SEKUNDY')), shot(9.2, 13.8, RC.front, says('TUŁÓW PROSTY, BEZ BUJANIA')) ]);
+    /* the dead bug: one arm goes back over the head and the opposite leg straightens low over the mat; the lower back stays down */
+    const DC = { side: [v(0.15, 1.0, 3.5), v(0.3, 0.95, 3.55), v(0.6, 0.27, 0), 31], head: [v(2.5, 1.35, 2.5), v(2.4, 1.3, 2.6), v(0.52, 0.2, 0), 31], near: [v(0.5, 0.65, 3.0), v(0.6, 0.62, 3.0), v(0.6, 0.24, 0), 34] };
+    const armUp = { flex: 90, out: 2, elbow: 6 }, legUp = { flex: 91, knee: 90, point: 0 };
+    const bug = (o, shots) => Object.assign({ kind: 'keyed', woman: true, alternate: true, deadBug: true, belly: k => 0.15 * k, reps: 4, matX: 0.6, effort: 0.5, root: { at: v(0.45, 0.1158, 0), pitch: -1.6, roll: 180 },
+      poses: [{ spine: spineFlat, arm: armUp, leg: legUp }, { spine: spineFlat, arm: { opp: true, in: { flex: 167, out: 4, elbow: 6 }, out: armUp }, leg: { in: { flex: 9, knee: 2, point: 0 }, out: legUp } }], shots: shots }, o);
+    W.w_robak = bug({ title: 'Dead bug', tempo: [2, 0.6, 2, 0.6], poster: 2.3, thumb: { t: 2.3, eye: DC.side[0], look: DC.side[2], fov: 31 }, muscles: only('porod.robak', 1) }, [
+      shot(0, 5.2, DC.side, { title: 'DEAD BUG', muscles: true }), shot(5.2, 10.4, DC.head, says('OPUŚĆ RĘKĘ I NOGĘ NA WYDECHU')), shot(10.4, 20.8, DC.near, says('LĘDŹWIE ZOSTAJĄ PRZY PODŁODZE')) ]);
+    W.w_robak_dlugo = bug({ title: 'Dead bug z zatrzymaniem', tempo: [2, 2, 2, 0.6], poster: 3, thumb: { t: 3, eye: DC.side[0], look: DC.side[2], fov: 31 }, muscles: only('porod.robak', 2) }, [
+      shot(0, 6.6, DC.side, { title: 'DEAD BUG', muscles: true }), shot(6.6, 13.2, DC.head, says('ZATRZYMAJ DWIE SEKUNDY')), shot(13.2, 26.4, DC.near, says('LĘDŹWIE ZOSTAJĄ PRZY PODŁODZE')) ]);
+    /* the side plank, on the knees and on straight legs */
+    const bok = (base, o, shots) => lvl(base, Object.assign({ woman: true, hold: 12, shots: shots }, o)), side1 = n => Object.assign(only('porod.bokdeska', n), { side: 'R', both: ['skosne'] });
+    W.w_bok_kolana = bok(E.boczna_kolana, { stack: 12.5, muscles: side1(0) }, [
+      shot(0, 4, [v(2.7, 0.95, 2.7), v(2.5, 0.88, 2.85), v(0.92, 0.2, 0), 26], { title: 'DESKA BOCZNA NA KOLANACH', muscles: true }), shot(4, 8, [v(0.8, 0.5, 3.6), v(1.0, 0.46, 3.6), v(0.88, 0.22, 0), 25], says('BIODRA W LINII OD BARKU DO KOLANA')), shot(8, 12, [v(2.3, 0.5, 2.1), v(2.15, 0.45, 2.25), v(1.0, 0.2, 0), 28], says('ODDYCHAJ SPOKOJNIE')) ]);
+    W.w_bok = bok(E.boczna, { stack: 8.5, muscles: side1(2) }, [
+      shot(0, 4, [v(2.6, 1.0, 2.9), v(2.4, 0.92, 3.05), v(0.72, 0.2, 0), 28], { title: 'DESKA BOCZNA', muscles: true }), shot(4, 8, [v(0.6, 0.55, 3.9), v(0.8, 0.5, 3.9), v(0.7, 0.24, 0), 26], says('NOGI PROSTE, CIAŁO W JEDNEJ LINII')), shot(8, 12, [v(2.4, 0.5, 2.3), v(2.25, 0.45, 2.45), v(0.85, 0.2, 0), 30], says('ŁOKIEĆ POD BARKIEM')) ]);
     return W;
   }
   return { BODY: BODY, INNER: INNER, DEEP: DEEP, parts: parts, exercises: exercises };
