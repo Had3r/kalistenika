@@ -64,14 +64,22 @@
     pompki_guma: [{ base: 'wideo/3d/pompki_guma', rep: 3 }],
     superman: [{ base: 'wideo/3d/superman', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
     birddog: [{ base: 'wideo/3d/birddog', rep: 4.6, tempo: [1.1, 2, 1.1, 0.4] }],
-    podciaganie: [{ base: 'wideo/3d/podciaganie', rep: 5.5, tempo: [1.5, 0.5, 3, 0.5] }]
+    podciaganie: [{ base: 'wideo/3d/podciaganie', rep: 5.5, tempo: [1.5, 0.5, 3, 0.5] }],
+    /* Stretching. These films first teach the position step by step; the last shot shows the exercise at the pace of its level. An exercise that
+       does both sides inside one set shows the left side, which comes first in its text. */
+    k_9090: [{ base: 'wideo/3d/k_9090', rep: 6, tempo: [2.5, 0.5, 2.5, 0.5] }],
+    k_komora: [{ base: 'wideo/3d/k_komora', rep: 9, tempo: [1.5, 5, 1.5, 1] }],
+    k_wykrok: [{ base: 'wideo/3d/k_wykrok', hold: true, turns: true }],
+    k_zaba: [{ base: 'wideo/3d/k_zaba', rep: 11 }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */
-    'sila.yw.Trudniej': { base: 'wideo/3d/yw-t11-40-11-04', rep: 6.6, tempo: [1.1, 4, 1.1, 0.4] }   /* the level's text asks for the longer hold, its data gives no pace */
+    'sila.yw.Trudniej': { base: 'wideo/3d/yw-t11-40-11-04', rep: 6.6, tempo: [1.1, 4, 1.1, 0.4] },   /* the level's text asks for the longer hold, its data gives no pace */
+    'rozciaganie.k_9090.Łatwiej': { base: 'wideo/3d/k_9090_rece', rep: 6, tempo: [2.5, 0.5, 2.5, 0.5] },   /* hands on the floor behind the body */
+    'rozciaganie.r_klek.Standard': { base: 'wideo/3d/s_zginacz', hold: true, sides: true }   /* a retired exercise with another text has the same figure and keeps its drawing */
   };
   const NOFILM = /(^|\.)porod\./;   /* the programmes without films */
-  const SRC = 'sila.';   /* the programme whose figures the films show */
+  const SRC = ['sila.', 'rozciaganie.'];   /* the programmes whose figures the films show */
   const W = 960, H = 480;
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   /* api: { label, cap, on(): is the motion switched on, set(v): remember the choice } */
@@ -82,11 +90,11 @@
     if (level && NOFILM.test(level)) return null;
     /* an own programme (custom.js) names the figures of its exercises with the programme they come from: "sila.pompki".
        Such an exercise shows the films of its source; the tag of its level still tells two levels with one key apart. */
-    const src = typeof key === 'string' && key.indexOf(SRC) === 0;
+    const src = typeof key === 'string' && SRC.find(s => key.indexOf(s) === 0);
     if (src) {
-      key = key.slice(SRC.length);
+      key = key.slice(src.length);
       /* "w1abc.sila.lydki.Trudniej" or "w1abc.sila.lydki~2.Trudniej" names the level "sila.lydki.Trudniej" */
-      const at = level ? level.indexOf('.' + SRC) : -1; if (at > 0) level = level.slice(at + 1).replace(/~[^.]*\./, '.');
+      const at = level ? level.indexOf('.' + src) : -1; if (at > 0) level = level.slice(at + 1).replace(/~[^.]*\./, '.');
     }
     if (level && Object.prototype.hasOwnProperty.call(LEVELS, level)) return LEVELS[level];
     const L = FILMS[key]; if (!L) return null;

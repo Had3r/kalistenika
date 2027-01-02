@@ -72,7 +72,15 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/boczna-light.mp4", "wideo/3d/boczna-light.jpg", "wideo/3d/boczna-light-s.jpg", "wideo/3d/boczna-dark.mp4", "wideo/3d/boczna-dark.jpg", "wideo/3d/boczna-dark-s.jpg",
   "wideo/3d/superman-light.mp4", "wideo/3d/superman-light.jpg", "wideo/3d/superman-light-s.jpg", "wideo/3d/superman-dark.mp4", "wideo/3d/superman-dark.jpg", "wideo/3d/superman-dark-s.jpg",
   "wideo/3d/birddog-light.mp4", "wideo/3d/birddog-light.jpg", "wideo/3d/birddog-light-s.jpg", "wideo/3d/birddog-dark.mp4", "wideo/3d/birddog-dark.jpg", "wideo/3d/birddog-dark-s.jpg",
-  "wideo/3d/podciaganie-light.mp4", "wideo/3d/podciaganie-light.jpg", "wideo/3d/podciaganie-light-s.jpg", "wideo/3d/podciaganie-dark.mp4", "wideo/3d/podciaganie-dark.jpg", "wideo/3d/podciaganie-dark-s.jpg"]
+  "wideo/3d/podciaganie-light.mp4", "wideo/3d/podciaganie-light.jpg", "wideo/3d/podciaganie-light-s.jpg", "wideo/3d/podciaganie-dark.mp4", "wideo/3d/podciaganie-dark.jpg", "wideo/3d/podciaganie-dark-s.jpg",
+  "wideo/3d/k_9090_rece-light.mp4", "wideo/3d/k_9090_rece-light.jpg", "wideo/3d/k_9090_rece-light-s.jpg", "wideo/3d/k_9090_rece-dark.mp4", "wideo/3d/k_9090_rece-dark.jpg", "wideo/3d/k_9090_rece-dark-s.jpg",
+  "wideo/3d/k_9090-light.mp4", "wideo/3d/k_9090-light.jpg", "wideo/3d/k_9090-light-s.jpg", "wideo/3d/k_9090-dark.mp4", "wideo/3d/k_9090-dark.jpg", "wideo/3d/k_9090-dark-s.jpg",
+  "wideo/3d/k_komora-light.mp4", "wideo/3d/k_komora-light.jpg", "wideo/3d/k_komora-light-s.jpg", "wideo/3d/k_komora-dark.mp4", "wideo/3d/k_komora-dark.jpg", "wideo/3d/k_komora-dark-s.jpg",
+  "wideo/3d/k_wykrok-light.mp4", "wideo/3d/k_wykrok-light.jpg", "wideo/3d/k_wykrok-light-s.jpg", "wideo/3d/k_wykrok-dark.mp4", "wideo/3d/k_wykrok-dark.jpg", "wideo/3d/k_wykrok-dark-s.jpg",
+  "wideo/3d/k_wykrok-m-light.mp4", "wideo/3d/k_wykrok-m-light.jpg", "wideo/3d/k_wykrok-m-light-s.jpg", "wideo/3d/k_wykrok-m-dark.mp4", "wideo/3d/k_wykrok-m-dark.jpg", "wideo/3d/k_wykrok-m-dark-s.jpg",
+  "wideo/3d/k_zaba-light.mp4", "wideo/3d/k_zaba-light.jpg", "wideo/3d/k_zaba-light-s.jpg", "wideo/3d/k_zaba-dark.mp4", "wideo/3d/k_zaba-dark.jpg", "wideo/3d/k_zaba-dark-s.jpg",
+  "wideo/3d/s_zginacz-light.mp4", "wideo/3d/s_zginacz-light.jpg", "wideo/3d/s_zginacz-light-s.jpg", "wideo/3d/s_zginacz-dark.mp4", "wideo/3d/s_zginacz-dark.jpg", "wideo/3d/s_zginacz-dark-s.jpg",
+  "wideo/3d/s_zginacz-m-light.mp4", "wideo/3d/s_zginacz-m-light.jpg", "wideo/3d/s_zginacz-m-light-s.jpg", "wideo/3d/s_zginacz-m-dark.mp4", "wideo/3d/s_zginacz-m-dark.jpg", "wideo/3d/s_zginacz-m-dark-s.jpg"]
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   // "no-cache" asks the server about every file: without it the browser may hand over an old copy of a film that was replaced under the same name
