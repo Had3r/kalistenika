@@ -221,6 +221,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
       vec3 mcol = glowCol * (1. - line) * (1. - .4 * edge) * (1. - seam);
       amt = min(amt, 1.); alb = mix(alb, mcol, amt); mus = amt * (lead ? 1. : .3); musCol = mcol;
     }
+    if (figF > .5) deep *= 1. - smoothstep(-.06, -.004, dot(p - CUT[0], CUT[1]));   /* (it fades out before the hem of her top, or it would end there in a straight line) */
     if (deep > 0.){ float dk = sqrt(min(1., deep)); alb = mix(alb, glowCol * 1.1, dk * .85); mus = max(mus, dk); musCol = glowCol; }   /* (the square root: a helper keeps the full colour of the glow and is only a little weaker, or it would look like bare skin on the dark cloth) */
   }
   float sh = shadow(p + n * .0025, L, 11.), occ = ao(p, n);

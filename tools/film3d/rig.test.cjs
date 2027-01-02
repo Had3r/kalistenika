@@ -88,6 +88,8 @@ const womanFilm = (id, ex) => {
     for (let t = s.from + 0.05; t < s.to; t += 0.25) { const J = R.pose(ex, t), cam = R.camera(ex, t);
       /* lying down: never from the foot end, the direction to the camera stays well away from the direction to the feet */
       if (!up) { const feet = R.sub(J0.pelvis, J0.chest), eye = R.sub(cam.eye, J0.pelvis), fl = q => R.norm([q[0], 0, q[2]]); ok(R.dot(fl(feet), fl(eye)) < 0.5, id + ' no camera from the feet in "' + c + '"'); }
+      /* with the knot of hair, which stands above the head */
+      const top = Math.min(...[...R.prims(J)].filter(q => q.length > 7).map(q => { const a = R.project(cam, [q[3], q[4], q[5]], 2); return a[1] - q[7] / (a[2] * Math.tan(cam.fov * Math.PI / 360) * 2); })); ok(top > 0.02, id + ' room above the figure in "' + c + '": ' + top.toFixed(3));
       for (const n of ['head', 'heelL', 'toeL', 'heelR', 'toeR', 'kneeL', 'kneeR', 'wristL', 'wristR']) { const q = R.project(cam, J[n], 2); ok(q[0] > 0.01 && q[0] < 0.99 && q[1] > 0.015, id + ' the whole figure is in the picture in "' + c + '": ' + n + ' ' + q.slice(0, 2).map(x => x.toFixed(2))); } } });
   console.log(id, 'woman', film.toFixed(1) + ' s', 'lowest', low.toFixed(4), 'rise', rise.toFixed(3), ex.boxes ? 'nearest to the chair or wall ' + boxGap.toFixed(3) : '');
 };

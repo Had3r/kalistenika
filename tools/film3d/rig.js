@@ -2005,6 +2005,9 @@
           const from = a; while (a < from + 1.95 && near(a + 0.004) >= R) a += 0.004;
           p = add(p, mul(dir(a), l)); pts.push(p);
         });
+      } else if (curl && curl.lay) {
+        /* laid on the body by restHand: every bone at the angle at which it touches what is under it */
+        const q = curl.lay[F.name], fan = F.fan * 0.3 * rad; let a = 0; F.bones.forEach((l, i) => { a += q[i]; p = add(p, mul(add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(a)), mul(n, Math.sin(a))), l)); pts.push(p); });
       } else if (curl === 'lay') {
         /* a hand laid on the body (woman.js): the fingers close together, bent a little over its roundness */
         let a = 0; F.bones.forEach((l, i) => { a += [7, 9, 7][i] * rad; const fan = F.fan * 0.3 * rad; p = add(p, mul(add(mul(add(mul(f, Math.cos(fan)), mul(o, Math.sin(fan))), Math.cos(a)), mul(n, Math.sin(a))), l)); pts.push(p); });
@@ -2018,7 +2021,7 @@
     });
     const T = HAND.thumb, hs = [0.0165, 0.0135, 0.011]; let p = at(T.at[0], T.at[1], 0.0205); const tp = [p];
     if (curl === 'fist') FIST.thumb.forEach(q => tp.push(at(q[0], q[1], q[2])));   /* the thumb lies over the bent fingers */
-    else if (curl === 'lay') [[0.056, -0.046, 0.014], [0.084, -0.05, 0.01], [0.106, -0.048, 0.003]].forEach(q => tp.push(at(q[0], q[1], q[2])));   /* the thumb lies along the index finger */
+    else if (curl === 'lay' || (curl && curl.lay)) [[0.056, -0.046, 0.016], [0.084, -0.05, 0.014], [0.106, -0.048, 0.009]].forEach(q => tp.push(at(q[0], q[1], q[2])));   /* the thumb lies along the index finger */
     else if (curl === 'grip' || curl === 'rest') (curl === 'grip' ? GRIP : REST).thumb.forEach(q => tp.push(at(q[0], q[1], -q[2])));
     else T.bones.forEach((l, i) => { p = step(p, ray(T.fan + i * 14), l, hs[i]); tp.push(p); });
     H.thumb = { r: T.r, pts: tp }; H.fist = curl === 'fist'; H.grip = curl === 'grip';
@@ -2090,6 +2093,8 @@
     const th = Math.asin((sy - K[1]) / L), ax = [Math.cos(th), Math.sin(th), 0], f = { ax: ax, bk: [-Math.sin(th), Math.cos(th), 0], lt: [0, 0, 1] };
     const D = planted(ex, k, add(K, mul(ax, B.thigh)), f, ax, f.bk), axl = K[0] - Math.sqrt(B.shin * B.shin - (ay - K[1]) * (ay - K[1]));
     ['L', 'R'].forEach(S => { const s = S === 'L' ? 1 : -1; D.leg[S] = { ankle: [axl, ay, s * B.footW], knee: [K[0], K[1], s * B.hipW * 0.98], foot: 'toes' }; });
+    /* the shins lifted off the mat, by so many degrees, the toes pointing away: only the knees carry the body */
+    if (ex.shinUp) ['L', 'R'].forEach(S => { const a = ex.shinUp * rad, L1 = D.leg[S]; L1.ankle = [K[0] - Math.cos(a) * B.shin, K[1] + Math.sin(a) * B.shin, L1.ankle[2]]; L1.foot = { point: 50 }; });
     return D;
   };
   /* the plank with one foot lifted off the mat and put back, then the other: the leg turns at the hip, everything else stays where it is */
@@ -2969,14 +2974,19 @@
      which palm and fingers lie closest to the clothes, then down until it almost touches. The leaning is found once, half way through the breath, and kept, so the hand does not rock. */
   const LEAN = {};
   function restHand(D, S, key) {
-    const ar = D.arm[S], w0 = ar.wrist, f0 = norm([ar.hand.fwd[0], 0, ar.hand.fwd[2]]), ax = norm(cross(f0, [0, 1, 0]));
-    const lay = a => { ar.hand = Object.assign({}, ar.hand, { fwd: turn(f0, ax, a), palm: turn([0, -1, 0], ax, a) }); ar.wrist = w0;
-      const J = build(D); J.belly = D.k || 0; J.props = []; const P = prims(J), g = P.groups[S === 'L' ? 1 : 2], body = nearBody(P.slice(0, P.trunk)), Q = P.slice(g.from, g.to);
-      const gap = y => Q.map(q => Math.min(body([q[0], q[1] + y, q[2]]) - q[6], body([q[3], q[4] + y, q[5]]) - q[7]));
-      let lo = -0.12, hi = 0.12; for (let i = 0; i < 16; i++) { const y = (lo + hi) / 2; if (Math.min(...gap(y)) < 0.0035) lo = y; else hi = y; }   /* (a few millimetres away: closer, and the renderer would melt the fingers into the cloth) */
-      ar.wrist = add(w0, [0, hi, 0]); return gap(hi).reduce((x, y) => x + Math.max(0, y), 0); };
-    if (LEAN[key + S] == null) { const k = D.k; D.k = 0.5; let best = 1e9; for (let a = -45; a <= 45; a += 3) { const c = lay(a); if (c < best) { best = c; LEAN[key + S] = a; } } D.k = k; }
-    lay(LEAN[key + S]);
+    const ar = D.arm[S], w0 = ar.wrist, f0 = norm([ar.hand.fwd[0], 0, ar.hand.fwd[2]]), ax = norm(cross(f0, [0, 1, 0])), SAFE = 0.003;   /* (a few millimetres away: closer, and the renderer would melt the fingers into the cloth) */
+    const J = build(D); J.belly = D.k || 0; J.props = []; const P = prims(J), body = nearBody(P.slice(0, P.trunk));
+    const palmOf = (a, b) => { const f = turn(f0, ax, a); return { fwd: f, palm: turn(turn([0, -1, 0], ax, a), f, b) }; }, side = S === 'L' ? 1 : -1;
+    /* the palm alone: lower it until its first point touches; what counts is how far its other points are then */
+    const lay = (a, b) => { const q = palmOf(a, b), H = hand(w0, side, q.fwd, q.palm, 'lay'), T = [[H.heel[0], 0.0195], [H.heel[1], 0.0175]]; H.fingers.forEach(F => { T.push([F.meta, 0.0165], [F.pts[0], F.r]); });
+      const gap = y => T.map(t => body([t[0][0], t[0][1] + y, t[0][2]]) - t[1]); let lo = -0.14, hi = 0.14; for (let i = 0; i < 16; i++) { const y = (lo + hi) / 2; if (Math.min(...gap(y)) < SAFE) lo = y; else hi = y; }
+      return { q: q, y: hi, c: gap(hi).reduce((x, y) => x + y * y, 0) }; };
+    if (LEAN[key + S] == null) { let best = 1e9; for (let a = -50; a <= 50; a += 2.5) for (let b = -30; b <= 30; b += 2.5) { const c = lay(a, b).c; if (c < best) { best = c; LEAN[key + S] = [a, b]; } } }
+    const L = lay(LEAN[key + S][0], LEAN[key + S][1]), w = add(w0, [0, L.y, 0]), set = {}, names = HAND.fingers.map(F => F.name); names.forEach(n => { set[n] = [0, 0, 0]; });
+    /* then the fingers, bone by bone: each bends until it touches */
+    for (let i = 0; i < 3; i++) names.forEach((n, k) => { const clear = x => { set[n][i] = x; const F = hand(w, side, L.q.fwd, L.q.palm, { lay: set }).fingers[k], A = F.pts[i], C = F.pts[i + 1]; return Math.min(...[0.35, 0.7, 1].map(u => body(mix(A, C, u)) - F.r)) > SAFE; };
+      let lo = -0.45, hi = 0.75; for (let m = 0; m < 12; m++) { const x = (lo + hi) / 2; if (clear(x)) lo = x; else hi = x; } set[n][i] = lo; });
+    ar.wrist = w; ar.hand = Object.assign({}, ar.hand, { fwd: L.q.fwd, palm: L.q.palm, curl: { lay: set } });
   }
   const lowest = qs => Math.min(...qs.map(q => Math.min(q[1] - q[6], q[4] - q[7])));
   const POSING = { frame: frame,
