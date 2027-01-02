@@ -1255,7 +1255,7 @@
     shots: [
       { from: 0, to: 3.2, keys: [[0, 0]], eye: [v(-1.5, 1.35, 2.7), v(-1.35, 1.3, 2.85)], look: [v(0.35, 0.22, 0), v(0.35, 0.22, 0)], fov: 32, focus: v(0.3, 0.3, 0.1), lens: 0.005, text: 'LEŻYSZ NA BOKU, DOLNA NOGA UGIĘTA' },
       { from: 3.2, to: 6.4, keys: [[0, 0]], eye: [v(0.35, 2.9, 1.7), v(0.4, 2.9, 1.7)], look: [v(0.42, 0.16, 0), v(0.42, 0.16, 0)], fov: 31, focus: v(0.4, 0.3, 0), lens: 0.004, cue: 'level', between: ['shoulderC', 'ankleL'], past: 0.03, text: 'GÓRNA NOGA W LINII TUŁOWIA' },
-      { from: 6.4, to: 9.6, keys: [[0, 0]], eye: [v(-1.5, 0.75, 1.5), v(-1.4, 0.73, 1.6)], look: [v(-0.3, 0.24, 0.03), v(-0.3, 0.24, 0.03)], fov: 25, focus: v(-0.4, 0.28, 0), lens: 0.003, cue: 'toes', foot: 'L', text: 'PALCE LEKKO W DÓŁ' },
+      { from: 6.4, to: 9.6, keys: [[0, 0]], eye: [v(-1.69, 0.75, 1.34), v(-1.59, 0.73, 1.44)], look: [v(-0.49, 0.24, -0.13), v(-0.49, 0.24, -0.13)], fov: 25, focus: v(-0.4, 0.28, 0), lens: 0.003, cue: 'toes', foot: 'L', text: 'PALCE LEKKO W DÓŁ' },
       { from: 9.6, to: 13.2, keys: [[0.5, 0], [2.7, 1]], eye: [v(0.3, 0.62, 3.3), v(0.35, 0.6, 3.3)], look: [v(0.35, 0.36, 0), v(0.35, 0.36, 0)], fov: 29, focus: v(0.1, 0.4, 0), lens: 0.004, track: 'ankleL', text: 'UNIEŚ NOGĘ DO 40 STOPNI' },
       { from: 13.2, to: 16.4, keys: [[0, 1]], eye: [v(-2.5, 0.8, 0.35), v(-2.45, 0.78, 0.25)], look: [v(0.4, 0.28, 0), v(0.4, 0.28, 0)], fov: 25, focus: v(0.4, 0.3, 0), lens: 0.003, cue: 'stacked', text: 'BIODRO NIE UCIEKA W TYŁ' },
       { from: 16.4, to: 23.6, eye: [v(-1.3, 1.25, -2.9), v(-0.9, 1.1, -3.15)], look: [v(0.33, 0.22, 0), v(0.33, 0.22, 0)], fov: 29, focus: v(0.3, 0.3, 0), lens: 0.005, title: 'UNOSZENIE NOGI BOKIEM', muscles: true, then: [3.6, 'NIC SIĘ NIE BUJA'] }
@@ -1270,7 +1270,7 @@
     shots: [
       { from: 0, to: 3.2, keys: [[0, 0]], eye: [v(-1.5, 1.35, 2.7), v(-1.35, 1.3, 2.85)], look: [v(0.35, 0.22, 0), v(0.35, 0.22, 0)], fov: 32, focus: v(0.3, 0.3, 0.1), lens: 0.005, text: 'LEŻYSZ NA BOKU, DOLNA NOGA UGIĘTA' },
       { from: 3.2, to: 6.4, keys: [[0, 0]], eye: [v(0.35, 2.9, 1.7), v(0.4, 2.9, 1.7)], look: [v(0.42, 0.16, 0), v(0.42, 0.16, 0)], fov: 31, focus: v(0.4, 0.3, 0), lens: 0.004, cue: 'level', between: ['shoulderC', 'ankleL'], past: 0.03, text: 'GÓRNA NOGA W LINII TUŁOWIA' },
-      { from: 6.4, to: 9.6, keys: [[0, 0]], eye: [v(-1.5, 0.75, 1.5), v(-1.4, 0.73, 1.6)], look: [v(-0.3, 0.24, 0.03), v(-0.3, 0.24, 0.03)], fov: 25, focus: v(-0.4, 0.28, 0), lens: 0.003, cue: 'toes', foot: 'L', text: 'PALCE LEKKO W DÓŁ' },
+      { from: 6.4, to: 9.6, keys: [[0, 0]], eye: [v(-1.69, 0.75, 1.34), v(-1.59, 0.73, 1.44)], look: [v(-0.49, 0.24, -0.13), v(-0.49, 0.24, -0.13)], fov: 25, focus: v(-0.4, 0.28, 0), lens: 0.003, cue: 'toes', foot: 'L', text: 'PALCE LEKKO W DÓŁ' },
       { from: 9.6, to: 13.2, keys: [[0.5, 0], [2.7, 1]], eye: [v(0.3, 0.62, 3.3), v(0.35, 0.6, 3.3)], look: [v(0.35, 0.36, 0), v(0.35, 0.36, 0)], fov: 29, focus: v(0.1, 0.4, 0), lens: 0.004, track: 'ankleL', text: 'UNIEŚ PROSTĄ GÓRNĄ NOGĘ' },
       { from: 13.2, to: 16.4, keys: [[0, 1]], eye: [v(-2.5, 0.8, 0.35), v(-2.45, 0.78, 0.25)], look: [v(0.4, 0.28, 0), v(0.4, 0.28, 0)], fov: 25, focus: v(0.4, 0.3, 0), lens: 0.003, cue: 'stacked', text: 'BIODRA JEDNO NAD DRUGIM' },
       { from: 16.4, to: 21.7, eye: [v(-1.3, 1.25, -2.9), v(-0.9, 1.1, -3.15)], look: [v(0.33, 0.22, 0), v(0.33, 0.22, 0)], fov: 29, focus: v(0.3, 0.3, 0), lens: 0.005, title: 'UNOSZENIE NOGI BOKIEM', muscles: true, then: [[1.5, 'ZATRZYMAJ 2 SEKUNDY'], [3.5, 'WOLNO OPUŚĆ NOGĘ']] }
@@ -1343,7 +1343,7 @@
     guided: true, reps: 1,
     shots: [
       { from: 0, to: 3.2, keys: [[0, 0]], eye: [v(2.9, 1.1, 2.2), v(2.75, 1.05, 2.35)], look: [v(1.05, 0.1, 0), v(1.05, 0.1, 0)], fov: 34, focus: v(1.3, 0.2, 0.1), lens: 0.005, text: 'LEŻYSZ PRZODEM NA ŁOKCIACH' },
-      { from: 3.2, to: 6.4, keys: [[0, 0]], eye: [v(0.1, 0.75, 1.9), v(0.2, 0.72, 1.95)], look: [v(0.5, 0.14, 0.1), v(0.5, 0.14, 0.1)], fov: 28, focus: v(0.55, 0.2, 0.1), lens: 0.003, text: 'WAŁEK TUŻ NAD KOLANEM' },
+      { from: 3.2, to: 6.4, keys: [[0, 0]], eye: [v(-0.06, 0.75, 1.9), v(0.04, 0.72, 1.95)], look: [v(0.34, 0.14, 0.1), v(0.34, 0.14, 0.1)], fov: 28, focus: v(0.55, 0.2, 0.1), lens: 0.003, text: 'WAŁEK TUŻ NAD KOLANEM' },
       { from: 6.4, to: 9.6, keys: [[0, 0]], eye: [v(0.3, 2.4, -2.1), v(0.4, 2.4, -2.1)], look: [v(0.85, 0.05, -0.15), v(0.85, 0.05, -0.15)], fov: 30, focus: v(1.0, 0.1, -0.4), lens: 0.004, cue: 'square', knees: ['R'], text: 'DRUGIE KOLANO ODSTAW W BOK' },
       { from: 9.6, to: 12.8, keys: [[0, 0]], eye: [v(-1.9, 0.65, 0.25), v(-1.85, 0.63, 0.1)], look: [v(0.9, 0.2, -0.05), v(0.9, 0.2, -0.05)], fov: 24, focus: v(0.95, 0.25, 0), lens: 0.003, cue: 'level', between: ['hipL', 'hipR'], past: 0.5, text: 'BIODRA RÓWNO, TWARZ DO PODŁOGI' },
       { from: 12.8, to: 27.3, eye: [v(0.05, 0.5, 3.2), v(0.35, 0.45, 3.2)], look: [v(0.6, 0.1, 0), v(0.6, 0.1, 0)], fov: 34, focus: v(0.5, 0.2, 0.1), lens: 0.004, title: 'WAŁEK POD PRZÓD UDA', muscles: true, then: [[2.6, 'WOLNO AŻ DO PACHWINY'], [6, 'ZATRZYMAJ POD PACHWINĄ'], [8.2, 'WOLNO Z POWROTEM']] }
@@ -1613,7 +1613,7 @@
       { from: 10.7, to: 14.9, keys: [[1, 0.31], [3.2, 0.67]], eye: [v(-0.35, 2.75, 0.75), v(-0.28, 2.75, 0.85)], look: [v(0.95, 0.66, 0.02), v(0.95, 0.66, 0.02)], fov: 29, focus: v(0.85, 0.95, 0), lens: 0.003, cue: 'hipturn', text: 'RAZEM ZE STOPĄ OBRÓĆ BIODRO' },
       { from: 14.9, to: 20, keys: [[0, 0.67], [2.1, 0.67], [4.4, 1]], eye: [v(2.3, 1.25, 3.9), v(2.1, 1.2, 4.0)], look: [v(1.2, 0.74, 0), v(1.2, 0.74, 0)], fov: 31, focus: v(1, 0.8, 0.1), lens: 0.004, goal: KICK_GOAL, text: 'KOLANO WSKAZUJE CEL', then: [2, 'WYPROSTUJ TYLKO KOLANO'] },
       { from: 20, to: 23.4, keys: [[0, 1]], eye: [v(0.5, 1.3, 3.0), v(0.65, 1.28, 3.0)], look: [v(1.0, 0.94, 0), v(1.0, 0.94, 0)], fov: 34, focus: v(0.85, 1.1, 0), lens: 0.003, cue: 'spine', text: 'ZATRZYMAJ 2 SEKUNDY, PLECY PROSTO' },
-      { from: 23.4, to: 30.7, eye: [v(3.95, 1.3, -1.0), v(3.85, 1.27, -1.05)], look: [v(1.0, 0.76, -0.05), v(1.0, 0.76, -0.05)], fov: 40, focus: v(0.9, 0.9, 0.1), lens: 0.006, title: 'WOLNE KOPNIĘCIE OKRĘŻNE', muscles: true, then: [4.5, 'WRÓĆ TĄ SAMĄ DROGĄ'] }
+      { from: 23.4, to: 30.7, eye: [v(3.0, 1.2, 3.8), v(2.7, 1.15, 4.0)], look: [v(1.0, 0.64, 0), v(1.0, 0.64, 0)], fov: 34, focus: v(0.9, 0.9, 0.1), lens: 0.006, title: 'WOLNE KOPNIĘCIE OKRĘŻNE', muscles: true, then: [4.5, 'WRÓĆ TĄ SAMĄ DROGĄ'] }
     ]
   };
 

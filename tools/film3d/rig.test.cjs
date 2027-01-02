@@ -97,7 +97,7 @@ const womanFilm = (id, ex) => {
 /* The edge of the picture never goes through the head: it is all in the picture, or the shot is a close-up of something else and all of it is outside.
    The shots named here were finished or approved before the rule; a new one is not added to them. */
 const HEADCUT = { k_kopniecie: [4], k_rock: [2], k_kon: [3], pompki_guma: [3], k_9090_rece: [1, 3], s_zginacz: [1, 3], k_wykrok: [1, 2], k_9090: [2], 'pompki_kolana-t18-04-18-05': [3],
-  s_przedramie: [2], s_sklon: [1, 2], r_walek: [2], k_kopenhaga: [3], k_kopenhaga_stopa: [3], r_nogabok: [3], 'r_nogabok-t15-20-15-03': [3] };
+  s_przedramie: [2], s_sklon: [1, 2], k_kopenhaga: [3], k_kopenhaga_stopa: [3] };
 const headInFrame = (id, ex) => ex.shots.forEach((s, i) => {
   let cut = null;
   for (let t = s.from + 0.05; t < s.to; t += 0.2) {
