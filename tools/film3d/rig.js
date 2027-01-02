@@ -1608,12 +1608,12 @@
     ],
     shots: [
       { from: 0, to: 3.4, keys: [[0, 0]], eye: [v(4.3, 1.15, 1.9), v(4.1, 1.1, 2.2)], look: [v(0.85, 0.84, -0.02), v(0.85, 0.84, -0.02)], fov: 33, focus: v(0.8, 0.9, 0), lens: 0.005, text: 'STAŃ BOKIEM, DŁOŃ NA ŚCIANIE' },
-      { from: 3.4, to: 6.5, keys: [[0.5, 0], [2.2, 0.31]], eye: [v(2.9, 1.15, 3.6), v(2.7, 1.1, 3.75)], look: [v(1.1, 0.72, 0), v(1.1, 0.72, 0)], fov: 30, focus: v(0.9, 0.8, 0.05), lens: 0.005, goal: KICK_GOAL, text: 'UNIEŚ ZGIĘTE KOLANO' },
+      { from: 3.4, to: 6.5, keys: [[0.5, 0], [2.2, 0.31]], eye: [v(2.9, 1.15, 3.6), v(2.7, 1.1, 3.75)], look: [v(1.1, 0.76, 0), v(1.1, 0.76, 0)], fov: 34, focus: v(0.9, 0.8, 0.05), lens: 0.005, goal: KICK_GOAL, text: 'UNIEŚ ZGIĘTE KOLANO' },
       { from: 6.5, to: 10.7, keys: [[0.9, 0.31], [2.8, 0.67]], eye: [v(-0.55, 1.1, 0.72), v(-0.5, 1.09, 0.78)], look: [v(0.84, -0.03, -0.15), v(0.84, -0.03, -0.15)], fov: 26, focus: v(0.85, 0.05, -0.1), lens: 0.003, cue: 'pivot', text: 'OBRÓĆ STOPĘ PALCAMI DO ŚCIANY' },
       { from: 10.7, to: 14.9, keys: [[1, 0.31], [3.2, 0.67]], eye: [v(-0.35, 2.75, 0.75), v(-0.28, 2.75, 0.85)], look: [v(0.95, 0.66, 0.02), v(0.95, 0.66, 0.02)], fov: 29, focus: v(0.85, 0.95, 0), lens: 0.003, cue: 'hipturn', text: 'RAZEM ZE STOPĄ OBRÓĆ BIODRO' },
-      { from: 14.9, to: 20, keys: [[0, 0.67], [2.1, 0.67], [4.4, 1]], eye: [v(2.3, 1.25, 3.9), v(2.1, 1.2, 4.0)], look: [v(1.2, 0.7, 0), v(1.2, 0.7, 0)], fov: 28, focus: v(1, 0.8, 0.1), lens: 0.004, goal: KICK_GOAL, text: 'KOLANO WSKAZUJE CEL', then: [2, 'WYPROSTUJ TYLKO KOLANO'] },
-      { from: 20, to: 23.4, keys: [[0, 1]], eye: [v(0.5, 1.3, 3.0), v(0.65, 1.28, 3.0)], look: [v(1.0, 0.92, 0), v(1.0, 0.92, 0)], fov: 30, focus: v(0.85, 1.1, 0), lens: 0.003, cue: 'spine', text: 'ZATRZYMAJ 2 SEKUNDY, PLECY PROSTO' },
-      { from: 23.4, to: 30.7, eye: [v(3.0, 1.2, 3.8), v(2.7, 1.15, 4.0)], look: [v(1.0, 0.64, 0), v(1.0, 0.64, 0)], fov: 34, focus: v(0.9, 0.9, 0.1), lens: 0.006, title: 'WOLNE KOPNIĘCIE OKRĘŻNE', muscles: true, then: [4.5, 'WRÓĆ TĄ SAMĄ DROGĄ'] }
+      { from: 14.9, to: 20, keys: [[0, 0.67], [2.1, 0.67], [4.4, 1]], eye: [v(2.3, 1.25, 3.9), v(2.1, 1.2, 4.0)], look: [v(1.2, 0.74, 0), v(1.2, 0.74, 0)], fov: 31, focus: v(1, 0.8, 0.1), lens: 0.004, goal: KICK_GOAL, text: 'KOLANO WSKAZUJE CEL', then: [2, 'WYPROSTUJ TYLKO KOLANO'] },
+      { from: 20, to: 23.4, keys: [[0, 1]], eye: [v(0.5, 1.3, 3.0), v(0.65, 1.28, 3.0)], look: [v(1.0, 0.94, 0), v(1.0, 0.94, 0)], fov: 34, focus: v(0.85, 1.1, 0), lens: 0.003, cue: 'spine', text: 'ZATRZYMAJ 2 SEKUNDY, PLECY PROSTO' },
+      { from: 23.4, to: 30.7, eye: [v(3.95, 1.3, -1.0), v(3.85, 1.27, -1.05)], look: [v(1.0, 0.76, -0.05), v(1.0, 0.76, -0.05)], fov: 40, focus: v(0.9, 0.9, 0.1), lens: 0.006, title: 'WOLNE KOPNIĘCIE OKRĘŻNE', muscles: true, then: [4.5, 'WRÓĆ TĄ SAMĄ DROGĄ'] }
     ]
   };
 

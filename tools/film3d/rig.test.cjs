@@ -94,9 +94,26 @@ const womanFilm = (id, ex) => {
   console.log(id, 'woman', film.toFixed(1) + ' s', 'lowest', low.toFixed(4), 'rise', rise.toFixed(3), ex.boxes ? 'nearest to the chair or wall ' + boxGap.toFixed(3) : '');
 };
 
+/* The edge of the picture never goes through the head: it is all in the picture, or the shot is a close-up of something else and all of it is outside.
+   The shots named here were finished or approved before the rule; a new one is not added to them. */
+const HEADCUT = { k_kopniecie: [4], k_rock: [2], k_kon: [3], pompki_guma: [3], k_9090_rece: [1, 3], s_zginacz: [1, 3], k_wykrok: [1, 2], k_9090: [2], 'pompki_kolana-t18-04-18-05': [3],
+  s_przedramie: [2], s_sklon: [1, 2], r_walek: [2], k_kopenhaga: [3], k_kopenhaga_stopa: [3], r_nogabok: [3], 'r_nogabok-t15-20-15-03': [3] };
+const headInFrame = (id, ex) => ex.shots.forEach((s, i) => {
+  let cut = null;
+  for (let t = s.from + 0.05; t < s.to; t += 0.2) {
+    const J = R.pose(ex, t), cam = R.camera(ex, t), tn = Math.tan(cam.fov * Math.PI / 360) * 2, near = p => R.len(R.sub(p, J.head)) < 0.13;
+    const head = [...R.prims(J)].filter(q => q.length > 7 && q[9] >= 0 && q[6] > 0.05 && near(q.slice(0, 3)) && near(q.slice(3, 6))); ok(head.length, id + ' has a head');
+    const b = head.flatMap(q => [[q.slice(0, 3), q[6]], [q.slice(3, 6), q[7]]]).map(([p, r]) => { const a = R.project(cam, p, 2), k = r / (a[2] * tn); return a[2] < 0.05 ? null : [a[0] - k / 2, a[0] + k / 2, a[1] - k, a[1] + k]; }); if (b.includes(null)) continue;
+    const l = Math.min(...b.map(q => q[0])), r = Math.max(...b.map(q => q[1])), u = Math.min(...b.map(q => q[2])), d = Math.max(...b.map(q => q[3]));
+    if (d > 0 && u < 1 && r > 0 && l < 1 && (u < 0 || l < 0 || r > 1)) cut = t;
+  }
+  const known = (HEADCUT[id] || []).includes(i + 1); ok(known ? cut !== null : cut === null, id + ' shot ' + (i + 1) + (known ? ' is in the list of cut heads without need' : ' the edge of the picture goes through the head at ' + cut));
+});
+
 for (const id of Object.keys(R.EXERCISES)) {
   CUR = R.EXERCISES[id]; if (id === 'w_stoi') continue;   /* a pose for looking at the figure, not a film */
   if (CUR.woman) { womanFilm(id, CUR); continue; }
+  headInFrame(id, CUR);
   /* fam: the exercise the level belongs to (a second film of a key adds its tempo after a hyphen); knees: the body turns about knees that rest on the mat;
      sided: one limb at a time leaves the mat, a different side in every repetition */
   /* a film of another programme that shows the same movement at another pace is checked as that movement */
