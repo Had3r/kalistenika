@@ -57,7 +57,63 @@ const overMat = (P, x0, x1, z0, z1, st) => { let m = 9; for (let x = x0; x <= x1
   // a limit that is broken is reported, not corrected
   const bad = R.angles(R.build({ root: { at: [0, 1, 0], f: up }, spine: { lumbar: 80 }, arm: { L: {}, R: {} }, leg: { L: { knee: 170 }, R: {} } })); ok(bad.lumbar > R.LIMITS.lumbar[1] && bad.kneeL > R.LIMITS.knee[1], 'angles past the limits are measured as they are'); }
 
+/* The films of the programme after a birth (the female figure) have rules of their own: small and slow ranges, calm captions, and no camera that looks from the feet. */
+const womanFilm = (id, ex) => {
+  const F = Math.round(ex.shots[ex.shots.length - 1].to * 30), film = F / 30, T = ex.hold ? ex.breath : ex.tempo.reduce((a, b) => a + b, 0), J0 = R.pose(ex, 0), M = ex.muscles, W = k => R.REGIONS.indexOf(k) + 1; let was = null, low = 9, rise = 0, top = 0, boxGap = 9; const legs = {};
+  near(rest(ex.shots[ex.shots.length - 1].to, ex.alternate ? 2 * T : T), 0, 1e-9, id + ' whole repetitions, both sides of an alternating film');
+  for (let i = 0; i <= F; i++) { const t = i / 30, J = R.pose(ex, t), P = R.prims(J), m = id + ' at ' + t.toFixed(2); bones(J, m); const A = limits(J, m);
+    for (const q of P) { ok(q.every(Number.isFinite), m + ' finite'); if (q[9] >= 0) low = Math.min(low, q[1] - q[6], q[4] - q[7]); } ok(low > -0.0008, m + ' nothing sinks into the mat: ' + low);
+    if (was) for (const n of ['ankleL', 'ankleR', 'kneeL', 'kneeR', 'wristL', 'wristR', 'pelvis', 'head']) ok(d(J[n], was[n]) < 0.045, m + ' nothing moves fast: ' + n); was = J;
+    const g = R.glow(ex, t), lit = M.main.concat(M.also).filter(k => (M.unlit || []).indexOf(k) < 0).map(W); ok(g.every((w, r) => w === 0 || lit.indexOf(r) >= 0), m + ' only what the caption names is lit');
+    rise = Math.max(rise, J.pelvis[1] - J0.pelvis[1]);
+    if (ex.kind === 'bridge') { near(J.hipL[1], J.hipR[1], 1e-9, m + ' hips level'); near(d(J.shoulderC, J0.shoulderC), 0, 1e-9, m + ' shoulders stay'); if (J.k > 1 - 1e-6 && ex.part == null) ok(Math.abs(A[ex.single === 'L' ? 'hipR' : 'hipL']) < 1.5, m + ' trunk and thigh in one line at the top'); }
+    if (ex.alternate && J.k > 1 - 1e-6) legs[J.spec.moving] = 1;
+    if (ex.footUp && J.k > 1 - 1e-6) { const S = J.spec.moving; near(J['knee' + S][0], J['hip' + S][0], 0.03, m + ' the knee is over the hip'); near(A['knee' + S], 90, 4, m + ' the knee is bent at a right angle'); near(d(J.pelvis, J0.pelvis), 0, 1e-6, m + ' the pelvis does not rock'); }
+    if (ex.lunge && J.k > 1 - 1e-6) { const S = ex.lunge === 'L' ? 'R' : 'L'; ok(J['knee' + S][1] > 0.07 && J['knee' + S][1] < (ex.rail ? 0.34 : 0.13), m + ' the back knee stays over the floor: ' + J['knee' + S][1]); }
+    if (ex.rail) near(d(J.wristR, J0.wristR), 0, 1e-6, m + ' the hand stays on the back of the chair');
+    if (ex.deadBug) { near(d(J.pelvis, J0.pelvis), 0, 1e-6, m + ' the lower back stays down'); if (J.k > 1 - 1e-6) { const S = J.spec.moving, o = S === 'L' ? 'R' : 'L'; ok(J['heel' + S][1] > 0.06 && J['heel' + S][1] < 0.24, m + ' the straight leg is low over the mat: ' + J['heel' + S][1]); ok(J['wrist' + o][0] > J.head[0], m + ' the opposite arm is over the head'); } }
+    if (ex.sideRaise) { near(d(J.pelvis, J0.pelvis), 0, 1e-6, m + ' the hip does not roll back'); if (J.k > 1 - 1e-6) { const S = ex.sideRaise; ok(J['ankle' + S][1] > J['hip' + S][1] - 0.02 && J['ankle' + S][1] < J['hip' + S][1] + 0.14, m + ' the leg stops at the height of the hip: ' + (J['ankle' + S][1] - J['hip' + S][1])); } }
+    if (ex.boxes) { const body = P.slice(0, P.groups[2].to).filter(q => q[9] >= 0), gap = (q, b) => { let g = 9; for (let j = 0; j <= 4; j++) { const c = R.mix(q.slice(0, 3), q.slice(3, 6), j / 4), e = [0, 1, 2].map(n => Math.abs(c[n] - b.c[n]) - b.h[n]), o = Math.hypot(...e.map(x => Math.max(x, 0))) + Math.min(Math.max(...e), 0); g = Math.min(g, o - (q[6] + (q[7] - q[6]) * j / 4)); } return g; };
+      const near1 = Math.min(...(ex.wallPush ? body.slice(0, P.groups[0].to) : body).map(q => Math.min(...ex.boxes.map(b => gap(q, b))))); ok(near1 > -0.006, m + ' nothing goes into the chair or the wall: ' + near1); boxGap = Math.min(boxGap, near1); }
+    if (ex.standing) for (const S of ex.lunge ? [ex.lunge] : ['L', 'R']) { near(d(J['ankle' + S], J0['ankle' + S]), 0, 1e-6, m + ' the feet stay'); near(d(J['toe' + S], J0['toe' + S]), 0, 1e-6, m + ' the toes stay'); }
+    if (ex.wallPush) { ok(angle(J.shoulderC, J.pelvis, R.mul(R.add(J.ankleL, J.ankleR), 0.5)) > 176, m + ' one line from the ankles to the shoulders'); ok(A.kneeL < 9, m + ' the knees are straight'); near(d(J.wristL, J0.wristL), 0, 1e-6, m + ' the hands stay on the wall'); }
+    if (ex.root && ex.root.at && !Array.isArray(ex.root.at[0]) && (ex.alternate || /^w_ptak/.test(id))) near(d(J.pelvis, J0.pelvis), 0, 1e-6, m + ' the back does not move');
+    if (J.k > 1 - 1e-6) top++; }
+  ok(ex.hold || top > 0, id + ' reaches its second pose'); if (ex.chairSquat) ok(boxGap < 0.006, id + ' the seat of the chair is touched: ' + boxGap); if (ex.alternate) ok(legs.L && legs.R, id + ' both legs in turn'); if (ex.kind === 'bridge') ok(ex.part != null ? rise > 0.03 && rise < 0.1 : rise > 0.18, id + ' the height of the lift: ' + rise);
+  { const a = R.prims(J0), b = R.prims(R.pose(ex, ex.shots[ex.shots.length - 1].to)); let worst = 0; a.forEach((q, i) => q.forEach((x, j) => { worst = Math.max(worst, Math.abs(x - b[i][j])); })); near(worst, 0, 1e-9, id + ' the last frame meets the first'); }
+  const app = require('../../miesnie.js').of(M.key, M.level); ok(JSON.stringify(app.main) === JSON.stringify(M.main) && JSON.stringify(app.also) === JSON.stringify(M.also), id + ' the film lights what the app names for ' + M.key);
+  near(ex.shots.filter(s => s.muscles).length, 1, 0, id + ' one shot carries the muscle caption');
+  const up = Math.abs(J0.frames.chest.ax[1]) > 0.6;
+  ex.shots.forEach((s, i) => { const c = s.text || s.title; ok(c && c.length <= 38 && !/[:\u2013\u2014-]/.test(c), id + ' one short line: ' + c); ok(s.to - s.from > 2.999 && (i ? s.from === ex.shots[i - 1].to : s.from === 0), id + ' long enough to read, and no gap: ' + c);
+    for (let t = s.from + 0.05; t < s.to; t += 0.25) { const J = R.pose(ex, t), cam = R.camera(ex, t);
+      /* lying down: never from the foot end, the direction to the camera stays well away from the direction to the feet */
+      if (!up) { const feet = R.sub(J0.pelvis, J0.chest), eye = R.sub(cam.eye, J0.pelvis), fl = q => R.norm([q[0], 0, q[2]]); ok(R.dot(fl(feet), fl(eye)) < 0.5, id + ' no camera from the feet in "' + c + '"'); }
+      /* with the knot of hair, which stands above the head */
+      const top = Math.min(...[...R.prims(J)].filter(q => q.length > 7).map(q => { const a = R.project(cam, [q[3], q[4], q[5]], 2); return a[1] - q[7] / (a[2] * Math.tan(cam.fov * Math.PI / 360) * 2); })); ok(top > 0.02, id + ' room above the figure in "' + c + '": ' + top.toFixed(3));
+      for (const n of ['head', 'heelL', 'toeL', 'heelR', 'toeR', 'kneeL', 'kneeR', 'wristL', 'wristR']) { const q = R.project(cam, J[n], 2); ok(q[0] > 0.01 && q[0] < 0.99 && q[1] > 0.015, id + ' the whole figure is in the picture in "' + c + '": ' + n + ' ' + q.slice(0, 2).map(x => x.toFixed(2))); } } });
+  console.log(id, 'woman', film.toFixed(1) + ' s', 'lowest', low.toFixed(4), 'rise', rise.toFixed(3), ex.boxes ? 'nearest to the chair or wall ' + boxGap.toFixed(3) : '');
+};
+
+/* The edge of the picture never goes through the head: it is all in the picture, or the shot is a close-up of something else and all of it is outside.
+   The shots named here were finished or approved before the rule; a new one is not added to them. */
+const HEADCUT = { k_kopniecie: [4], k_rock: [2], k_kon: [3], pompki_guma: [3], k_9090_rece: [1, 3], s_zginacz: [1, 3], k_wykrok: [1, 2], k_9090: [2], 'pompki_kolana-t18-04-18-05': [3],
+  s_przedramie: [2], s_sklon: [1, 2], k_kopenhaga: [3], k_kopenhaga_stopa: [3] };
+const headInFrame = (id, ex) => ex.shots.forEach((s, i) => {
+  let cut = null;
+  for (let t = s.from + 0.05; t < s.to; t += 0.2) {
+    const J = R.pose(ex, t), cam = R.camera(ex, t), tn = Math.tan(cam.fov * Math.PI / 360) * 2, near = p => R.len(R.sub(p, J.head)) < 0.13;
+    const head = [...R.prims(J)].filter(q => q.length > 7 && q[9] >= 0 && q[6] > 0.05 && near(q.slice(0, 3)) && near(q.slice(3, 6))); ok(head.length, id + ' has a head');
+    const b = head.flatMap(q => [[q.slice(0, 3), q[6]], [q.slice(3, 6), q[7]]]).map(([p, r]) => { const a = R.project(cam, p, 2), k = r / (a[2] * tn); return a[2] < 0.05 ? null : [a[0] - k / 2, a[0] + k / 2, a[1] - k, a[1] + k]; }); if (b.includes(null)) continue;
+    const l = Math.min(...b.map(q => q[0])), r = Math.max(...b.map(q => q[1])), u = Math.min(...b.map(q => q[2])), d = Math.max(...b.map(q => q[3]));
+    if (d > 0 && u < 1 && r > 0 && l < 1 && (u < 0 || l < 0 || r > 1)) cut = t;
+  }
+  const known = (HEADCUT[id] || []).includes(i + 1); ok(known ? cut !== null : cut === null, id + ' shot ' + (i + 1) + (known ? ' is in the list of cut heads without need' : ' the edge of the picture goes through the head at ' + cut));
+});
+
 for (const id of Object.keys(R.EXERCISES)) {
+  CUR = R.EXERCISES[id]; if (id === 'w_stoi') continue;   /* a pose for looking at the figure, not a film */
+  if (CUR.woman) { womanFilm(id, CUR); continue; }
+  headInFrame(id, CUR);
   /* fam: the exercise the level belongs to (a second film of a key adds its tempo after a hyphen); knees: the body turns about knees that rest on the mat;
      sided: one limb at a time leaves the mat, a different side in every repetition */
   /* a film of another programme that shows the same movement at another pace is checked as that movement */
