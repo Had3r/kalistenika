@@ -80,7 +80,14 @@ const FILES = ["./", "index.html", "plans.js", "custom.js", "ext.js", "ext-ui.js
   "wideo/3d/k_wykrok-m-light.mp4", "wideo/3d/k_wykrok-m-light.jpg", "wideo/3d/k_wykrok-m-light-s.jpg", "wideo/3d/k_wykrok-m-dark.mp4", "wideo/3d/k_wykrok-m-dark.jpg", "wideo/3d/k_wykrok-m-dark-s.jpg",
   "wideo/3d/k_zaba-light.mp4", "wideo/3d/k_zaba-light.jpg", "wideo/3d/k_zaba-light-s.jpg", "wideo/3d/k_zaba-dark.mp4", "wideo/3d/k_zaba-dark.jpg", "wideo/3d/k_zaba-dark-s.jpg",
   "wideo/3d/s_zginacz-light.mp4", "wideo/3d/s_zginacz-light.jpg", "wideo/3d/s_zginacz-light-s.jpg", "wideo/3d/s_zginacz-dark.mp4", "wideo/3d/s_zginacz-dark.jpg", "wideo/3d/s_zginacz-dark-s.jpg",
-  "wideo/3d/s_zginacz-m-light.mp4", "wideo/3d/s_zginacz-m-light.jpg", "wideo/3d/s_zginacz-m-light-s.jpg", "wideo/3d/s_zginacz-m-dark.mp4", "wideo/3d/s_zginacz-m-dark.jpg", "wideo/3d/s_zginacz-m-dark-s.jpg"]
+  "wideo/3d/s_zginacz-m-light.mp4", "wideo/3d/s_zginacz-m-light.jpg", "wideo/3d/s_zginacz-m-light-s.jpg", "wideo/3d/s_zginacz-m-dark.mp4", "wideo/3d/s_zginacz-m-dark.jpg", "wideo/3d/s_zginacz-m-dark-s.jpg"],
+  "wideo/3d/k_rock-light.mp4", "wideo/3d/k_rock-light.jpg", "wideo/3d/k_rock-light-s.jpg", "wideo/3d/k_rock-dark.mp4", "wideo/3d/k_rock-dark.jpg", "wideo/3d/k_rock-dark-s.jpg",
+  "wideo/3d/k_rock-m-light.mp4", "wideo/3d/k_rock-m-light.jpg", "wideo/3d/k_rock-m-light-s.jpg", "wideo/3d/k_rock-m-dark.mp4", "wideo/3d/k_rock-m-dark.jpg", "wideo/3d/k_rock-m-dark-s.jpg",
+  "wideo/3d/k_kon-light.mp4", "wideo/3d/k_kon-light.jpg", "wideo/3d/k_kon-light-s.jpg", "wideo/3d/k_kon-dark.mp4", "wideo/3d/k_kon-dark.jpg", "wideo/3d/k_kon-dark-s.jpg",
+  "wideo/3d/k_kozak-light.mp4", "wideo/3d/k_kozak-light.jpg", "wideo/3d/k_kozak-light-s.jpg", "wideo/3d/k_kozak-dark.mp4", "wideo/3d/k_kozak-dark.jpg", "wideo/3d/k_kozak-dark-s.jpg",
+  "wideo/3d/k_opuszczanie_zgieta-light.mp4", "wideo/3d/k_opuszczanie_zgieta-light.jpg", "wideo/3d/k_opuszczanie_zgieta-light-s.jpg", "wideo/3d/k_opuszczanie_zgieta-dark.mp4", "wideo/3d/k_opuszczanie_zgieta-dark.jpg", "wideo/3d/k_opuszczanie_zgieta-dark-s.jpg",
+  "wideo/3d/k_opuszczanie-light.mp4", "wideo/3d/k_opuszczanie-light.jpg", "wideo/3d/k_opuszczanie-light-s.jpg", "wideo/3d/k_opuszczanie-dark.mp4", "wideo/3d/k_opuszczanie-dark.jpg", "wideo/3d/k_opuszczanie-dark-s.jpg",
+  "wideo/3d/r_robak-light.mp4", "wideo/3d/r_robak-light.jpg", "wideo/3d/r_robak-light-s.jpg", "wideo/3d/r_robak-dark.mp4", "wideo/3d/r_robak-dark.jpg", "wideo/3d/r_robak-dark-s.jpg"
   .concat(REG.map((r) => r.file), ...REG.map((r) => r.assets || []));
 self.addEventListener("install", (e) => {
   // "no-cache" asks the server about every file: without it the browser may hand over an old copy of a film that was replaced under the same name

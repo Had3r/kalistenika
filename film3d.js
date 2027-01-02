@@ -70,7 +70,13 @@
     k_9090: [{ base: 'wideo/3d/k_9090', rep: 6, tempo: [2.5, 0.5, 2.5, 0.5] }],
     k_komora: [{ base: 'wideo/3d/k_komora', rep: 9, tempo: [1.5, 5, 1.5, 1] }],
     k_wykrok: [{ base: 'wideo/3d/k_wykrok', hold: true, turns: true }],
-    k_zaba: [{ base: 'wideo/3d/k_zaba', rep: 11 }]
+    k_zaba: [{ base: 'wideo/3d/k_zaba', rep: 11 }],
+    k_rock: [{ base: 'wideo/3d/k_rock', rep: 11, tempo: [3, 4, 3, 1], turns: true }],
+    k_kon: [{ base: 'wideo/3d/k_kon', hold: true }],
+    k_kozak: [{ base: 'wideo/3d/k_kozak', rep: 6.5 }],   /* goes from leg to leg inside the set */
+    k_opuszczanie_zgieta: [{ base: 'wideo/3d/k_opuszczanie_zgieta', rep: 5.8, tempo: [3, 0.3, 2, 0.5] }],
+    k_opuszczanie: [{ base: 'wideo/3d/k_opuszczanie', rep: 5.8, tempo: [3, 0.3, 2, 0.5] }],
+    r_robak: [{ base: 'wideo/3d/r_robak', rep: 5.8, tempo: [3.5, 0.3, 1.5, 0.5] }]
   };
   const LEVELS = {
     'sila.lydki.Trudniej': { base: 'wideo/3d/lydki_jedna', rep: 4.4, tempo: [1, 1, 2, 0.4] },   /* one leg at a time; the plan gives it the same figure and pace as the standard level */
