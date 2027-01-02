@@ -44,6 +44,9 @@
   // the pause before a new position in the hands-free way: long enough to read the preview, and the user chooses it
   const leadSet = () => { const v = lsGet(PKEY2); return v === 10 || v === 30 ? v : 20; };
   let LEAD = POS ? leadSet() : (D.lead_in || 10);
+  /* an own programme has no film of its own: its home screen borrows the film of the built-in programme it resembles,
+     so a new person's first home screen looks like the rest of the app */
+  if (!D.video) { const like = PLANS.find(p => p.id === (POS ? 'rozciaganie' : 'sila')); if (like && like.video) D.video = like.video; }
   let GUIDED = POS && lsGet(GKEY) === true, TAP = POS && !GUIDED;
   try { document.title = D.title + ' · Forma'; } catch (e) {}
   /* a programme may bring its own accent colour, one for the light look and one for the dark */
@@ -90,16 +93,22 @@
     const x = EX[id], v = levels[id];
     return Number.isInteger(v) && v >= 0 && v < x.levels.length ? v : x.std;
   }
+  /* a plan names a band by its place on a scale; the screen says how strong it is, with the person's own colour if they gave one */
+  const bandTxt = t => { const c = window.KALISTENIKA_CUSTOM; return c && c.bandText ? c.bandText(t) : t; };
   function ex(id, lv) {
     const x = EX[id], l = x.levels[lv == null ? lvOf(id) : lv] || x.levels[x.std];
     // a timed dose per side runs as the 'sides' exercises do: one countdown per side, so twice the plan's sets
     const pairs = KALISTENIKA_PER_SIDE(x, l), sides = !!x.sides || pairs;
     return {
-      n: l.what || x.name, tag: l.tag, time: x.time, sets: pairs ? l.sets * 2 : l.sets, pairs: pairs, lo: l.lo, hi: l.hi, note: l.note, u: x.unit, word: x.word,
+      n: l.what || x.name, tag: l.tag, time: x.time, sets: pairs ? l.sets * 2 : l.sets, pairs: pairs, lo: l.lo, hi: l.hi, note: bandTxt(l.note), u: x.unit, word: x.word,
       side: sides ? '' : l.side != null ? l.side : (x.side || ''), sides: sides, grp: x.group, opt: x.opt, rest: x.rest,
-      videos: l.videos || x.videos || [], band: l.gear ? '' : (l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig
+      videos: l.videos || x.videos || [], band: l.gear ? '' : bandTxt(l.band || x.band || ''), gear: l.gear || '', tempo: l.tempo || null, fig: l.fig != null ? l.fig : x.fig, film: D.id + '.' + id + '.' + l.tag
     };
   }
+  /* muscles (miesnie.js): what the exercise works at a level. An own programme keeps the library id, a built-in one adds its programme. */
+  const MZ = window.KALISTENIKA_MUSCLE_UI || null;
+  const muscles = (id, lv) => MZ ? MZ.of(D.custom ? id : D.id + '.' + id, lv == null ? lvOf(id) : lv) : null;
+  const muscleBlock = (id, lv, cls) => { const m = muscles(id, lv); return m && m.main.length ? MZ.block(m, { cls: cls }) : null; };
   /* an exercise with 'sides' alternates left and right set by set, so its dose is counted per side */
   const dose = x => (x.sides ? (x.sets > 2 ? x.sets / 2 + ' × ' : '') : x.sets + ' × ') + (x.lo === x.hi ? x.lo : x.lo + '–' + x.hi) + (x.u === 's' ? ' s' : '') + (x.sides ? ' na stronę' : x.side ? ' ' + x.side : '');
   const sideOf = (x, s) => x.sides ? (s % 2 ? 'prawa strona' : 'lewa strona') : '';
@@ -113,14 +122,49 @@
   const nextT = () => PICKS ? stageNow() : hist.length ? ORDER[(ORDER.indexOf(hist[0].t) + 1) % ORDER.length] : ORDER[0];
   const rowLv = (r, id) => (r.lv && Number.isInteger(r.lv[id])) ? r.lv[id] : EX[id].std;
   const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number') : [];
+  /* a level whose exercise was replaced by a harder one (`since`) does not count the results of the old one */
+  const sameEx = (id, lv, ts) => { const l = EX[id] && EX[id].levels[lv]; return !(l && l.since && ts < l.since); };
   function pastFor(id, lv, max) {
     const out = [];
     for (const r of hist) {
+      if (!sameEx(id, lv, r.ts)) continue;
       const v = nums(r.reps[id]);
       if (v.length && rowLv(r, id) === lv) { out.push({ ts: r.ts, v: v }); if (out.length >= max) break; }
     }
     return out;
   }
+  /* When to move to a harder level: every set at the upper bound of the dose in two workouts in a row. It only reads the
+     results; the level changes when the user says so. Strength exercises only: a programme in stages, timed positions and
+     the exercises for the time after childbirth follow their own pace and never get this advice. */
+  const STEP_UPS = 2;
+  const climbs = id => !STAGES && !POS && !/^(porod|rozciaganie)\./.test(id);
+  const nextLv = (id, lv) => { const l = EX[id].levels[lv + 1]; return l && /^(Standard|Trudniej|Z (?!drążkiem))/.test(l.tag || '') ? lv + 1 : -1; };
+  const topDose = x => (x.sides ? (x.sets > 2 ? x.sets / 2 + ' × ' : '') : x.sets + ' × ') + x.hi + (x.u === 's' ? ' s' : '') + (x.sides ? ' na stronę' : x.side ? ' ' + x.side : '');
+  const isTop = (x, v) => v.length >= x.sets && v.slice(0, x.sets).every(n => n >= x.hi);
+  /* how many workouts in a row, counted back from the newest, reached the upper bound in every set: 0, 1 or 2 */
+  function topRun(id, lv, now) {
+    if (!climbs(id) || !EX[id]) return 0;
+    const x = ex(id, lv), rows = (now ? [now] : []).concat(pastFor(id, lv, STEP_UPS).map(p => p.v)).slice(0, STEP_UPS);
+    const k = rows.findIndex(v => !isTop(x, v));
+    return k < 0 ? rows.length : k;
+  }
+  const readyUp = (id, lv, now) => topRun(id, lv, now) === STEP_UPS;
+  /* the way to the harder level, shown while training: what to reach, how much was missing last time, one of two done */
+  function climbLine(id, lv, x) {
+    const run = topRun(id, lv), last = pastFor(id, lv, 1)[0], goal = topDose(x);
+    const miss = last ? Array.from({ length: x.sets }, (_, k) => Math.max(0, x.hi - (last.v[k] || 0))).reduce((a, b) => a + b, 0) : 0;
+    const cnt = x.u === 's' ? miss + ' s' : miss + (miss === 1 ? ' powtórzenia' : ' powtórzeń');
+    const box = el('div', 'climb'), pips = el('span', 'pips');
+    for (let k = 0; k < STEP_UPS; k++) pips.append(el('i', k < run ? 'on' : ''));
+    pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', 'Pełne treningi z rzędu: ' + run + ' z ' + STEP_UPS);
+    const up = nextLv(id, lv) > 0 ? 'wejdziesz na wyższy poziom' : x.gear ? 'weźmiesz cięższe hantle' : x.band ? 'weźmiesz mocniejszą gumę' : 'dołożysz trudności';
+    box.append(pips, el('p', '', run ? '1 z 2 zrobione. Dziś znowu ' + goal + ', a potem ' + up + '.' : last ? 'Cel to ' + goal + '. Ostatnio zabrakło ' + cnt + '.' : 'Cel to ' + goal + ' w dwóch treningach z rzędu.'));
+    return box;
+  }
+  /* the name of a level in a sentence: its own exercise name when it has one, else its tag */
+  const lvName = (id, k) => { const l = EX[id].levels[k]; return '„' + l.tag + '”' + (l.what && l.what !== ex(id).n ? ', czyli ' + lc(l.what) : ''); };
+  /* the top level has nothing above it: what to add instead */
+  const beyond = x => x.gear ? 'Następnym razem weź cięższe hantle.' : x.band ? 'Następnym razem weź mocniejszą gumę.' : x.u === 's' ? 'To najwyższy poziom, możesz wydłużać czas.' : 'To najwyższy poziom, możesz zwolnić ruch w dół do 3 sekund.';
   const DAY = 86400000;
   const weekStart = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
   const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -214,7 +258,7 @@
   }
   function bestSum(id, lv, rows) {
     let m = 0;
-    for (const r of rows) { if (rowLv(r, id) !== lv) continue; const v = nums(r.reps[id]); const t = v.reduce((a, b) => a + b, 0); if (t > m) m = t; }
+    for (const r of rows) { if (rowLv(r, id) !== lv || !sameEx(id, lv, r.ts)) continue; const v = nums(r.reps[id]); const t = v.reduce((a, b) => a + b, 0); if (t > m) m = t; }
     return m;
   }
   const fmtDay = ts => { const d = new Date(ts); return d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); };
@@ -273,7 +317,7 @@
       const x = ex(id), li = el('li'), P = D.figures[x.fig]; li.append(el('span', '', x.n));
       // a small still drawing of the position; the stylesheet shows it in the main card of the home screen
       const box = el('i', 'fig sfig'); li.append(box);
-      if (P) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
+      if (P && !filmStill(box, x.fig, x.tempo, x.film)) { const f = buildFig(P, x.n); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); box.append(f.svg); }
       const ds = el('span', '', dose(x));
       // on the home screen: what was done last time on this level
       const last = withLast ? pastFor(id, lvOf(id), 1)[0] : null;
@@ -282,9 +326,14 @@
     });
     return ul;
   }
-  let tick = null, lastKey = '';
+  let tick = null, lastKey = '', lastDepth = 0, lastFill = null, enterT = 0;
+  /* a programme change reloads the page: the new home must open at its top, not where the old page was scrolled */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
   /* the screens that make an own programme */
-  const OWN = ['new', 'make', 'paste', 'preview'], CUSTOM = window.KALISTENIKA_CUSTOM || null;
+  const CUSTOM = window.KALISTENIKA_CUSTOM || null;
+  /* EXT: the screens of ext-ui.js (first run, shared plan, plan editor, privacy). They hook in at the marked places. */
+  const EXT = window.KALISTENIKA_EXT || null;
+  const OWN = ['new', 'make', 'paste', 'preview'].concat(EXT ? Object.keys(EXT.views) : []);
   function clearTick() { if (tick) { clearInterval(tick); tick = null; } if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function save() { lsSet(SKEY, session); }
   function screenKey() {
@@ -298,7 +347,12 @@
     if (!chosen && !OWN.includes(view)) view = 'pick';
     const k = screenKey();
     const scr = screenName();
-    app.className = (k !== lastKey ? 'enter ' : '') + 'v-' + scr;
+    /* direction of travel: deeper into the app or a session slides in from the right, a way back from the left */
+    const dp = screenDepth();
+    app.className = (k !== lastKey ? 'enter ' + (dp < lastDepth ? 'back ' : 'fwd ') : '') + 'v-' + scr;
+    lastDepth = dp;
+    /* the entry classes go once the entry has played, so a turn of the phone or a resize does not replay it */
+    clearTimeout(enterT); enterT = setTimeout(() => app.classList.remove('enter', 'fwd', 'back'), 1400);
     document.body.dataset.view = scr;
     lastKey = k;
     renderNav();
@@ -307,10 +361,16 @@
     else if (view === 'make') renderMake();
     else if (view === 'paste') renderPaste();
     else if (view === 'preview') renderPreview();
+    else if (EXT && EXT.views[view]) EXT.views[view](API);
     else if (view === 'pick') renderPick();
     else if (view === 'all') renderAll();
     else if (session && view === 'work') renderWorkout();
     else renderHome();
+  }
+  function screenDepth() {
+    if (view === 'pick') return 0;
+    if (session && view === 'work') return 10 + session.i;
+    return view === 'home' ? 1 : 2;
   }
   /* which screen is on: the layout and the navigation depend on it */
   function screenName() {
@@ -327,7 +387,9 @@
     all: 'M4 6h16M4 12h16M4 18h10',
     hist: 'M5 20V10m7 10V4m7 16v-7',
     gear: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 4.5v5M9 14.5v5',
-    close: 'M6 6l12 12M18 6 6 18'
+    close: 'M6 6l12 12M18 6 6 18',
+    up: 'M6 14l6-6 6 6',
+    down: 'M6 10l6 6 6-6'
   };
   function icon(k) { const s = sv('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.append(sv('path', { d: ICON[k] })); return s; }
   function jump(v) {
@@ -361,7 +423,7 @@
       if (o[0] === cur) b.setAttribute('aria-current', 'page'); b.dataset.go = o[0]; places.append(b);
     });
     navEl.append(places);
-    const foot = el('div', 'navgroup navfoot'); foot.append(el('span', 'navlbl', 'Wygląd'), lookSeg('Jak w systemie'));
+    const foot = el('div', 'navgroup navfoot'), gr = btn('place', '', openSettings); gr.append(icon('gear'), el('span', '', 'Ustawienia')); foot.append(gr, el('span', 'navlbl', 'Wygląd'), lookSeg('Jak w systemie'));
     navEl.append(foot);
   }
   const TK = 'kalistenika-wyglad-v1';
@@ -379,7 +441,7 @@
   }
   function go(v) { view = v; try { if (!(history.state && history.state.v === v)) history.pushState({ v: v }, ''); } catch (e) {} render(); scrollTo(0, 0); }
   function goHome() { view = 'home'; try { if (history.state && history.state.v) { history.back(); return; } } catch (e) {} render(); scrollTo(0, 0); }
-  addEventListener('popstate', () => { view = 'home'; render(); scrollTo(0, 0); });
+  addEventListener('popstate', () => { view = (EXT && EXT.back && EXT.back(API)) || 'home'; render(); scrollTo(0, 0); });
   /* a workout may end with stretching: its own step between the last exercise and the summary */
   function stretchDue() { const w = W[session.t]; return !!(w.stretch && w.stretch.length && !session.str); }
   function stepLabel() { const n = W[session.t].ex.length; return session.i === 0 ? (W[session.t].warmTitle || 'Rozgrzewka').toLowerCase() : session.i > n ? (stretchDue() ? 'rozciąganie' : 'podsumowanie') : 'ćwiczenie ' + session.i + ' z ' + n; }
@@ -390,6 +452,8 @@
   if (figOn == null) figOn = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   /* The figure: every limb is drawn twice (a darker copy below, a lighter one on top), the far
      arm and leg are darker, and a mat and a shadow sit under it. That is the whole 3D effect. */
+  /* an exercise whose level has a rendered film shows a small still of it where a small drawing would stand (film3d.js) */
+  function filmStill(box, key, tempo, level) { const i = window.FORMA_FILM3D && window.FORMA_FILM3D.still && window.FORMA_FILM3D.still(key, tempo, level); if (i) { box.classList.add('f3box'); box.append(i); } return !!i; }
   function buildFig(P, label) {
     const A = P[0], B = P[1];
     const moves = !!(B && A.l.length === B.l.length && A.l.every((l, i) => l.p.length === B.l[i].p.length));
@@ -421,17 +485,18 @@
     return { svg: svg, draw: draw, moves: moves };
   }
   PLANS.forEach(p => { p.buildFig = buildFig; });
-  function figure(key, label, tempo, mirror) {
+  function figure(key, label, tempo, mirror, level) {
     const P = D.figures[key]; if (!P) return null;
+    /* an exercise with a rendered film (film3d.js) shows it in the drawing's place */
+    const F3 = window.FORMA_FILM3D && window.FORMA_FILM3D.build(key, tempo, { level: level, mirror: mirror, label: label, cap: P[0].cap || '', on: () => figOn, set: v => { figOn = v; lsSet(FKEY, figOn); } });
+    if (F3) return F3;
     const A = P[0], B = P[1], box = el('div', 'fig' + (mirror ? ' mirror' : '')), f = buildFig(P, label);
-    // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space
-    requestAnimationFrame(() => {
-      if (!f.svg.isConnected || !f.svg.getBBox) return;
-      let top = 99;
-      try { f.svg.querySelectorAll('.t,.head').forEach(n => { const b = n.getBBox(); if (b.width || b.height) top = Math.min(top, b.y); }); } catch (e) { return; }
-      top = Math.floor(Math.min(top - 9, 30));
-      if (top > 0) f.svg.setAttribute('viewBox', '0 ' + top + ' 120 ' + (73 - top));
-    });
+    // a low figure (lying, kneeling) leaves the top of the drawing empty: crop it, so the figure is drawn larger in the same space.
+    // The highest point is taken from every pose, so a limb that rises in the second pose is never cut.
+    let top = 99;
+    (f.moves ? [A, B] : [A]).forEach(F => { top = Math.min(top, F.h[1] - 6.2); F.l.forEach(l => { for (let j = 1; j < l.p.length; j += 2) top = Math.min(top, l.p[j]); }); });
+    top = Math.floor(Math.min(top - 9, 30));
+    if (top > 0) f.svg.setAttribute('viewBox', '0 ' + top + ' 120 ' + (73 - top));
     const cap = el('div', 'figcap', A.cap || '');
     box.append(f.svg, cap);
     if (!f.moves) { if (!A.cap) cap.hidden = true; return box; }
@@ -449,7 +514,7 @@
     };
     const tg = btn('figbtn', '', () => { figOn = !figOn; lsSet(FKEY, figOn); set(); });
     const set = () => {
-      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch';
+      tg.textContent = figOn ? 'Zatrzymaj ruch' : 'Pokaż ruch'; tg.setAttribute('aria-pressed', figOn);
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       if (figOn) { t0 = performance.now(); raf = requestAnimationFrame(frame); } else show(1);
     };
@@ -475,7 +540,9 @@
   /* a short film behind the programme's name: it plays once per visit, without sound, and stays on its last frame.
      With reduced motion, data saving, or after it has played, the last frame is shown as a picture. */
   function film() {
-    const v = D.video; if (!v || !v.src || !v.still) return null;
+    const V = D.video; if (!V || !V.src || !V.still) return null;
+    // a phone held upright gets the cut made for it: the same shots, framed around the person
+    const v = V.tall && V.tall.src && V.tall.still && matchMedia('(max-width:699px) and (orientation:portrait)').matches ? Object.assign({}, V.tall, { at: V.tall.at || '50% 50%' }) : V;
     const key = 'kalistenika-film-' + D.id;
     let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) {}
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
@@ -599,7 +666,7 @@
     const card = el('section', 'card hero'), hm = el('div', 'heromain'), hs2 = el('div', 'heroside');
     const top = (eyebrow, title, lines, figOf, start) => {
       const t = el('div', 'herotop'), tx = el('div', 'headtxt');
-      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big', title));
+      tx.append(el('span', 'eyebrow', eyebrow), el('div', 'big' + (String(title).length > 11 ? ' long' : ''), title));
       const fl = lines.filter(Boolean); if (fl.length) tx.append(el('p', 'factline', fl.join(' · ')));
       const fm = film(), ph = fm || photo(0);
       if (ph) { t.classList.add('photohead'); if (fm) t.classList.add('kino'); t.append(ph); }
@@ -639,14 +706,21 @@
     const more = el('nav', 'more'); more.setAttribute('aria-label', 'Więcej');
     const others = !session && !PICKS ? ORDER.filter(k => k !== n) : [];
     if (others.length) {
-      const row = el('div', 'sessrow'), shown = new Set();
+      const row = el('div', 'sessrow'), shown = new Set(W[n].ex.map(id => ex(id).fig));
+      // the built-in programmes have a photograph for every session: [file, the part that must stay in view]
+      const COVERS = { 'sila.a': '50% 36%', 'sila.b': '50% 60%', 'sila.c': '50% 66%', 'rozciaganie.a': '40% 56%', 'rozciaganie.b': '50% 16%', 'rozciaganie.c': '60% 42%', 'rozciaganie.gora': '50% 34%' };
       others.forEach(k => {
-        // each cover shows a drawing of its own: the first exercise of the session that no other cover has taken
+        // each cover shows an exercise of its own: the first one of the session that neither the workout above nor another cover has
         const w = W[k], b = btn('sesscard', '', () => startW(k)), art = el('span', 'fig scover'), t = el('span', 'ltxt');
-        const figs = w.ex.map(id => ex(id).fig).filter(g => D.figures[g]), key = figs.find(g => !shown.has(g)) || figs[0], P = D.figures[key]; shown.add(key);
-        if (P) { const f = buildFig(P, w.name); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); art.append(f.svg); }
+        const xs = w.ex.map(id => ex(id)).filter(x => D.figures[x.fig]), x = xs.find(x => !shown.has(x.fig)) || xs[0], P = x && D.figures[x.fig]; if (x) shown.add(x.fig);
+        const at = COVERS[D.id + '.' + k];
+        if (at) {
+          const im = el('img', 'scphoto'); im.src = 'zdjecia/' + D.id + '-' + k + '.jpg'; im.alt = ''; im.decoding = 'async'; im.style.objectPosition = at;
+          b.classList.add('photo'); b.append(im); row.classList.add('photos');
+        } else if (P && !filmStill(art, x.fig, x.tempo, x.film)) { const f = buildFig(P, w.name); f.draw(P[1] ? 1 : 0); f.svg.setAttribute('aria-hidden', 'true'); art.append(f.svg); }
         t.append(el('b', '', startLbl(w)), el('small', '', cap(w.sub) + ', ' + exCount(w.ex.length)));
-        b.append(art, t); row.append(b);
+        if (!at) b.append(art);
+        b.append(t); row.append(b);
       });
       more.append(el('h2', '', 'Poza kolejką'), row);
     }
@@ -674,16 +748,23 @@
     if (D.custom && CUSTOM) {
       const mc = el('section', 'card own'), inp = el('input', 'field'); inp.type = 'text'; inp.maxLength = 40; inp.value = D.title; inp.setAttribute('aria-label', 'Nazwa programu');
       const row = el('div', 'row');
-      row.append(btn('ghost', 'Zmień nazwę', () => { if (inp.value.trim() && CUSTOM.rename(D.id, inp.value)) location.reload(); }));
+      const say = el('p', 'muted'); say.setAttribute('role', 'status');
+      row.append(btn('ghost', 'Zmień nazwę', () => {
+        if (!inp.value.replace(/[<>\s]/g, '')) { say.textContent = 'Wpisz nazwę programu, zanim ją zmienisz.'; inp.value = D.title; inp.focus(); return; }
+        if (inp.value.trim() === D.title) { say.textContent = 'Program ma już taką nazwę.'; return; }
+        if (CUSTOM.rename(D.id, inp.value)) location.reload(); else say.textContent = 'Nie udało się zapisać nazwy. Sprawdź, czy przeglądarka ma wolne miejsce na dane.';
+      }));
       let armed = false;
       const del = btn('ghost quiet', 'Usuń program', () => {
         if (!armed) { armed = true; del.textContent = 'Na pewno? Znikną też jego wyniki. Stuknij ponownie'; return; }
         CUSTOM.remove(D.id); lsSet(PKEY, (PLANS.find(isRoot) || PLANS[0]).id); location.reload();
       });
       row.append(del);
-      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : 'Własny program ułożony w kreatorze.'), inp, row);
+      mc.append(el('h2', '', 'Ten program'), el('p', 'muted', D.from === 'import' ? 'Własny program wczytany z rozmowy z czatem.' : D.from === 'kopia' ? 'Twoja wersja gotowego programu.' : D.from === 'link' ? 'Własny program dodany z linku.' : D.from === 'edytor' ? 'Własny program ułożony ręcznie.' : 'Własny program ułożony w kreatorze.'), inp, row, say);
       L.put(zs, 5, mc);
+      if (EXT && EXT.ownCard) EXT.ownCard(API, mc, row);
     }
+    if (EXT && EXT.home) EXT.home(API, { L: L, side: zs, info: zi, regular: hs });
   }
   /* A sheet: a panel over the page, from the bottom on a phone. It closes on its button, on a tap outside and on Escape. */
   function sheet(title, cls, fill) {
@@ -694,8 +775,19 @@
     const body = el('div', 'sheetbody'); fill(body, d); d.append(body);
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => d.remove());
+    /* on a phone the sheet follows the finger: pulled down from its head by a quarter of its height, it closes */
+    let y0 = null, dy = 0;
+    hd.addEventListener('touchstart', e => { if (e.touches.length === 1) { y0 = e.touches[0].clientY; dy = 0; d.style.transition = 'none'; } }, { passive: true });
+    hd.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); d.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    const drop = () => {
+      if (y0 === null) return; y0 = null; d.style.transition = 'transform .2s ease';
+      if (dy > Math.max(70, d.offsetHeight / 4)) { d.style.transform = 'translateY(100%)'; setTimeout(() => d.close(), 180); } else d.style.transform = '';
+    };
+    hd.addEventListener('touchend', drop); hd.addEventListener('touchcancel', drop);
     document.body.append(d);
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    /* the dialog itself takes focus, so no ring lands on the close button after a tap */
+    d.tabIndex = -1; try { d.focus({ preventScroll: true }); } catch (e) {}
     return d;
   }
   /* every programme with its picture and one line about it, then the way to a new one: two taps change the programme */
@@ -728,6 +820,23 @@
       body.append(el('h3', '', 'Rozciąganie'), modeSeg(openSettings), el('p', 'muted', MODE_TXT));
       if (lsGet(GKEY) === true) body.append(el('h3', '', 'Czas na przygotowanie'), leadSeg(openSettings), el('p', 'muted', 'Tyle sekund aplikacja czeka przed nową pozycją, gdy prowadzi Cię sama. W tym czasie widzisz opis i rysunek następnej pozycji.'));
       body.append(linkRow('Historia i kopia zapasowa', 'Wyniki, postępy i plik z kopią', () => { const d = body.closest('dialog'); if (d) d.close(); go('hist'); }));
+      if (CUSTOM && CUSTOM.bandNames) body.append(linkRow('Moje gumy', 'Wpisz, jakie masz gumy, a zobaczysz je przy ćwiczeniach', openBands));
+      if (EXT && EXT.settings) EXT.settings(API, body);
+    });
+  }
+  /* The plans speak of five strengths, because every maker has its own colours and its own way of counting kilograms.
+     Here a person says which of their bands is which, and the exercises then name that band too. */
+  function openBands() {
+    sheet('Moje gumy', 'setsheet', body => {
+      body.append(el('p', 'muted', 'Każda firma oznacza gumy inaczej, dlatego plan podaje tylko, jak mocna ma być guma. Ułóż swoje gumy od najsłabszej do najmocniejszej i wpisz kolor albo kilogramy z opakowania. Puste pola pomiń.'));
+      const names = CUSTOM.bandNames();
+      ['Bardzo lekka', 'Lekka', 'Średnia', 'Mocna', 'Bardzo mocna'].forEach((t, k) => {
+        const lb = el('label', 'bandrow'), inp = el('input'); lb.append(el('span', '', t), inp);
+        inp.type = 'text'; inp.maxLength = 20; inp.autocomplete = 'off'; inp.placeholder = 'kolor albo kg'; inp.value = names[k + 1] || '';
+        inp.addEventListener('input', () => CUSTOM.setBandName(k + 1, inp.value));
+        body.append(lb);
+      });
+      body.append(el('p', 'muted', 'Dobra guma to taka, przy której ostatnie 2–3 powtórzenia są trudne. Gdy dobijasz do końca bez wysiłku, weź mocniejszą.'), btn('primary', 'Gotowe', () => { const d = body.closest('dialog'); if (d) d.close(); render(); }));
     });
   }
   /* a card that opens and closes on a tap */
@@ -755,10 +864,12 @@
       const P = p.figures[p.cover], drawn = () => { if (!P) return; const f = buildFig(P, p.title), box = el('div', 'fig cover'); box.append(f.svg); c.prepend(box); if (f.moves) covers.push(f); f.draw(1); };
       if (p.video && p.video.still) {
         const t = el('div', 'herotop photohead'), im = el('img', 'photo'); im.src = p.video.still; im.alt = ''; im.decoding = 'async'; if (p.video.at) im.style.objectPosition = p.video.at;
-        im.addEventListener('error', () => { t.remove(); drawn(); });
-        t.append(im); c.append(t);
-      } else drawn();
-      c.append(el('div', 'big', p.title), el('p', 'muted', p.pick || p.lead || ''));
+        // the name stands on the picture; when the picture does not load, it goes back under the drawing
+        const name = el('div', 'big', p.title), tx = el('div', 'headtxt'); tx.append(name);
+        im.addEventListener('error', () => { t.remove(); c.prepend(name); drawn(); });
+        t.append(im, tx); c.append(t);
+      } else { drawn(); c.append(el('div', 'big', p.title)); }
+      c.append(el('p', 'muted', p.pick || p.lead || ''));
       if (p.safety) c.append(el('p', 'note opt', p.safety.items[0]));
       c.append(btn('primary', 'Wybieram: ' + (p.short || p.title).toLowerCase(), () => {
         if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); return; }
@@ -772,6 +883,7 @@
       grid.append(c);
     }
     app.append(grid);
+    if (EXT && EXT.pick) EXT.pick(API, grid, covers);
     // one loop moves the figures of all cards
     if (covers.length && figOn) {
       const t0 = performance.now(), T = 3200;
@@ -799,12 +911,13 @@
     w.ex.forEach((id, i) => {
       const x = ex(id), cur = lvOf(id), d = el('details', 'card fold xrow'), sm = el('summary');
       const P = D.figures[x.fig];
-      if (P) { const f = buildFig(P, x.n), box = el('div', 'fig thumb'); box.append(f.svg); sm.append(box); figs.push(f); }
+      if (P) { const box = el('div', 'fig thumb'); sm.append(box); if (!filmStill(box, x.fig, x.tempo, x.film)) { const f = buildFig(P, x.n); box.append(f.svg); figs.push(f); } }
       const txt = el('div', 'xtxt');
       txt.append(el('b', '', (i + 1) + '. ' + x.n), el('small', '', dose(x) + (EX[id].levels.length > 1 ? ' · ' + x.tag.toLowerCase() : '')));
       if (x.grp || x.opt) txt.append(el('small', x.opt ? 'note opt' : '', x.opt || x.grp));
       sm.append(txt); d.append(sm);
       if (x.note) d.append(el('p', 'xnote', x.note));
+
       if (x.band) { const b = el('p', 'band'); b.append(el('b', '', 'Taśma: '), x.band); d.append(b); }
       if (x.gear) { const b = el('p', 'band'); b.append(el('b', '', 'Sprzęt: '), x.gear); d.append(b); }
       d.append(el('p', 'muted', 'Przerwa po serii: ' + restOf(x) + ' s'));
@@ -933,6 +1046,8 @@
           try { localStorage.setItem(pre + 'historia-v1', JSON.stringify(rows)); localStorage.setItem(pre + 'uwagi-v1', JSON.stringify(ns)); localStorage.setItem(pre + 'poziomy-v1', JSON.stringify(lvs)); } catch (e) {}
           lsSet(PKEY, nid); location.reload(); return;
         }
+        // a copy of a programme this device does not know, with no programme inside: its results must not land in the open one
+        if (d && typeof d.plan === 'string' && !from) { flash = 'Ta kopia należy do programu, którego nie ma na tym urządzeniu, i nie zawiera samego programu. Nic nie zostało wczytane.'; render(); return; }
         if (d && d.app === 'kalistenika' && from && from !== D) { flash = 'Ta kopia jest z planu „' + from.title + '”. Przełącz program u góry ekranu głównego i wczytaj ją tam.'; render(); return; }
         const rows = (d && Array.isArray(d.hist) ? d.hist : []).filter(okRow);
         const m = new Map(); hist.concat(rows).forEach(r => m.set(r.ts, r));
@@ -949,8 +1064,8 @@
 
   /* own notes per exercise */
   function noteBox(id, lv) {
-    const box = el('section', 'card notes');
-    box.append(el('h2', '', 'Moje uwagi'));
+    const box = el('section', 'xpart notes');
+    box.append(el('h3', '', 'Moje uwagi'));
     notes.filter(n => n.id === id).slice(0, 2).forEach(n => { const p = el('p', 'mynote'); p.append(el('small', '', fmtDay(n.ts) + ' · '), n.text); box.append(p); });
     if (draft.id !== id) draft = { id: id, text: '', open: false };
     if (!draft.open) { box.append(btn('ghost small', 'Dodaj uwagę', () => { draft.open = true; render(); })); return box; }
@@ -989,11 +1104,15 @@
     app.append(topNav('Nowy program'));
     app.append(el('div', 'exname', 'Własny program'));
     app.append(el('p', 'lead', 'Własny program składasz z ćwiczeń, które aplikacja już zna, razem z rysunkami, filmami i poziomami trudności. Zapisany program pojawia się obok pozostałych i ma własną historię.'));
-    if (full()) { app.append(el('p', 'note opt', 'Masz już ' + CUSTOM.MAX_PLANS + ' własnych programów i to jest komplet. Usuń jeden z nich, żeby dodać nowy.')); return; }
+    if (full()) { app.append(el('p', 'note opt', 'Masz już ' + CUSTOM.MAX_PLANS + ' własnych programów i to jest komplet. Żeby dodać nowy, otwórz jeden z nich i usuń go przyciskiem „Usuń program” na dole ekranu głównego.'));
+      const own = el('section', 'card'); own.append(el('h2', '', 'Twoje programy'));
+      PLANS.filter(p => p.custom).forEach(p => own.append(btn('ghost', 'Otwórz „' + p.title + '”', () => usePlan(p))));
+      app.append(own); return; }
     const g = el('div', 'pickgrid two');
     const a = el('section', 'card choice'); a.append(el('span', 'eyebrow', 'Kilka pytań'), el('div', 'big', 'Kreator planu'), el('p', 'muted', 'Odpowiadasz na sześć pytań o cel, sprzęt, czas i ograniczenia. Aplikacja układa plan według stałych reguł, bez internetu i bez sztucznej inteligencji.'), btn('primary', 'Otwórz kreator', () => { wizRoute = false; sub('make'); }));
     const b = el('section', 'card choice'); b.append(el('span', 'eyebrow', 'Rozmowa z czatem'), el('div', 'big', 'Plan z ChatGPT'), el('p', 'muted', 'Kopiujesz gotowe polecenie do ChatGPT albo innego czatu. Czat przeprowadza z Tobą wywiad i oddaje plan, który tutaj wklejasz.'), btn('primary', 'Wczytaj plan z czatu', () => { pasteRes = null; sub('paste'); }));
     g.append(a, b); app.append(g);
+    if (EXT && EXT.newScreen) EXT.newScreen(API, g);
   }
   /* one question: a heading and a row of answers; several answers may be allowed */
   function ask(title, hint, opts, isOn, pick) {
@@ -1003,9 +1122,15 @@
     c.append(el('h2', '', title)); if (hint) c.append(el('p', 'muted', hint)); c.append(sg);
     return c;
   }
+  /* a name not used by another own programme: „Plan”, then „Plan 2”, „Plan 3” */
+  function freeName(name) {
+    const used = CUSTOM.read().map(p => p.spec && p.spec.name), base = String(name).slice(0, 36); let n = name, k = 2;
+    while (used.indexOf(n) >= 0 && k < 99) n = base + ' ' + k++;
+    return n;
+  }
   function renderMake() {
     app.append(topNav('Kreator planu'));
-    app.append(el('div', 'exname', 'Kreator planu'), el('p', 'lead', 'Sześć pytań. Plan zobaczysz przed zapisaniem i nic nie zapisuje się samo.'));
+    app.append(el('div', 'exname', 'Kreator planu'), el('p', 'lead', 'Sześć pytań z gotowymi odpowiedziami. Zmień te, które do Ciebie nie pasują. Plan zobaczysz przed zapisaniem i nic nie zapisuje się samo.'));
     const g = el('div', 'askgrid');
     g.append(ask('Jaki masz cel?', '', [['sila', 'Sylwetka i siła'], ['sprawnosc', 'Ogólna sprawność'], ['plecy', 'Zdrowe plecy'], ['porod', 'Powrót po porodzie']], v => wiz.goal === v, v => { wiz.goal = v; }));
     g.append(ask('Jaki masz sprzęt?', 'Zaznacz wszystko, co masz. Bez sprzętu plan też powstanie.', [['band', 'Taśma oporowa'], ['dumbbells', 'Hantle']], v => wiz[v], v => { wiz[v] = !wiz[v]; }));
@@ -1015,20 +1140,25 @@
     g.append(ask('Czy coś Cię ogranicza?', 'Zaznacz to, co Cię dotyczy. Możesz nie zaznaczać niczego.', [['back', 'Ból pleców'], ['knees', 'Kolana'], ['postpartum', 'Jestem po porodzie']], v => wiz[v], v => { wiz[v] = !wiz[v]; }));
     app.append(g);
     const end = el('section', 'card askend');
-    if (wizRoute) {
+    /* the postpartum answers lead to the ready programme at once, without a tap on a button that could not make a plan */
+    if (wizRoute || wiz.goal === 'porod' || wiz.postpartum) {
       const pp = PLANS.find(p => p.id === 'porod');
       end.append(el('h2', '', 'Po porodzie zacznij od gotowego programu'), el('p', 'note opt', 'Kreator nie układa treningu siłowego na okres po porodzie. O tym, kiedy wolno ćwiczyć, decyduje lekarz, a ćwiczenia dobiera fizjoterapeuta uroginekologiczny.'));
       if (pp) end.append(btn('primary', 'Otwórz program „Po porodzie”', () => usePlan(pp)));
     } else {
       if (wiz.back || wiz.knees || wiz.goal === 'plecy') end.append(el('p', 'note opt', 'Przy bólu pleców albo kolan najpierw skonsultuj plan z lekarzem albo fizjoterapeutą. Kreator dobiera łagodniejsze warianty, ale nie zastępuje ich zaleceń.'));
+      const gearTxt = wiz.band && wiz.dumbbells ? 'z taśmą i hantlami' : wiz.band ? 'z taśmą oporową' : wiz.dumbbells ? 'z hantlami' : 'bez sprzętu';
+      end.append(el('p', 'muted wizsum', 'Powstanie plan na ' + wiz.days + ' dni w tygodniu, po około ' + wiz.time + ' minut na trening, ' + gearTxt + '.'));
       end.append(btn('primary', 'Pokaż plan', () => {
         const r = CUSTOM.wizard(wiz);
         if (r.route === 'porod') { wizRoute = true; render(); return; }
         const c = r.spec && CUSTOM.clean(r.spec);
         if (!c || !c.ok) { flash = 'Nie udało się ułożyć planu.'; render(); return; }
-        pending = { spec: c.spec, src: 'kreator', notes: [], consult: !!r.consult, back: 'make' }; sub('preview');
+        c.spec.name = freeName(c.spec.name);
+        pending = { spec: c.spec, src: 'kreator', notes: r.hints || [], consult: !!r.consult, back: 'make' }; sub('preview');
       }));
     }
+    end.append(btn('ghost quiet', '‹ Wróć do wyboru', () => sub('new')));
     app.append(end);
   }
   function renderPaste() {
@@ -1044,13 +1174,15 @@
     one.append(el('span', 'eyebrow', 'Krok 1'), el('h2', '', 'Skopiuj polecenie i wklej je w czacie'), el('p', 'muted', 'Polecenie zawiera listę ćwiczeń i format odpowiedzi. Odpowiedz czatowi na pytania, a na końcu dostaniesz plan w jednym bloku.'), cp, fold0);
     const two = el('section', 'card'), ta = el('textarea', 'paste'); ta.rows = 8; ta.maxLength = 60000; ta.value = pasteText; ta.placeholder = 'Tutaj wklej odpowiedź czatu z planem'; ta.setAttribute('aria-label', 'Odpowiedź czatu z planem');
     ta.addEventListener('input', () => { pasteText = ta.value; });
+    ta.addEventListener('paste', () => { const old = two.querySelector('.errhead'), list = two.querySelector('.errs'); if (old) old.remove(); if (list) list.remove(); pasteRes = null; });
     two.append(el('span', 'eyebrow', 'Krok 2'), el('h2', '', 'Wklej odpowiedź z planem'), el('p', 'muted', 'Możesz wkleić całą odpowiedź, razem z tekstem dookoła. Aplikacja sama znajdzie plan i sprawdzi go przed pokazaniem.'), ta);
     if (pasteRes && !pasteRes.ok) { const er = el('ul', 'errs'); pasteRes.errors.forEach(t => er.append(el('li', '', t))); two.append(el('p', 'errhead', 'Tego planu nie da się wczytać.'), er); }
     two.append(btn('primary', 'Sprawdź plan', () => {
       pasteRes = CUSTOM.parse(ta.value);
       if (!pasteRes.ok) { render(); return; }
+      pasteRes.spec.name = freeName(pasteRes.spec.name);
       pending = { spec: pasteRes.spec, src: 'import', notes: pasteRes.notes, consult: false, back: 'paste' }; sub('preview');
-    }));
+    }), btn('ghost quiet', '‹ Wróć do wyboru', () => sub('new')));
     L.put(L.main, 1, one); L.put(L.side, 2, two);
   }
   function renderPreview() {
@@ -1066,6 +1198,10 @@
     if (pending.spec.note) head.append(el('p', 'muted', pending.spec.note));
     if (pending.consult) head.append(el('p', 'note opt', 'Zaznaczono dolegliwości. Zanim zaczniesz, skonsultuj plan z lekarzem albo fizjoterapeutą. Aplikacja nie zastępuje ich zaleceń.'));
     if (pending.src === 'import') head.append(el('p', 'muted', 'Plan pochodzi z czatu. Aplikacja nie ocenia, czy jest dla Ciebie odpowiedni. Przy dolegliwościach skonsultuj go z lekarzem albo fizjoterapeutą.'));
+    if (pending.src === 'import' && P) {
+      const need = []; P.workouts.forEach(w => w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], g = l.gear ? (/hantl/i.test(l.gear) ? 'hantli' : 'drążka') : l.band || x.band ? 'taśmy oporowej' : ''; if (g && need.indexOf(g) < 0) need.push(g); }));
+      head.append(el('p', 'muted', need.length ? 'Do tego planu potrzebujesz ' + (need.length > 1 ? need.slice(0, -1).join(', ') + ' i ' + need[need.length - 1] : need[0]) + '.' : 'Ten plan nie wymaga żadnego sprzętu.'));
+    }
     pending.notes.forEach(t => head.append(el('p', 'note opt', t)));
     head.append(btn('primary', 'Zapisz program', () => {
       const id = CUSTOM.add(pending.spec, pending.src);
@@ -1073,12 +1209,14 @@
       pending = null; pasteText = ''; pasteRes = null; lsSet(PKEY, id);
       try { history.replaceState(null, ''); } catch (e) {}
       location.reload();
-    }), btn('ghost quiet', pending.back === 'paste' ? '‹ Wróć do wklejania' : '‹ Wróć do pytań', () => sub(pending.back)));
+    }), btn('ghost quiet', pending.backLabel || (pending.back === 'paste' ? '‹ Wróć do wklejania' : '‹ Wróć do pytań'), () => sub(pending.back)));
+    if (EXT && EXT.preview) EXT.preview(API, head);
     L.put(L.side, 1, head);
     P.workouts.forEach((w, i) => {
       const c = el('section', 'card'), ul = el('ol', 'plain steps');
       w.ex.forEach(id => { const x = P.exercises[id], l = x.levels[x.std], li = el('li'); li.append(el('span', '', l.what || x.name), el('span', '', l.sets + ' × ' + (l.lo === l.hi ? l.lo : l.lo + '–' + l.hi) + (x.unit === 's' ? ' s' : '') + ((l.side != null ? l.side : x.side) ? ' ' + (l.side != null ? l.side : x.side) : ''))); ul.append(li); });
-      c.append(el('h2', '', w.name)); if (w.sub) c.append(el('p', 'muted', w.sub.charAt(0).toUpperCase() + w.sub.slice(1) + ', ' + exCount(w.ex.length) + (w.stretch ? ', na końcu rozciąganie' : '') + '.')); else c.append(el('p', 'muted', exCount(w.ex.length).replace(/^./, ch => ch.toUpperCase()) + (w.stretch ? ', na końcu rozciąganie.' : '.')));
+      const took = window.KALISTENIKA_ESTIMATE ? ', ' + window.KALISTENIKA_ESTIMATE_TEXT(window.KALISTENIKA_ESTIMATE(P, w, {})).replace(' razem z rozciąganiem na końcu', '') : '';
+      c.append(el('h2', '', w.name)); if (w.sub) c.append(el('p', 'muted', w.sub.charAt(0).toUpperCase() + w.sub.slice(1) + ', ' + exCount(w.ex.length) + took + (w.stretch ? ', na końcu rozciąganie' : '') + '.')); else c.append(el('p', 'muted', exCount(w.ex.length).replace(/^./, ch => ch.toUpperCase()) + took + (w.stretch ? ', na końcu rozciąganie.' : '.')));
       c.append(ul); L.put(L.main, 2 + i, c);
     });
   }
@@ -1087,7 +1225,13 @@
   function startW(t) {
     audioOn(); awake(true);
     session = { t: t, i: 0, s: 0, reps: {}, lv: {}, ts: Date.now(), val: null, rest: 0, sw: 0 };
-    openFilm = null; save(); go('work');
+    openFilm = null; save(); go('work'); curtain(W[t].name);
+  }
+  /* the programme's colour fills the screen with the name of the session and is drawn off; decoration only */
+  function curtain(txt) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = el('div', 'curtain'); c.setAttribute('aria-hidden', 'true'); c.append(el('b', '', txt));
+    document.body.append(c); setTimeout(() => c.remove(), 1100);
   }
   const curId = () => W[session.t].ex[session.i - 1];
   const curEx = () => ex(curId());
@@ -1099,7 +1243,10 @@
   }
   function topBar() {
     const n = W[session.t].ex.length, top = topNav(W[session.t].name + ' · ' + stepLabel(), '‹ Przerwij, wrócę później');
-    const tr = el('div', 'track'), f = el('div', 'fill'); f.style.width = Math.min(100, session.i / (n + 1) * 100) + '%'; tr.append(f);
+    const tr = el('div', 'track'), f = el('div', 'fill'); const fw = Math.min(100, session.i / (n + 1) * 100) + '%';
+    /* the bar glides from where it stood on the previous screen */
+    if (lastFill !== null && lastFill !== fw) { f.style.width = lastFill; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = fw; })); } else f.style.width = fw;
+    lastFill = fw; tr.append(f);
     top.append(tr); return top;
   }
   function renderWorkout() {
@@ -1156,13 +1303,22 @@
     const sideNow = x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) : '';
     if (sideNow) { H.append(el('p', 'sidenow', sideNow)); C.classList.add('hasside'); }
     if (split) dz.append(el('span', 'sidenow keep', split[2].replace(/^./, c => c.toUpperCase())));
-    const fg = x.fig ? figure(x.fig, x.n, x.tempo, /^praw/i.test(split ? split[2] : sideNow)) : null; if (fg) M.append(fg); else C.classList.add('nofig');
+    const fg = x.fig ? figure(x.fig, x.n, x.tempo, /^praw/i.test(split ? split[2] : sideNow), x.film) : null; if (fg) M.append(fg); else C.classList.add('nofig');
     // the film button stays in sight next to the drawing, in every programme
     if (x.videos.length) M.append(films(x));
     const sets = el('div', 'sets');
     for (let k = 0; k < x.sets; k++) sets.append(el('i', k < session.s ? 'on' : k === session.s ? 'cur' : ''));
     const sw0 = el('div', 'setwrap'); sw0.append(el('p', 'setlbl', x.sides ? sideOf(x, session.s).replace(/^./, c => c.toUpperCase()) + (x.sets > 2 ? ', seria ' + (Math.floor(session.s / 2) + 1) + ' z ' + x.sets / 2 : '') : 'Seria ' + (session.s + 1) + ' z ' + x.sets), sets);
     Bd.append(sw0);
+    const nx = nextLv(id, lv);
+    if (session.s === 0 && !nums(session.reps[id]).length && !(session.nolv && session.nolv[id]) && readyUp(id, lv)) {
+      const up = el('div', 'levelup'), rw = el('div', 'row');
+      up.append(el('b', '', nx > 0 ? 'Pora na wyższy poziom' : 'To jest już dla Ciebie lekkie'),
+        el('p', '', 'Dwa treningi z rzędu po ' + topDose(x) + '. ' + (nx > 0 ? 'Następny poziom to ' + lvName(id, nx) + '.' + (EX[id].levels[nx].gear ? ' Sprzęt: ' + EX[id].levels[nx].gear + '.' : '') : beyond(x))));
+      const keep = btn('ghost', nx > 0 ? 'Jeszcze nie' : 'Rozumiem', () => { (session.nolv = session.nolv || {})[id] = 1; save(); tap(); render(); });
+      if (nx > 0) rw.append(btn('primary', 'Zmień poziom', () => { levels[id] = nx; lsSet(LKEY, levels); session.val = null; if (session.keep) delete session.keep[id]; session.sw = 0; openFilm = null; save(); tap(); render(); scrollTo(0, 0); }));
+      rw.append(keep); up.append(rw); H.append(up); // under the dose: on a phone the sticky dock would cover it further down
+    } else if (climbs(id)) Bd.append(climbLine(id, lv, x));
     if (x.pairs) Bd.append(el('p', 'sidehint', 'Każdą stronę odliczasz osobno: lewa, potem prawa. Dłuższa przerwa jest dopiero po obu stronach.'));
     if (x.opt) Bd.append(el('p', 'note opt', x.opt));
     if (x.gear) { const gp = el('p', 'band'); gp.append(el('b', '', 'Sprzęt: '), x.gear + (x.u === 's' ? '.' : '. Dobre obciążenie, gdy ostatnie 2–3 powtórzenia są trudne.')); Bd.append(gp); }
@@ -1177,9 +1333,13 @@
     more.append(msum);
     more.open = moreFor === id || matchMedia('(min-width:900px)').matches || !!(openFilm && x.videos.some(f => f[1] === openFilm)) || (draft.id === id && draft.open);
     more.addEventListener('toggle', () => { moreFor = more.open ? id : (moreFor === id ? null : moreFor); });
-    if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else more.append(el('p', 'how', x.note));
+    /* the content of the fold is one box with parts, each under a small heading (a <details> does not space its own children) */
+    const mb = el('div', 'xin'), part = (title, cls) => { const q = el('section', 'xpart ' + cls); q.append(el('h3', '', title)); mb.append(q); return q; };
+    more.append(mb);
+    if (POS && x.note) Bd.append(el('p', 'how posnote', x.note)); else mb.append(el('p', 'how', x.note));
     // on a phone the pace sentence leaves the drawing box and is kept with the description
-    const ft = fg && fg.querySelector('.figtempo'); if (ft) more.append(el('p', 'how tempocopy', ft.textContent));
+    const ft = fg && fg.querySelector('.figtempo'); if (ft) mb.append(el('p', 'how tempocopy', ft.textContent));
+
     if (EX[id].levels.length > 1) {
       const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Poziom trudności');
       const warn = el('p', 'note opt', 'Zmiana poziomu skasuje serie zapisane już w tym ćwiczeniu. Stuknij poziom ponownie, żeby zmienić.');
@@ -1195,16 +1355,18 @@
         });
         b.setAttribute('aria-pressed', k === lv); seg.append(b);
       });
-      more.append(seg, warn);
+      const ls = part('Poziom trudności', 'lvpart'); ls.append(seg, warn);
+      if (climbs(id) && nx > 0) ls.append(el('p', 'muted lvrule', 'Następny poziom to ' + lvName(id, nx) + '.'));
     }
     const past = pastFor(id, lv, 3);
-    if (!past.length) more.append(el('p', 'muted', 'Poprzednie wyniki: brak na tym poziomie.'));
+    const ps = part('Poprzednie wyniki', 'pastpart');
+    if (!past.length) ps.append(el('p', 'muted', 'Na tym poziomie nie masz jeszcze wyników.'));
     else {
       const pl = el('ul', 'plain past');
       past.forEach(p => { const li = el('li'); li.append(el('span', '', fmtDay(p.ts)), el('span', '', p.v.join(', ') + (x.u === 's' ? ' s' : ''))); pl.append(li); });
-      more.append(el('p', 'muted', 'Poprzednie wyniki:'), pl);
+      ps.append(pl);
     }
-    more.append(noteBox(id, lv));
+    mb.append(noteBox(id, lv));
     Bd.append(more, el('div', 'spacer'));
     const dock = el('div', 'dock');
     const st = el('div', 'stepper'), val = el('div', 'val'), num = el('span', 'num', session.val), cap = el('small', '', unit(x));
@@ -1310,7 +1472,7 @@
     if (NP || needBand) {
       const more = el('details', 'nextmore'), sm = el('summary', '', needBand ? 'Podgląd ćwiczenia i sprzęt' : 'Podgląd ćwiczenia');
       more.open = GUIDED ? lsGet(VKEY) !== false : lsGet(VKEY) === true; more.append(sm);
-      if (NP) { const nf = el('div', 'fig thumb nextfig'); nf.append(buildFig(NP, x.n).svg); more.append(nf); }
+      if (NP) { const nf = el('div', 'fig thumb nextfig'); if (!filmStill(nf, x.fig, x.tempo, x.film)) nf.append(buildFig(NP, x.n).svg); more.append(nf); }
       if (needBand) { const pb = el('p', 'nextband'); pb.append(el('b', '', 'Do przygotowania: '), (x.band || x.gear) + '.'); more.append(pb); }
       if (GUIDED && x.note && session.s === 0) more.append(el('p', 'nextband', x.note));
       more.addEventListener('toggle', () => lsSet(VKEY, more.open));
@@ -1372,6 +1534,8 @@
       const li = el('li'), nm = el('span', '', x.n);
       nSets += v.length;
       if (v.length && hist.length && v.reduce((a, b) => a + b, 0) > bestSum(id, lvOf(id), hist) && bestSum(id, lvOf(id), hist) > 0) { nPr++; nm.append(el('em', 'badge', 'rekord')); }
+      if (v.length && readyUp(id, lvOf(id), v)) { const k = nextLv(id, lvOf(id)); nm.append(el('small', 'upnote', k > 0 ? 'Następnym razem przejdź na poziom ' + lvName(id, k) + '.' : beyond(x))); }
+      else if (v.length && topRun(id, lvOf(id), v) === 1) nm.append(el('small', 'upnote', nextLv(id, lvOf(id)) > 0 ? 'Pełny wynik, 1 z 2 do wyższego poziomu.' : 'Pełny wynik, 1 z 2.'));
       li.append(nm, el('span', '', v.length ? v.join(', ') + (x.u === 's' ? ' s' : '') : 'pominięte')); ul.append(li);
     });
     c.append(ul);
@@ -1382,7 +1546,15 @@
     dock.append(btn('primary', 'Zapisz i zakończ', finish), btn('ghost quiet', W[session.t].stretch ? 'Wstecz do rozciągania' : 'Wstecz do ostatniego ćwiczenia', back));
     if (D.cat) peek(c, 0);
     const ban = el('section', 'card hero endhero'); ban.append(done0, tl); L.put(L.main, 2, ban);
-    L.put(L.side, 4, c); L.put(L.main, 5, el('p', 'muted', 'Data zapisze się sama.'));
+    if (EXT && EXT.end) EXT.end(API, ban, { mins: mins, sets: nSets, records: nPr, session: W[session.t].name, streak: stats().streak });
+    L.put(L.side, 4, c);
+    // one body for the whole session: every region that led in an exercise that was done (strength programmes only).
+    // It sits in the main column: on a phone that is right after the list of results, on a wide window under the banner.
+    if (MZ && !POS) {
+      const u = MZ.union(W[session.t].ex.filter(id => nums(session.reps[id]).length).map(id => muscles(id)));
+      if (u.main.length) { const mc = el('section', 'card mzend'), t = document.createElement('template'); t.innerHTML = MZ.html(u).replace('<b>Pracują</b>', '<b>W tej sesji pracowały</b>'); mc.append(t.content.firstChild); L.put(L.main, 5, mc); }
+    }
+    L.put(L.main, 6, el('p', 'muted', 'Data zapisze się sama.'));
     app.append(el('div', 'spacer'), dock);
   }
   function finish() {
@@ -1395,6 +1567,7 @@
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     const st = stats();
     flash = 'Zapisano ' + (W[session.t].saved || lc(W[session.t].name)) + '. To ' + st.total + '. trening' + (st.week > 1 ? ', ' + st.week + '. w tym tygodniu' : '') + (pr.length ? '. Nowe rekordy: ' + pr.length : '') + '.';
+    if (EXT && EXT.finished) { const more = EXT.finished(API); if (more) flash += ' ' + more; }
     session = null; lsSet(SKEY, null); awake(false); tap(); goHome();
   }
 
@@ -1402,6 +1575,20 @@
   const s0 = lsGet(SKEY);
   if (s0 && W[s0.t] && typeof s0.i === 'number' && s0.reps && Date.now() - s0.ts < 6 * 3600 * 1000) { s0.lv = s0.lv || {}; session = s0; }
   try { if (history.state && history.state.v) history.replaceState(null, ''); } catch (e) {}
+  /* what ext-ui.js may use of the app: the builders of the page, the navigation and a few values */
+  const API = {
+    app: app, el: el, btn: btn, sv: sv, icon: icon, sheet: sheet, linkRow: linkRow, topNav: topNav, cols: cols, go: go, sub: sub, goHome: goHome, render: render,
+    usePlan: usePlan, buildFig: buildFig, filmStill: filmStill, tap: tap, lsGet: lsGet, lsSet: lsSet, exCount: exCount, freeName: freeName, lvOf: lvOf, stats: stats, longDay: longDay,
+    PLANS: PLANS, D: D, CUSTOM: CUSTOM, PKEY: PKEY, HKEY: HKEY, LKEY: LKEY, isRoot: isRoot,
+    get view() { return view; }, set view(v) { view = v; },
+    get flash() { return flash; }, set flash(v) { flash = v; },
+    get pending() { return pending; }, set pending(v) { pending = v; },
+    get chosen() { return chosen; },
+    get session() { return session; },
+    get hist() { return hist; },
+    choose: p => { if (p === D) { chosen = p.id; lsSet(PKEY, chosen); view = 'home'; render(); scrollTo(0, 0); } else usePlan(p); }
+  };
+  if (EXT && EXT.boot) EXT.boot(API);
   render();
   /* updates: check when the app comes back to the front, reload only on the home screen */
   if ('serviceWorker' in navigator) {

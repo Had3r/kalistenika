@@ -53,8 +53,8 @@
       onBack({ cap: "ręka i przeciwna noga", h: [16, 59], n: [24, 60], aN: [12, 51, 1, 49], aF: [26, 47, 27, 35], lN: [66, 38, 92, 38, 94, 32], lF: [76, 52, 98, 50, 102, 45] })
     ],
     p_nogabok: [
-      side({ cap: "na boku, biodra jedno nad drugim", h: [15, 50], n: [24, 54], p: [58, 56], aN: [34, 59, 41, 63], aF: [11, 58, 4, 53], lN: [80, 55, 102, 55, 107, 51], lF: [75, 62, 95, 65, 101, 64] }),
-      side({ cap: "górna noga do wysokości biodra", h: [15, 50], n: [24, 54], p: [58, 56], aN: [34, 59, 41, 63], aF: [11, 58, 4, 53], lN: [79, 46, 99, 37, 104, 33], lF: [75, 62, 95, 65, 101, 64] })
+      side({ cap: "na boku, biodra jedno nad drugim", h: [15, 50], n: [24, 54], p: [58, 56], aN: [34, 59, 41, 63], aF: [11, 58, 4, 53], lN: [80, 55, 102, 55, 107, 51], lF: [78, 63, 96, 66, 101, 64] }),
+      side({ cap: "górna noga do wysokości biodra", h: [15, 50], n: [24, 54], p: [58, 56], aN: [34, 59, 41, 63], aF: [11, 58, 4, 53], lN: [79, 46, 99, 37, 104, 33], lF: [78, 63, 96, 66, 101, 64] })
     ],
     p_sciana: [
       side({ cap: "ręce proste, ciało w linii", h: [77, 8], n: [74, 15], p: [66, 36], aN: [87, 17, 99, 19], lN: [64, 50, 60, 63, 67, 65], prop: WALL }),
@@ -64,6 +64,10 @@
       side({ h: [61, 6], n: [60, 13], p: [60, 35], aN: [60, 25, 61, 36], lN: [60, 49, 60, 63, 67, 65], prop: CHAIR }),
       side({ cap: "dotknij siedziska i wstań", h: [60, 14], n: [56, 21], p: [46, 43], aN: [68, 24, 80, 24], lN: [65, 47, 60, 63, 67, 65], prop: CHAIR })
     ],
+    p_most_maly: [
+      side({ h: [16, 58], n: [24, 59], p: [56, 59], aN: [38, 61, 52, 62], lN: [74, 42, 84, 62, 91, 64], lF: [76, 43, 87, 62, 94, 64] }),
+      side({ cap: "biodra tylko kilka centymetrów w górę", h: [16, 58], n: [24, 59], p: [56, 53], aN: [38, 61, 52, 62], lN: [75, 40, 84, 62, 91, 64], lF: [77, 41, 87, 62, 94, 64] })
+    ],
     p_ptak_noga: [
       side(Object.assign({}, ALL4, { lN: [48, 63, 28, 63, 22, 65], lF: [48, 63, 28, 63, 22, 65] })),
       side(Object.assign({}, ALL4, { cap: "tylko noga w tył", lN: [32, 43, 16, 44, 12, 48], lF: [48, 63, 28, 63, 22, 65] }))
@@ -71,6 +75,8 @@
   });
 
   var HOLD = [1.2, 2, 1.2, 0.6], SLOW = [2, 0.6, 2, 0.6];
+  /* moves done on the breath: down on the inhale, up on the exhale */
+  var CALM = [1.8, 0.4, 1.8, 0.5];
 
   window.KALISTENIKA_PLANS.push({
     id: "porod",
@@ -84,7 +90,7 @@
     // The signal at the end of a rest or of a timed hold: a real recording of a cat (CC0, source in the README) instead of the beeps.
     sound: "dzwiek/miau.mp3",
     // A short film behind the programme's name; the source is listed in the README.
-    video: { src: "wideo/porod.mp4", poster: "wideo/porod-start.jpg", still: "wideo/porod-koniec.jpg", at: "50% 30%" },
+    video: { src: "wideo/porod.mp4", poster: "wideo/porod-start.jpg", still: "wideo/porod-koniec.jpg", at: "50% 30%", tall: { src: "wideo/porod-pion.mp4", poster: "wideo/porod-start-pion.jpg", still: "wideo/porod-koniec-pion.jpg" } },
     title: "Po porodzie",
     lead: "Łagodny powrót do ćwiczeń po cesarskim cięciu, w trzech etapach. Podłoga, ściana i krzesło.",
     pick: "Łagodny powrót do ćwiczeń po cesarskim cięciu. Trzy etapy: oddech i dno miednicy, łagodne wzmacnianie, powrót do siły.",
@@ -150,7 +156,7 @@
 
     exercises: {
       oddech: {
-        name: "Oddech przeponowy", unit: "p", word: "oddechów", group: "Oddech", rest: 20, fig: "p_oddech", std: 0, videos: [["Film (44 s)", "eFkqvl8Q574"]],
+        name: "Oddech przeponowy", unit: "p", word: "oddechów", group: "Oddech", rest: 20, fig: "p_oddech", std: 0, videos: [["Film: wersja na siedząco (44 s)", "eFkqvl8Q574"]],
         levels: [
           { tag: "Standard", sets: 2, lo: 8, hi: 10, tempo: [4, 0.4, 5, 0.6], note: "Połóż się na plecach, kolana ugięte. Jedną dłoń połóż na brzuchu, drugą na dolnych żebrach. Wdech nosem: żebra rozchodzą się na boki, brzuch lekko się unosi. Wydech ustami, długi i spokojny. Barki i szyja zostają luźne." },
           { tag: "Siedząc", what: "Oddech przeponowy na siedząco", sets: 2, lo: 8, hi: 10, tempo: [4, 0.4, 5, 0.6], note: "Usiądź prosto na krześle, stopy na podłodze, dłonie na dolnych żebrach. Wdech nosem rozszerza żebra na boki i do tyłu. Wydech ustami, długi i spokojny. Ludzik pokazuje wersję na leżąco, oddech jest ten sam." }
@@ -188,7 +194,7 @@
       most: {
         name: "Unoszenie bioder", unit: "p", rest: 40, fig: "bridge2", std: 1, videos: [["Film (10 s)", "r5e-MeelgCo"]],
         levels: [
-          { tag: "Łatwiej", what: "Unoszenie bioder, mały zakres", sets: 2, lo: 8, hi: 10, note: "Unieś biodra tylko kilka centymetrów nad podłogę, na wydechu. Wybierz to, gdy pełny ruch ciągnie bliznę." },
+          { tag: "Łatwiej", what: "Unoszenie bioder, mały zakres", fig: "p_most_maly", videos: [["Film: pełny zakres (10 s)", "r5e-MeelgCo"]], tempo: [1.2, 0.6, 1.2, 0.6], sets: 2, lo: 8, hi: 10, note: "Unieś biodra tylko kilka centymetrów nad podłogę, na wydechu. Wybierz to, gdy pełny ruch ciągnie bliznę." },
           { tag: "Standard", sets: 2, lo: 10, hi: 12, tempo: HOLD, note: "Stopy na szerokość bioder. Z wydechem unieś biodra, aż uda i tułów będą w jednej linii. Zatrzymaj 2 sekundy i napnij pośladki. Nie wypychaj żeber w górę." },
           { tag: "Trudniej", sets: 3, lo: 12, hi: 15, tempo: [1.2, 3, 1.2, 0.6], note: "Trzy serie, 3 sekundy zatrzymania na górze." },
           { tag: "Jedna noga", what: "Unoszenie bioder na jednej nodze", fig: "bridge", sets: 2, lo: 8, hi: 10, side: "na nogę", videos: [["Film (38 s)", "3NXv0Nany-Q"]], note: "Druga noga w górze, biodra równo. Dopiero w etapie 3, gdy 15 powtórzeń obunóż jest łatwe." }
@@ -202,63 +208,63 @@
         ]
       },
       nogabok: {
-        name: "Unoszenie nogi w leżeniu bokiem", unit: "p", side: "na nogę", rest: 30, fig: "p_nogabok", std: 0, videos: [["Film (66 s)", "QPQ4RqGV14w"]],
+        name: "Unoszenie nogi w leżeniu bokiem", unit: "p", side: "na nogę", rest: 30, fig: "p_nogabok", std: 0, videos: [["Film: noga idzie wyżej (66 s)", "QPQ4RqGV14w"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 10, hi: 12, note: "Leżysz na boku, dolna noga lekko ugięta, biodra jedno nad drugim. Unieś górną nogę do wysokości biodra, palce skierowane w przód. Biodro nie ucieka w tył." },
+          { tag: "Standard", sets: 2, lo: 10, hi: 12, tempo: CALM, note: "Leżysz na boku, dolna noga lekko ugięta, biodra jedno nad drugim. Unieś górną nogę do wysokości biodra, palce skierowane w przód. Biodro nie ucieka w tył." },
           { tag: "Trudniej", sets: 2, lo: 12, hi: 15, tempo: [1.2, 3, 1.2, 0.6], note: "3 sekundy zatrzymania na górze, noga wraca powoli." }
         ]
       },
       ptak: {
         name: "Bird-dog", unit: "p", side: "na stronę", rest: 40, fig: "birddog", std: 1, videos: [["Film (41 s)", "YzPBmDDMWvo"]],
         levels: [
-          { tag: "Łatwiej", what: "Bird-dog: tylko noga", fig: "p_ptak_noga", sets: 2, lo: 6, hi: 8, side: "na nogę", note: "Klęk podparty. Z wydechem wysuń jedną nogę w tył, obie dłonie zostają na podłodze. Plecy nieruchomo." },
-          { tag: "Standard", sets: 2, lo: 6, hi: 8, note: "Klęk podparty, dłonie pod barkami, kolana pod biodrami. Z wydechem wysuń rękę w przód i przeciwną nogę w tył. Plecy nieruchomo, brzuch nie opada w dół." },
+          { tag: "Łatwiej", what: "Bird-dog: tylko noga", fig: "p_ptak_noga", videos: [["Film: z ręką i nogą (41 s)", "YzPBmDDMWvo"]], sets: 2, lo: 6, hi: 8, side: "na nogę", tempo: CALM, note: "Klęk podparty. Z wydechem wysuń jedną nogę w tył, obie dłonie zostają na podłodze. Plecy nieruchomo." },
+          { tag: "Standard", sets: 2, lo: 6, hi: 8, tempo: CALM, note: "Klęk podparty, dłonie pod barkami, kolana pod biodrami. Z wydechem wysuń rękę w przód i przeciwną nogę w tył. Plecy nieruchomo, brzuch nie opada w dół." },
           { tag: "Trudniej", sets: 2, lo: 8, hi: 10, tempo: [1.2, 3, 1.2, 0.6], note: "3 sekundy zatrzymania z wyprostowaną ręką i nogą." }
         ]
       },
       sciana: {
         name: "Pompki przy ścianie", unit: "p", rest: 40, fig: "p_sciana", std: 0, videos: [["Film (31 s)", "ZUuYbRgcHmg"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 8, hi: 12, note: "Stań na długość rąk od ściany, dłonie na wysokości barków. Ugnij łokcie i zbliż klatkę do ściany, ciało zostaje proste. Odepchnij się na wydechu." },
-          { tag: "Trudniej", sets: 2, lo: 12, hi: 15, note: "Stopy o pół kroku dalej od ściany, ta sama technika." }
+          { tag: "Standard", sets: 2, lo: 8, hi: 12, tempo: CALM, note: "Stań na długość rąk od ściany, dłonie na wysokości barków. Ugnij łokcie i zbliż klatkę do ściany, ciało zostaje proste. Odepchnij się na wydechu." },
+          { tag: "Trudniej", sets: 2, lo: 12, hi: 15, tempo: CALM, note: "Stopy o pół kroku dalej od ściany, ta sama technika." }
         ]
       },
       krzeslo: {
         name: "Przysiad do krzesła", unit: "p", rest: 40, fig: "p_krzeslo", std: 0, videos: [["Film (26 s)", "7SlRu9WtUOY"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 8, hi: 12, note: "Stań tyłem do krzesła, stopy na szerokość bioder. Biodra prowadź w tył, dotknij siedziska i wstań na wydechu. Kolana idą w stronę palców stóp, nie do środka." },
-          { tag: "Trudniej", what: "Półprzysiad bez krzesła", fig: "polprzysiad", sets: 2, lo: 10, hi: 12, note: "Ten sam ruch do połowy zakresu, bez dotykania krzesła. Wstajesz na wydechu." }
+          { tag: "Standard", sets: 2, lo: 8, hi: 12, tempo: CALM, note: "Stań tyłem do krzesła, stopy na szerokość bioder. Biodra prowadź w tył, dotknij siedziska i wstań na wydechu. Kolana idą w stronę palców stóp, nie do środka." },
+          { tag: "Trudniej", what: "Półprzysiad bez krzesła", fig: "polprzysiad", videos: [["Film: wersja z krzesłem (26 s)", "7SlRu9WtUOY"]], sets: 2, lo: 10, hi: 12, tempo: CALM, note: "Ten sam ruch do połowy zakresu, bez dotykania krzesła. Wstajesz na wydechu." }
         ]
       },
       przysiad: {
         name: "Przysiady", unit: "p", rest: 45, fig: "przysiady", std: 1, videos: [["Film (13 s)", "ZLJBfYF_oO0"]],
         levels: [
-          { tag: "Łatwiej", what: "Przysiad do krzesła", fig: "p_krzeslo", sets: 3, lo: 10, hi: 12, videos: [["Film (26 s)", "7SlRu9WtUOY"]], note: "Dotknij siedziska i wstań na wydechu." },
-          { tag: "Standard", sets: 3, lo: 10, hi: 15, note: "Plecy proste, biodra w tył. W dół na wdechu, w górę na wydechu. Bez podwijania miednicy na dole." },
+          { tag: "Łatwiej", what: "Przysiad do krzesła", fig: "p_krzeslo", sets: 3, lo: 10, hi: 12, videos: [["Film (26 s)", "7SlRu9WtUOY"]], tempo: CALM, note: "Dotknij siedziska i wstań na wydechu." },
+          { tag: "Standard", sets: 3, lo: 10, hi: 15, tempo: CALM, note: "Plecy proste, biodra w tył. W dół na wdechu, w górę na wydechu. Bez podwijania miednicy na dole." },
           { tag: "Trudniej", what: "Przysiady wolne", sets: 3, lo: 8, hi: 12, tempo: [3, 2, 1.1, 0.5], note: "3 sekundy w dół, 2 sekundy zatrzymania na dole, w górę na wydechu." }
         ]
       },
       wykrok: {
-        name: "Wykroki w tył", unit: "p", side: "na nogę", rest: 45, fig: "wykroki", std: 1, videos: [["Film (19 s)", "-HjB2x75haE"]],
+        name: "Wykroki w tył", unit: "p", side: "na nogę", rest: 45, fig: "wykroki", std: 1, videos: [["Film: wersja z hantlami (19 s)", "-HjB2x75haE"]],
         levels: [
-          { tag: "Łatwiej", what: "Wykroki w tył z podparciem", sets: 2, lo: 6, hi: 8, note: "Jedną dłonią trzymaj się oparcia krzesła albo ściany. Zakres tylko taki, w którym miednica jest stabilna." },
-          { tag: "Standard", sets: 2, lo: 8, hi: 10, note: "Krok w tył, kolano schodzi nisko nad podłogę. Wstajesz na wydechu, tułów prosto." },
-          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, note: "Trzy serie, ta sama technika." }
+          { tag: "Łatwiej", what: "Wykroki w tył z podparciem", sets: 2, lo: 6, hi: 8, tempo: CALM, note: "Jedną dłonią trzymaj się oparcia krzesła albo ściany. Zakres tylko taki, w którym miednica jest stabilna." },
+          { tag: "Standard", sets: 2, lo: 8, hi: 10, tempo: CALM, note: "Krok w tył, kolano schodzi nisko nad podłogę. Wstajesz na wydechu, tułów prosto. Na filmie są hantle, tutaj ćwiczysz bez obciążenia." },
+          { tag: "Trudniej", sets: 3, lo: 10, hi: 12, tempo: CALM, note: "Trzy serie, ta sama technika." }
         ]
       },
       pompki: {
         name: "Pompki na kolanach", unit: "p", rest: 45, fig: "pompki_kolana", std: 1, videos: [["Film (27 s)", "6DFAEphpiE0"], ["Dłuższy film z omówieniem (2 min 5 s)", "lFR1GWy1Dcs"]],
         opt: "Gdy brzuch uwypukla się pośrodku albo ciągnie blizna, zostań przy ścianie.",
         levels: [
-          { tag: "Łatwiej", what: "Pompki przy ścianie", fig: "p_sciana", sets: 2, lo: 12, hi: 15, videos: [["Film (31 s)", "ZUuYbRgcHmg"]], note: "Dłonie na ścianie na wysokości barków, ciało proste. Odepchnij się na wydechu." },
-          { tag: "Standard", sets: 2, lo: 6, hi: 10, note: "Kolana na podłodze, ciało proste od kolan do głowy. W dół na wdechu, w górę na wydechu. Film pokazuje pełne pompki, tutaj kolana zostają na podłodze." },
-          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, note: "Trzy serie, ta sama technika." }
+          { tag: "Łatwiej", what: "Pompki przy ścianie", fig: "p_sciana", sets: 2, lo: 12, hi: 15, videos: [["Film (31 s)", "ZUuYbRgcHmg"]], tempo: CALM, note: "Dłonie na ścianie na wysokości barków, ciało proste. Odepchnij się na wydechu." },
+          { tag: "Standard", sets: 2, lo: 6, hi: 10, tempo: CALM, note: "Kolana na podłodze, ciało proste od kolan do głowy. W dół na wdechu, w górę na wydechu." },
+          { tag: "Trudniej", sets: 3, lo: 8, hi: 12, tempo: CALM, note: "Trzy serie, ta sama technika." }
         ]
       },
       wioslo: {
         name: "Wiosłowanie gumą siedząc", unit: "p", rest: 45, fig: "wioslo", std: 0, band: "żółta guma (1/7), potem pomarańczowa (2/7)", videos: [["Film (11 s)", "Jy-WCFAofBY"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 12, hi: 15, note: "Siad prosty, kolana lekko ugięte, taśma przełożona przez środek stóp. Na wydechu ciągnij łokcie przy tułowiu i ściągnij łopatki. Tułów prosty, bez bujania." },
+          { tag: "Standard", sets: 2, lo: 12, hi: 15, tempo: CALM, note: "Siad prosty, kolana lekko ugięte, taśma przełożona przez środek stóp. Na wydechu ciągnij łokcie przy tułowiu i ściągnij łopatki. Tułów prosty, bez bujania." },
           { tag: "Trudniej", sets: 3, lo: 12, hi: 15, band: "zielona guma (3/7)", tempo: [1.1, 2, 1.1, 0.4], note: "Sztywniejsza taśma i 2 sekundy zatrzymania przy tułowiu." }
         ]
       },
@@ -272,11 +278,11 @@
         ]
       },
       bokdeska: {
-        name: "Deska boczna na kolanach", unit: "s", side: "na stronę", rest: 40, fig: "boczna_kolana", std: 0, videos: [["Film (15 s)", "OFZOaz5cNBc"]],
+        name: "Deska boczna na kolanach", unit: "s", side: "na stronę", rest: 40, fig: "boczna_kolana", std: 0, videos: [["Film (42 s)", "UurF0EhHFLg"]],
         levels: [
-          { tag: "Standard", sets: 2, lo: 15, hi: 20, note: "Łokieć pod barkiem, kolana zgięte na podłodze, biodra wysoko. Oddychaj spokojnie. Film pokazuje wersję na prostych nogach." },
+          { tag: "Standard", sets: 2, lo: 15, hi: 20, note: "Łokieć pod barkiem, kolana zgięte na podłodze. Unieś biodra do linii od barku do kolana, wolną dłoń oprzyj na biodrze. Oddychaj spokojnie." },
           { tag: "Trudniej", sets: 2, lo: 20, hi: 30, note: "Ta sama pozycja, dłuższy czas." },
-          { tag: "Proste nogi", what: "Deska boczna", fig: "boczna", sets: 2, lo: 15, hi: 20, note: "Nogi proste, ciało w jednej linii. Dopiero gdy 30 sekund na kolanach jest łatwe." }
+          { tag: "Proste nogi", what: "Deska boczna", fig: "boczna", videos: [["Film (42 s)", "G9PlIYrjGvk"]], sets: 2, lo: 15, hi: 20, note: "Nogi proste, ciało w jednej linii. Dopiero gdy 30 sekund na kolanach jest łatwe." }
         ]
       }
     },

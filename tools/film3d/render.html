@@ -1,0 +1,634 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Forma film renderer</title>
+<!-- Offline renderer of the exercise films. It is not part of the app: make.mjs opens it in a headless browser,
+     asks for one frame after another and encodes them. The figure is a signed distance field built from the rig's
+     rounded cones and ray-marched with key, fill and rim light, soft shadows, ambient occlusion, a floor reflection,
+     a shallow depth of field and motion blur. A soft glow and the titles are added on a 2D canvas. -->
+<style>
+@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(../../font/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(../../font/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+body{margin:0;background:#333}canvas{display:block;max-width:100%}
+</style>
+<canvas id="out"></canvas>
+<script src="../../miesnie.js"></script>
+<script src="woman.js"></script>
+<script src="rig.js"></script>
+<script>
+const MAXR = 44, RUN = 8, MAXP = 196, MAXG = 6, MAXB = 6, NREG = 24, MAXF = 60;
+/* how far past its parts a muscle region reaches over the surface (metres); the belly wraps round to the flanks */
+const REACH = { brzuch: .042, skosne: .036, klatka: .032, barki_przod: .026, barki_bok: .022, barki_tyl: .026 };
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 res; uniform vec2 jit; uniform vec2 lens; uniform float focus;
+uniform vec3 eye, fwd, rgt, upv; uniform float tanf;
+uniform vec4 PA[${MAXP}]; uniform vec4 PB[${MAXP}]; uniform vec4 PM[${MAXP}]; uniform vec4 FU[${MAXF}]; uniform vec4 FV[${MAXF}]; uniform vec4 FW[${MAXF}]; uniform int nb; uniform float RGW[${NREG}]; uniform float RGR[${NREG}]; uniform vec3 glowCol, helpCol; uniform float glowOn;
+uniform vec4 GS[${MAXG}]; uniform ivec2 GR[${MAXG}];
+uniform vec4 BXC[${MAXB}]; uniform vec4 BXH[${MAXB}]; uniform int nbx;   /* furniture: boxes with rounded edges (centre and material, half size and edge radius) */
+uniform vec3 bgTop, bgLow, floorCol, matCol, bodyCol, shortsCol, shoeCol, soleCol, jointCol, propCol, bandCol, rimCol, keyCol, fillCol, skyCol, slashCol, tintLow;
+uniform float hazeK, glossK, poolK, slashK, sheenK, bandK, matX, helpK, helpS, shortsK; uniform vec4 BS;
+uniform float figF; uniform vec3 topCol, hairCol, legCol;
+uniform vec3 CUT[14];   /* the edges of the shorts: a point and a direction for the waistband and for each leg */
+uniform sampler2D RIBT; uniform vec4 RS[${MAXR}]; uniform int nrs, nrp;   /* the rubber band: its points and half width, the direction of its flat side; a sphere round every run of ${RUN} pieces */
+const float FLOOR = -.012;            /* the mat lies on the floor and the figure on the mat: the top of the mat is y = 0 */
+
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+float rcone(vec3 p, vec3 a, vec3 b, float r1, float r2){
+  vec3 ba = b - a; float l2 = dot(ba, ba), rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1. / l2;
+  vec3 pa = p - a; float y = dot(pa, ba), z = y - l2;
+  vec3 q = pa * l2 - ba * y; float x2 = dot(q, q), y2 = y * y * l2, z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}
+/* the figure alone: distance and the material of the nearest part. Hands and feet are only looked at near their spheres. */
+vec2 fig(vec3 p){
+  float bd = length(p - BS.xyz) - BS.w;
+  if (bd > .25) return vec2(bd, 0.);
+  float d = 1e9, m = 0., best = 1e9;
+  for (int i = 0; i < ${MAXP}; i++){ if (i >= nb) break;
+    if (PM[i].y < 0.) continue;   /* a muscle head: no surface of its own */
+    float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
+    if (di < best){ best = di; m = PM[i].x; }
+    d = smin(d, di, PM[i].y);
+  }
+  for (int g = 0; g < ${MAXG}; g++){
+    float gd = length(p - GS[g].xyz) - GS[g].w;
+    if (gd > .22){ d = min(d, gd); continue; }
+    for (int i = GR[g].x; i < GR[g].y; i++){
+      float di = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w);
+      if (di < best){ best = di; m = PM[i].x; }
+      d = smin(d, di, PM[i].y);
+    }
+  }
+  return vec2(d, m);
+}
+float matd(vec3 p){
+  vec2 q = abs(p.xz - vec2(matX, 0.)) - vec2(1.02, .42) + .05;
+  float d2 = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .05;
+  vec2 w = vec2(d2, abs(p.y + .006) - .0035);
+  return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - .0025;
+}
+/* a flat ribbon 2.6 mm thick through the points, its flat side turning evenly from point to point */
+float ribd(vec3 p){
+  float d = 1e9;
+  for (int c = 0; c < ${MAXR}; c++){ if (c >= nrs) break;
+    float gd = length(p - RS[c].xyz) - RS[c].w; if (gd > .03){ d = min(d, gd); continue; }
+    for (int i = c * ${RUN}; i < min((c + 1) * ${RUN}, nrp - 1); i++){
+      vec4 a = texelFetch(RIBT, ivec2(i, 0), 0), b = texelFetch(RIBT, ivec2(i + 1, 0), 0);
+      vec3 ba = b.xyz - a.xyz, pa = p - a.xyz; float l = length(ba); vec3 t = ba / l; float y = dot(pa, t), h = clamp(y / l, 0., 1.);
+      vec3 q = pa - ba * h, n = mix(texelFetch(RIBT, ivec2(i, 1), 0).xyz, texelFetch(RIBT, ivec2(i + 1, 1), 0).xyz, h); n = normalize(n - t * dot(n, t));
+      vec2 e = vec2(abs(dot(q, cross(t, n))) - mix(a.w, b.w, h) + .0011, abs(dot(q, n)) - .0002);
+      d = min(d, length(vec3(max(e, 0.), max(abs(dot(q, t)) - .0005, 0.))) + min(max(e.x, e.y), 0.) - .0011);
+    }
+  }
+  return d;
+}
+vec2 mapBare(vec3 p){
+  vec2 r = fig(p);
+  float mt = matd(p), fl = p.y - FLOOR;
+  if (mt < r.x) r = vec2(mt, 4.);
+  for (int i = 0; i < ${MAXB}; i++){ if (i >= nbx) break;
+    float bx;
+    if (BXH[i].w < 0.) {   /* a roller: a cylinder lying along z, radius x, half length z, its rims rounded by -w */
+      vec3 d0 = p - BXC[i].xyz; float e = -BXH[i].w; vec2 dd = vec2(length(d0.xy) - (BXH[i].x - e), abs(d0.z) - (BXH[i].z - e));
+      bx = min(max(dd.x, dd.y), 0.) + length(max(dd, 0.)) - e;
+    } else {
+      vec3 q = abs(p - BXC[i].xyz) - BXH[i].xyz + BXH[i].w;
+      bx = length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - BXH[i].w;
+    }
+    if (bx < r.x) r = vec2(bx, BXC[i].w);
+  }
+  if (fl < r.x) r = vec2(fl, 3.);
+  return r;
+}
+vec2 map(vec3 p){ vec2 r = mapBare(p); if (nrs > 0){ float rb = ribd(p); if (rb < r.x) r = vec2(rb, 8.); } return r; }
+/* how much the muscle regions around the point are lit: the parts nearest to the surface decide, with a soft border between them */
+/* The working muscle under a point of the surface. A region reaches a fixed distance past the part that carries it, so it lies on the
+   surface whatever part is on top. Returns x: the weight of the region here (1 a main muscle, under one half a helping one), y: how much of the
+   surface it covers (it fades out over a few millimetres), z: the distance to its edge (negative inside), w: 1 on the line where two heads of
+   equally strong muscles meet. fi is the fibre description of the part and q the point in that part's own space. */
+vec4 muscleAt(vec3 p, out int fi, out vec3 q, out float gap, out float deep){
+  fi = -1; q = vec3(0.); gap = 9.; deep = 0.;
+  if (glowOn < .001) return vec4(0.);
+  float g = 0., cov = 0., s1 = 9., s2 = 9.;
+  for (int i = 0; i < ${MAXP}; i++){ if (i >= nb) break;
+    int ri = int(PM[i].z + .5); float w = RGW[ri]; if (w < .001) continue;
+    if (RGR[ri] < 0.){ deep = max(deep, w * (1. - smoothstep(0., -RGR[ri], rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w)))); continue; }   /* a muscle deep inside (woman.js): a soft glow over the place */
+    float s = rcone(p, PA[i].xyz, PB[i].xyz, PA[i].w, PB[i].w) - RGR[ri], a = 1. - smoothstep(-.004, .004, s);
+    if (a <= 0.) continue;
+    bool same = abs(w - g) < .01;
+    if (same ? s < s1 : w * a > g * cov){ s2 = same ? s1 : 9.; g = w; cov = a; s1 = s; fi = int(PM[i].w + .5) - 1; q = p - PA[i].xyz; }
+    else if (same && s < s2) s2 = s;
+  }
+  if (s2 < 0.) gap = s2 - s1;
+  return vec4(g, cov, s1, s2 < 0. ? 1. - smoothstep(.0012, .004, s2 - s1) : 0.);
+}
+vec3 nrm(vec3 p){ vec2 e = vec2(.0005, 0.); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
+float shadow(vec3 ro, vec3 rd, float k){
+  float res = 1., t = .005;
+  for (int i = 0; i < 90; i++){ float h = mapBare(ro + rd * t).x, s = k * h / t;
+    /* a rubber band is thinner than the soft edge of a shadow: the farther it is, the less of the light it can hide (far from it ribd gives only a safe step, not a distance) */
+    if (nrs > 0){ float rb = ribd(ro + rd * t); if (rb < .03) s = min(s, max(k * rb / t, 1. - .004 * k / t)); h = min(h, rb); }
+    res = min(res, s); t += clamp(h, .003, .08); if (res < .002 || t > 3.2) break; }
+  res = clamp(res, 0., 1.); return res * res * (3. - 2. * res);
+}
+/* how open the point is: a wide look for the room, a close one for the places where the body touches the floor */
+float ao(vec3 p, vec3 n){
+  float a = 0., s = 1.; for (int i = 1; i <= 6; i++){ float h = .012 + .045 * float(i); a += (h - mapBare(p + n * h).x) * s; s *= .72; }
+  float c = 0., q = 1.; for (int i = 1; i <= 4; i++){ float h = .0045 * float(i); c += (h - map(p + n * h).x) * q; q *= .8; }
+  return clamp(1. - 1.9 * a, 0., 1.) * clamp(1. - 16. * c, .35, 1.);
+}
+/* the room behind: a gradient with one slanted band of light on the far wall, which moves against the figure as the camera moves */
+vec3 bg(vec3 ro, vec3 rd){
+  vec3 c = mix(bgLow, bgTop, smoothstep(-.02, .5, rd.y));
+  if (rd.z < -.02){
+    float t = (-3.4 - ro.z) / rd.z; vec3 w = ro + rd * t;
+    float u = (w.x - 1.1) - (w.y - .2) * .58;
+    float band = smoothstep(.8, .15, abs(u)) * smoothstep(-.1, .5, w.y) * smoothstep(4.6, 1.2, w.y);
+    c += slashCol * band * slashK;
+  }
+  return c;
+}
+/* A part that an edge of the shorts crosses has a fraction in its material: .1 the waistband, .2 and .3 the legs. Skin or cloth is then decided by the side of that edge. */
+float cloth(vec3 p, float m){
+  if (m > 1.5) return m;
+  int k = int(fract(m) * 10. + .5) - 1; if (k < 0) return m;
+  if (figF > .5){   /* the woman: leggings up to the waistband (1), her top (.75), skin (0) */
+    bool i0 = dot(p - CUT[0], CUT[1]) < 0., i3 = length(p - CUT[6]) > CUT[7].x, i4 = dot(p - CUT[8], CUT[9]) < 0., i5 = dot(p - CUT[10], CUT[11]) < 0.;
+    bool low = dot(p - CUT[0], CUT[1]) < .225;   /* below the armpits */
+    if (k == 0) return i0 ? 1. : i3 && (low || i4 && i5) ? .75 : 0.;
+    if (k == 1 || k == 2) return 1.;   /* the leggings go into the shoe */
+    if (k == 3) return i3 && dot(p - CUT[0], CUT[1]) < .32 ? .75 : 0.;
+    if (k == 4) return i4 && !low ? .75 : 0.;
+    if (k == 5) return i5 && !low ? .75 : 0.;
+    if (k == 6) return i3 && i4 && i5 ? .75 : 0.;
+  }
+  return dot(p - CUT[k * 2], CUT[k * 2 + 1]) < 0. ? 1. : 0.;
+}
+vec3 shade(vec3 p, vec3 n, vec3 rd, float m, float dist, out float spec){
+  m = cloth(p, m);
+  vec3 L = normalize(vec3(.5, .82, .46)), R = normalize(vec3(-.66, .36, -.66)), F = figF > .5 ? normalize(vec3(0., .25, 0.) - rd) : normalize(vec3(-.25, .28, .93));   /* (the woman is filmed from more sides: her fill light comes from the camera, so her clothes look alike from everywhere) */
+  vec3 alb = m < .5 ? bodyCol : m < .85 ? topCol : m < 1.5 ? (figF > .5 ? legCol : shortsCol) : m < 2.5 ? shoeCol : m < 3.5 ? floorCol : m < 4.5 ? matCol : m < 5.5 ? soleCol : m < 6.5 ? jointCol : m < 7.5 ? propCol : m < 8.5 ? bandCol : hairCol;   /* 7: a weight or a piece of furniture, 8: a rubber band */
+  float fine = clamp(1.7 - dist * .32, 0., 1.);
+  if (m > 3.5 && m < 4.5){
+    /* the mat: fine ribs across it and a pressed line near the edge */
+    float rib = sin(p.x * 224.4);
+    n = normalize(n + vec3(.22 * cos(p.x * 224.4) * fine, 0., 0.) * step(.5, n.y));
+    alb *= 1. - .06 * fine * smoothstep(-.2, .9, rib);
+    vec2 q = abs(p.xz - vec2(matX, 0.)) - vec2(1.02, .42);
+    float e = max(q.x, q.y); alb *= 1. + .16 * smoothstep(.008, .0, abs(e + .035) - .004) * step(.5, n.y);
+  }
+  if (m > 2.5 && m < 3.5){
+    /* the floor: long boards, their seams fade with distance */
+    float s = abs(fract(p.z / .9 + .5) - .5) * .9; alb *= 1. - .1 * fine * smoothstep(.006, .001, s);
+  }
+  if (m > .5 && m < 1.5){
+    /* the shorts: a hem at the legs and a waistband, a shade lighter */
+    alb *= 1.;
+  }
+  float mus = 0.; vec3 musCol = vec3(0.);
+  if (m < 1.5){
+    /* Working muscles are drawn as muscle, not painted on: the surface takes a warm colour and keeps all of the figure's own light, fine
+       fibres run the way that muscle's fibres do, the outline is a soft darker contour and a thin line parts two heads. A helping muscle
+       gets a weaker tint, fainter fibres and no contour. Everything is measured in the body part's own space, so it moves with the limb. */
+    int fi; vec3 q; float gap, deep; vec4 g = muscleAt(p, fi, q, gap, deep);
+    if (g.y > 0.){
+      bool lead = g.x > .5; float e = lead ? clamp((g.x - .55) / .45, 0., 1.) : clamp((g.x - .25) / .21, 0., 1.);
+      /* helpers: one strength on the body and one on the darker shorts, set per theme so that both read alike and stay well under the main muscle */
+      float amt = (lead ? (.8 + .2 * e) * (m < .5 ? 1. : figF > .5 && m < .85 ? 1.2 : shortsK) : m < .5 ? helpK + .12 * e : helpS * (1. + .2 * e)) * g.y * (lead ? 1. : clamp(g.x / .25, 0., 1.)), line = 0., seam = (lead ? .36 : .16) * g.w, edge = lead ? smoothstep(-.016, -.003, g.z) : 0.;
+      if (fi >= 0 && m < .5){
+        vec4 fu = FU[fi], fv = FV[fi], fw = FW[fi];
+        float x = dot(q, fu.xyz), y = dot(q, fv.xyz), cc = fu.w > .5 && fu.w < 1.5 ? atan(y - fw.y, fw.x - x) * fw.z : y;
+        /* fibres fade out where one of them would be narrower than about three pixels of the finished film, so they never turn into noise */
+        float per = .019, px = dist * tanf * 4. / res.y, vis = clamp((per / px - 2.2) / 2.2, 0., 1.);
+        float st = .5 + .5 * sin(6.2832 * cc / per + 1.1 * sin(6.2832 * cc / (per * 3.7)));
+        line = st * st * vis * (lead ? .34 : .15);
+        if (fu.w > 1.5){
+          /* a muscle in segments (the belly): rounded bellies in rows, parted by the tendon bands and by the centre line. The distance into
+             a segment is taken from its three borders (the next band, the centre line, the outline) with rounded corners; the bands keep only
+             a little of the tint, the fibres inside a segment are fainter. */
+          float dx = (.5 - abs(fract((x - fw.x) / fw.w) - .5)) * fw.w, r = .013;
+          vec3 qd = max(r - vec3(dx - .002, gap * .5 - .0015, -g.z), 0.); float dseg = r - length(qd);
+          float inside = smoothstep(0., .006, dseg);
+          amt *= mix(.5, 1., inside); line *= .55 * inside; seam = 0.; edge = lead ? (1. - smoothstep(.002, .012, dseg)) * inside * .8 : 0.;
+        }
+      }
+      vec3 mcol = glowCol * (1. - line) * (1. - .4 * edge) * (1. - seam);
+      amt = min(amt, 1.); alb = mix(alb, mcol, amt); mus = amt * (lead ? 1. : .3); musCol = mcol;
+    }
+    if (figF > .5) deep *= 1. - smoothstep(-.06, -.004, dot(p - CUT[0], CUT[1]));   /* (it fades out before the hem of her top, or it would end there in a straight line) */
+    if (deep > 0.){ float dk = sqrt(min(1., deep)); alb = mix(alb, glowCol * 1.1, dk * .85); mus = max(mus, dk); musCol = glowCol; }   /* (the square root: a helper keeps the full colour of the glow and is only a little weaker, or it would look like bare skin on the dark cloth) */
+  }
+  float sh = shadow(p + n * .0025, L, 11.), occ = ao(p, n);
+  float ndl = dot(n, L);
+  bool body = m < 2.5 || m > 4.5;
+  float wrap = body ? .3 : 0.;
+  float dif = clamp((ndl + wrap) / (1. + wrap), 0., 1.) * mix(sh, 1., wrap * .2);
+  float hemi = .5 + .5 * n.y;
+  vec3 c = alb * (keyCol * dif * 1.4 + skyCol * hemi * occ * .42 + skyCol * .05 * occ);
+  /* fill from the camera side, cooler and without a shadow of its own */
+  c += alb * fillCol * clamp(dot(n, F) * .6 + .4, 0., 1.) * .3 * occ;
+  /* light bounced up from the mat */
+  c += alb * mix(floorCol, matCol, .7) * clamp(-n.y, 0., 1.) * .34 * occ;
+  float fr = pow(clamp(1. + dot(n, rd), 0., 1.), 3.);
+  if (body){
+    /* rim light from behind in the programme's colour, widest at grazing angles */
+    /* (on a working muscle it takes the muscle's own colour, or the side of the back it falls on would look washed out next to the other) */
+    c += mix(rimCol, musCol * max(rimCol.r, max(rimCol.g, rimCol.b)), .85 * mus) * pow(clamp(dot(n, R), 0., 1.), 1.4) * (figF > .5 ? .03 + 1.1 * fr * fr : .3 + 1.1 * fr) * occ;   /* (the woman is seen from behind too: there the light from behind stays at the edges, or her dark clothes would turn pale) */
+    vec3 h = normalize(L - rd);
+    float glossy = m > 1.5 && m < 2.5 ? 1. : m > 7.5 ? .3 : m > 5.5 ? .8 : m < .5 ? .45 : .0;
+    /* a broad soft sheen for the matte body, a tighter highlight on shoes and joints */
+    c += keyCol * pow(clamp(dot(n, h), 0., 1.), 18.) * sheenK * .5 * sh * (m < 1.5 ? 1. : .6);
+    c += keyCol * pow(clamp(dot(n, h), 0., 1.), 70.) * .5 * glossy * sh;
+    if (m > .5 && m < 1.5) c += alb * fr * .5 * occ;            /* cloth catches light at its edges */
+  }
+  /* a working muscle stays recognisably warm where the figure's own shadow falls on it: a little light of its own, only in the shade, and much less of it on a helper, so a helper stays weaker than the main muscle in shade too */
+  c += musCol * mus * (1. - dif) * .2;
+  if (m > 7.5 && m < 8.5) c += alb * bandK;   /* a black band keeps a little light of its own in the dark theme, or it would be lost against the room */
+  spec = fr;
+  return c;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy + jit) / res * 2. - 1.;
+  vec3 rd = normalize(fwd + rgt * uv.x * tanf * res.x / res.y + upv * uv.y * tanf), ro = eye;
+  /* depth of field: the ray starts somewhere on the lens and still passes through its point on the plane of focus */
+  vec3 pf = eye + rd * (focus / dot(rd, fwd)); ro = eye + rgt * lens.x + upv * lens.y; rd = normalize(pf - ro);
+  float t = 0.; vec2 h = vec2(0.); bool hit = false;
+  for (int i = 0; i < 220; i++){ h = map(ro + rd * t); if (h.x < .0003 * (1. + t)){ hit = true; break; } t += h.x * .9; if (t > 40.) break; }
+  vec3 col = bg(ro, rd);
+  if (hit){
+    vec3 p = ro + rd * t, n = nrm(p); float fr;
+    vec3 c = shade(p, n, rd, h.y, t, fr);
+    if (h.y > 2.5 && h.y < 4.5){
+      /* a pool of light around the mat, and a faint mirror image of the figure in the floor and, weaker, in the mat */
+      float pool = exp(-dot(p.xz - vec2(matX, 0.), p.xz - vec2(matX, 0.)) * poolK);
+      if (h.y < 3.5) c *= mix(.58, 1.08, pool);
+      vec3 r2 = reflect(rd, n); float t2 = .02; bool h2 = false; vec2 q = vec2(0.);
+      for (int i = 0; i < 70; i++){ q = fig(p + r2 * t2); if (q.x < .002){ h2 = true; break; } t2 += q.x; if (t2 > 2.2) break; }
+      float g = glossK * (h.y < 3.5 ? 1. : .45);
+      if (h2){ vec3 p2 = p + r2 * t2, n2 = nrm(p2); float f2; vec3 rc = shade(p2, n2, r2, q.y, t + t2, f2); c = mix(c, rc, g * (.3 + .7 * fr) * exp(-t2 * 2.4)); }
+      else c = mix(c, bg(p, r2), g * .5 * fr);
+    }
+    /* haze lets the floor melt into the far wall. In the light theme a figure far from the camera would fade with it, so there the haze is
+       measured as if the figure stood no farther than in the floor exercises */
+    float ht = t * hazeK, fog = 1. - exp(-.0022 * ht * ht * ht);
+    col = mix(c, bg(ro, vec3(rd.x, 0., rd.z)), clamp(fog, 0., 1.));
+  }
+  /* filmic curve, a restrained grade (shadows lean to the programme's colour) and a soft vignette */
+  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+  float lum = dot(col, vec3(.2126, .7152, .0722));
+  col += tintLow * (1. - smoothstep(0., .45, lum)) * .5;
+  col = mix(vec3(lum), col, 1.06);
+  vec2 v = gl_FragCoord.xy / res - .5; col *= 1. - .26 * dot(v, v) * 2.;
+  o = vec4(pow(clamp(col, 0., 1.), vec3(1. / 2.2)), 1.);
+}`;
+
+const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
+/* two stages: a dark studio for the dark look of the app, a bright one for the light look. The figure takes the ink of the drawings. */
+const THEMES = {
+  dark: { bgTop: '#06080a', bgLow: '#141d20', floorCol: '#3c4649', matCol: '#11655b', bodyCol: '#d6d1c7', topCol: '#8d98a6', legCol: '#3f474d', hairCol: '#4a3a33', shortsCol: '#596266', shoeCol: '#2a3438', soleCol: '#e6e1d5', jointCol: '#bab4a9', propCol: '#586870', bandCol: '#8f7fd6', greenBand: '#79c043', blackBand: '#6c757c', rimCol: '#aab4b6', glowCol: '#cf5a36', helpCol: '#f4b27e', keyCol: '#fff1de', fillCol: '#8fb4c4', skyCol: '#6f8f96', slashCol: '#2f9c8f', tintLow: '#01090a',
+    glossK: .46, poolK: .7, slashK: .07, sheenK: .3, glow: .16, helpK: .72, helpS: .16, halo: 'rgba(0,0,0,.6)', ink: '#f2f1ec', accent: '#3cc4b3', warm: '#ff8a3c', veil: 'rgba(5,8,10,', scrim: '#243835', scrimBy: 'darken', scrimA: .92, scrimM: 8 },
+  light: { bgTop: '#f0f5f3', bgLow: '#dde9e6', floorCol: '#f0f2ef', matCol: '#7cc7bb', bodyCol: '#8a9094', topCol: '#c9d0d8', legCol: '#33393d', hairCol: '#3a302c', shortsCol: '#33393d', shoeCol: '#f4f2ec', soleCol: '#8b9598', jointCol: '#787e82', propCol: '#3d484e', bandCol: '#6a58c4', greenBand: '#4c9a2a', blackBand: '#1f2427', rimCol: '#ffffff', glowCol: '#c9512e', helpCol: '#f8c4a0', keyCol: '#fff8ee', fillCol: '#dfeef0', skyCol: '#dfeceb', slashCol: '#ffffff', tintLow: '#000304',
+    glossK: .24, poolK: .3, slashK: .32, sheenK: .2, glow: .1, helpK: .66, helpS: .1, halo: '#ffffff', ink: '#15171b', accent: '#0b7a6f', warm: '#983a00', veil: 'rgba(240,245,243,', scrim: '#d8e2df', scrimBy: 'lighten', scrimA: 1, scrimM: 10 }
+};
+
+const out = document.getElementById('out'), gc = document.createElement('canvas'), tmp = document.createElement('canvas');
+const gl = gc.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+let prog, U = {};
+function init(w, h) {
+  out.width = gc.width = tmp.width = w; out.height = gc.height = tmp.height = h;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, w, h);
+  U = new Proxy({}, { get: (o, k) => o[k] || (o[k] = gl.getUniformLocation(prog, k)) });
+}
+let ribTex = null;
+const COLS = ['glowCol', 'helpCol', 'bgTop', 'bgLow', 'floorCol', 'matCol', 'bodyCol', 'topCol', 'hairCol', 'legCol', 'shortsCol', 'shoeCol', 'soleCol', 'jointCol', 'propCol', 'bandCol', 'rimCol', 'keyCol', 'fillCol', 'skyCol', 'slashCol', 'tintLow'];
+function drawScene(ex, t, theme, jx, jy, lx, ly, view) {
+  const J = RIG.pose(ex, t), P = RIG.prims(J), cam = view || RIG.camera(ex, t), T = THEMES[theme];
+  if (P.length > MAXP || P.groups.length - 1 > MAXG) throw new Error('too many parts for the shader');
+  const A = new Float32Array(MAXP * 4), Bv = new Float32Array(MAXP * 4), M = new Float32Array(MAXP * 4), FUa = new Float32Array(MAXF * 4), FVa = new Float32Array(MAXF * 4), FWa = new Float32Array(MAXF * 4);
+  (P.fib || []).forEach((f, i) => { FUa.set(f.slice(0, 4), i * 4); FVa.set(f.slice(4, 8), i * 4); FWa.set(f.slice(8, 12), i * 4); });
+  P.forEach((q, i) => { A.set([q[0], q[1], q[2], q[6]], i * 4); Bv.set([q[3], q[4], q[5], q[7]], i * 4); M.set([q[8] + (q[12] || 0) * .1, q[9], q[10], q[11] + 1], i * 4); });
+  const GS = new Float32Array(MAXG * 4), GR = new Int32Array(MAXG * 2); for (let i = 0; i < MAXG; i++) GS.set([0, -1000, 0, 0], i * 4);   // a group that is not used lies far away
+  P.groups.slice(1).forEach((g, i) => { GS.set([g.centre[0], g.centre[1], g.centre[2], g.radius], i * 4); GR.set([g.from, g.to], i * 2); });
+  const f = RIG.norm(RIG.sub(cam.look, cam.eye)), up0 = [0, 1, 0];
+  const r = RIG.norm([f[1] * up0[2] - f[2] * up0[1], f[2] * up0[0] - f[0] * up0[2], f[0] * up0[1] - f[1] * up0[0]]);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  gl.uniform2f(U.res, gc.width, gc.height); gl.uniform2f(U.jit, jx, jy);
+  gl.uniform2f(U.lens, lx * cam.lens, ly * cam.lens); gl.uniform1f(U.focus, cam.focus); gl.uniform1f(U.hazeK, theme === 'light' ? Math.min(1, 3 / cam.focus) : 1);
+  gl.uniform3fv(U.eye, cam.eye); gl.uniform3fv(U.fwd, f); gl.uniform3fv(U.rgt, r); gl.uniform3fv(U.upv, u); gl.uniform1f(U.tanf, Math.tan(cam.fov * Math.PI / 360));
+  gl.uniform3fv(U['CUT[0]'], new Float32Array(P.cloth.flat(2)));
+  gl.uniform4fv(U['PA[0]'], A); gl.uniform4fv(U['PB[0]'], Bv); gl.uniform4fv(U['PM[0]'], M); gl.uniform4fv(U['FU[0]'], FUa); gl.uniform4fv(U['FV[0]'], FVa); gl.uniform4fv(U['FW[0]'], FWa);
+  const gw = view && view.glow !== 'film' ? new Array(NREG).fill(0).map((x, i) => (view.glow || []).indexOf(RIG.REGIONS[i - 1]) >= 0 ? 1 : 0) : RIG.glow(ex, t); gl.uniform1fv(U['RGW[0]'], new Float32Array(gw)); gl.uniform1fv(U['RGR[0]'], new Float32Array(new Array(NREG).fill(0).map((x, i) => -RIG.WOMAN.DEEP[RIG.REGIONS[i - 1]] || REACH[RIG.REGIONS[i - 1]] || .017))); gl.uniform1f(U.glowOn, Math.max.apply(null, gw)); gl.uniform1i(U.nb, P.groups[0].to);
+  { const rb = P.ribbon || [], n = rb.length; if (n > MAXR * RUN) throw new Error('the band has too many points for the shader');
+    const tx = new Float32Array(MAXR * RUN * 8), rs = new Float32Array(MAXR * 4); rb.forEach((q, i) => { tx.set([q.p[0], q.p[1], q.p[2], q.hw], i * 4); tx.set([q.n[0], q.n[1], q.n[2], 0], (MAXR * RUN + i) * 4); });
+    const nc = n > 1 ? Math.ceil((n - 1) / RUN) : 0; for (let k = 0; k < nc; k++) { const a = rb.slice(k * RUN, (k + 1) * RUN + 1), m = [0, 1, 2].map(x => (Math.min(...a.map(q => q.p[x])) + Math.max(...a.map(q => q.p[x]))) / 2); rs.set([...m, Math.max(...a.map(q => RIG.len(RIG.sub(q.p, m)))) + .019], k * 4); }
+    if (!ribTex) { ribTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, ribTex); ['MIN_FILTER', 'MAG_FILTER'].forEach(f => gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + f], gl.NEAREST)); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ribTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, MAXR * RUN, 2, 0, gl.RGBA, gl.FLOAT, tx); gl.uniform1i(U.RIBT, 0); gl.uniform4fv(U['RS[0]'], rs); gl.uniform1i(U.nrs, nc); gl.uniform1i(U.nrp, n); }
+  gl.uniform4fv(U['GS[0]'], GS); gl.uniform2iv(U['GR[0]'], GR);
+  { const bx = (typeof ex.boxes === 'function' ? ex.boxes(J) : ex.boxes) || [], C = new Float32Array(MAXB * 4), Hh = new Float32Array(MAXB * 4); if (bx.length > MAXB) throw new Error('too many boxes for the shader');
+    bx.forEach((b, i) => { C.set([b.c[0], b.c[1], b.c[2], b.m == null ? 7 : b.m], i * 4); Hh.set([b.h[0], b.h[1], b.h[2], b.cyl ? -(b.r == null ? .006 : b.r) : b.r == null ? .006 : b.r], i * 4); });   /* cyl: a cylinder along z (h: radius, radius, half length) */
+    gl.uniform4fv(U['BXC[0]'], C); gl.uniform4fv(U['BXH[0]'], Hh); gl.uniform1i(U.nbx, bx.length); }
+  COLS.forEach(k => gl.uniform3fv(U[k], hex(k === 'bandCol' && ex.blackBand ? T.blackBand : k === 'bandCol' && ex.greenBand ? T.greenBand : T[k])));
+  ['glossK', 'poolK', 'slashK', 'sheenK', 'helpK', 'helpS'].forEach(k => gl.uniform1f(U[k], T[k])); gl.uniform1f(U.shortsK, ex.shortsLit || (ex.woman ? .8 : .4)); gl.uniform1f(U.figF, ex.woman ? 1 : 0); gl.uniform1f(U.matX, ex.matX == null ? .72 : ex.matX); gl.uniform1f(U.bandK, ex.blackBand && theme === 'dark' ? .3 : 0);
+  /* a sphere round the whole figure: rays far from it skip the body */
+  { let lo = [9, 9, 9], hi = [-9, -9, -9]; P.forEach(q => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k] - q[6], q[k + 3] - q[7]); hi[k] = Math.max(hi[k], q[k] + q[6], q[k + 3] + q[7]); } });
+    const cc = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2]; gl.uniform4f(U.BS, cc[0], cc[1], cc[2], Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + .02); }
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+}
+
+/* Titles and cues, drawn over the picture: Archivo capitals behind a slanted slash, like the section names of the app.
+   They come in with the cut and leave before the next one: the slash grows along its slant, the words are wiped in behind it. */
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const outCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+/* A soft scrim behind a line of text, in the background colour of the theme. It only pulls towards that colour what is brighter than it (dark look) or
+   darker than it (light look), so the figure behind the letters steps back while the floor and the mat stay as they are and no edge shows. */
+function scrim(c, x0, y0, x1, y1, S, T, a) {
+  if (a <= 0 || x1 <= x0) return;
+  const m = T.scrimM * S;
+  c.save(); c.globalCompositeOperation = T.scrimBy; c.globalAlpha = T.scrimA * a; c.fillStyle = T.scrim; c.filter = `blur(${7 * S}px)`;
+  c.beginPath(); c.roundRect(x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m, m); c.fill(); c.restore();
+}
+let marksN = 0;   /* how many shot marks stand in the corner */
+function label(c, text, x, y, size, T, tin, tout) {
+  /* tin: seconds since the shot began, tout: seconds until it ends */
+  const a = outCubic(tin / .34), b = outCubic((tin - .08) / .42), z = ease(tout / .3);
+  if (z <= 0) return;
+  c.save();
+  const face = () => { c.font = `800 condensed ${size}px Archivo`; c.textBaseline = 'alphabetic'; try { c.letterSpacing = (size * .04) + 'px'; } catch (e) {} };
+  face();
+  /* a line too long for the picture is set smaller, so it ends clear of the shot marks in the corner */
+  { const room = c.canvas.width * (.84 - .024 * Math.max(0, marksN - 3)) - x - size * .66, w0 = c.measureText(text).width; if (w0 > room) { size *= room / w0; face(); } }
+  const w = c.measureText(text).width, sl = size * .34, gap = size * .32, top = y - size * .74, bot = y + size * .02, hgt = bot - top, lean = sl * .45 / hgt;
+  scrim(c, x + sl + gap, top, x + sl + gap + w * b, y + size * .08, c.canvas.height / 480, T, Math.min(1, b * 1.4) * z);
+  /* the slash rises from the baseline; on the way out it sinks back */
+  const g = a * z, yt = bot - hgt * g;
+  c.globalAlpha = Math.min(1, g * 1.5); c.fillStyle = T.accent;
+  c.beginPath(); c.moveTo(x + (bot - yt) * lean, yt); c.lineTo(x + (bot - yt) * lean + sl * .8, yt); c.lineTo(x + sl * .8, bot); c.lineTo(x, bot); c.closePath(); c.fill();
+  /* the words: wiped in from the slash by an edge that leans the same way, sliding the last few pixels into place */
+  const x1 = x + sl + gap, edge = x1 - size * .2 + (w + size * .6) * b * z;
+  c.beginPath(); c.moveTo(x1 - size * .4, bot + size * .3); c.lineTo(x1 - size * .4, top - size * .3); c.lineTo(edge + (size * 1.3) * lean, top - size * .3); c.lineTo(edge - size * .3 * lean, bot + size * .3); c.closePath(); c.clip();
+  c.globalAlpha = Math.min(1, b * 1.4) * z; c.fillStyle = T.ink; c.fillText(text, x1 - (1 - b) * size * .3, y);
+  c.restore();
+}
+/* three slanted marks in the corner say which of the shots is on */
+function marks(c, cam, T, W, H, S, tin, tout) {
+  const z = ease(tin / .3) * ease(tout / .3), w = 15 * S, h = 13 * S, lean = 6 * S, gap = 8 * S;
+  c.save();
+  for (let i = 0; i < cam.count; i++) {
+    const x = W - 40 * S - (cam.count - i) * (w + gap) + gap, y = H - 40 * S, on = i === cam.index;
+    c.globalAlpha = (on ? 1 : .32) * (on ? z * .999 + .001 : 1) * (on ? 1 : .9); c.fillStyle = on ? T.accent : T.ink;
+    if (!on) c.globalAlpha = .3;
+    c.beginPath(); c.moveTo(x + lean, y - h); c.lineTo(x + lean + w, y - h); c.lineTo(x + w, y); c.lineTo(x, y); c.closePath(); c.fill();
+  }
+  c.restore();
+}
+/* a dashed line that grows from a to b, with a tick across it at the start and one that rides its growing end */
+function ruler(c, a, b, g, S) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * 9 * S, ny = dx / l * 9 * S, e = [a[0] + dx * g, a[1] + dy * g];
+  c.setLineDash([14 * S, 10 * S]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke(); c.setLineDash([]);
+  c.beginPath(); c.moveTo(a[0] - nx, a[1] - ny); c.lineTo(a[0] + nx, a[1] + ny); c.moveTo(e[0] - nx, e[1] - ny); c.lineTo(e[0] + nx, e[1] + ny); c.stroke();
+}
+/* an arc that follows a turn, with an arrowhead where the turn has come to; at(0..1) gives the points, angle is how far it has turned */
+function arc(c, at, angle, S, edge) {
+  if (angle < .05) return;
+  c.save(); c.lineWidth = 5.5 * S; c.shadowColor = edge; c.shadowBlur = 7 * S; c.beginPath(); for (let i = 0; i <= 24; i++) { const p = at(i / 24); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); } c.stroke();
+  const e = at(1), d = at(.8), l = Math.hypot(e[0] - d[0], e[1] - d[1]) || 1, x = (e[0] - d[0]) / l, y = (e[1] - d[1]) / l, h = 15 * S * Math.min(1, angle / .35);
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
+}
+/* the path of a point that moves and may stop: drawn by length on the screen, so the arrowhead keeps its direction while the point rests */
+function path(c, at, len, S, edge) {
+  const q = []; for (let i = 0; i <= 48; i++) { const p = at(i / 48), w = q[q.length - 1]; if (!w || Math.hypot(p[0] - w[0], p[1] - w[1]) > 1.2 * S) q.push(p); }
+  if (q.length < 3) return;
+  const e = q[q.length - 1]; let k = q.length - 2; while (k > 0 && Math.hypot(e[0] - q[k][0], e[1] - q[k][1]) < 14 * S) k--;
+  const l = Math.hypot(e[0] - q[k][0], e[1] - q[k][1]) || 1, x = (e[0] - q[k][0]) / l, y = (e[1] - q[k][1]) / l, h = 15 * S * Math.min(1, len / (50 * S));
+  c.save(); c.lineWidth = 5.5 * S; c.lineJoin = 'round'; c.shadowColor = edge; c.shadowBlur = 7 * S; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(e[0] + x * h, e[1] + y * h); c.lineTo(e[0] - x * h * .3 - y * h * .8, e[1] - y * h * .3 + x * h * .8); c.lineTo(e[0] - x * h * .3 + y * h * .8, e[1] - y * h * .3 - x * h * .8); c.closePath(); c.fill(); c.restore();
+}
+/* mir: the picture under it is the mirror image, so what is drawn on the figure is mirrored too; the words are not */
+function overlay(c, ex, t, theme, W, H, wordsOnly, mir) {
+  const T = THEMES[theme], cam = RIG.camera(ex, t), s = cam.shot, J = RIG.pose(ex, t), asp = W / H;
+  const P = p => { const q = RIG.project(cam, p, asp); return [(mir ? 1 - q[0] : q[0]) * W, q[1] * H]; };
+  const tin = cam.u - s.from, tout = s.to - cam.u, inout = ease(tin / .3) * ease(tout / .3);
+  const S = H / 480; marksN = ex.shots.length;
+  if (!wordsOnly) {
+  /* a veil under the words keeps them readable over the floor */
+  const gr = c.createLinearGradient(0, H - 150 * S, 0, H); gr.addColorStop(0, T.veil + '0)'); gr.addColorStop(1, T.veil + (theme === 'dark' ? '.5)' : '.55)'));
+  c.fillStyle = gr; c.fillRect(0, H - 150 * S, W, 150 * S);
+  marks(c, cam, T, W, H, S, tin, tout);
+  /* in the dark theme the cues of a taught film get a thin dark outline, so that they stay clear where they cross the pale body: they are drawn on a sheet of their own first */
+  const page = c, outlined = ex.guided && theme === 'dark'; if (outlined) { const q = document.createElement('canvas'); q.width = W; q.height = H; c = q.getContext('2d'); }
+  c.save(); c.strokeStyle = T.accent; c.lineWidth = (outlined ? 3.6 : 3) * S; c.lineCap = 'round';
+  if (ex.hold && !ex.guided) {
+    /* a held position: a ring in the corner fills once per loop, like the timer of the app */
+    const x = 54 * S, y = 54 * S, r = 15 * S, total = ex.shots[ex.shots.length - 1].to;
+    c.globalAlpha = .28; c.strokeStyle = T.ink; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.globalAlpha = 1; c.strokeStyle = T.accent; c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.002, cam.u / total)); c.stroke();
+  }
+  if (s.cue === 'line') {
+    /* the line of the body: exactly parallel to heel, hip and shoulder, drawn from the heels (or, kneeling, from the knees) to the top of the head */
+    const offv = RIG.mul(J.back, 0.17), a = P(s.lineFrom === 'knee' ? RIG.add(RIG.add(J.kneeC, RIG.mul(J.axis, -0.06)), offv) : RIG.add(RIG.add(J.ankleC, RIG.mul(J.legAxis, -0.09)), offv)), b = P(RIG.add(RIG.add(J.shoulderC, RIG.mul(J.axis, 0.3)), offv));
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .75), S);
+  }
+  if (s.cue === 'gap') {
+    /* the gap between the chest and the floor, marked while the body is low */
+    const g = s.gapAt || [0.1, 0.1], gx = J.chest[0] + g[0];
+    const a = P([gx, 0.003, g[1]]), b = P([gx, RIG.under(RIG.prims(J).slice(0, 40), gx, g[1]), g[1]]);
+    c.globalAlpha = ease((J.k - .5) / .35) * inout; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(a[0] - 9 * S, a[1]); c.lineTo(a[0] + 9 * S, a[1]); c.moveTo(b[0] - 9 * S, b[1]); c.lineTo(b[0] + 9 * S, b[1]); c.stroke();
+  }
+  if (s.cue === 'stack') {
+    /* elbow under shoulder: a plumb line beside the near arm */
+    const e = J.elbowL, sh = J.shoulderL, z = e[2] + 0.05, a = P([e[0], 0.003, z]), b = P([e[0], sh[1] + 0.02, z]);
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
+  }
+  if (s.cue === 'hips') {
+    /* how high the hips are: a plumb line from the mat to the hip joint */
+    const h = J.pelvis, a = P([h[0], 0.003, 0.2]), b = P([h[0], h[1], 0.2]);
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
+  }
+  if (s.cue === 'press') {
+    /* the lower back on the mat: a line along the mat under it, on the camera's side of the trunk */
+    const w = J.waist, z = s.cueZ == null ? 0.21 : s.cueZ, a = P([w[0] - 0.17, 0.003, z]), b = P([w[0] + 0.15, 0.003, z]);
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
+  }
+  if (s.goal) {
+    /* the target: a ring with a dot and the word beside it. The word is never mirrored */
+    const g = outCubic((tin - .2) / .6), q = P(s.goal), r = 15 * S; c.save(); c.globalAlpha = inout * g; c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.lineWidth = 4 * S;
+    c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.stroke(); c.beginPath(); c.arc(q[0], q[1], 5 * S, 0, 7); c.fillStyle = c.strokeStyle; c.fill(); c.font = `800 condensed ${24 * S}px Archivo`; c.textAlign = mir ? 'right' : 'left'; c.textBaseline = 'middle'; c.fillText('CEL', q[0] + (mir ? -1 : 1) * (r + 9 * S), q[1]); c.restore();
+  }
+  if (s.cue === 'pivot') {
+    /* the supporting foot turns on its ball: a dashed line keeps the way it pointed, an arc on the floor follows the toes, and once the foot stands still a full line shows where it points */
+    const F = J.footR, b = [F.ball[0], 0.004, F.ball[2]], a0 = RIG.pose(ex, s.from + 1e-6).footR.toeDir, aE = RIG.pose(ex, s.to - 1e-3).footR.toeDir, ang = e => Math.atan2(-e[2], e[0]), A0 = ang(a0), A = ang(F.toeDir), AE = ang(aE), on = (r, q) => P([b[0] + r * Math.cos(q), b[1], b[2] - r * Math.sin(q)]);
+    const bar = (r0, r1, q) => { const p = on(r0, q), e = on(r1, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.globalAlpha = .75 * inout; c.setLineDash([10 * S, 8 * S]); bar(-.24, .36, A0); c.setLineDash([]);
+    const done = ease((.06 - Math.abs(AE - A)) / .05); if (done > 0) { c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = inout * done; c.lineWidth = 5 * S; bar(-.24, .2, A); c.restore(); }
+    c.globalAlpha = inout; arc(c, x => on(.27, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
+  }
+  if (s.cue === 'hipturn') {
+    /* the pelvis turns: a dashed line across both hip bones keeps the way it stood, a full line shows how it stands now, an arc at each end follows the turn */
+    const side = f => Math.atan2(-f.lt[2], f.lt[0]), A0 = side(RIG.pose(ex, s.from + 1e-6).frames.pelvis), A = side(J.frames.pelvis), h = J.pelvis, R1 = .25, on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + .04, h[2] - r * Math.sin(q)]);
+    const bar = q => { const p = on(-R1, q), e = on(R1, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .05); c.lineWidth = 5 * S; bar(A); c.restore();
+    c.globalAlpha = inout; for (const r of [.33, -.33]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0), S, T.halo);
+  }
+  if (s.cue === 'toeout') {
+    /* both feet from above: a dashed line points straight ahead, a full line follows the foot, an arc goes from one to the other */
+    const up = inout, go = outCubic((tin - .5) / .9);
+    for (const S1 of ['L', 'R']) { const h = J['heel' + S1], q1 = Math.atan2(J['toe' + S1][2] - h[2], J['toe' + S1][0] - h[0]), on = (r, q) => P([h[0] + r * Math.cos(q), .012, h[2] + r * Math.sin(q)]);
+      const bar = q => { const p = on(.33, q), e = on(.52, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+      c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * up; c.setLineDash([10 * S, 8 * S]); bar(0); c.setLineDash([]); c.globalAlpha = up * go; c.lineWidth = 5 * S; bar(q1); c.restore(); c.globalAlpha = up; arc(c, x => on(.57, q1 * x), Math.abs(q1) * go * 1.4, S, T.halo); }
+  }
+  if (s.cue === 'heel') {
+    /* the whole sole is down: a line on the floor beside the foot, from under the heel to under the toes, with a short mark at the heel */
+    const h = J['heel' + s.foot], e = J['toe' + s.foot], sg = s.foot === 'L' ? 1 : -1, dx = e[0] - h[0], dz = e[2] - h[2], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, nx = -uz * sg, nz = ux * sg, at = x => P([h[0] + ux * x + nx * .075, .008, h[2] + uz * x + nz * .075]);
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, at(-.05), at(l + .04), outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'flat') {
+    /* a limb pressed to the floor: a line on the floor beside it, and a small arrow down at each end */
+    const [p0, p1] = s.between.map(n => J[n]), z = p0[2] + .12, a = P([p0[0], .01, z]), b = P([p1[0], .01, z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+    const g = outCubic((tin - .5) / .6); for (const q of [p0, p1]) if (g > .05) path(c, x => P([q[0], q[1] + .26 - .16 * g * x, q[2]]), 40 * S * g, S, T.halo);
+  }
+  if (s.cue === 'toes') {
+    /* the way the foot points: an arrow from the ankle past the toes, and an arc from level down to it */
+    const F = J['foot' + s.foot], g = outCubic((tin - .3) / .8), b = RIG.add(F.ball, RIG.mul(F.toeDir, .1)); c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(b, RIG.mul(F.toeDir, .16 * g * x))), 60 * S * g, S, T.halo);
+  }
+  if (s.cue === 'stacked') {
+    /* lying on the side: one hip straight above the other */
+    const a = P(RIG.add(J.hipR, [0, -.06, 0])), b = P(RIG.add(J.hipL, [0, .14, 0])); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'stick3') {
+    /* the three places where the stick touches the back: the head, between the shoulder blades, the sacrum */
+    const S3 = J.props.find(q => q.type === 'stick'), at = [J.head, RIG.mix(J.chest, J.shoulderC, .6), J.pelvis]; c.lineWidth = 5 * S; c.shadowColor = T.halo; c.shadowBlur = 7 * S;
+    const u = RIG.norm(RIG.sub(S3.b, S3.a)); at.forEach((n, i) => { const d = RIG.sub(n, S3.a), l = d[0] * u[0] + d[1] * u[1] + d[2] * u[2], q = P(RIG.add(S3.a, RIG.mul(u, l))); c.globalAlpha = inout * ease((tin - .3 - .35 * i) / .3); c.beginPath(); c.arc(q[0], q[1], 15 * S, 0, 7); c.stroke(); }); c.shadowBlur = 0;
+  }
+  if (s.cue === 'shins') {
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S;
+    for (const S1 of ['L', 'R']) ruler(c, P([J['knee' + S1][0], .1, J['knee' + S1][2]]), P([J['ankle' + S1][0], .1, J['ankle' + S1][2]]), outCubic((tin - .15) / .7), S);
+    c.shadowBlur = 0;
+  }
+  if (s.cue === 'back') {
+    /* lying: a line along the side of the trunk, from the hip to the ribs, which stays as it is while the leg moves */
+    const z = (s.near || -1) * .17, a = P([J.pelvis[0] - .03, J.pelvis[1], z]), b = P([J.chest[0] + .03, J.chest[1], z]); c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'tuck') {
+    /* the pelvis seen from the side: a dashed line keeps how it stood, a full line shows how it stands now, an arc at each end follows the turn */
+    const f0 = RIG.pose(ex, s.from + 1e-6).frames.pelvis.ax, f1 = J.frames.pelvis.ax, ang = f => Math.atan2(f[1], f[0]), A0 = ang(f0), A = ang(f1), h = RIG.add(J.pelvis, [0, .02, .17 * (s.near || 1)]), on = (r, q) => P([h[0] + r * Math.cos(q), h[1] + r * Math.sin(q), h[2]]);
+    const bar = q => { const p = on(-.15, q), e = on(.2, q); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(e[0], e[1]); c.stroke(); };
+    c.save(); c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.globalAlpha = .9 * inout; c.setLineDash([10 * S, 8 * S]); bar(A0); c.setLineDash([]); c.globalAlpha = inout * ease(Math.abs(A - A0) / .04); c.lineWidth = 5 * S; bar(A); c.restore();
+    c.globalAlpha = inout; for (const r of [.25, -.2]) arc(c, x => on(r, A0 + (A - A0) * x), Math.abs(A - A0) * 1.6, S, T.halo);
+  }
+  if (s.cue === 'square' && tin > (s.cueFrom || 0)) {
+    /* the knee at a right angle: a square corner drawn along the thigh and the shin */
+    const g = outCubic((tin - (s.cueFrom || 0)) / .7); c.globalAlpha = inout * g; c.shadowColor = T.halo; c.shadowBlur = 7 * S; c.lineWidth = 4.5 * S; c.lineJoin = 'round';
+    for (const S1 of s.knees || ['L', 'R']) { const n = J['knee' + S1], up = [0, .075, 0], k0 = RIG.add(n, up), d1 = RIG.mul(RIG.norm(RIG.sub(J['hip' + S1], n)), .2 * g), d2 = RIG.mul(RIG.norm(RIG.sub(J['ankle' + S1], n)), .2 * g);
+      const q = [RIG.add(k0, d1), k0, RIG.add(k0, d2), RIG.add(k0, RIG.mul(d1, .45)), RIG.add(k0, RIG.add(RIG.mul(d1, .45), RIG.mul(d2, .45))), RIG.add(k0, RIG.mul(d2, .45))].map(P); c.beginPath(); q.forEach((p, i) => i % 3 ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
+    c.shadowBlur = 0;
+  }
+  if (s.push) {
+    /* the leg presses against the band and stays where it is: an arrow beside the ankle points the way it presses, it grows with time and not with a movement */
+    const S1 = s.push.leg, l = RIG.norm(RIG.sub(J['ankle' + S1], J['hip' + S1])), d = [-l[1], l[0], 0].map(x => x * Math.sign(-l[0] || 1)), o = RIG.add(J['ankle' + S1], RIG.mul(d, .09)), g = outCubic((tin - .5) / .9);
+    c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(o, RIG.mul(d, s.push.len * g * x))), 60 * S * g, S * 1.25, T.halo);
+  }
+  if (s.lift) {
+    /* a large arrow under a part that has to rise: it grows while the part rises and stays */
+    const f = RIG.add(J.pelvis, s.lift.at), k0 = RIG.pose(ex, s.from + 1e-6).k, g = ease((J.k - k0) / .8); c.globalAlpha = inout; if (g > .05) path(c, x => P(RIG.add(f, [0, s.lift.len * g * x, 0])), 60 * S * g, S * 1.25, T.halo);
+  }
+  if (s.track) {
+    /* the way a part of the body has come since the shot began, with an arrowhead where it is now */
+    const t0 = s.from + 1e-6 + (s.trackFrom || 0);
+    if (t > t0) for (const n of [].concat(s.track)) { const at = x => { const q = RIG.pose(ex, t0 + (t - t0) * x), o = s.trackOff || [0, 0, 0]; return P(RIG.add(q[n], o)); }; let l = 0, was = null; for (let i = 0; i <= 12; i++) { const p = at(i / 12); if (was) l += Math.hypot(p[0] - was[0], p[1] - was[1]); was = p; }
+      c.globalAlpha = inout; if (l > 16 * S) path(c, at, l, S, T.halo); }
+  }
+  if (s.cue === 'level') {
+    /* two joints at one height, or in one line: a dashed line through both, a little past each */
+    const [p0, p1] = s.between.map(n => J[n]), e = RIG.sub(p1, p0), a = P(RIG.add(p0, RIG.mul(e, -(s.past || .2)))), b = P(RIG.add(p1, RIG.mul(e, s.past || .2)));
+    c.globalAlpha = inout; c.shadowColor = T.halo; c.shadowBlur = 7 * S; ruler(c, a, b, outCubic((tin - .15) / .7), S); c.shadowBlur = 0;
+  }
+  if (s.cue === 'spine') {
+    /* the trunk stays long: a straight line beside the back, from the pelvis to the shoulders */
+    const o = RIG.add(RIG.mul(J.back, .16), [0, 0, 0]), a = P(RIG.add(J.pelvis, o)), b = P(RIG.add(J.shoulderC, o));
+    c.globalAlpha = inout; ruler(c, a, b, outCubic((tin - .15) / .7), S);
+  }
+  c.restore();
+  if (outlined) { const q = c.canvas, o = `drop-shadow(0 0 ${(1.1 * S).toFixed(2)}px #06302b)`; c = page; c.save(); c.filter = [o, o, o, o].join(' '); c.drawImage(q, 0, 0); c.restore(); }
+  }
+  /* later captions of the same shot: [seconds, words], or a list of such pairs */
+  const later = !s.then ? [] : Array.isArray(s.then[0]) ? s.then : [s.then], now = later.filter(q => tin >= q[0]).pop(), nextCap = later.find(q => tin < q[0]), left = nextCap ? nextCap[0] - tin : tout;
+  if (s.title && !now) label(c, s.title, 40 * S, H - 38 * S, 58 * S, T, tin, left);
+  /* then: [seconds from the start of the shot, words]: a second instruction that takes the place of the first */
+  if (now) label(c, now[1], 40 * S, H - 40 * S, 40 * S, T, tin - now[0], left);
+  else if (s.text) label(c, s.text, 40 * S, H - 40 * S, 40 * S, T, tin, left);
+  if (s.muscles && ex.muscles) {
+    /* which muscles work: a smaller line above the cue, shown while they glow on the figure */
+    const names = RIG.muscleNames(ex).join(', '), a = ease((tin - .55) / .4) * ease((tout - .3) / .3), y = H - (s.title ? 112 : 94) * S, size = 21 * S;
+    c.save(); c.globalAlpha = a; c.font = `700 condensed ${size}px Archivo`; try { c.letterSpacing = (size * .07) + 'px'; } catch (e) {}
+    /* the verb agrees with one name or several; a stretch and a roller exercise have their own word */
+    const verb = RIG.muscleVerb(ex), x = 40 * S + (1 - a) * -10 * S, w1 = c.measureText(verb + ' ').width;
+    scrim(c, x, y - size * .74, x + w1 + c.measureText(names).width, y + size * .1, S, T, a);
+    c.fillStyle = T.warm; c.fillText(verb, x, y); c.fillStyle = T.ink; c.fillText(names, x + w1, y); c.restore();
+  }
+}
+
+/* One finished frame. Several moments inside the shutter are averaged, each with its own sub-pixel shift and its own point on the lens:
+   motion blur, smooth edges and depth of field at once. view replaces the film's camera (for close looks at a part of the figure). */
+let flip = null;
+/* the muscles deep inside that have a shape of their own (the pelvic floor, the diaphragm: INNER in woman.js), seen through the body: soft lines from front to back along them, as strong as they work */
+function inner(c, ex, t, W, H, cam, mir) {
+  if (!ex.woman) return; const all = RIG.glow(ex, t); Object.keys(RIG.WOMAN.INNER).forEach(k => { const w = all[RIG.REGIONS.indexOf(k) + 1]; if (w > .02) innerOne(c, ex, t, W, H, cam, mir, RIG.WOMAN.INNER[k], w); });
+}
+function innerOne(c, ex, t, W, H, cam, mir, shape, w) {
+  const J = RIG.pose(ex, t), P = p => { const q = RIG.project(cam, p, W / H); return [(mir ? 1 - q[0] : q[0]) * W, q[1] * H]; }, a = P(J.pelvis), b = P(RIG.add(J.pelvis, RIG.mul(J.frames.pelvis.ax, .1))), m = Math.hypot(a[0] - b[0], a[1] - b[1]) / .1;
+  const line = (side, wd, blur, col, al) => { c.save(); c.filter = `blur(${(m * blur).toFixed(2)}px)`; c.globalAlpha = al * Math.min(1, w); c.strokeStyle = col; c.lineWidth = m * wd; c.lineCap = 'round'; c.beginPath();
+    for (let i = 0; i <= 20; i++) { const p = P(shape(J, RIG, side, i / 20, J.k)); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); c.restore(); };
+  [-.8, -.3, .3, .8].forEach(s => line(s, .036, .014, '#f0592b', .42)); for (let i = -4; i <= 4; i++) line(i * .2, .015, .0045, '#ff7d45', .5);
+}
+async function frame(exId, theme, t, w, h, samples, fps, noOverlay, view, mirror) {
+  if (out.width !== w || out.height !== h || !prog) init(w, h);
+  await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ');
+  const ex = RIG.EXERCISES[exId] || RIG.DEMOS[exId], c = out.getContext('2d'), T = THEMES[theme];
+  if (view) { const f = RIG.norm(RIG.sub(view.look, view.eye)); view = Object.assign({ lens: 0, fov: 30 }, view); view.focus = RIG.dot(RIG.sub(view.focusAt || view.look, view.eye), f); }
+  c.globalCompositeOperation = 'source-over'; c.filter = 'none';
+  for (let i = 0; i < samples; i++) {
+    const g = (i * .618034) % 1, jx = ((i + .5) / samples) - .5, jy = g - .5;
+    /* points on the lens: a sunflower spiral, even over the disc */
+    const lr = Math.sqrt((i + .5) / samples), la = i * 2.399963;
+    drawScene(ex, t + (i / samples) * (.5 / fps), theme, jx, jy, lr * Math.cos(la), lr * Math.sin(la), view);
+    c.globalAlpha = 1 / (i + 1); c.drawImage(gc, 0, 0);
+  }
+  c.globalAlpha = 1;
+  /* a soft glow: the bright parts of the picture, blurred and laid back over it */
+  if (T.glow) {
+    const x = tmp.getContext('2d'); x.filter = `blur(${Math.round(h / 60)}px) brightness(.72) contrast(2.3)`; x.drawImage(out, 0, 0); x.filter = 'none';
+    c.globalCompositeOperation = 'screen'; c.globalAlpha = T.glow; c.drawImage(tmp, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  }
+  /* mirror: the same picture seen in a mirror, for the other side of a one-sided exercise; the captions are written on it the right way round */
+  let other = null;
+  if (mirror) { if (!flip) flip = document.createElement('canvas'); flip.width = w; flip.height = h; const m = flip.getContext('2d'); m.setTransform(-1, 0, 0, 1, w, 0); m.drawImage(out, 0, 0); m.setTransform(1, 0, 0, 1, 0, 0);
+    inner(m, ex, t + .25 / fps, w, h, view || RIG.camera(ex, t), true);
+    if (!noOverlay && !view) overlay(m, ex, t + .25 / fps, theme, w, h, false, true); other = flip.toDataURL('image/png'); }
+  inner(c, ex, t + .25 / fps, w, h, view || RIG.camera(ex, t));
+  if (!noOverlay && !view) overlay(c, ex, t + .25 / fps, theme, w, h);
+  return mirror ? [out.toDataURL('image/png'), other] : out.toDataURL('image/png');
+}
+/* The captions alone, laid over a frame of a finished film (a data URL at the film's own size): the scrim takes the old letters back and the new ones cover them.
+   Drawn at w x h like a rendered frame; the picture is enlarged by whole pixels, so making it smaller again gives it back unchanged. See recaption.mjs. */
+async function recaption(exId, theme, t, src, w, h, fps) {
+  out.width = w; out.height = h; prog = null;
+  await document.fonts.load('800 condensed 40px Archivo', 'AĄŁ'); await document.fonts.load('700 condensed 21px Archivo', 'AĄŁ');
+  const im = new Image(), c = out.getContext('2d'); im.src = src; await im.decode();
+  c.imageSmoothingEnabled = false; c.drawImage(im, 0, 0, w, h); overlay(c, RIG.EXERCISES[exId], t + .25 / fps, theme, w, h, true);
+  return out.toDataURL('image/png');
+}
+window.frame = frame; window.recaption = recaption; window.ready = true;
+</script>
